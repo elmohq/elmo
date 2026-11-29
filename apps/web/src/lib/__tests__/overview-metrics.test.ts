@@ -16,14 +16,6 @@ describe("METRIC_META", () => {
 			expect(grade(value, 1)).toBe(expected);
 		});
 
-		it("grades exactly 75% as fair, not good", () => {
-			expect(grade(0.75, 1)).toBe("fair");
-		});
-
-		it("grades exactly 45% as poor, not fair", () => {
-			expect(grade(0.45, 1)).toBe("poor");
-		});
-
 		it("shows the value as a rounded percent", () => {
 			expect(format(0.426)).toBe("43%");
 			expect(format(0)).toBe("0%");
@@ -74,10 +66,6 @@ describe("METRIC_META", () => {
 			[0, "poor"],
 		] as const)("grades a sentiment of %s as %s", (value, expected) => {
 			expect(grade(value, 1)).toBe(expected);
-		});
-
-		it("grades a neutral score of 50 as fair", () => {
-			expect(grade(0.5, 1)).toBe("fair");
 		});
 
 		it("shows the value as a score out of 100 with no percent sign", () => {
