@@ -27,8 +27,6 @@ interface PromptData {
 
 const TARGET_PROMPTS_COUNT = 70;
 const CANDIDATE_PROMPTS_COUNT = Math.ceil(TARGET_PROMPTS_COUNT * 1.2);
-const MIN_BRAND_MENTIONS = 14;
-const MAX_BRAND_MENTIONS = 28;
 
 // Whitelabel reports use fixed asymmetric per-candidate sample counts. A model
 // outside this map is a configuration error. Other deployment modes use

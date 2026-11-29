@@ -110,7 +110,6 @@ export function ProgressBarChart({
 				const percentage = calculatePercentage(item.count);
 				const color = getItemColor(item);
 				const isHighlighted = highlightLabel && item.label === highlightLabel;
-				const isClickable = !!item.onClick;
 
 				return (
 					<div key={item.label} className="space-y-2">
