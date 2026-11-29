@@ -18,7 +18,6 @@ import {
 	findContentGaps,
 	getSoVColor,
 	getSoVLevel,
-	type PromptCategory,
 	type PromptSoV,
 	type ReportPromptRun,
 	selectRepresentativePrompts,
@@ -1015,36 +1014,6 @@ function Bar({ value, color }: { value: number | null; color: string }) {
 	return (
 		<div className="w-full bg-slate-100 rounded-full h-2.5">
 			<div className={`${color} h-2.5 rounded-full`} style={{ width: `${Math.max(2, value ?? 0)}%` }} />
-		</div>
-	);
-}
-
-function Badge({ category }: { category: PromptCategory }) {
-	const cls =
-		category === "strength"
-			? "bg-emerald-50 text-emerald-700 border-emerald-200"
-			: "bg-amber-50 text-amber-700 border-amber-200";
-	return (
-		<span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold border ${cls}`}>
-			{category === "strength" ? "Strength" : "Opportunity"}
-		</span>
-	);
-}
-
-function SummaryRow({ label, value }: { label: string; value: string }) {
-	return (
-		<div className="flex justify-between items-center">
-			<span className="text-xs text-slate-500">{label}</span>
-			<span className="text-xs font-semibold">{value}</span>
-		</div>
-	);
-}
-
-function Finding({ children }: { children: React.ReactNode }) {
-	return (
-		<div className="flex gap-3 items-start">
-			<div className="w-1.5 h-1.5 rounded-full bg-blue-500 mt-[7px] shrink-0" />
-			<p className="text-sm text-slate-700 leading-relaxed">{children}</p>
 		</div>
 	);
 }
