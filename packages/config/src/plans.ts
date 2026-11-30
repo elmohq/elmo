@@ -45,7 +45,7 @@ export const CLOUD_PLATFORMS: Record<string, CloudPlatform> = {
 	mistral: { access: "api", version: "Mistral Medium 3.1" },
 	claude: { access: "api", premium: true, version: "Claude Haiku 5.5", premiumVersion: "Claude Haiku 5.5" },
 	kimi: { access: "api", version: "Kimi K2.5" },
-	meta: { access: "scraped", premium: true, premiumVersion: "Muse Spark 1.3" },
+	meta: { premium: true, premiumVersion: "Muse Spark 1.3" },
 	perplexity: { premium: true, premiumVersion: "Sonar" },
 };
 
