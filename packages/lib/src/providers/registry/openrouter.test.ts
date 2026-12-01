@@ -192,6 +192,18 @@ describe("openrouter run for Claude", () => {
 		expect(JSON.stringify(result.rawOutput)).not.toContain("long page text");
 	});
 
+	it("reads citations from the answer text when OpenRouter returns no search result blocks", async () => {
+		stubMessages({
+			...claudeAnswer,
+			content: claudeAnswer.content.filter((block) => block.type !== "web_search_tool_result"),
+		});
+
+		const result = await openrouter.run("claude", "prompt", { webSearch: true, version: "anthropic/claude-haiku-5.5" });
+
+		expect(result.webQueries).toEqual(["best crm 2026", "acme crm review"]);
+		expect(stored(result).citations.map((citation) => citation.url)).toEqual(["https://example.com/review"]);
+	});
+
 	it("reports no queries when Claude answers without searching", async () => {
 		stubMessages({ ...claudeAnswer, content: [{ type: "text", text: "Acme leads." }] });
 
