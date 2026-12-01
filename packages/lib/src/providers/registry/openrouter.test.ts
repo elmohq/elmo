@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { extractRun } from "../../text-extraction";
-import { API_PROVIDER_MAX_OUTPUT_TOKENS } from "../config";
+import { ANTHROPIC_WEB_SEARCH_MAX_USES, API_PROVIDER_MAX_OUTPUT_TOKENS } from "../config";
 import { openrouter } from "./openrouter";
 
 /** What a run stores: extraction reads the payload, so a provider is right only if its payload yields this. */
@@ -105,7 +105,7 @@ describe("openrouter run", () => {
 	it("leaves reasoning effort to the model's default elsewhere", async () => {
 		const fetchMock = stubFetch();
 
-		await openrouter.run("claude", "prompt", { webSearch: true, version: "anthropic/claude-haiku-5.5" });
+		await openrouter.run("gemini", "prompt", { webSearch: true, version: "google/gemini-2.5-flash" });
 
 		expect(sentBody(fetchMock).reasoning).toBeUndefined();
 	});
@@ -119,6 +119,94 @@ describe("openrouter run", () => {
 		expect(warn).toHaveBeenCalledWith(expect.stringContaining("hit the output cap"));
 		// Logged, never thrown — the partial answer still flows through.
 		expect(stored(result).textContent).toBe("clipped");
+	});
+});
+
+describe("openrouter run for Claude", () => {
+	const claudeAnswer = {
+		model: "anthropic/claude-haiku-5.5",
+		stop_reason: "end_turn",
+		content: [
+			{ type: "server_tool_use", id: "srv_1", name: "web_search", input: { query: "best crm 2026" } },
+			{ type: "server_tool_use", id: "srv_2", name: "web_search", input: { query: "acme crm review" } },
+			{
+				type: "web_search_tool_result",
+				tool_use_id: "srv_1",
+				content: [
+					{
+						type: "web_search_result",
+						url: "https://example.com/list",
+						title: "List",
+						encrypted_content: "long page text",
+					},
+				],
+			},
+			{
+				type: "text",
+				text: "Acme leads.",
+				citations: [{ type: "web_search_result_location", url: "https://example.com/review", title: "Review" }],
+			},
+		],
+	};
+
+	function stubMessages(response: Record<string, unknown> = claudeAnswer) {
+		const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => response });
+		vi.stubGlobal("fetch", fetchMock);
+		return fetchMock;
+	}
+
+	it("asks the Messages endpoint with Anthropic's web search tool", async () => {
+		const fetchMock = stubMessages();
+
+		await openrouter.run("claude", "prompt", { webSearch: true, version: "anthropic/claude-haiku-5.5" });
+
+		const [url] = fetchMock.mock.calls[0];
+		expect(url).toBe("https://openrouter.ai/api/v1/messages");
+		const body = sentBody(fetchMock);
+		expect(body.model).toBe("anthropic/claude-haiku-5.5");
+		expect(body.max_tokens).toBe(API_PROVIDER_MAX_OUTPUT_TOKENS.openrouter);
+		expect(body.tools).toEqual([
+			{ type: "web_search_20250305", name: "web_search", max_uses: ANTHROPIC_WEB_SEARCH_MAX_USES },
+		]);
+	});
+
+	it("sends no search tool when webSearch is off", async () => {
+		const fetchMock = stubMessages();
+
+		await openrouter.run("claude", "prompt", { webSearch: false, version: "anthropic/claude-haiku-5.5" });
+
+		expect(sentBody(fetchMock).tools).toBeUndefined();
+	});
+
+	it("reports the queries Claude searched and stores its answer and citations", async () => {
+		stubMessages();
+
+		const result = await openrouter.run("claude", "prompt", { webSearch: true, version: "anthropic/claude-haiku-5.5" });
+
+		expect(result.webQueries).toEqual(["best crm 2026", "acme crm review"]);
+		expect(stored(result).textContent).toBe("Acme leads.");
+		expect(stored(result).citations.map((citation) => citation.url)).toEqual([
+			"https://example.com/review",
+			"https://example.com/list",
+		]);
+		expect(JSON.stringify(result.rawOutput)).not.toContain("long page text");
+	});
+
+	it("reports no queries when Claude answers without searching", async () => {
+		stubMessages({ ...claudeAnswer, content: [{ type: "text", text: "Acme leads." }] });
+
+		const result = await openrouter.run("claude", "prompt", { webSearch: true, version: "anthropic/claude-haiku-5.5" });
+
+		expect(result.webQueries).toEqual([]);
+		expect(stored(result).textContent).toBe("Acme leads.");
+	});
+
+	it("fails loudly when the endpoint returns something other than a message", async () => {
+		stubMessages({ error: { message: "unexpected" } });
+
+		await expect(
+			openrouter.run("claude", "prompt", { webSearch: true, version: "anthropic/claude-haiku-5.5" }),
+		).rejects.toThrow("returned no content");
 	});
 });
 

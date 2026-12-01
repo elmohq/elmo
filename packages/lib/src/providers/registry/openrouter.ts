@@ -1,6 +1,12 @@
 import { getCredential } from "../../secrets";
 import { type Citation, normalizeCitationTitle } from "../../text-extraction";
-import { API_PROVIDER_MAX_OUTPUT_TOKENS, configuredWhen, reportedWebQueries, warnIfOutputCapped } from "../config";
+import {
+	ANTHROPIC_WEB_SEARCH_MAX_USES,
+	API_PROVIDER_MAX_OUTPUT_TOKENS,
+	configuredWhen,
+	reportedWebQueries,
+	warnIfOutputCapped,
+} from "../config";
 import type {
 	Provider,
 	ProviderOptions,
@@ -9,9 +15,11 @@ import type {
 	StructuredResearchResult,
 } from "../types";
 import { jsonSchemaResponseFormat, parseSchemaJson } from "./ai-sdk";
+import { readMessagesResponse } from "./anthropic-api";
 
 const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
 const OPENROUTER_API_URL = `${OPENROUTER_BASE_URL}/chat/completions`;
+const OPENROUTER_MESSAGES_URL = `${OPENROUTER_BASE_URL}/messages`;
 // Must be a family with OpenRouter's *native* web-search plugin (vs the Exa
 // fallback); per the docs that's OpenAI, Anthropic, Perplexity, and xAI.
 const DEFAULT_RESEARCH_MODEL = "anthropic/claude-sonnet-5.5";
@@ -23,6 +31,37 @@ function openrouterHeaders(): Record<string, string> {
 		"HTTP-Referer": process.env.APP_URL ?? "https://github.com/elmohq/elmo",
 		"X-Title": "Elmo AEO",
 	};
+}
+
+// Claude goes through the Anthropic-compatible Messages endpoint because, unlike
+// Chat Completions, it returns the queries Claude's web search ran.
+async function runClaude(modelSlug: string, prompt: string, webSearch: boolean): Promise<ScrapeResult> {
+	const body: Record<string, unknown> = {
+		model: modelSlug,
+		messages: [{ role: "user", content: prompt }],
+		max_tokens: API_PROVIDER_MAX_OUTPUT_TOKENS.openrouter,
+	};
+	if (webSearch) {
+		body.tools = [{ type: "web_search_20250305", name: "web_search", max_uses: ANTHROPIC_WEB_SEARCH_MAX_USES }];
+	}
+
+	const res = await fetch(OPENROUTER_MESSAGES_URL, {
+		method: "POST",
+		headers: { ...openrouterHeaders(), "anthropic-version": "2023-06-01" },
+		body: JSON.stringify(body),
+	});
+	if (!res.ok) {
+		throw new Error(`OpenRouter API error (${res.status}): ${await res.text()}`);
+	}
+
+	const data: any = await res.json();
+	if (!Array.isArray(data?.content)) {
+		throw new Error(`OpenRouter Messages API returned no content (model=${modelSlug})`);
+	}
+
+	warnIfOutputCapped("openrouter", modelSlug, data.stop_reason);
+
+	return { ...readMessagesResponse(data), modelVersion: data.model ?? modelSlug };
 }
 
 function extractCitationsFromOpenRouterResponse(data: any): Citation[] {
@@ -108,6 +147,8 @@ export const openrouter: Provider = {
 
 		const modelSlug = version.replace(/:online$/, "");
 
+		if (modelSlug.startsWith("anthropic/")) return runClaude(modelSlug, prompt, options?.webSearch ?? false);
+
 		const body: Record<string, unknown> = {
 			model: modelSlug,
 			messages: [{ role: "user", content: prompt }],
@@ -141,7 +182,7 @@ export const openrouter: Provider = {
 
 		return {
 			rawOutput: data,
-			// OpenRouter doesn't expose the search queries the model made internally.
+			// Chat Completions doesn't expose the search queries the model made internally.
 			webQueries: reportedWebQueries([], { searchProven: citations.length > 0 }),
 			modelVersion: data?.model ?? modelSlug,
 		};

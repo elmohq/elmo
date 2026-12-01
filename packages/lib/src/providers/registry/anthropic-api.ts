@@ -63,6 +63,13 @@ async function runAnthropic(prompt: string, model: string, options?: ProviderOpt
 
 	warnIfOutputCapped("anthropic-api", model, response.stop_reason);
 
+	return { ...readMessagesResponse(response), modelVersion: model };
+}
+
+/** Reads a Messages API response, from Anthropic or from OpenRouter's Anthropic-compatible endpoint. */
+export function readMessagesResponse(
+	response: Pick<Anthropic.Messages.Message, "content">,
+): Pick<ScrapeResult, "rawOutput" | "webQueries"> {
 	const webQueries = nonEmptyStrings(
 		response.content.flatMap((block) =>
 			// A tool's input is typed `unknown` because its shape is tool-specific.
@@ -88,7 +95,6 @@ async function runAnthropic(prompt: string, model: string, options?: ProviderOpt
 	return {
 		rawOutput: sanitizeForJson({ ...response, content: trimmedContent }),
 		webQueries,
-		modelVersion: model,
 	};
 }
 

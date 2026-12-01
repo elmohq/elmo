@@ -41,10 +41,13 @@ export function extractTextFromOpenAI(rawOutput: any): string {
 	]);
 }
 
+/** Anthropic Messages-shaped `content`: text blocks. */
+function messagesText(rawOutput: any): string | null {
+	return joinText(byType(asArray(rawOutput?.content), "text").map((block: any) => block?.text));
+}
+
 export function extractTextFromAnthropic(rawOutput: any): string {
-	return firstText("No text content found in Anthropic output.", [
-		() => joinText(byType(asArray(rawOutput?.content), "text").map((block: any) => block?.text)),
-	]);
+	return firstText("No text content found in Anthropic output.", [() => messagesText(rawOutput)]);
 }
 
 export function extractTextFromGoogle(rawOutput: any): string {
@@ -147,6 +150,8 @@ export function extractTextFromOpenRouter(rawOutput: any): string {
 	return firstText("No text content found in OpenRouter output.", [
 		() => textOrNull(rawOutput?.choices?.[0]?.message?.content),
 		() => openAiOutputText(rawOutput?.output),
+		// Claude runs go through OpenRouter's Anthropic-compatible Messages endpoint.
+		() => messagesText(rawOutput),
 	]);
 }
 
@@ -489,6 +494,8 @@ export function extractCitationsFromOpenRouter(rawOutput: any): Citation[] {
 			const cite = annotation.url_citation ?? annotation;
 			add(cite?.url, cite?.title);
 		}
+		// Claude runs go through OpenRouter's Anthropic-compatible Messages endpoint.
+		addMessagesCitations(rawOutput, add);
 	});
 }
 
@@ -504,16 +511,19 @@ export function extractCitationsFromOlostep(rawOutput: any): Citation[] {
 	});
 }
 
+/** Anthropic Messages-shaped `content`: text-block citations and web search results. */
+function addMessagesCitations(rawOutput: any, add: AddCitation): void {
+	const blocks = asArray(rawOutput?.content);
+	for (const cit of pluck(byType(blocks, "text"), "citations")) {
+		if (cit?.type === "web_search_result_location") add(cit.url, cit.title);
+	}
+	for (const result of pluck(byType(blocks, "web_search_tool_result"), "content")) {
+		if (result?.type === "web_search_result") add(result.url, result.title);
+	}
+}
+
 export function extractCitationsFromAnthropic(rawOutput: any): Citation[] {
-	return collectCitations((add) => {
-		const blocks = asArray(rawOutput?.content);
-		for (const cit of pluck(byType(blocks, "text"), "citations")) {
-			if (cit?.type === "web_search_result_location") add(cit.url, cit.title);
-		}
-		for (const result of pluck(byType(blocks, "web_search_tool_result"), "content")) {
-			if (result?.type === "web_search_result") add(result.url, result.title);
-		}
-	});
+	return collectCitations((add) => addMessagesCitations(rawOutput, add));
 }
 
 // BrightData suffixes AI Overview titles with ". Opens in new tab." Cut with
