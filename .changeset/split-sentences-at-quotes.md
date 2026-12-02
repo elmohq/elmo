@@ -2,4 +2,4 @@
 "@workspace/lib": patch
 ---
 
-Sentiment passages now end where a quoted sentence or a Spanish question starts, so a brand's passage no longer carries a competitor's tone.
+The passages considered for sentiment analysis now take into account quoted sentences or Spanish question starts.

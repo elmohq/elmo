@@ -27,7 +27,7 @@ const OPENING_MARK = String.raw`[¿¡"'\p{Pi}„‚]`;
  * a citation; or right after CJK end punctuation.
  */
 const BOUNDARY = new RegExp(
-	String.raw`(?<=[.!?]["'\p{Pf}]*(?:\[\d+\]|\s?${CHIP})*)\s+(?!${CHIP})(?=(?:${OPENING_MARK}+\s?)?[\p{Lu}\p{N}*#[(|])|(?<=[。！？])(?=\S)`,
+	String.raw`(?<=[.!?]["'\p{Pf}]{0,3}(?:\[\d+\]|\s?${CHIP})*)\s+(?!${CHIP})(?=(?:${OPENING_MARK}+\s?)?[\p{Lu}\p{N}*#[(|])|(?<=[。！？])(?=\S)`,
 	"gu",
 );
 
