@@ -109,6 +109,14 @@ describe("mentionOffsets", () => {
 		expect(mentionOffsets(text, peec)).toEqual([0, 20, 39]);
 	});
 
+	it("counts a name once when an alias is part of it", () => {
+		const santander = { name: "Banco Santander", aliases: ["Santander"], domains: ["santander.com"] };
+		const text = "Banco Santander leads. Santander is cheap, see santander.com.";
+		expect(mentionOffsets(text, santander)).toEqual([0, 23, 47]);
+		const depot = { name: "Home Depot", aliases: ["The Home Depot"], domains: [] };
+		expect(mentionOffsets("The Home Depot and Home Depot.", depot)).toEqual([0, 19]);
+	});
+
 	it("doesn't find a name among inline image data", () => {
 		const text = `![x](data:image/png;base64,${"A".repeat(3000)}ElmoAAA) Then Elmo.`;
 		expect(mentionOffsets(text, elmo)).toEqual([text.indexOf("Then Elmo") + 5]);
