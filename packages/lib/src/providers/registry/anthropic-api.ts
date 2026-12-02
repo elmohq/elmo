@@ -100,7 +100,7 @@ export const anthropicApi: Provider = {
 
 	isConfigured: configuredWhen("ANTHROPIC_API_KEY"),
 
-	async run(model: string, prompt: string, options?: ProviderOptions): Promise<ScrapeResult> {
+	async run(_model: string, prompt: string, options?: ProviderOptions): Promise<ScrapeResult> {
 		const version = options?.version ?? DEFAULT_RESEARCH_MODEL;
 		return runAnthropic(prompt, version, options);
 	},
