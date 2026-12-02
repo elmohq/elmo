@@ -207,6 +207,12 @@ export const ENV_REGISTRY: EnvVarSpec[] = [
 			"model:provider override for the LLM behind brand onboarding and the Opportunities report (e.g., 'claude:anthropic-api'). Defaults to the first configured provider in RESEARCH_PROVIDER_PREFERENCE.",
 	},
 	{
+		name: "REPORT_LANGUAGE",
+		scope: "server",
+		requiredBy: "optional",
+		description: "BCP 47 language the Opportunities report is written in (e.g., 'de' or 'fr-CA'). Defaults to English.",
+	},
+	{
 		name: "TYPESAFE_API_KEY",
 		scope: "server",
 		// The worker refuses to start without it or OPENROUTER_API_KEY; the web app never uses it.
