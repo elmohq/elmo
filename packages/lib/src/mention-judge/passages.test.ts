@@ -84,6 +84,18 @@ describe("quoteOptions, whatever the answer's shape", () => {
 		expect(quotes("Elmo是开源的。Peec AI更贵。")).toEqual(["Elmo是开源的。"]);
 	});
 
+	it("splits before a sentence that opens with a quotation mark or an inverted question mark", () => {
+		expect(quotes('Elmo is free. "Peec AI is pricey," users say.')).toEqual(["Elmo is free."]);
+		expect(quotes("Elmo es gratis. ¿Y Peec AI? Es más caro.")).toEqual(["Elmo es gratis."]);
+		expect(quotes("Elmo es gratis. «Peec AI es caro», dicen.")).toEqual(["Elmo es gratis."]);
+		expect(quotes("Elmo est gratuit. « Peec AI est cher », disent-ils.")).toEqual(["Elmo est gratuit."]);
+		expect(quotes("Elmo ist kostenlos. „Peec AI ist teuer“, sagen sie.")).toEqual(["Elmo ist kostenlos."]);
+	});
+
+	it("splits after a sentence that ends inside quotation marks", () => {
+		expect(quotes('Users say "Elmo is free." Peec AI costs more.')).toEqual(['Users say "Elmo is free."']);
+	});
+
 	it("gives each quote's place in the text", () => {
 		const text = "Intro here. Elmo is open source.";
 		const [option] = quoteOptions(sentences(text), matcher(elmo), () => false);
