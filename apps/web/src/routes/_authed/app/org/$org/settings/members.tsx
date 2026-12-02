@@ -10,17 +10,18 @@ import { WriteErrorMessage } from "@/components/write-error-message";
 import { trackEvent } from "@/lib/posthog";
 import { pageHead } from "@/lib/route-head";
 import { useWriteErrorMessage } from "@/lib/write-errors";
+import { m } from "@/paraglide/messages.js";
 import { cancelInvitationFn, inviteTeamMemberFn, listTeamFn, removeTeamMemberFn, type TeamData } from "@/server/team";
 
 export const Route = createFileRoute("/_authed/app/org/$org/settings/members")({
-	staticData: { crumb: "Team" },
+	staticData: { crumb: m.common_team },
 	beforeLoad: ({ context }) => {
 		if (context.clientConfig && !context.clientConfig.features.teamInvites) {
 			throw notFound();
 		}
 	},
 	loader: ({ context }): Promise<TeamData> => listTeamFn({ data: { organizationId: context.organization.id } }),
-	head: pageHead({ description: "Invite teammates and manage team members." }),
+	head: pageHead({ description: m.settings_members_invite_teammates_and_manage_team_members }),
 	component: TeamSettingsPage,
 });
 
@@ -45,7 +46,7 @@ function TeamSettingsPage() {
 			setInviteRole("member");
 			await router.invalidate();
 		} catch (err) {
-			setError(writeError(err, "Failed to send invitation"));
+			setError(writeError(err, m.settings_members_failed_to_send_invitation()));
 		} finally {
 			setInviting(false);
 		}
@@ -57,7 +58,7 @@ function TeamSettingsPage() {
 			await removeTeamMemberFn({ data: { organizationId, memberId } });
 			await router.invalidate();
 		} catch (err) {
-			setError(writeError(err, "Failed to remove member"));
+			setError(writeError(err, m.settings_members_failed_to_remove_member()));
 		}
 	}
 
@@ -67,13 +68,13 @@ function TeamSettingsPage() {
 			await cancelInvitationFn({ data: { organizationId, invitationId } });
 			await router.invalidate();
 		} catch (err) {
-			setError(writeError(err, "Failed to cancel invitation"));
+			setError(writeError(err, m.settings_members_failed_to_cancel_invitation()));
 		}
 	}
 
 	return (
 		<div className="space-y-6">
-			<h1 className="text-3xl font-bold">Team</h1>
+			<h1 className="text-3xl font-bold">{m.common_team()}</h1>
 
 			{error && (
 				<Alert variant="destructive">
@@ -85,7 +86,7 @@ function TeamSettingsPage() {
 
 			<form onSubmit={handleInvite} className="flex flex-wrap items-end gap-3">
 				<div className="flex flex-col gap-2">
-					<Label htmlFor="invite-email">Email</Label>
+					<Label htmlFor="invite-email">{m.common_email()}</Label>
 					<Input
 						id="invite-email"
 						type="email"
@@ -101,9 +102,9 @@ function TeamSettingsPage() {
 					/>
 				</div>
 				<div className="flex flex-col gap-2">
-					<Label htmlFor="invite-role">Role</Label>
+					<Label htmlFor="invite-role">{m.settings_members_role()}</Label>
 					<Select
-						items={{ member: "Member", admin: "Admin" }}
+						items={{ member: m.settings_members_member(), admin: m.common_admin() }}
 						value={inviteRole}
 						onValueChange={(value) => setInviteRole(value as "member" | "admin")}
 					>
@@ -111,30 +112,30 @@ function TeamSettingsPage() {
 							<SelectValue />
 						</SelectTrigger>
 						<SelectContent>
-							<SelectItem value="member">Member</SelectItem>
-							<SelectItem value="admin">Admin</SelectItem>
+							<SelectItem value="member">{m.settings_members_member()}</SelectItem>
+							<SelectItem value="admin">{m.common_admin()}</SelectItem>
 						</SelectContent>
 					</Select>
 				</div>
 				<Button type="submit" disabled={inviting}>
-					{inviting ? "Inviting..." : "Invite"}
+					{inviting ? m.settings_members_inviting() : m.settings_members_invite()}
 				</Button>
 			</form>
 
 			<div className="space-y-3">
-				<h2 className="text-lg font-semibold">Members</h2>
+				<h2 className="text-lg font-semibold">{m.settings_members_members()}</h2>
 				<div className="divide-y rounded-md border">
-					{members.map((m) => (
-						<div key={m.id} className="flex items-center justify-between gap-3 p-3">
+					{members.map((member) => (
+						<div key={member.id} className="flex items-center justify-between gap-3 p-3">
 							<div className="min-w-0">
-								<p className="truncate font-medium">{m.name}</p>
-								<p className="truncate text-sm text-muted-foreground">{m.email}</p>
+								<p className="truncate font-medium">{member.name}</p>
+								<p className="truncate text-sm text-muted-foreground">{member.email}</p>
 							</div>
 							<div className="flex shrink-0 items-center gap-3">
-								<Badge variant="secondary">{m.role}</Badge>
-								{m.userId !== currentUserId && (
-									<Button type="button" variant="outline" size="sm" onClick={() => handleRemove(m.id)}>
-										Remove
+								<Badge variant="secondary">{member.role}</Badge>
+								{member.userId !== currentUserId && (
+									<Button type="button" variant="outline" size="sm" onClick={() => handleRemove(member.id)}>
+										{m.settings_members_remove()}
 									</Button>
 								)}
 							</div>
@@ -145,20 +146,20 @@ function TeamSettingsPage() {
 
 			{invitations.length > 0 && (
 				<div className="space-y-3">
-					<h2 className="text-lg font-semibold">Pending Invitations</h2>
+					<h2 className="text-lg font-semibold">{m.settings_members_pending_invitations()}</h2>
 					<div className="divide-y rounded-md border">
 						{invitations.map((inv) => (
 							<div key={inv.id} className="flex items-center justify-between gap-3 p-3">
 								<div className="min-w-0">
 									<p className="truncate font-medium">{inv.email}</p>
 									<p className="text-sm text-muted-foreground">
-										Expires {new Date(inv.expiresAt).toLocaleDateString()}
+										{m.settings_members_expires({ date: new Date(inv.expiresAt).toLocaleDateString() })}
 									</p>
 								</div>
 								<div className="flex shrink-0 items-center gap-3">
 									<Badge variant="secondary">{inv.role ?? "member"}</Badge>
 									<Button type="button" variant="outline" size="sm" onClick={() => handleCancel(inv.id)}>
-										Cancel
+										{m.common_cancel()}
 									</Button>
 								</div>
 							</div>

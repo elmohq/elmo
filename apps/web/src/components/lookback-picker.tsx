@@ -10,14 +10,27 @@ import {
 	type LookbackPreset,
 	parseCustomLookback,
 } from "@/lib/lookback";
+import { m } from "@/paraglide/messages.js";
 
 const PRESET_LABELS: Record<LookbackPreset, string> = {
-	"1w": "Last 7 days",
-	"1m": "Last 30 days",
-	"3m": "Last 3 months",
-	"6m": "Last 6 months",
-	"1y": "Last 12 months",
-	all: "All time",
+	get "1w"() {
+		return m.lookback_picker_last_7_days();
+	},
+	get "1m"() {
+		return m.lookback_picker_last_30_days();
+	},
+	get "3m"() {
+		return m.lookback_picker_last_3_months();
+	},
+	get "6m"() {
+		return m.lookback_picker_last_6_months();
+	},
+	get "1y"() {
+		return m.lookback_picker_last_12_months();
+	},
+	get all() {
+		return m.lookback_picker_all_time();
+	},
 };
 
 // Calendar days are bare dates: read and write them in UTC so the viewer's
@@ -34,8 +47,8 @@ export function formatLookbackLabel(lookback: LookbackPeriod): string {
 	if (!custom) return PRESET_LABELS[lookback as LookbackPreset];
 	const asDate = (date: string) => new Date(`${date}T00:00:00Z`);
 	if (custom.from && custom.to) return rangeFormatter.formatRange(asDate(custom.from), asDate(custom.to));
-	if (custom.from) return `Since ${rangeFormatter.format(asDate(custom.from))}`;
-	return `Until ${rangeFormatter.format(asDate(custom.to as string))}`;
+	if (custom.from) return m.lookback_picker_since({ date: rangeFormatter.format(asDate(custom.from)) });
+	return m.lookback_picker_until({ date: rangeFormatter.format(asDate(custom.to as string)) });
 }
 
 // react-day-picker works in local Dates; the range is plain YYYY-MM-DD.
@@ -83,7 +96,7 @@ export function CustomRangeFields({
 	return (
 		<div className="flex items-center gap-2">
 			<DateField
-				label="Start date"
+				label={m.lookback_picker_start_date()}
 				align="start"
 				value={from}
 				onChange={(date) => commit({ from: date, to })}
@@ -93,7 +106,7 @@ export function CustomRangeFields({
 			/>
 			<ArrowRight aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
 			<DateField
-				label="End date"
+				label={m.lookback_picker_end_date()}
 				align="end"
 				value={to}
 				onChange={(date) => commit({ from, to: date })}
@@ -156,7 +169,7 @@ function DateField({
 				<button
 					type="button"
 					onClick={() => onChange(undefined)}
-					aria-label={`Clear ${label.toLowerCase()}`}
+					aria-label={m.lookback_picker_clear({ label: label.toLowerCase() })}
 					className="absolute top-1/2 right-1.5 flex size-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded text-muted-foreground hover:text-foreground"
 				>
 					<X className="size-3.5" />
@@ -189,7 +202,7 @@ export function LookbackPicker({
 		<Popover open={open} onOpenChange={setOpen}>
 			<PopoverTrigger render={trigger} />
 			<PopoverContent align={align} className="w-80 p-0">
-				<div role="listbox" aria-label="Date range" className="py-1">
+				<div role="listbox" aria-label={m.lookback_picker_date_range()} className="py-1">
 					{LOOKBACK_PERIODS.map((period) => (
 						<button
 							key={period}

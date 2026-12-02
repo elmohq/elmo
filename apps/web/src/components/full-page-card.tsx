@@ -5,6 +5,7 @@ import { Separator } from "@workspace/ui/components/separator";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/logo";
 import { useAuth } from "@/hooks/use-auth";
+import { m } from "@/paraglide/messages.js";
 
 interface FullPageCardProps {
 	logoHref?: string;
@@ -69,7 +70,7 @@ export default function FullPageCard({
 	children = undefined,
 	showBackButton = false,
 	backButtonHref = "/app",
-	backButtonText = "Go Back",
+	backButtonText = m.common_go_back(),
 	customBackButton,
 	className = "w-md",
 }: FullPageCardProps) {
@@ -81,7 +82,7 @@ export default function FullPageCard({
 			<div className={`mx-auto ${className}`}>
 				<div className="flex items-center justify-center space-x-3">
 					{markHref ? (
-						<Link to={markHref} aria-label="Go to your organizations">
+						<Link to={markHref} aria-label={m.full_page_card_go_to_your_organizations()}>
 							<Logo />
 						</Link>
 					) : (

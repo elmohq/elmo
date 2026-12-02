@@ -25,6 +25,7 @@ import { Inbox, ListPlus, Plus, Sparkles, X } from "lucide-react";
 import { type ReactNode, useMemo, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 import { useOrganizationParams } from "@/hooks/use-route-params";
+import { m } from "@/paraglide/messages.js";
 
 export interface EditablePrompt {
 	id?: string;
@@ -95,12 +96,12 @@ function PremiumModelsField({
 						size="sm"
 						disabled={!promptEnabled}
 						className="h-8 w-full justify-center gap-1 px-2"
-						aria-label={`Premium models: ${summary}`}
+						aria-label={m.prompts_list_editor_premium_models({ summary })}
 					/>
 				}
 			>
 				{selected.length === 0 ? (
-					<span className="text-muted-foreground">{showLabel ? "Premium: none" : "—"}</span>
+					<span className="text-muted-foreground">{showLabel ? m.prompts_list_editor_premium_none() : "—"}</span>
 				) : (
 					<>
 						{selected.map((model) => (
@@ -130,14 +131,15 @@ function PremiumModelsField({
 							<ModelIcon iconId={getModelMeta(model).iconId} className="size-4" />
 							<span className="flex-1">{premiumModelLabel(model)}</span>
 							<span className="font-mono text-[10px] text-muted-foreground tabular-nums">
-								{PREMIUM_RUNS_PER_DAY}×/day
+								{m.common_day({ PREMIUM_RUNS_PER_DAY })}
 							</span>
 						</button>
 					);
 				})}
 				{atCapacity && (
 					<p className="px-2 pt-1 text-xs text-muted-foreground">
-						No premium pairings left. Untick one, or <BillingLink>buy more</BillingLink>.
+						{m.prompts_list_editor_no_premium_pairings_left_untick_one()}{" "}
+						<BillingLink>{m.prompts_list_editor_buy_more()}</BillingLink>.
 					</p>
 				)}
 			</PopoverContent>
@@ -194,9 +196,7 @@ function useBulkPaste(filledValues: string[], onAdd: (values: string[]) => void)
 		bulkPreview,
 		bulkNotice: bulkText.trim().length > 0 ? describeSkipped(bulkPreview.skipped) : null,
 		bulkError:
-			overCapacity > 0
-				? `This paste is ${overCapacity} prompt${overCapacity === 1 ? "" : "s"} over the ${MAX_PROMPTS} limit. Remove ${overCapacity === 1 ? "a line" : "some lines"} to continue.`
-				: null,
+			overCapacity > 0 ? m.prompts_list_editor_this_paste_is_prompt_over_the({ overCapacity, MAX_PROMPTS }) : null,
 		closeBulk,
 		addBulk: () => {
 			if (bulkPreview.added.length === 0 || overCapacity > 0) return;
@@ -250,58 +250,53 @@ function ColumnHeader({
 					checked={allSelected}
 					onCheckedChange={onToggleSelectAll}
 					disabled={disabled}
-					aria-label={allSelected ? "Deselect all prompts" : "Select all prompts"}
+					aria-label={
+						allSelected ? m.prompts_list_editor_deselect_all_prompts() : m.prompts_list_editor_select_all_prompts()
+					}
 				/>
 			</div>
 			<div className="flex items-center gap-1 min-w-0">
-				Prompt Text
+				{m.prompts_list_editor_prompt_text()}
 				<Tooltip>
 					<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 					<TooltipContent>
-						<p className="max-w-xs">The question or query that will be sent to AI models for evaluation.</p>
+						<p className="max-w-xs">{m.prompts_list_editor_the_question_or_query_that_will()}</p>
 					</TooltipContent>
 				</Tooltip>
 			</div>
 			{showSystemTags && (
 				<div className="hidden md:flex items-center gap-1">
-					System
+					{m.prompts_list_editor_system()}
 					<Tooltip>
 						<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 						<TooltipContent>
-							<p className="max-w-xs">
-								Auto-generated tags like &quot;branded&quot; or &quot;unbranded&quot; based on prompt content.
-							</p>
+							<p className="max-w-xs">{m.prompts_list_editor_auto_generated_tags_like_branded_or()}</p>
 						</TooltipContent>
 					</Tooltip>
 				</div>
 			)}
 			<div className="flex items-center gap-1 min-w-0">
-				Tags
+				{m.common_tags()}
 				<Tooltip>
 					<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 					<TooltipContent>
-						<p className="max-w-xs">Custom labels to organize and filter prompts.</p>
+						<p className="max-w-xs">{m.prompts_list_editor_custom_labels_to_organize_and_filter()}</p>
 					</TooltipContent>
 				</Tooltip>
 			</div>
 			{premium && (
 				<div className="flex items-center justify-center gap-1">
-					Premium
+					{m.prompts_list_editor_premium()}
 					<Tooltip>
 						<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 						<TooltipContent>
-							<p className="max-w-xs">
-								Also track this prompt on a model called directly with its own web search on, for a grounded answer with
-								citations — {PREMIUM_RUNS_PER_DAY}× a day. Each model you pick here spends one of the
-								organization&apos;s premium pairings. This is on top of the platforms the brand tracks, which run on
-								every prompt either way.
-							</p>
+							<p className="max-w-xs">{m.prompts_list_editor_also_track_this_prompt_on_a({ PREMIUM_RUNS_PER_DAY })}</p>
 						</TooltipContent>
 					</Tooltip>
 				</div>
 			)}
 			<div className="flex justify-center">
-				<span className="sr-only">Enabled</span>
+				<span className="sr-only">{m.prompts_list_editor_enabled()}</span>
 			</div>
 		</div>
 	);
@@ -326,24 +321,26 @@ function PromptTextField({
 					<TooltipTrigger
 						render={
 							<span className="absolute inset-y-0 left-2.5 flex items-center text-primary">
-								<Sparkles className="size-3.5" aria-label="Suggested" />
+								<Sparkles className="size-3.5" aria-label={m.prompts_list_editor_suggested()} />
 							</span>
 						}
 					/>
-					<TooltipContent>Suggested. Save to start tracking it, or remove it.</TooltipContent>
+					<TooltipContent>{m.prompts_list_editor_suggested_save_to_start_tracking_it()}</TooltipContent>
 				</Tooltip>
 			)}
 			<Input
 				value={prompt.value}
 				onChange={(e) => onValueChange(e.target.value)}
-				placeholder="Enter prompt text..."
+				placeholder={m.prompts_list_editor_enter_prompt_text()}
 				className={cn("min-w-0", prompt.suggested && "pl-8", removable && "pr-8")}
 			/>
 			{removable && (
 				<button
 					type="button"
 					onClick={onRemove}
-					aria-label={prompt.value ? `Remove "${prompt.value}"` : "Remove prompt"}
+					aria-label={
+						prompt.value ? m.prompts_list_editor_remove({ prompt: prompt.value }) : m.prompts_list_editor_remove_prompt()
+					}
 					className="absolute inset-y-0 right-1.5 my-auto flex size-6 cursor-pointer items-center justify-center rounded-sm text-muted-foreground hover:bg-accent hover:text-foreground"
 				>
 					<X className="size-3.5" />
@@ -405,7 +402,7 @@ function PromptRow({
 				!prompt.enabled && "opacity-60",
 			)}
 		>
-			{changedKeys?.has(prompt._key) && <span className="sr-only">Has unsaved changes</span>}
+			{changedKeys?.has(prompt._key) && <span className="sr-only">{m.prompts_list_editor_has_unsaved_changes()}</span>}
 			<div className={`md:hidden flex flex-col gap-2 pb-3 ${index < total - 1 ? "border-b" : ""}`}>
 				<div className="flex items-start gap-2">
 					<PromptTextField
@@ -418,7 +415,9 @@ function PromptRow({
 						<Switch
 							checked={prompt.enabled}
 							onCheckedChange={(checked) => update(index, { enabled: checked })}
-							aria-label={prompt.enabled ? "Disable prompt" : "Enable prompt"}
+							aria-label={
+								prompt.enabled ? m.prompts_list_editor_disable_prompt() : m.prompts_list_editor_enable_prompt()
+							}
 						/>
 					</div>
 				</div>
@@ -426,8 +425,8 @@ function PromptRow({
 					value={prompt.tags}
 					onValueChange={(tags) => update(index, { tags })}
 					options={allTagOptions}
-					placeholder="Add tag..."
-					searchPlaceholder="Search or create tag..."
+					placeholder={m.prompts_list_editor_add_tag()}
+					searchPlaceholder={m.prompts_list_editor_search_or_create_tag()}
 					normalizeValue={(raw) => raw.toLowerCase().trim()}
 				/>
 				{premium && (
@@ -443,7 +442,11 @@ function PromptRow({
 
 			<div className={`hidden md:grid ${gridCols} gap-2 items-start`}>
 				<div className="flex justify-center pt-2">
-					<Checkbox checked={selected} onCheckedChange={onToggleSelect} aria-label="Select prompt" />
+					<Checkbox
+						checked={selected}
+						onCheckedChange={onToggleSelect}
+						aria-label={m.prompts_list_editor_select_prompt()}
+					/>
 				</div>
 				<PromptTextField
 					prompt={prompt}
@@ -455,8 +458,8 @@ function PromptRow({
 					value={prompt.tags}
 					onValueChange={(tags) => update(index, { tags })}
 					options={allTagOptions}
-					placeholder="Add tag..."
-					searchPlaceholder="Search or create tag..."
+					placeholder={m.prompts_list_editor_add_tag()}
+					searchPlaceholder={m.prompts_list_editor_search_or_create_tag()}
 					normalizeValue={(raw) => raw.toLowerCase().trim()}
 				/>
 				{premium && (
@@ -473,7 +476,7 @@ function PromptRow({
 					<Switch
 						checked={prompt.enabled}
 						onCheckedChange={(checked) => update(index, { enabled: checked })}
-						aria-label={prompt.enabled ? "Disable prompt" : "Enable prompt"}
+						aria-label={prompt.enabled ? m.prompts_list_editor_disable_prompt() : m.prompts_list_editor_enable_prompt()}
 					/>
 				</div>
 			</div>
@@ -487,9 +490,9 @@ function BulkPasteBox({ bulk }: { bulk: ReturnType<typeof useBulkPaste> }) {
 			<Textarea
 				value={bulk.bulkText}
 				onChange={(e) => bulk.setBulkText(e.target.value)}
-				placeholder="One prompt per line"
+				placeholder={m.prompts_list_editor_one_prompt_per_line()}
 				rows={6}
-				aria-label="Prompts to add, one per line"
+				aria-label={m.prompts_list_editor_prompts_to_add_one_per_line()}
 			/>
 			<div className="flex flex-wrap items-center gap-2">
 				<Button
@@ -498,11 +501,12 @@ function BulkPasteBox({ bulk }: { bulk: ReturnType<typeof useBulkPaste> }) {
 					onClick={bulk.addBulk}
 					disabled={bulk.bulkPreview.added.length === 0 || bulk.bulkError !== null}
 				>
-					Add {bulk.bulkPreview.added.length > 0 ? `${bulk.bulkPreview.added.length} ` : ""}
-					{bulk.bulkPreview.added.length === 1 ? "Prompt" : "Prompts"}
+					{bulk.bulkPreview.added.length > 0
+						? m.prompts_list_editor_add_prompts({ count: bulk.bulkPreview.added.length })
+						: m.prompts_list_editor_add_prompts_none()}
 				</Button>
 				<Button variant="ghost" size="sm" type="button" onClick={bulk.closeBulk}>
-					Cancel
+					{m.common_cancel()}
 				</Button>
 				{bulk.bulkNotice && <span className="text-xs text-muted-foreground">{bulk.bulkNotice}</span>}
 			</div>
@@ -572,7 +576,7 @@ export function PromptsListEditor({
 			{liveSelectedCount > 0 && (
 				<div className="hidden md:flex flex-wrap items-center justify-between gap-x-2 gap-y-2 rounded-md border bg-muted/40 px-3 py-2 text-sm">
 					<span className="text-muted-foreground">
-						<strong className="text-foreground">{liveSelectedCount}</strong> selected
+						<strong className="text-foreground">{liveSelectedCount}</strong> {m.prompts_list_editor_selected()}
 					</span>
 					<div className="flex items-center gap-2">
 						<Button
@@ -582,7 +586,7 @@ export function PromptsListEditor({
 							onClick={() => applyEnabledToSelection(true)}
 							className="cursor-pointer"
 						>
-							Enable
+							{m.prompts_list_editor_enable()}
 						</Button>
 						<Button
 							type="button"
@@ -591,10 +595,10 @@ export function PromptsListEditor({
 							onClick={() => applyEnabledToSelection(false)}
 							className="cursor-pointer"
 						>
-							Disable
+							{m.prompts_list_editor_disable()}
 						</Button>
 						<Button type="button" size="sm" variant="ghost" onClick={clearSelection} className="cursor-pointer">
-							Clear
+							{m.common_clear()}
 						</Button>
 					</div>
 				</div>
@@ -602,15 +606,16 @@ export function PromptsListEditor({
 
 			{premium && (
 				<p className="text-sm text-muted-foreground">
-					Premium:{" "}
+					{m.prompts_list_editor_premium_2()}{" "}
 					<span className="font-medium text-foreground">
-						{premiumUsed} of {premium.total}
+						{m.prompts_list_editor_of({ premiumUsed, total: premium.total })}
 					</span>{" "}
-					pairings in use across this organization — one for each model a prompt is tracked on.
+					{m.prompts_list_editor_pairings_in_use_across_this_organization()}
 					{premiumAtCapacity && (
 						<>
 							{" "}
-							Unassign one to free it up, or <BillingLink>buy more</BillingLink>.
+							{m.prompts_list_editor_unassign_one_to_free_it_up()}{" "}
+							<BillingLink>{m.prompts_list_editor_buy_more()}</BillingLink>.
 						</>
 					)}
 				</p>
@@ -633,7 +638,7 @@ export function PromptsListEditor({
 				<div className="border-2 border-dashed border-muted rounded-lg min-h-48 flex items-center justify-center">
 					<div className="text-center py-8 text-muted-foreground">
 						<Inbox className="h-12 w-12 mx-auto mb-4 opacity-50" />
-						<p>No prompts yet.</p>
+						<p>{m.common_no_prompts_yet()}</p>
 					</div>
 				</div>
 			) : (
@@ -669,7 +674,7 @@ export function PromptsListEditor({
 							onClick={add}
 							className="flex items-center gap-2 cursor-pointer"
 						>
-							<Plus className="h-4 w-4" /> Add Prompt
+							<Plus className="h-4 w-4" /> {m.prompts_list_editor_add_prompt()}
 						</Button>
 					)}
 					<Button
@@ -679,7 +684,7 @@ export function PromptsListEditor({
 						onClick={() => bulk.setBulkOpen((open) => !open)}
 						className="flex items-center gap-2 cursor-pointer"
 					>
-						<ListPlus className="h-4 w-4" /> Add Multiple
+						<ListPlus className="h-4 w-4" /> {m.prompts_list_editor_add_multiple()}
 					</Button>
 				</div>
 			)}
@@ -688,7 +693,7 @@ export function PromptsListEditor({
 
 			{atCapacity && (
 				<p className="text-xs text-muted-foreground">
-					Maximum of {MAX_PROMPTS} prompts allowed. Remove a prompt to add a new one.
+					{m.prompts_list_editor_maximum_of_prompts_allowed_remove_a({ MAX_PROMPTS })}
 				</p>
 			)}
 
@@ -696,7 +701,7 @@ export function PromptsListEditor({
 				<strong>
 					{validCount}/{MAX_PROMPTS}
 				</strong>{" "}
-				prompts configured
+				{m.prompts_list_editor_prompts_configured()}
 			</p>
 		</div>
 	);

@@ -2,6 +2,7 @@ import { IconInfoCircle } from "@tabler/icons-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { cn } from "@workspace/ui/lib/utils";
+import { m } from "@/paraglide/messages.js";
 
 function StatCard({
 	title,
@@ -44,14 +45,14 @@ export function CitationStatsCards({
 	return (
 		<div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
 			<StatCard
-				title="Brand Citation Share"
+				title={m.citations_stats_cards_brand_citation_share()}
 				className="col-span-2 sm:col-span-1"
-				tooltip="The percentage of all citations that link to your brand's domain. A higher share means AI models are more likely to reference your content."
+				tooltip={m.citations_stats_cards_the_percentage_of_all_citations_that()}
 				value={`${brandShare}%`}
 			/>
 			<StatCard
-				title="Unique Domains"
-				tooltip="The number of distinct domains cited across all prompt evaluations in this period."
+				title={m.citations_stats_cards_unique_domains()}
+				tooltip={m.citations_stats_cards_the_number_of_distinct_domains_cited()}
 				value={uniqueDomains.toLocaleString()}
 			/>
 			{/* Kept deliberately simple: the user doesn't need the Google AI Mode
@@ -60,8 +61,8 @@ export function CitationStatsCards({
 			    results, not an external domain w.r.t. the model), so they're
 			    excluded from this count and broken out in the Google Shopping card. */}
 			<StatCard
-				title="Total Citations"
-				tooltip="The total external websites cited by AI models across prompt evaluations."
+				title={m.citations_stats_cards_total_citations()}
+				tooltip={m.citations_stats_cards_the_total_external_websites_cited_by()}
 				value={totalCitations.toLocaleString()}
 			/>
 		</div>

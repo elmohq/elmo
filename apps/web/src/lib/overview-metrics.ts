@@ -1,4 +1,5 @@
 import type { LandscapeMetric } from "@/lib/landscape";
+import { m } from "@/paraglide/messages.js";
 
 export type Grade = "good" | "fair" | "poor";
 
@@ -25,19 +26,31 @@ const score = (value: number) => `${Math.round(value * 100)}`;
 
 export const METRIC_META: Record<LandscapeMetric, MetricMeta> = {
 	visibility: {
-		label: "AI Visibility",
-		short: "Visibility",
-		info: "The share of AI answers to your prompts that mention your brand.",
+		get label() {
+			return m.overview_metrics_ai_visibility();
+		},
+		get short() {
+			return m.common_visibility();
+		},
+		get info() {
+			return m.overview_metrics_the_share_of_ai_answers_to();
+		},
 		format: percent,
 		formatChange: points,
 		grade: (value) => (value > 0.75 ? "good" : value > 0.45 ? "fair" : "poor"),
 		page: "/app/org/$org/brand/$brand/visibility",
 	},
 	share: {
-		label: "Share of Voice",
-		short: "Share of Voice",
+		get label() {
+			return m.common_share_of_voice();
+		},
+		get short() {
+			return m.common_share_of_voice();
+		},
 		abbr: "SoV",
-		info: "Your brand's share of every mention of you and your tracked competitors.",
+		get info() {
+			return m.overview_metrics_your_brands_share_of_every_mention();
+		},
 		format: percent,
 		formatChange: points,
 		// A raw share depends on how many competitors are tracked, so it's judged by standing instead.
@@ -45,9 +58,15 @@ export const METRIC_META: Record<LandscapeMetric, MetricMeta> = {
 		page: "/app/org/$org/brand/$brand/share-of-voice",
 	},
 	sentiment: {
-		label: "Sentiment",
-		short: "Sentiment",
-		info: "How favorably AI talks about your brand when it mentions you, from 0 to 100. 50 is neutral; higher means more praise than criticism, lower means more criticism than praise.",
+		get label() {
+			return m.common_sentiment();
+		},
+		get short() {
+			return m.common_sentiment();
+		},
+		get info() {
+			return m.overview_metrics_how_favorably_ai_talks_about_your();
+		},
 		format: score,
 		formatChange: (change) => `${Math.abs(Math.round(change * 100))}`,
 		// Neutral answers alone score 50: fair, since only criticism outweighing praise is poor.
@@ -55,9 +74,15 @@ export const METRIC_META: Record<LandscapeMetric, MetricMeta> = {
 		page: "/app/org/$org/brand/$brand/sentiment",
 	},
 	position: {
-		label: "Position",
-		short: "Position",
-		info: "Where your brand comes among the tracked companies an answer names, averaged over each prompt's latest answers. 1 means named first.",
+		get label() {
+			return m.overview_metrics_position();
+		},
+		get short() {
+			return m.overview_metrics_position();
+		},
+		get info() {
+			return m.overview_metrics_where_your_brand_comes_among_the();
+		},
 		format: (value) => value.toFixed(1),
 		formatChange: (change) => Math.abs(change).toFixed(1),
 		grade: (value) => (value <= 1.5 ? "good" : value <= 2.5 ? "fair" : "poor"),

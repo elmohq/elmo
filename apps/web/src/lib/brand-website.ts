@@ -1,4 +1,5 @@
 import { cleanAndValidateDomain } from "@workspace/lib/citations/domain-categories";
+import { m } from "@/paraglide/messages.js";
 
 export type WebsiteValidationResult = { isValid: true; formattedUrl: string } | { isValid: false; error: string };
 
@@ -14,7 +15,7 @@ export type WebsiteValidationResult = { isValid: true; formattedUrl: string } | 
  */
 export function validateWebsiteUrl(input: string): WebsiteValidationResult {
 	if (!input || input.trim() === "") {
-		return { isValid: false, error: "Website URL is required" };
+		return { isValid: false, error: m.brand_website_website_url_is_required() };
 	}
 	let candidate = input.trim();
 	if (!candidate.startsWith("http://") && !candidate.startsWith("https://")) {
@@ -24,10 +25,10 @@ export function validateWebsiteUrl(input: string): WebsiteValidationResult {
 	try {
 		urlObj = new URL(candidate);
 	} catch {
-		return { isValid: false, error: "Please enter a valid website URL or domain" };
+		return { isValid: false, error: m.brand_website_please_enter_a_valid_website_url() };
 	}
 	if (!cleanAndValidateDomain(urlObj.hostname)) {
-		return { isValid: false, error: "Website URL must have a valid domain name" };
+		return { isValid: false, error: m.brand_website_website_url_must_have_a_valid() };
 	}
 	urlObj.username = "";
 	urlObj.password = "";

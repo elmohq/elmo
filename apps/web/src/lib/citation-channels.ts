@@ -8,6 +8,7 @@
  */
 import { extractDomain, inDomainSet } from "@workspace/lib/citations/domain-categories";
 import type { StaticCategory } from "@workspace/lib/citations/page-classification";
+import { m } from "@/paraglide/messages.js";
 
 const BRAND_SUBJECT_ID = "brand";
 export const OWNED_CHANNEL = "owned";
@@ -35,23 +36,24 @@ const PLATFORM_BY_DOMAIN = new Map(
 );
 const PLATFORM_DOMAINS = new Set(PLATFORM_BY_DOMAIN.keys());
 
-const CATEGORY_CHANNEL_LABELS: Record<string, string> = {
-	reviews: "Review Sites",
-	editorial: "Editorial",
-	pr: "PR Wires",
-	ecommerce: "Marketplaces & Retail",
-	social: "Forums & Communities",
-	developer: "Developer Sites",
-	reference: "Reference",
-	institutional: "Institutional",
-	other: "Other Websites",
+const CATEGORY_CHANNEL_LABELS: Record<string, () => string> = {
+	reviews: m.citation_channels_review_sites,
+	editorial: m.citation_channels_editorial,
+	pr: m.citation_channels_pr_wires,
+	ecommerce: m.citation_channels_marketplaces_retail,
+	social: m.citation_channels_forums_communities,
+	developer: m.citation_channels_developer_sites,
+	reference: m.citation_channels_reference,
+	institutional: m.citation_channels_institutional,
+	other: m.citation_channels_other_websites,
 };
 
-const CHANNEL_LABELS: Record<string, string> = {
-	[OWNED_CHANNEL]: "Own Website",
-	...Object.fromEntries(PLATFORM_CHANNELS.map((channel) => [channel.key, channel.label])),
-	...CATEGORY_CHANNEL_LABELS,
-};
+const PLATFORM_LABELS = new Map(PLATFORM_CHANNELS.map((channel) => [channel.key, channel.label]));
+
+function channelLabel(key: string): string {
+	if (key === OWNED_CHANNEL) return m.citation_channels_own_website();
+	return PLATFORM_LABELS.get(key) ?? CATEGORY_CHANNEL_LABELS[key]?.() ?? key;
+}
 
 function platformFor(domain: string): string | undefined {
 	if (!inDomainSet(domain, PLATFORM_DOMAINS)) return undefined;
@@ -118,7 +120,7 @@ function channelTally() {
 			const key = owner ? OWNED_CHANNEL : channelFor(row.domain, row.static_category);
 			let entry = channels.get(key);
 			if (!entry) {
-				entry = { key, label: CHANNEL_LABELS[key], citations: 0, bySubject: {} };
+				entry = { key, label: channelLabel(key), citations: 0, bySubject: {} };
 				channels.set(key, entry);
 			}
 			return entry;
