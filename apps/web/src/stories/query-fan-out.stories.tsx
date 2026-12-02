@@ -99,7 +99,7 @@ export const NothingExposed: Story = {
 		(Story) => {
 			setMockBrand(
 				brand(
-					"chatgpt:brightdata:online,gemini:brightdata:online,google-ai-mode:brightdata:online,claude:openrouter:x",
+					"chatgpt:brightdata:online,gemini:brightdata:online,google-ai-mode:brightdata:online,kimi:openrouter:x",
 				),
 			);
 			setMockQueryFanout(

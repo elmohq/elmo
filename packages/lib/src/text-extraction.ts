@@ -41,7 +41,6 @@ export function extractTextFromOpenAI(rawOutput: any): string {
 	]);
 }
 
-/** Anthropic Messages-shaped `content`: text blocks. */
 function messagesText(rawOutput: any): string | null {
 	return joinText(byType(asArray(rawOutput?.content), "text").map((block: any) => block?.text));
 }
@@ -494,7 +493,6 @@ export function extractCitationsFromOpenRouter(rawOutput: any): Citation[] {
 			const cite = annotation.url_citation ?? annotation;
 			add(cite?.url, cite?.title);
 		}
-		// Claude runs go through OpenRouter's Anthropic-compatible Messages endpoint.
 		addMessagesCitations(rawOutput, add);
 	});
 }
@@ -511,7 +509,6 @@ export function extractCitationsFromOlostep(rawOutput: any): Citation[] {
 	});
 }
 
-/** Anthropic Messages-shaped `content`: text-block citations and web search results. */
 function addMessagesCitations(rawOutput: any, add: AddCitation): void {
 	const blocks = asArray(rawOutput?.content);
 	for (const cit of pluck(byType(blocks, "text"), "citations")) {

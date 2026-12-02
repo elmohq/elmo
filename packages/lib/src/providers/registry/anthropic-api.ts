@@ -66,7 +66,6 @@ async function runAnthropic(prompt: string, model: string, options?: ProviderOpt
 	return { ...readMessagesResponse(response), modelVersion: model };
 }
 
-/** Reads a Messages API response, from Anthropic or from OpenRouter's Anthropic-compatible endpoint. */
 export function readMessagesResponse(
 	response: Pick<Anthropic.Messages.Message, "content">,
 ): Pick<ScrapeResult, "rawOutput" | "webQueries"> {
