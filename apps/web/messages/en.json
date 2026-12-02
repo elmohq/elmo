@@ -208,13 +208,8 @@
 	"citations_citations_are_the_links_and_sources": "Citations are the links and sources that AI models include in their responses when answering your prompts. They show which websites the AI considers authoritative or relevant to your topics.",
 	"citations_content_gaps_card_competitors_cited": [
 		{
-			"declarations": [
-				"input uniqueCompetitors",
-				"local uniqueCompetitorsPlural = uniqueCompetitors: plural"
-			],
-			"selectors": [
-				"uniqueCompetitorsPlural"
-			],
+			"declarations": ["input uniqueCompetitors", "local uniqueCompetitorsPlural = uniqueCompetitors: plural"],
+			"selectors": ["uniqueCompetitorsPlural"],
 			"match": {
 				"uniqueCompetitorsPlural=one": "{uniqueCompetitors} competitor cited",
 				"uniqueCompetitorsPlural=other": "{uniqueCompetitors} competitors cited"
@@ -229,9 +224,7 @@
 				"input competitorCitationCount",
 				"local competitorCitationCountPlural = competitorCitationCount: plural"
 			],
-			"selectors": [
-				"competitorCitationCountPlural"
-			],
+			"selectors": ["competitorCitationCountPlural"],
 			"match": {
 				"competitorCitationCountPlural=one": "{competitorCitationCount} time — your brand cited 0 times",
 				"competitorCitationCountPlural=other": "{competitorCitationCount} times — your brand cited 0 times"
@@ -258,14 +251,8 @@
 	"citations_other_domains_appear_under_their_detected": ". Other domains appear under their detected category (Google, Social Media, Institutional, or Other).",
 	"citations_recent_changes_card_0_citations_across_prompt": [
 		{
-			"declarations": [
-				"input promptCount",
-				"input count",
-				"local promptCountPlural = promptCount: plural"
-			],
-			"selectors": [
-				"promptCountPlural"
-			],
+			"declarations": ["input promptCount", "input count", "local promptCountPlural = promptCount: plural"],
+			"selectors": ["promptCountPlural"],
 			"match": {
 				"promptCountPlural=one": "0 → {count} citations across {promptCount} prompt",
 				"promptCountPlural=other": "0 → {count} citations across {promptCount} prompts"
@@ -275,13 +262,8 @@
 	"citations_recent_changes_card_changes_in_this_period": "changes in this period.",
 	"citations_recent_changes_card_citation_in_the_current_period": [
 		{
-			"declarations": [
-				"input count",
-				"local countPlural = count: plural"
-			],
-			"selectors": [
-				"countPlural"
-			],
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
 			"match": {
 				"countPlural=one": "{count} citation in the current period",
 				"countPlural=other": "{count} citations in the current period"
@@ -290,13 +272,8 @@
 	],
 	"citations_recent_changes_card_citation_last_period_none_now": [
 		{
-			"declarations": [
-				"input previousCount",
-				"local previousCountPlural = previousCount: plural"
-			],
-			"selectors": [
-				"previousCountPlural"
-			],
+			"declarations": ["input previousCount", "local previousCountPlural = previousCount: plural"],
+			"selectors": ["previousCountPlural"],
 			"match": {
 				"previousCountPlural=one": "{previousCount} citation last period, none now",
 				"previousCountPlural=other": "{previousCount} citations last period, none now"
@@ -500,14 +477,8 @@
 	"filter_bar_result": "result",
 	"filter_bar_results": [
 		{
-			"declarations": [
-				"input count",
-				"local countPlural = count: plural",
-				"local countNumber = count: number"
-			],
-			"selectors": [
-				"countPlural"
-			],
+			"declarations": ["input count", "local countPlural = count: plural", "local countNumber = count: number"],
+			"selectors": ["countPlural"],
 			"match": {
 				"countPlural=one": "{countNumber} result",
 				"countPlural=other": "{countNumber} results"
@@ -681,13 +652,8 @@
 	"platform_selection_step_your_plan_includes_tracking_you_can": "Your plan includes {label} tracking. You can change platforms anytime in settings.",
 	"platform_selection_step_your_plan_tracks_up_to_platform": [
 		{
-			"declarations": [
-				"input limit",
-				"local limitPlural = limit: plural"
-			],
-			"selectors": [
-				"limitPlural"
-			],
+			"declarations": ["input limit", "local limitPlural = limit: plural"],
+			"selectors": ["limitPlural"],
 			"match": {
 				"limitPlural=one": "Your plan tracks up to {limit} platform for this brand. You can change these anytime in settings.",
 				"limitPlural=other": "Your plan tracks up to {limit} platforms for this brand. You can change these anytime in settings."
@@ -732,13 +698,8 @@
 	"prompt_suggestions_dismiss_all": "Dismiss All",
 	"prompt_suggestions_left_today": [
 		{
-			"declarations": [
-				"input remaining",
-				"local remainingPlural = remaining: plural"
-			],
-			"selectors": [
-				"remainingPlural"
-			],
+			"declarations": ["input remaining", "local remainingPlural = remaining: plural"],
+			"selectors": ["remainingPlural"],
 			"match": {
 				"remainingPlural=one": "{remaining} run left today",
 				"remainingPlural=other": "{remaining} runs left today"
@@ -750,13 +711,8 @@
 	"prompt_suggestions_suggest_more": "Suggest More",
 	"prompt_suggestions_suggested_prompts_below": [
 		{
-			"declarations": [
-				"input suggestedCount",
-				"local suggestedCountPlural = suggestedCount: plural"
-			],
-			"selectors": [
-				"suggestedCountPlural"
-			],
+			"declarations": ["input suggestedCount", "local suggestedCountPlural = suggestedCount: plural"],
+			"selectors": ["suggestedCountPlural"],
 			"match": {
 				"suggestedCountPlural=one": "suggested prompt below. Remove it if you don't want it, then save to start tracking.",
 				"suggestedCountPlural=other": "suggested prompts below. Remove any you don't want, then save to start tracking the rest."
@@ -767,13 +723,8 @@
 	"prompt_suggestions_suggesting_prompts_timed_out_please_try": "Suggesting prompts timed out. Please try again.",
 	"prompt_suggestions_suggestions_added": [
 		{
-			"declarations": [
-				"input count",
-				"local countPlural = count: plural"
-			],
-			"selectors": [
-				"countPlural"
-			],
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
 			"match": {
 				"countPlural=one": "{count} suggestion added",
 				"countPlural=other": "{count} suggestions added"
@@ -809,13 +760,8 @@
 	"prompts_list_editor_add_prompt": "Add Prompt",
 	"prompts_list_editor_add_prompts": [
 		{
-			"declarations": [
-				"input count",
-				"local countPlural = count: plural"
-			],
-			"selectors": [
-				"countPlural"
-			],
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
 			"match": {
 				"countPlural=one": "Add {count} Prompt",
 				"countPlural=other": "Add {count} Prompts"
@@ -860,14 +806,8 @@
 	"prompts_list_editor_the_question_or_query_that_will": "The question or query that will be sent to AI models for evaluation.",
 	"prompts_list_editor_this_paste_is_prompt_over_the": [
 		{
-			"declarations": [
-				"input overCapacity",
-				"input MAX_PROMPTS",
-				"local overCapacityPlural = overCapacity: plural"
-			],
-			"selectors": [
-				"overCapacityPlural"
-			],
+			"declarations": ["input overCapacity", "input MAX_PROMPTS", "local overCapacityPlural = overCapacity: plural"],
+			"selectors": ["overCapacityPlural"],
 			"match": {
 				"overCapacityPlural=one": "This paste is {overCapacity} prompt over the {MAX_PROMPTS} limit. Remove a line to continue.",
 				"overCapacityPlural=other": "This paste is {overCapacity} prompts over the {MAX_PROMPTS} limit. Remove some lines to continue."
@@ -980,13 +920,8 @@
 	"sentiment_about": "About {title}",
 	"sentiment_answer_count": [
 		{
-			"declarations": [
-				"input count",
-				"local countPlural = count: plural"
-			],
-			"selectors": [
-				"countPlural"
-			],
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
 			"match": {
 				"countPlural=one": "{count} answer",
 				"countPlural=other": "{count} answers"
@@ -1107,14 +1042,8 @@
 	"settings_billing_plan": "{planKey} plan",
 	"settings_billing_plan_limits": [
 		{
-			"declarations": [
-				"input maxBrands",
-				"input maxPrompts",
-				"local maxBrandsPlural = maxBrands: plural"
-			],
-			"selectors": [
-				"maxBrandsPlural"
-			],
+			"declarations": ["input maxBrands", "input maxPrompts", "local maxBrandsPlural = maxBrands: plural"],
+			"selectors": ["maxBrandsPlural"],
 			"match": {
 				"maxBrandsPlural=one": "{maxBrands} brand · {maxPrompts} prompts",
 				"maxBrandsPlural=other": "{maxBrands} brands · {maxPrompts} prompts"
@@ -1169,9 +1098,7 @@
 				"input runsPerDay",
 				"local enabledPromptsPlural = enabledPrompts: plural"
 			],
-			"selectors": [
-				"enabledPromptsPlural"
-			],
+			"selectors": ["enabledPromptsPlural"],
 			"match": {
 				"enabledPromptsPlural=one": "Estimated provider spend for this brand: {enabledPrompts} tracked prompt sampled {runsPerDay}×/day across the platforms below.",
 				"enabledPromptsPlural=other": "Estimated provider spend for this brand: {enabledPrompts} tracked prompts sampled {runsPerDay}×/day across the platforms below."
@@ -1187,13 +1114,8 @@
 	"settings_llms_platform_2": "Platform",
 	"settings_llms_platform_selected": [
 		{
-			"declarations": [
-				"input count",
-				"local countPlural = count: plural"
-			],
-			"selectors": [
-				"countPlural"
-			],
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
 			"match": {
 				"countPlural=one": "{count} platform selected",
 				"countPlural=other": "{count} platforms selected"
@@ -1215,13 +1137,8 @@
 	"settings_llms_upgrade_to_track_more_platforms": "Upgrade to track more platforms",
 	"settings_llms_your_plan_tracks_up_to_platforms": [
 		{
-			"declarations": [
-				"input limit",
-				"local limitPlural = limit: plural"
-			],
-			"selectors": [
-				"limitPlural"
-			],
+			"declarations": ["input limit", "local limitPlural = limit: plural"],
+			"selectors": ["limitPlural"],
 			"match": {
 				"limitPlural=one": "Your plan tracks up to {limit} platform for this brand, in any combination below. Changes apply from the next sampling cycle.",
 				"limitPlural=other": "Your plan tracks up to {limit} platforms for this brand, in any combination below. Changes apply from the next sampling cycle."
@@ -1339,9 +1256,7 @@
 				"local totalPromptsPlural = totalPrompts: plural",
 				"local totalPromptsNumber = totalPrompts: number"
 			],
-			"selectors": [
-				"totalPromptsPlural"
-			],
+			"selectors": ["totalPromptsPlural"],
 			"match": {
 				"totalPromptsPlural=one": "AI visibility for the {totalPromptsNumber} prompt shown below, calculated as the percentage of AI responses that mention your brand over the time period for the selected filters.",
 				"totalPromptsPlural=other": "AI visibility for the {totalPromptsNumber} prompts shown below, calculated as the percentage of AI responses that mention your brand over the time period for the selected filters."
