@@ -202,9 +202,9 @@
 	"citations_channel_mix_card_every_citation_to_a_source_in": "Every citation to a source in this channel, whether or not the answer mentions a tracked company, and its share of all citations.",
 	"citations_channel_mix_card_how_often_answers_citing_each_channel": "How often answers citing each channel mention you and your competitors, compared with all channels",
 	"citations_channel_mix_card_of": "{citations} of {citations2}",
-	"citations_channel_mix_card_own_website_citations_point_to_domains": "{counts} Own Website citations point to {domains} domains",
+	"citations_channel_mix_card_own_website_citations_point_to_company_domains": "{counts} Own Website citations point to {name}'s domains",
+	"citations_channel_mix_card_own_website_citations_point_to_your_domains": "{counts} Own Website citations point to your domains",
 	"citations_channel_mix_card_you": "you",
-	"citations_channel_mix_card_your": "your",
 	"citations_citations_are_the_links_and_sources": "Citations are the links and sources that AI models include in their responses when answering your prompts. They show which websites the AI considers authoritative or relevant to your topics.",
 	"citations_content_gaps_card_competitors_cited": [
 		{
@@ -1021,7 +1021,8 @@
 	"settings_api_typed_clients_for_this_api_set": "Typed clients for this API. Set the base URL — the SDKs can't know which deployment to call.",
 	"settings_api_typescript": "TypeScript",
 	"settings_billing_an_active_subscription_is_required_to": "An active subscription is required to buy the add-on.",
-	"settings_billing_billing_renews": "{interval} billing · renews {periodEnd}",
+	"settings_billing_annual_renews": "Annual billing · renews {periodEnd}",
+	"settings_billing_monthly_renews": "Monthly billing · renews {periodEnd}",
 	"settings_billing_choose_a_plan": "Choose a plan",
 	"settings_billing_compare_all_features": "Compare all features",
 	"settings_billing_could_not_change_the_plan": "Could not change the plan",

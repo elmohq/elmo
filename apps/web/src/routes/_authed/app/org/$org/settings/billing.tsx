@@ -193,10 +193,9 @@ function resolveSubscriptionCost(state: BillingState, annual: boolean) {
 function billingCadenceLine(state: BillingState, annual: boolean): string {
 	const { entitlements, subscription } = state;
 	if (subscription)
-		return m.settings_billing_billing_renews({
-			interval: annual ? "Annual" : "Monthly",
-			periodEnd: formatDate(subscription.periodEnd),
-		});
+		return annual
+			? m.settings_billing_annual_renews({ periodEnd: formatDate(subscription.periodEnd) })
+			: m.settings_billing_monthly_renews({ periodEnd: formatDate(subscription.periodEnd) });
 	if (entitlements.planKey === "custom") return m.settings_billing_custom_agreement_billed_outside_self_serve();
 	return m.settings_billing_no_subscription_on_file();
 }

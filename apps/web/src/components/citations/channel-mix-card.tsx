@@ -49,10 +49,12 @@ function RateCell({ subject, channel }: { subject: Subject; channel: Channel }) 
 				</TooltipTrigger>
 				<TooltipContent className="max-w-xs text-xs font-normal">
 					{channel.key === OWNED_CHANNEL
-						? m.citations_channel_mix_card_own_website_citations_point_to_domains({
-								counts,
-								domains: subject.kind === "brand" ? m.citations_channel_mix_card_your() : `${subject.name}'s`,
-							})
+						? subject.kind === "brand"
+							? m.citations_channel_mix_card_own_website_citations_point_to_your_domains({ counts })
+							: m.citations_channel_mix_card_own_website_citations_point_to_company_domains({
+									counts,
+									name: subject.name,
+								})
 						: m.citations_channel_mix_card_citations_came_from_answers_that_mention({
 								counts,
 								label: channel.label,

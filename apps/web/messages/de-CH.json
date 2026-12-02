@@ -1,0 +1,23 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"brand_onboarding_complete_setup": "Einrichtung abschliessen",
+	"citations_channel_mix_card_each_cell_is_the_share_of": "Jede Zelle zeigt den Anteil der Zitationen eines Kanals, die aus Antworten mit Erwähnung dieses Unternehmens stammen. Vergleichen Sie eine Zeile mit «Alle Kanäle», um zu sehen, wo ein Unternehmen häufiger oder seltener als üblich vorkommt. «Eigene Website» ist der Anteil der Zitationen, die auf die eigenen Domains des Unternehmens verweisen. Mit dem Modellfilter sehen Sie jeweils ein KI-Ökosystem.",
+	"citations_citations_are_the_links_and_sources": "Zitationen sind die Links und Quellen, die KI-Modelle in ihre Antworten auf Ihre Prompts einbauen. Sie zeigen, welche Websites die KI für massgeblich oder relevant hält.",
+	"competitors_editor_all_domains_owned_by_this_competitor": "Alle Domains dieses Mitbewerbers. Die Zuordnung der Zitationen wird rückwirkend aktualisiert: Bestehende Zitationen dieser Domains gelten sofort als «Mitbewerber».",
+	"fanout_sections_words_engines_add_that_werent_in": "Wörter, die die Engines ergänzen und die nicht in Ihrem Prompt stehen: die Absicht, die sie hinzufügen (z. B. «beste», «2026», «vs»).",
+	"overview_competitive_landscape_measure": "Messgrösse",
+	"prompt_suggestions_close": "Schliessen",
+	"prompts_list_editor_auto_generated_tags_like_branded_or": "Automatisch erzeugte Tags wie «branded» oder «unbranded», basierend auf dem Prompt-Inhalt.",
+	"prompts_list_editor_remove": "«{prompt}» entfernen",
+	"query_fan_out_the_searches_with_the_widest_reach": "Die Suchen mit der grössten Reichweite. Sortieren Sie nach Anzahl auslösender Prompts oder Durchläufe. Klappen Sie eine Query auf, um die Prompts dahinter zu sehen.",
+	"report_prompts_where_competitors_outperform_your_biggest": "Prompts, in denen Mitbewerber besser abschneiden als {brandName}: Ihre grössten Wachstumschancen",
+	"report_write_llm_friendly_articles_on": "{articleCount} LLM-freundliche Artikel zu «{promptValue}» schreiben",
+	"responses_every_answer_the_ai_engines_gave": "Alle Antworten der KI-Engines auf Ihre Prompts. Die Suche findet Antworten mit genau dem eingegebenen Text, ohne Gross-/Kleinschreibung.",
+	"responses_no_responses_contain_in_this_period": "Keine Antwort in diesem Zeitraum enthält «{query}».",
+	"sentiment_each_companys_sentiment_score_in_each": "Sentiment-Score jedes Unternehmens in den neuesten Antworten jedes KI-Modells. «Alle» fasst alle Modelle zusammen. Ein Strich bedeutet, dass das Modell das Unternehmen nicht erwähnt hat.",
+	"sentiment_every_answer_in_the_period_that": "Alle Antworten im Zeitraum, die Sie erwähnen, nach Prompt gruppiert. «Erwähnungen» zählt diese Antworten, der Score geht wie oben bis 100, und der Balken teilt sie in positiv, neutral, gemischt und negativ.",
+	"sentiment_the_score_turns_those_into_a": "Der Score macht daraus eine Zahl von 100: Positive Antworten zählen 100, neutrale und gemischte 50, negative 0. 50 heisst also insgesamt neutral, über 50 mehr Lob als Kritik.",
+	"settings_api_keys_revoke_2": "Widerrufen: «",
+	"settings_billing_custom_agreement_billed_outside_self_serve": "Individuelle Vereinbarung, ausserhalb des Self-Service abgerechnet.",
+	"turnstile_complete_the_bot_check_then_try": "Schliessen Sie die Bot-Prüfung ab und versuchen Sie es nochmals."
+}
