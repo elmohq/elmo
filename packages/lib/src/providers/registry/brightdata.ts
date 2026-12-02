@@ -2,6 +2,7 @@ import { bdclient } from "@brightdata/sdk";
 import { getCredential } from "../../secrets";
 import { extractCitationsFromBrightdata } from "../../text-extraction";
 import { configuredWhen, reportedWebQueries } from "../config";
+import { scrapeLocale } from "../locale";
 import type { ModelConfig, Provider, ProviderOptions, ScrapeResult } from "../types";
 import { pollTask, type TaskState } from "./poll-task";
 import { type Attempt, hasWebSearchToggle, nonEmptyStrings, retryTransient } from "./scrape-shared";
@@ -33,7 +34,8 @@ const BRIGHTDATA_REQUEST_URL = "https://api.brightdata.com/request";
  */
 function runGoogleAiOverview(prompt: string): Promise<ScrapeResult> {
 	const zone = process.env.BRIGHTDATA_SERP_ZONE ?? "sdk_serp";
-	const url = `https://www.google.com/search?q=${encodeURIComponent(prompt)}&brd_json=1&brd_ai_overview=2&gl=us&hl=en`;
+	const { country, language } = scrapeLocale();
+	const url = `https://www.google.com/search?q=${encodeURIComponent(prompt)}&brd_json=1&brd_ai_overview=2&gl=${country.toLowerCase()}&hl=${language}`;
 
 	return retryTransient(
 		() => attemptGoogleAiOverview(zone, url),

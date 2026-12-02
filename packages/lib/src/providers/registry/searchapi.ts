@@ -1,6 +1,7 @@
 import { getCredential } from "../../secrets";
 import { type Citation, extractCitationsFromSearchapi, searchapiText } from "../../text-extraction";
 import { configuredWhen, reportedWebQueries } from "../config";
+import { scrapeLocale } from "../locale";
 import type { ModelConfig, Provider, ProviderOptions, ScrapeResult } from "../types";
 import {
 	type Attempt,
@@ -14,14 +15,18 @@ import {
 
 const SEARCHAPI_URL = "https://www.searchapi.io/api/v1/search";
 
-// SearchApi localizes every surface it can; default to a US audience.
-const GOOGLE_LOCALE = { gl: "us", hl: "en" } as const;
+function googleLocale(): Record<string, string> {
+	const { country, language } = scrapeLocale();
+	return { gl: country.toLowerCase(), hl: language };
+}
 
 const SEARCHAPI_TIMEOUT_MS = 3 * 60 * 1000;
 
 type SearchapiTarget = {
 	engine: string;
 	params?: Record<string, string>;
+	/** Google surfaces take the instance's country and language. */
+	localized?: boolean;
 	nested?: "ai_overview";
 };
 
@@ -33,8 +38,8 @@ const SEARCHAPI_TARGETS: Record<string, SearchapiTarget> = {
 	// SearchApi's name for bing.com/copilotsearch, which Bing now titles AI Mode.
 	"bing-ai-mode": { engine: "bing_copilot" },
 	gemini: { engine: "gemini" },
-	"google-ai-mode": { engine: "google_ai_mode", params: { ...GOOGLE_LOCALE } },
-	"google-ai-overview": { engine: "google", params: { ...GOOGLE_LOCALE, link: "resolved" }, nested: "ai_overview" },
+	"google-ai-mode": { engine: "google_ai_mode", localized: true },
+	"google-ai-overview": { engine: "google", params: { link: "resolved" }, localized: true, nested: "ai_overview" },
 };
 
 const AI_OVERVIEW_ENGINE = "google_ai_overview";
@@ -143,7 +148,12 @@ export const searchapi: Provider = {
 			);
 		}
 
-		const params = new URLSearchParams({ engine: target.engine, q: prompt, ...target.params });
+		const params = new URLSearchParams({
+			engine: target.engine,
+			q: prompt,
+			...target.params,
+			...(target.localized ? googleLocale() : {}),
+		});
 		if (hasWebSearchToggle(model)) params.set("web_search", String(options?.webSearch ?? false));
 
 		const serp = await search(params);
