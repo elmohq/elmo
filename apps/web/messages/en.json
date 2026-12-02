@@ -534,6 +534,7 @@
 	"nav_user_account_and_organizations": "Account and organizations",
 	"nav_user_couldnt_load_your_organizations_retry": "Couldn't load your organizations — retry",
 	"nav_user_dashboard": "{name} Dashboard",
+	"nav_user_language": "Language",
 	"nav_user_loading_organizations": "Loading organizations…",
 	"nav_user_log_out": "Log Out",
 	"nav_user_retrying": "Retrying…",
