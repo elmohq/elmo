@@ -430,7 +430,7 @@ describe("auditSites", () => {
 	});
 
 	it("gives up on a compressed response that's cut off instead of hanging", async () => {
-		const server = http.createServer((req, res) => {
+		const server = http.createServer((_req, res) => {
 			res.writeHead(200, { "content-type": "text/html", "content-encoding": "gzip" });
 			res.write(gzipSync(page("Home", LONG_TEXT)).subarray(0, 20));
 			setTimeout(() => res.destroy(), 10);
