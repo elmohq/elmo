@@ -24,6 +24,7 @@ import { setPersonProperties } from "@/lib/posthog";
 import { pageHead } from "@/lib/route-head";
 import { BRAND_ROUTE_ID } from "@/lib/route-subject";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 import type { DashboardSummaryResponse } from "@/server/dashboard";
 
 function formatRelativeTime(dateString: string | null): string {
@@ -41,7 +42,7 @@ function formatRelativeTime(dateString: string | null): string {
 	if (diffHours < 24) return `${diffHours}h ago`;
 	if (diffDays < 7) return `${diffDays}d ago`;
 
-	return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+	return date.toLocaleDateString(getLocale(), { month: "short", day: "numeric" });
 }
 
 function formatRunFrequency(hours: number): string {
@@ -148,7 +149,7 @@ function TrackingStats({
 			<StatWithTooltip
 				icon={IconList}
 				label={m.overview_prompts_tracked()}
-				value={totalPrompts.toLocaleString()}
+				value={totalPrompts.toLocaleString(getLocale())}
 				tooltip={
 					trackedTargets.length > 0 ? (
 						<>
@@ -167,7 +168,7 @@ function TrackingStats({
 			<StatWithTooltip
 				icon={IconActivity}
 				label="evaluations"
-				value={totalRuns.toLocaleString()}
+				value={totalRuns.toLocaleString(getLocale())}
 				tooltip={m.overview_total_number_of_times_we_have()}
 			/>
 			<StatWithTooltip
@@ -198,7 +199,9 @@ function TrackingStats({
 				value={formatRelativeTime(lastUpdatedAt)}
 				tooltip={
 					lastUpdatedAt
-						? m.overview_the_last_prompts_we_evaluated_for({ date: new Date(lastUpdatedAt).toLocaleString() })
+						? m.overview_the_last_prompts_we_evaluated_for({
+								date: new Date(lastUpdatedAt).toLocaleString(getLocale()),
+							})
 						: m.overview_no_evaluations_have_been_run_yet()
 				}
 			/>
@@ -235,7 +238,7 @@ function AwaitingFirstEvaluation({ totalPrompts, hasPrompts }: { totalPrompts: n
 							<IconList className="h-5 w-5 text-muted-foreground" />
 							<span className="text-sm">{m.overview_prompts_configured_and_enabled()}</span>
 						</div>
-						<span className="font-semibold">{totalPrompts.toLocaleString()}</span>
+						<span className="font-semibold">{totalPrompts.toLocaleString(getLocale())}</span>
 					</div>
 				)}
 				<Link

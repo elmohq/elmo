@@ -7,6 +7,7 @@ import { SiteIcon } from "@/components/site-icon";
 import { type CitationFilters, useCitationChannels } from "@/hooks/use-citations";
 import { type ChannelMix, OWNED_CHANNEL } from "@/lib/citation-channels";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 
 type Channel = ChannelMix["channels"][number];
 type Subject = ChannelMix["subjects"][number];
@@ -34,8 +35,8 @@ function RateCell({ subject, channel }: { subject: Subject; channel: Channel }) 
 	const citations = channel.bySubject[subject.id] ?? 0;
 	if (citations === 0) return <td className="px-2 py-1.5 text-center tabular-nums">{ZERO}</td>;
 	const counts = m.citations_channel_mix_card_of({
-		citations: citations.toLocaleString(),
-		citations2: channel.citations.toLocaleString(),
+		citations: citations.toLocaleString(getLocale()),
+		citations2: channel.citations.toLocaleString(getLocale()),
 	});
 	return (
 		<td
@@ -150,7 +151,7 @@ function ChannelMixCard({ channelMix }: { channelMix: ChannelMix }) {
 									{m.citations_channel_mix_card_all_channels()}
 								</td>
 								<td className="py-2 pr-3 text-right whitespace-nowrap tabular-nums">
-									{totalCitations.toLocaleString()}
+									{totalCitations.toLocaleString(getLocale())}
 									<span className="ml-1.5 inline-block w-9" />
 								</td>
 								{subjects.map((subject) => (
@@ -163,7 +164,7 @@ function ChannelMixCard({ channelMix }: { channelMix: ChannelMix }) {
 								<tr key={channel.key}>
 									<td className="py-1.5 pr-3 pl-2 font-medium whitespace-nowrap">{channel.label}</td>
 									<td className="py-1.5 pr-3 text-right whitespace-nowrap tabular-nums">
-										{channel.citations.toLocaleString()}
+										{channel.citations.toLocaleString(getLocale())}
 										<span className="ml-1.5 inline-block w-9 text-xs text-muted-foreground">
 											{formatShare(channel.citations, totalCitations)}
 										</span>

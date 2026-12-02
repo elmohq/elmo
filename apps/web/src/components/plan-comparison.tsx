@@ -22,6 +22,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@workspace
 import { cn } from "@workspace/ui/lib/utils";
 import type { ReactNode } from "react";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 
 /** Label column plus one column per plan, shared by the cards and every row. */
 const GRID = "grid min-w-[52rem] grid-cols-[minmax(11rem,1.1fr)_repeat(4,minmax(0,1fr))]";
@@ -152,7 +153,7 @@ function PlanHeaderCard({
 			<CardContent className="px-4">
 				<div className="flex items-baseline justify-center gap-1">
 					<span className="text-2xl font-bold tabular-nums">
-						${(annual ? plan.annualPriceUsd : plan.monthlyPriceUsd).toLocaleString()}
+						${(annual ? plan.annualPriceUsd : plan.monthlyPriceUsd).toLocaleString(getLocale())}
 					</span>
 					<span className="text-sm text-muted-foreground">{annual ? "/yr" : "/mo"}</span>
 				</div>

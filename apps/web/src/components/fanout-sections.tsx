@@ -24,6 +24,7 @@ import {
 } from "@/lib/fanout-analysis";
 import { getModelDisplayName } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 
 const FANOUT_PURPLE = "#8b5cf6";
 
@@ -96,14 +97,16 @@ export function VariationLine({
 					className="text-muted-foreground shrink-0 text-right text-xs tabular-nums leading-6"
 					title={m.fanout_sections_times_each_engine_ran_this_search()}
 				>
-					{modelCounts.map((mc) => `${mc.count.toLocaleString()}× ${getModelDisplayName(mc.model)}`).join(" · ")}
+					{modelCounts
+						.map((mc) => `${mc.count.toLocaleString(getLocale())}× ${getModelDisplayName(mc.model)}`)
+						.join(" · ")}
 				</span>
 			) : (
 				<span
 					className="text-muted-foreground shrink-0 text-sm tabular-nums"
 					title={m.fanout_sections_times_engines_ran_this_search()}
 				>
-					{variation.count.toLocaleString()}×
+					{variation.count.toLocaleString(getLocale())}×
 				</span>
 			)}
 		</div>
@@ -137,7 +140,7 @@ export function VariationsList({
 				<div className="text-muted-foreground text-xs">
 					{m.fanout_sections_top_of_variations_shown({
 						length: variations.length,
-						totalUnique: totalUnique.toLocaleString(),
+						totalUnique: totalUnique.toLocaleString(getLocale()),
 					})}
 				</div>
 			)}

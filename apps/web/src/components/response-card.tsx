@@ -13,6 +13,7 @@ import { isSentiment, SENTIMENT_STYLES, type Sentiment } from "@/lib/sentiment";
 import { skeletonRows } from "@/lib/skeleton-rows";
 import { getModelDisplayName } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 
 export interface ResponseCardRun {
 	model: string;
@@ -26,7 +27,7 @@ export interface ResponseCardRun {
 	rawOutput: unknown;
 }
 
-const formatDate = (value: Date | string) => new Date(value).toLocaleString(undefined, { timeZoneName: "short" });
+const formatDate = (value: Date | string) => new Date(value).toLocaleString(getLocale(), { timeZoneName: "short" });
 
 const formatRawOutput = (rawOutput: unknown) =>
 	typeof rawOutput === "string" ? rawOutput : JSON.stringify(rawOutput, null, 2);

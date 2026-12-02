@@ -35,6 +35,7 @@ import { pageHead } from "@/lib/route-head";
 import type { SentimentFilterCounts } from "@/lib/sentiment";
 import { skeletonRows } from "@/lib/skeleton-rows";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 import { getPromptMetadataFn } from "@/server/prompts";
 
 type PromptMetadata = {
@@ -171,7 +172,7 @@ function PromptHeader({
 							<span className="text-muted-foreground">
 								{m.prompt_detail_next_run()}{" "}
 								<span className="text-foreground tabular-nums">
-									{new Date(promptMeta.nextRunAt).toLocaleString(undefined, {
+									{new Date(promptMeta.nextRunAt).toLocaleString(getLocale(), {
 										month: "short",
 										day: "numeric",
 										hour: "numeric",
@@ -343,7 +344,7 @@ function PromptHistoryPage() {
 					</nav>
 					{aggregations?.totalRuns != null && (
 						<span className="pb-3 text-xs text-muted-foreground tabular-nums">
-							{m.prompt_detail_runs_in_period({ totalRuns: aggregations.totalRuns.toLocaleString() })}
+							{m.prompt_detail_runs_in_period({ totalRuns: aggregations.totalRuns.toLocaleString(getLocale()) })}
 						</span>
 					)}
 				</div>
@@ -463,7 +464,7 @@ function MentionsTab({
 				</CardTitle>
 				<CardDescription>
 					{m.prompt_detail_was_mentioned_in({ brandName: brandName ?? "" })} <strong>{brandMentionPct}%</strong>{" "}
-					{m.prompt_detail_of_prompt_evaluations_total_runs({ totalRuns: totalRuns.toLocaleString() })}
+					{m.prompt_detail_of_prompt_evaluations_total_runs({ totalRuns: totalRuns.toLocaleString(getLocale()) })}
 				</CardDescription>
 			</CardHeader>
 			<Separator />
@@ -544,7 +545,7 @@ function WebQueriesTab({
 							<InfoTip>{m.prompt_detail_every_distinct_search_engines_ran_while()}</InfoTip>
 						</CardTitle>
 						<CardDescription>
-							{m.prompt_detail_distinct_searches({ uniqueQueries: data.uniqueQueries.toLocaleString() })}
+							{m.prompt_detail_distinct_searches({ uniqueQueries: data.uniqueQueries.toLocaleString(getLocale()) })}
 						</CardDescription>
 					</CardHeader>
 					<Separator />

@@ -5,6 +5,7 @@ import { Area, AreaChart, Tooltip as ChartTooltip, ResponsiveContainer, YAxis } 
 import { formatShortDate, getDaysFromLookback } from "@/lib/chart-utils";
 import type { LookbackPeriod } from "@/lib/lookback";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 
 interface VisibilityTimeSeriesPoint {
 	date: string;
@@ -147,13 +148,14 @@ export function VisibilityBar({
 			{/* Right side: stats */}
 			<div className={`flex items-center gap-x-3 whitespace-nowrap text-xs sm:text-sm ${colors.muted}`}>
 				<span>
-					<span className="font-medium">{totalPrompts.toLocaleString()}</span> {m.common_prompts()}
+					<span className="font-medium">{totalPrompts.toLocaleString(getLocale())}</span> {m.common_prompts()}
 				</span>
 				<span>
-					<span className="font-medium">{totalRuns.toLocaleString()}</span> {m.common_runs()}
+					<span className="font-medium">{totalRuns.toLocaleString(getLocale())}</span> {m.common_runs()}
 				</span>
 				<span>
-					<span className="font-medium">{totalCitations.toLocaleString()}</span> {m.visibility_bar_citations()}
+					<span className="font-medium">{totalCitations.toLocaleString(getLocale())}</span>{" "}
+					{m.visibility_bar_citations()}
 				</span>
 			</div>
 		</div>

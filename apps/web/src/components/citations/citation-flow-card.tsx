@@ -26,6 +26,7 @@ import {
 } from "@/lib/citation-flow";
 import { OTHERS_COLOR, useChartColors } from "@/lib/company-colors";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 
 export const CITATION_FLOW_ID = "citation-flow";
 
@@ -69,7 +70,7 @@ function FlowList({
 							{sectionOf.has(index) && (
 								<span className="shrink-0 truncate text-xs text-muted-foreground">{sectionOf.get(index)}</span>
 							)}
-							<span className="ml-auto shrink-0 tabular-nums">{page.value.toLocaleString()}</span>
+							<span className="ml-auto shrink-0 tabular-nums">{page.value.toLocaleString(getLocale())}</span>
 						</div>
 						<div className="flex h-1.5 gap-0.5" style={{ width: `${(page.value / max) * 100}%` }}>
 							{flow.engines.map(({ model }) =>
@@ -94,10 +95,10 @@ function FlowList({
 				<li className="text-sm text-muted-foreground">
 					{onExpand ? (
 						<button type="button" onClick={onExpand} className="hover:text-foreground">
-							{m.citation_flow_card_citations({ name: more.name, count: more.value.toLocaleString() })}
+							{m.citation_flow_card_citations({ name: more.name, count: more.value.toLocaleString(getLocale()) })}
 						</button>
 					) : (
-						m.citation_flow_card_citations({ name: more.name, count: more.value.toLocaleString() })
+						m.citation_flow_card_citations({ name: more.name, count: more.value.toLocaleString(getLocale()) })
 					)}
 				</li>
 			)}

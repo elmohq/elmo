@@ -21,6 +21,7 @@ import {
 } from "@/lib/sentiment";
 import { formatPercent } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 
 export function SentimentBar({
 	counts,
@@ -135,7 +136,7 @@ function FilterOption({
 		>
 			{dot}
 			{label}
-			<span className="tabular-nums text-muted-foreground">{count.toLocaleString()}</span>
+			<span className="tabular-nums text-muted-foreground">{count.toLocaleString(getLocale())}</span>
 		</button>
 	);
 }
@@ -170,7 +171,7 @@ export function SentimentFilterCard({
 						)}
 						<span className="text-muted-foreground">
 							{" "}
-							{m.sentiment_filter_across_answers({ all: counts.all.toLocaleString() })}
+							{m.sentiment_filter_across_answers({ all: counts.all.toLocaleString(getLocale()) })}
 						</span>
 					</div>
 					<ResponseSortDropdown value={sort} onChange={onSortChange} />

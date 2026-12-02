@@ -29,6 +29,7 @@ import { METRIC_META } from "@/lib/overview-metrics";
 import { pageHead } from "@/lib/route-head";
 import { SENTIMENT_STYLES, SENTIMENTS, sentimentTotal } from "@/lib/sentiment";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 import type { PromptSentiment, SentimentQuote } from "@/server/analytics-core";
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/sentiment")({
@@ -177,7 +178,7 @@ function QuoteRow({ quote }: { quote: SentimentQuote }) {
 						{quote.prompt || m.common_untitled_prompt()}
 					</BrandPromptLink>
 					<span>·</span>
-					<span className="shrink-0">{new Date(quote.createdAt).toLocaleDateString()}</span>
+					<span className="shrink-0">{new Date(quote.createdAt).toLocaleDateString(getLocale())}</span>
 				</figcaption>
 			</div>
 		</figure>
@@ -320,7 +321,7 @@ function PromptTable({ prompts }: { prompts: PromptSentiment[] }) {
 										<SentimentBar counts={p.sentiment} className="h-1.5" />
 									</TableCell>
 									<TableCell className="text-right tabular-nums text-muted-foreground max-sm:hidden">
-										{sentimentTotal(p.sentiment).toLocaleString()}
+										{sentimentTotal(p.sentiment).toLocaleString(getLocale())}
 									</TableCell>
 									<TableCell className="text-right font-medium tabular-nums">
 										{p.sentiment.score === null ? "—" : METRIC_META.sentiment.format(p.sentiment.score)}

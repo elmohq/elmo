@@ -2,6 +2,7 @@ import { Calendar } from "@workspace/ui/components/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@workspace/ui/components/popover";
 import { ArrowRight, Check, X } from "lucide-react";
 import { type ComponentProps, type ReactElement, useState } from "react";
+import { dateFormat } from "@/lib/locale-format";
 import {
 	type DateRange,
 	formatCustomLookback,
@@ -35,20 +36,15 @@ const PRESET_LABELS: Record<LookbackPreset, string> = {
 
 // Calendar days are bare dates: read and write them in UTC so the viewer's
 // offset can never move a range end onto the neighbouring day.
-const rangeFormatter = new Intl.DateTimeFormat(undefined, {
-	month: "short",
-	day: "numeric",
-	year: "numeric",
-	timeZone: "UTC",
-});
+const rangeFormatter = () => dateFormat({ month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
 export function formatLookbackLabel(lookback: LookbackPeriod): string {
 	const custom = parseCustomLookback(lookback);
 	if (!custom) return PRESET_LABELS[lookback as LookbackPreset];
 	const asDate = (date: string) => new Date(`${date}T00:00:00Z`);
-	if (custom.from && custom.to) return rangeFormatter.formatRange(asDate(custom.from), asDate(custom.to));
-	if (custom.from) return m.lookback_picker_since({ date: rangeFormatter.format(asDate(custom.from)) });
-	return m.lookback_picker_until({ date: rangeFormatter.format(asDate(custom.to as string)) });
+	if (custom.from && custom.to) return rangeFormatter().formatRange(asDate(custom.from), asDate(custom.to));
+	if (custom.from) return m.lookback_picker_since({ date: rangeFormatter().format(asDate(custom.from)) });
+	return m.lookback_picker_until({ date: rangeFormatter().format(asDate(custom.to as string)) });
 }
 
 // react-day-picker works in local Dates; the range is plain YYYY-MM-DD.
@@ -133,7 +129,7 @@ function DateField({
 	disabled: ComponentProps<typeof Calendar>["disabled"];
 }) {
 	const [open, setOpen] = useState(false);
-	const display = value ? rangeFormatter.format(new Date(`${toDateString(value)}T00:00:00Z`)) : null;
+	const display = value ? rangeFormatter().format(new Date(`${toDateString(value)}T00:00:00Z`)) : null;
 
 	return (
 		<div className="relative min-w-0 flex-1">

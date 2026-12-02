@@ -17,6 +17,7 @@ import { ListPagination } from "@/components/list-pagination";
 import { SiteIcon } from "@/components/site-icon";
 import { useBrandParams } from "@/hooks/use-route-params";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 
 export function TopUrlsCard({
 	list,
@@ -160,7 +161,7 @@ export function TopUrlsCard({
 										<TooltipTrigger
 											render={<span className="text-sm font-semibold tabular-nums min-w-[2rem] text-right" />}
 										>
-											{citation.count.toLocaleString()}
+											{citation.count.toLocaleString(getLocale())}
 										</TooltipTrigger>
 										<TooltipContent className="text-xs">
 											{m.citations_top_urls_card_total_times_this_url_was_cited()}

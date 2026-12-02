@@ -49,6 +49,7 @@ import { API_SCOPES } from "@/lib/api/scopes";
 import { trackEvent } from "@/lib/posthog";
 import { pageHead } from "@/lib/route-head";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 import {
 	type ApiKeyAccess,
 	type ApiKeySummary,
@@ -77,7 +78,7 @@ const ACCESS_LABELS: Record<ApiKeyAccess, string> = {
 
 function formatDate(value: string | null, empty = "—"): string {
 	return value
-		? new Date(value).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })
+		? new Date(value).toLocaleDateString(getLocale(), { year: "numeric", month: "short", day: "numeric" })
 		: empty;
 }
 

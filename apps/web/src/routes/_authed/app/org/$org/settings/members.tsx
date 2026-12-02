@@ -11,6 +11,7 @@ import { trackEvent } from "@/lib/posthog";
 import { pageHead } from "@/lib/route-head";
 import { useWriteErrorMessage } from "@/lib/write-errors";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 import { cancelInvitationFn, inviteTeamMemberFn, listTeamFn, removeTeamMemberFn, type TeamData } from "@/server/team";
 
 export const Route = createFileRoute("/_authed/app/org/$org/settings/members")({
@@ -153,7 +154,7 @@ function TeamSettingsPage() {
 								<div className="min-w-0">
 									<p className="truncate font-medium">{inv.email}</p>
 									<p className="text-sm text-muted-foreground">
-										{m.settings_members_expires({ date: new Date(inv.expiresAt).toLocaleDateString() })}
+										{m.settings_members_expires({ date: new Date(inv.expiresAt).toLocaleDateString(getLocale()) })}
 									</p>
 								</div>
 								<div className="flex shrink-0 items-center gap-3">

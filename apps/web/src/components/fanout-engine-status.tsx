@@ -7,6 +7,7 @@ import { cn } from "@workspace/ui/lib/utils";
 import { InfoTip } from "@/components/fanout-sections";
 import type { TrackedTarget } from "@/lib/model-filter";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 
 type Status = FanoutSupport["status"];
 
@@ -26,7 +27,7 @@ const PILL: Record<Status, { pill: string; status: string }> = {
 };
 
 const formatDay = (day: string, year = true) =>
-	new Date(`${day}T00:00:00Z`).toLocaleDateString("en-US", {
+	new Date(`${day}T00:00:00Z`).toLocaleDateString(getLocale(), {
 		month: "short",
 		day: "numeric",
 		...(year ? { year: "numeric" } : {}),

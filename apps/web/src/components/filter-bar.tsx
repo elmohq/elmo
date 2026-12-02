@@ -22,6 +22,7 @@ import { SEARCH_DEBOUNCE_MS } from "@/hooks/use-debounced-value";
 import { DEFAULT_LOOKBACK, type LookbackPeriod, parseCustomLookback } from "@/lib/lookback";
 import { BRAND_ROUTE_ID } from "@/lib/route-subject";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 
 export { ALL_MODELS_VALUE } from "@workspace/config/model-filter";
 
@@ -316,7 +317,10 @@ function ResultCount({ count, total }: { count: number | undefined; total?: numb
 	return (
 		<span className="text-xs text-muted-foreground tabular-nums ml-1">
 			{showTotal
-				? m.filter_bar_results_of_total({ count: count.toLocaleString(), total: total.toLocaleString() })
+				? m.filter_bar_results_of_total({
+						count: count.toLocaleString(getLocale()),
+						total: total.toLocaleString(getLocale()),
+					})
 				: m.filter_bar_results({ count })}
 		</span>
 	);

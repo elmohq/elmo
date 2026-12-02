@@ -25,6 +25,7 @@ import { PlanFeatureTable } from "@/components/plan-comparison";
 import { pageHead } from "@/lib/route-head";
 import { useWriteErrorMessage } from "@/lib/write-errors";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 import { type BillingState, getBillingStateFn, setPremiumAddonQuantityFn } from "@/server/billing";
 
 export const Route = createFileRoute("/_authed/app/org/$org/settings/billing")({
@@ -41,7 +42,7 @@ export const Route = createFileRoute("/_authed/app/org/$org/settings/billing")({
 
 function formatDate(iso: string | null): string {
 	if (!iso) return "—";
-	return new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+	return new Date(iso).toLocaleDateString(getLocale(), { year: "numeric", month: "long", day: "numeric" });
 }
 
 function BillingSettingsPage() {
@@ -273,13 +274,13 @@ function SubscriptionSummary({
 
 			{cost && (
 				<div>
-					<span className="text-3xl font-bold tabular-nums">${cost.totalUsd.toLocaleString()}</span>
+					<span className="text-3xl font-bold tabular-nums">${cost.totalUsd.toLocaleString(getLocale())}</span>
 					<span className="text-muted-foreground"> {annual ? "/year" : "/month"}</span>
 					{/* The plan price is on its card; the breakdown only earns a line
 					    once an add-on makes the total differ from it. */}
 					{cost.lines.length > 1 && (
 						<p className="text-sm text-muted-foreground">
-							{cost.lines.map((line) => `${line.label} $${line.amountUsd.toLocaleString()}`).join(" + ")}
+							{cost.lines.map((line) => `${line.label} $${line.amountUsd.toLocaleString(getLocale())}`).join(" + ")}
 						</p>
 					)}
 				</div>
@@ -500,7 +501,7 @@ function PlanCard({
 			<CardContent className="space-y-3 px-4">
 				<div className="flex items-baseline gap-1">
 					<span className="text-2xl font-bold tabular-nums">
-						${(annual ? plan.annualPriceUsd : plan.monthlyPriceUsd).toLocaleString()}
+						${(annual ? plan.annualPriceUsd : plan.monthlyPriceUsd).toLocaleString(getLocale())}
 					</span>
 					<span className="text-sm text-muted-foreground">{annual ? "/yr" : "/mo"}</span>
 				</div>

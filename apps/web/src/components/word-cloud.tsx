@@ -6,6 +6,7 @@
  */
 import { cn } from "@workspace/ui/lib/utils";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 
 export interface WordCloudTerm {
 	term: string;
@@ -67,7 +68,7 @@ export function WordCloud({
 				return (
 					<span
 						key={it.term}
-						title={`${it.term} · ${it.count.toLocaleString()}`}
+						title={`${it.term} · ${it.count.toLocaleString(getLocale())}`}
 						className="font-semibold"
 						style={{ fontSize: Math.round(MIN_PX + t * (MAX_PX - MIN_PX)), color, opacity: 0.62 + t * 0.38 }}
 					>
