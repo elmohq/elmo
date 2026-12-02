@@ -139,10 +139,19 @@ export function mentionOffsets(answer: string, subject: Subject): number[] {
 	return named.length ? named : offsetsIn(answer, subject);
 }
 
+/** A term found inside a longer one ("Santander" in "Banco Santander") is the same mention. */
 function offsetsIn(text: string, subject: Subject): number[] {
-	const offsets = new Set<number>();
+	const spans: [number, number][] = [];
 	for (const pattern of termPatterns(subject)) {
-		for (const match of text.matchAll(pattern)) offsets.add(match.index ?? 0);
+		for (const match of text.matchAll(pattern)) spans.push([match.index ?? 0, (match.index ?? 0) + match[0].length]);
 	}
-	return [...offsets].sort((a, b) => a - b);
+	spans.sort(([a, aEnd], [b, bEnd]) => a - b || bEnd - aEnd);
+	const offsets: number[] = [];
+	let covered = 0;
+	for (const [start, end] of spans) {
+		if (start < covered) continue;
+		offsets.push(start);
+		covered = end;
+	}
+	return offsets;
 }
