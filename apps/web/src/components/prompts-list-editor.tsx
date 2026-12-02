@@ -339,7 +339,9 @@ function PromptTextField({
 					type="button"
 					onClick={onRemove}
 					aria-label={
-						prompt.value ? m.prompts_list_editor_remove({ prompt: prompt.value }) : m.prompts_list_editor_remove_prompt()
+						prompt.value
+							? m.prompts_list_editor_remove({ prompt: prompt.value })
+							: m.prompts_list_editor_remove_prompt()
 					}
 					className="absolute inset-y-0 right-1.5 my-auto flex size-6 cursor-pointer items-center justify-center rounded-sm text-muted-foreground hover:bg-accent hover:text-foreground"
 				>
