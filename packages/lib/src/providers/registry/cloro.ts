@@ -28,6 +28,7 @@ const CLORO_TASKS: Record<string, CloroTaskConfig> = {
 	gemini: { taskType: "GEMINI", field: "prompt", include: { markdown: true } },
 	"google-ai-mode": { taskType: "AIMODE", field: "prompt", include: { markdown: true } },
 	"google-ai-overview": { taskType: "GOOGLE", field: "query", include: { aioverview: { markdown: true } } },
+	meta: { taskType: "META_AI", field: "prompt", include: { markdown: true } },
 };
 
 // Answers can take minutes, so tasks go through the async queue. It absorbs work
