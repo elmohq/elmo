@@ -57,7 +57,6 @@ function scraperCell(model: string, provider: string): string {
 	return base || `${pinnedCell} (pinned model only)`;
 }
 
-/** The cell most of a provider's models share, then each model that differs from it. */
 function apiCell(provider: string): string {
 	const cells = monitored
 		.filter((t) => t.provider === provider)

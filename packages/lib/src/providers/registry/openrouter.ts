@@ -1,5 +1,5 @@
 import { getCredential } from "../../secrets";
-import { type Citation, extractCitationsFromOpenRouter, normalizeCitationTitle } from "../../text-extraction";
+import { extractCitationsFromOpenRouter } from "../../text-extraction";
 import { API_PROVIDER_MAX_OUTPUT_TOKENS, configuredWhen, reportedWebQueries, warnIfOutputCapped } from "../config";
 import type {
 	Provider,
@@ -70,7 +70,9 @@ async function runWithWebSearch(modelSlug: string, prompt: string): Promise<Scra
 	);
 
 	const searches = data.output.filter((item: any) => item?.action?.type === "search");
-	const queries = nonEmptyStrings(searches.flatMap((item: any) => [item.action.query, ...(item.action.queries ?? [])]));
+	const queries: string[] = searches.flatMap((item: any) =>
+		nonEmptyStrings([item.action.query, ...nonEmptyStrings(item.action.queries)]),
+	);
 	return {
 		rawOutput: data,
 		webQueries: reportedWebQueries([...new Set(queries)], {
@@ -78,34 +80,6 @@ async function runWithWebSearch(modelSlug: string, prompt: string): Promise<Scra
 		}),
 		modelVersion: data.model ?? modelSlug,
 	};
-}
-
-function extractCitationsFromOpenRouterResponse(data: any): Citation[] {
-	const citations: Citation[] = [];
-	let idx = 0;
-	const seen = new Set<string>();
-	const annotations = data?.choices?.[0]?.message?.annotations ?? [];
-	for (const ann of annotations) {
-		if (ann?.type !== "url_citation") continue;
-		// OpenRouter nests citation data under url_citation, but also support flat layout
-		const cite = ann.url_citation ?? ann;
-		const url = cite.url;
-		if (!url || typeof url !== "string" || !url.startsWith("http")) continue;
-		if (seen.has(url)) continue;
-		seen.add(url);
-		try {
-			const parsed = new URL(url);
-			citations.push({
-				url,
-				title: normalizeCitationTitle(cite.title),
-				domain: parsed.hostname.replace(/^www\./, ""),
-				citationIndex: idx++,
-			});
-		} catch (e) {
-			console.warn(`OpenRouter: skipping invalid citation URL: ${url}`, e);
-		}
-	}
-	return citations;
 }
 
 export const openrouter: Provider = {
@@ -189,7 +163,7 @@ export const openrouter: Provider = {
 
 		warnIfOutputCapped("openrouter", modelSlug, data?.choices?.[0]?.finish_reason);
 
-		const citations = extractCitationsFromOpenRouterResponse(data);
+		const citations = extractCitationsFromOpenRouter(data);
 
 		return {
 			rawOutput: data,

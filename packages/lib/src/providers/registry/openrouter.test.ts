@@ -168,6 +168,16 @@ describe("openrouter run with web search", () => {
 		expect(sentBody(fetchMock).reasoning).toBeUndefined();
 	});
 
+	it("stores an answer cut off at the output cap, with a warning", async () => {
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+		stubResponses({ ...answer, status: "incomplete", incomplete_details: { reason: "max_output_tokens" } });
+
+		const result = await openrouter.run("claude", "prompt", { webSearch: true, version: "anthropic/claude-haiku-5.5" });
+
+		expect(warn).toHaveBeenCalledWith(expect.stringContaining("hit the output cap"));
+		expect(stored(result).textContent).toBe("Acme leads.");
+	});
+
 	it("fails instead of storing a blank run when the response failed or holds no answer", async () => {
 		stubResponses({ status: "failed", output: [], error: { message: "upstream error" } });
 		await expect(
