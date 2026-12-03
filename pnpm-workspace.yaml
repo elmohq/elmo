@@ -79,8 +79,10 @@ overrides:
   "@azure/identity>@azure/msal-node": "^7.1.0" # GHSA-xcx6-jx8p-x3h5
   follow-redirects: "^1.16.2" # GHSA-mrwp-f3q8-3g9p; only axios pulls it in
   # Sentry's bundler plugins, storybook's docgen plugin, and bruno's rimraf all pin older majors.
-  glob: "^14.0.2" # GHSA-3g3m-2fjr-6pw4
-  minimatch: "^11.0.1" # GHSA-g3hv-75wg-m249
+  glob: "^14.0.6" # GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c
+  minimatch: "^11.0.8" # GHSA-g3hv-75wg-m249, GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4, GHSA-hqmv-qgp3-jx75
+  cross-spawn: "^7.1.0" # GHSA-ghv9-86vm-4v8m
+  ws: "^8.23.0" # GHSA-37g9-w4hg-h9qr
 
 allowBuilds:
   "@tailwindcss/oxide": true
