@@ -19,14 +19,14 @@ import { openaiApi } from "./openai-api";
 const model = vi.hoisted(() => ({ current: null as any }));
 
 vi.mock("@ai-sdk/openai", () => {
-	const openai: any = (id: string) => model.current;
+	const openai: any = (_id: string) => model.current;
 	openai.responses = () => model.current;
 	openai.tools = { webSearch: (o: any) => ({ __webSearch: o }) };
 	return { openai, createOpenAI: () => openai };
 });
 
 vi.mock("@ai-sdk/anthropic", () => {
-	const anthropic: any = (id: string) => model.current;
+	const anthropic: any = (_id: string) => model.current;
 	anthropic.tools = { webSearch_20250305: (o: any) => ({ __webSearch: o }) };
 	return { anthropic, createAnthropic: () => anthropic };
 });

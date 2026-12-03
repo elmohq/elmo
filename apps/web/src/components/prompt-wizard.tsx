@@ -118,13 +118,16 @@ export default function PromptWizard({ onComplete }: PromptWizardProps) {
 		cancel: () => cancelAnalyzeBrandFn({ data: { brandId: brandId! } }),
 		onDone: ({ suggestion }) => {
 			const website = brand?.website || suggestion.website || "";
+			const additionalDomains: string[] = [];
+			for (const domain of suggestion.additionalDomains) {
+				if (validateAdditionalDomain(domain, [website, ...additionalDomains]) === true) {
+					additionalDomains.push(domain);
+				}
+			}
 			setData({
 				brandName: suggestion.brandName || brand?.name || "",
 				website,
-				additionalDomains: suggestion.additionalDomains.reduce<string[]>(
-					(kept, domain) => (validateAdditionalDomain(domain, [website, ...kept]) === true ? [...kept, domain] : kept),
-					[],
-				),
+				additionalDomains,
 				aliases: suggestion.aliases,
 				competitors: suggestion.competitors.map((c) =>
 					newCompetitorEntry({

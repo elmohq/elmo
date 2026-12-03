@@ -20,12 +20,14 @@ const ATX_HEADING = /^#{1,6}\s/;
 const UNDERLINE = /^\s*(=+|-+)\s*$/;
 const TABLE_ROW = /^\s*\||\|.*\|/;
 const CHIP = String.raw`\((?:[a-z0-9-]+\.)+[a-z]{2,}\)`;
+const OPENING_MARK = String.raw`[¿¡"'\p{Pi}„‚]`;
 /**
- * Between sentences: after end punctuation and any citations trailing it ("[1]", "(site.com)"),
- * before what starts a sentence, but not before a citation; or right after CJK end punctuation.
+ * Between sentences: after end punctuation, a closing quote and any citations trailing it ("[1]",
+ * "(site.com)"), before what starts a sentence, even behind an opening quote or "¿", but not before
+ * a citation; or right after CJK end punctuation.
  */
 const BOUNDARY = new RegExp(
-	String.raw`(?<=[.!?](?:\[\d+\]|\s?${CHIP})*)\s+(?!${CHIP})(?=[\p{Lu}\p{N}*#[(|])|(?<=[。！？])(?=\S)`,
+	String.raw`(?<=[.!?]["'\p{Pf}]{0,3}(?:\[\d+\]|\s?${CHIP})*)\s+(?!${CHIP})(?=(?:${OPENING_MARK}+\s?)?[\p{Lu}\p{N}*#[(|])|(?<=[。！？])(?=\S)`,
 	"gu",
 );
 
@@ -139,10 +141,19 @@ export function mentionOffsets(answer: string, subject: Subject): number[] {
 	return named.length ? named : offsetsIn(answer, subject);
 }
 
+/** A term found inside a longer one ("Santander" in "Banco Santander") is the same mention. */
 function offsetsIn(text: string, subject: Subject): number[] {
-	const offsets = new Set<number>();
+	const spans: [number, number][] = [];
 	for (const pattern of termPatterns(subject)) {
-		for (const match of text.matchAll(pattern)) offsets.add(match.index ?? 0);
+		for (const match of text.matchAll(pattern)) spans.push([match.index ?? 0, (match.index ?? 0) + match[0].length]);
 	}
-	return [...offsets].sort((a, b) => a - b);
+	spans.sort(([a, aEnd], [b, bEnd]) => a - b || bEnd - aEnd);
+	const offsets: number[] = [];
+	let covered = 0;
+	for (const [start, end] of spans) {
+		if (start < covered) continue;
+		offsets.push(start);
+		covered = end;
+	}
+	return offsets;
 }

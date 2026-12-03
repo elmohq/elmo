@@ -76,7 +76,7 @@ export const mistralApi: Provider = {
 
 	isConfigured: configuredWhen("MISTRAL_API_KEY"),
 
-	async run(model: string, prompt: string, options?: ProviderOptions): Promise<ScrapeResult> {
+	async run(_model: string, prompt: string, options?: ProviderOptions): Promise<ScrapeResult> {
 		const version = options?.version ?? DEFAULT_MODEL;
 
 		if (options?.webSearch) {
