@@ -30,85 +30,56 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
-describe("openrouter run without web search", () => {
-	it("asks Chat Completions with capped output and no search tool", async () => {
-		const fetchMock = stubFetch();
+const search = (query: string | null) => ({
+	type: "openrouter:web_search",
+	status: "completed",
+	action: { type: "search", query, sources: [{ type: "url", url: "https://example.com/list" }] },
+});
+const message = {
+	type: "message",
+	role: "assistant",
+	content: [
+		{
+			type: "output_text",
+			text: "Acme leads.",
+			annotations: [{ type: "url_citation", url: "https://example.com/review", title: "Review" }],
+		},
+	],
+};
+const answer = {
+	model: "openai/gpt-5-mini-2025-08-07",
+	status: "completed",
+	output: [search("best crm 2026"), search("acme crm review"), { type: "reasoning", summary: [] }, message],
+};
 
-		await openrouter.run("chatgpt", "prompt", { webSearch: false, version: "openai/gpt-5-mini" });
+function stubResponses(response: Record<string, unknown> = answer) {
+	const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => response });
+	vi.stubGlobal("fetch", fetchMock);
+	return fetchMock;
+}
 
-		const [url] = fetchMock.mock.calls[0];
-		expect(url).toBe("https://openrouter.ai/api/v1/chat/completions");
-		const body = sentBody(fetchMock);
-		expect(body.max_tokens).toBe(API_PROVIDER_MAX_OUTPUT_TOKENS.openrouter);
-		expect(body.model).toBe("openai/gpt-5-mini");
-		expect(body.tools).toBeUndefined();
-		expect(body.messages).toEqual([{ role: "user", content: "prompt" }]);
-	});
-
-	it("leaves Perplexity, which searches on every request, on Chat Completions without a search tool", async () => {
-		const fetchMock = stubFetch({
-			choices: [
-				{
-					message: {
-						content: "Acme leads.",
-						annotations: [
-							{ type: "url_citation", url_citation: { url: "https://example.com/review", title: "Review" } },
-						],
-					},
-				},
-			],
-		});
-
-		const result = await openrouter.run("perplexity", "prompt", { webSearch: true, version: "perplexity/sonar" });
-
-		const [url] = fetchMock.mock.calls[0];
-		expect(url).toBe("https://openrouter.ai/api/v1/chat/completions");
-		expect(sentBody(fetchMock).tools).toBeUndefined();
-		expect(stored(result).textContent).toBe("Acme leads.");
-		expect(stored(result).citations.map((citation) => citation.url)).toEqual(["https://example.com/review"]);
-		expect(result.webQueries).toEqual(["unavailable"]);
-	});
-
-	it("logs a warning when the response stops on the output cap", async () => {
-		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-		stubFetch({ choices: [{ message: { content: "clipped" }, finish_reason: "length" }] });
+describe("openrouter run", () => {
+	it("sends no search tool when webSearch is off, and reports no queries", async () => {
+		const fetchMock = stubResponses({ ...answer, output: [message] });
 
 		const result = await openrouter.run("chatgpt", "prompt", { webSearch: false, version: "openai/gpt-5-mini" });
 
-		expect(warn).toHaveBeenCalledWith(expect.stringContaining("hit the output cap"));
-		// Logged, never thrown — the partial answer still flows through.
-		expect(stored(result).textContent).toBe("clipped");
+		const [url] = fetchMock.mock.calls[0];
+		expect(url).toBe("https://openrouter.ai/api/v1/responses");
+		expect(sentBody(fetchMock).tools).toBeUndefined();
+		expect(result.webQueries).toEqual([]);
+		expect(stored(result).textContent).toBe("Acme leads.");
 	});
-});
 
-describe("openrouter run with web search", () => {
-	const search = (query: string | null) => ({
-		type: "openrouter:web_search",
-		status: "completed",
-		action: { type: "search", query, sources: [{ type: "url", url: "https://example.com/list" }] },
+	it("gives Perplexity, which searches on every request, no search tool, and marks its queries unavailable", async () => {
+		const fetchMock = stubResponses({ ...answer, output: [message] });
+
+		const result = await openrouter.run("perplexity", "prompt", { webSearch: true, version: "perplexity/sonar" });
+
+		expect(sentBody(fetchMock).tools).toBeUndefined();
+		expect(stored(result).citations.map((citation) => citation.url)).toEqual(["https://example.com/review"]);
+		expect(result.webQueries).toEqual(["unavailable"]);
 	});
-	const message = {
-		type: "message",
-		role: "assistant",
-		content: [
-			{
-				type: "output_text",
-				text: "Acme leads.",
-				annotations: [{ type: "url_citation", url: "https://example.com/review", title: "Review" }],
-			},
-		],
-	};
-	const answer = {
-		model: "openai/gpt-5-mini-2025-08-07",
-		status: "completed",
-		output: [search("best crm 2026"), search("acme crm review"), { type: "reasoning", summary: [] }, message],
-	};
-
-	function stubResponses(response: Record<string, unknown> = answer) {
-		const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => response });
-		vi.stubGlobal("fetch", fetchMock);
-		return fetchMock;
-	}
 
 	it("asks the Responses endpoint with OpenRouter's web search tool, dropping a deprecated :online suffix", async () => {
 		const fetchMock = stubResponses();

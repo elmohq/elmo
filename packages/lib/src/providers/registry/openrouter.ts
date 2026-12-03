@@ -33,9 +33,9 @@ function reasoningFor(modelSlug: string): Record<string, unknown> {
 	return modelSlug.startsWith("x-ai/") ? { reasoning: { effort: "minimal" } } : {};
 }
 
-// Grounded runs go through the Responses endpoint because, unlike Chat Completions,
-// it returns the query behind each web search.
-async function runWithWebSearch(modelSlug: string, prompt: string): Promise<ScrapeResult> {
+// Runs go through the Responses endpoint because, unlike Chat Completions, it
+// returns the query behind each web search.
+async function runResponses(modelSlug: string, prompt: string, webSearch: boolean): Promise<ScrapeResult> {
 	const res = await fetch(OPENROUTER_RESPONSES_URL, {
 		method: "POST",
 		headers: openrouterHeaders(),
@@ -43,7 +43,8 @@ async function runWithWebSearch(modelSlug: string, prompt: string): Promise<Scra
 			model: modelSlug,
 			input: prompt,
 			max_output_tokens: API_PROVIDER_MAX_OUTPUT_TOKENS.openrouter,
-			tools: [{ type: "openrouter:web_search" }],
+			// Perplexity always searches and has no tool-use endpoint.
+			...(webSearch && !modelSlug.startsWith("perplexity/") && { tools: [{ type: "openrouter:web_search" }] }),
 			...reasoningFor(modelSlug),
 		}),
 	});
@@ -76,6 +77,7 @@ async function runWithWebSearch(modelSlug: string, prompt: string): Promise<Scra
 	return {
 		rawOutput: data,
 		webQueries: reportedWebQueries([...new Set(queries)], {
+			webSearch,
 			searchProven: searches.length > 0 || extractCitationsFromOpenRouter(data).length > 0,
 		}),
 		modelVersion: data.model ?? modelSlug,
@@ -135,41 +137,6 @@ export const openrouter: Provider = {
 			);
 		}
 
-		const modelSlug = version.replace(/:online$/, "");
-
-		// Perplexity always searches and has no tool-use endpoint.
-		if (options?.webSearch && !modelSlug.startsWith("perplexity/")) return runWithWebSearch(modelSlug, prompt);
-
-		const body: Record<string, unknown> = {
-			model: modelSlug,
-			messages: [{ role: "user", content: prompt }],
-			max_tokens: API_PROVIDER_MAX_OUTPUT_TOKENS.openrouter,
-			...reasoningFor(modelSlug),
-		};
-
-		// Raw fetch: the SDK's ChatAssistantMessage schema strips the annotations
-		// that carry web search citations.
-		const res = await fetch(OPENROUTER_API_URL, {
-			method: "POST",
-			headers: openrouterHeaders(),
-			body: JSON.stringify(body),
-		});
-
-		if (!res.ok) {
-			throw new Error(`OpenRouter API error (${res.status}): ${await res.text()}`);
-		}
-
-		const data: any = await res.json();
-
-		warnIfOutputCapped("openrouter", modelSlug, data?.choices?.[0]?.finish_reason);
-
-		const citations = extractCitationsFromOpenRouter(data);
-
-		return {
-			rawOutput: data,
-			// Chat Completions doesn't expose the search queries the model made internally.
-			webQueries: reportedWebQueries([], { searchProven: citations.length > 0 }),
-			modelVersion: data?.model ?? modelSlug,
-		};
+		return runResponses(version.replace(/:online$/, ""), prompt, options?.webSearch ?? false);
 	},
 };
