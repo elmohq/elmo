@@ -63,12 +63,6 @@ async function runAnthropic(prompt: string, model: string, options?: ProviderOpt
 
 	warnIfOutputCapped("anthropic-api", model, response.stop_reason);
 
-	return { ...readMessagesResponse(response), modelVersion: model };
-}
-
-export function readMessagesResponse(
-	response: Pick<Anthropic.Messages.Message, "content">,
-): Pick<ScrapeResult, "rawOutput" | "webQueries"> {
 	const webQueries = nonEmptyStrings(
 		response.content.flatMap((block) =>
 			// A tool's input is typed `unknown` because its shape is tool-specific.
@@ -94,6 +88,7 @@ export function readMessagesResponse(
 	return {
 		rawOutput: sanitizeForJson({ ...response, content: trimmedContent }),
 		webQueries,
+		modelVersion: model,
 	};
 }
 
@@ -105,7 +100,7 @@ export const anthropicApi: Provider = {
 
 	isConfigured: configuredWhen("ANTHROPIC_API_KEY"),
 
-	async run(model: string, prompt: string, options?: ProviderOptions): Promise<ScrapeResult> {
+	async run(_model: string, prompt: string, options?: ProviderOptions): Promise<ScrapeResult> {
 		const version = options?.version ?? DEFAULT_RESEARCH_MODEL;
 		return runAnthropic(prompt, version, options);
 	},

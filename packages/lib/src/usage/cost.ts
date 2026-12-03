@@ -20,7 +20,7 @@ const PROVIDER_COST_ESTIMATES_USD: Record<string, number> = {
 
 // The Anthropic estimate assumes Sonnet 5 pricing and a typical answer length.
 
-/** Anthropic bills native web search per use (plus tokens); max_uses is 1. OpenRouter passes it through for Claude. */
+/** Anthropic bills native web search per use (plus tokens). OpenRouter passes the same price through for Claude, uncapped, so a run there can search more than once. */
 const ANTHROPIC_WEB_SEARCH_SURCHARGE_USD = 0.01;
 
 function usesAnthropicWebSearch(provider: string, version: string | undefined): boolean {

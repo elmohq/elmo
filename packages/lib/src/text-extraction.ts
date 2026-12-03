@@ -41,12 +41,10 @@ export function extractTextFromOpenAI(rawOutput: any): string {
 	]);
 }
 
-function messagesText(rawOutput: any): string | null {
-	return joinText(byType(asArray(rawOutput?.content), "text").map((block: any) => block?.text));
-}
-
 export function extractTextFromAnthropic(rawOutput: any): string {
-	return firstText("No text content found in Anthropic output.", [() => messagesText(rawOutput)]);
+	return firstText("No text content found in Anthropic output.", [
+		() => joinText(byType(asArray(rawOutput?.content), "text").map((block: any) => block?.text)),
+	]);
 }
 
 export function extractTextFromGoogle(rawOutput: any): string {
@@ -149,8 +147,6 @@ export function extractTextFromOpenRouter(rawOutput: any): string {
 	return firstText("No text content found in OpenRouter output.", [
 		() => textOrNull(rawOutput?.choices?.[0]?.message?.content),
 		() => openAiOutputText(rawOutput?.output),
-		// Claude runs go through OpenRouter's Anthropic-compatible Messages endpoint.
-		() => messagesText(rawOutput),
 	]);
 }
 
@@ -446,14 +442,15 @@ function collectCitations(traverse: (add: AddCitation) => void): Citation[] {
 	return citations;
 }
 
+function addOutputTextCitations(output: unknown, add: AddCitation): void {
+	const texts = pluck(byType(asArray(output), "message"), "content").filter((c: any) => c?.type === "output_text");
+	for (const annotation of pluck(texts, "annotations")) {
+		if (annotation?.type === "url_citation") add(annotation.url, annotation.title);
+	}
+}
+
 export function extractCitationsFromOpenAI(rawOutput: any): Citation[] {
-	return collectCitations((add) => {
-		const messages = asArray(rawOutput?.output).filter((message: any) => message?.type === "message");
-		const texts = pluck(messages, "content").filter((content: any) => content?.type === "output_text");
-		for (const annotation of pluck(texts, "annotations")) {
-			if (annotation?.type === "url_citation") add(annotation.url, annotation.title);
-		}
-	});
+	return collectCitations((add) => addOutputTextCitations(rawOutput?.output, add));
 }
 
 export function extractCitationsFromGoogle(rawOutput: any): Citation[] {
@@ -493,7 +490,7 @@ export function extractCitationsFromOpenRouter(rawOutput: any): Citation[] {
 			const cite = annotation.url_citation ?? annotation;
 			add(cite?.url, cite?.title);
 		}
-		addMessagesCitations(rawOutput, add);
+		addOutputTextCitations(rawOutput?.output, add);
 	});
 }
 
@@ -509,18 +506,16 @@ export function extractCitationsFromOlostep(rawOutput: any): Citation[] {
 	});
 }
 
-function addMessagesCitations(rawOutput: any, add: AddCitation): void {
-	const blocks = asArray(rawOutput?.content);
-	for (const cit of pluck(byType(blocks, "text"), "citations")) {
-		if (cit?.type === "web_search_result_location") add(cit.url, cit.title);
-	}
-	for (const result of pluck(byType(blocks, "web_search_tool_result"), "content")) {
-		if (result?.type === "web_search_result") add(result.url, result.title);
-	}
-}
-
 export function extractCitationsFromAnthropic(rawOutput: any): Citation[] {
-	return collectCitations((add) => addMessagesCitations(rawOutput, add));
+	return collectCitations((add) => {
+		const blocks = asArray(rawOutput?.content);
+		for (const cit of pluck(byType(blocks, "text"), "citations")) {
+			if (cit?.type === "web_search_result_location") add(cit.url, cit.title);
+		}
+		for (const result of pluck(byType(blocks, "web_search_tool_result"), "content")) {
+			if (result?.type === "web_search_result") add(result.url, result.title);
+		}
+	});
 }
 
 // BrightData suffixes AI Overview titles with ". Opens in new tab." Cut with

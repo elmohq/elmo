@@ -1,12 +1,6 @@
 import { getCredential } from "../../secrets";
 import { type Citation, normalizeCitationTitle } from "../../text-extraction";
-import {
-	ANTHROPIC_WEB_SEARCH_MAX_USES,
-	API_PROVIDER_MAX_OUTPUT_TOKENS,
-	configuredWhen,
-	reportedWebQueries,
-	warnIfOutputCapped,
-} from "../config";
+import { API_PROVIDER_MAX_OUTPUT_TOKENS, configuredWhen, reportedWebQueries, warnIfOutputCapped } from "../config";
 import type {
 	Provider,
 	ProviderOptions,
@@ -15,11 +9,11 @@ import type {
 	StructuredResearchResult,
 } from "../types";
 import { jsonSchemaResponseFormat, parseSchemaJson } from "./ai-sdk";
-import { readMessagesResponse } from "./anthropic-api";
+import { nonEmptyStrings } from "./scrape-shared";
 
 const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
 const OPENROUTER_API_URL = `${OPENROUTER_BASE_URL}/chat/completions`;
-const OPENROUTER_MESSAGES_URL = `${OPENROUTER_BASE_URL}/messages`;
+const OPENROUTER_RESPONSES_URL = `${OPENROUTER_BASE_URL}/responses`;
 // Must be a family with OpenRouter's *native* web-search plugin (vs the Exa
 // fallback); per the docs that's OpenAI, Anthropic, Perplexity, and xAI.
 const DEFAULT_RESEARCH_MODEL = "anthropic/claude-sonnet-5.5";
@@ -33,21 +27,20 @@ function openrouterHeaders(): Record<string, string> {
 	};
 }
 
-// Claude goes through the Anthropic-compatible Messages endpoint because, unlike
-// Chat Completions, it returns the queries Claude's web search ran.
+// Claude goes through the Responses endpoint because, unlike Chat Completions, it
+// returns the queries each web search ran. The Messages endpoint returns the search
+// calls with their inputs blank.
 async function runClaude(modelSlug: string, prompt: string, webSearch: boolean): Promise<ScrapeResult> {
 	const body: Record<string, unknown> = {
 		model: modelSlug,
-		messages: [{ role: "user", content: prompt }],
-		max_tokens: API_PROVIDER_MAX_OUTPUT_TOKENS.openrouter,
+		input: prompt,
+		max_output_tokens: API_PROVIDER_MAX_OUTPUT_TOKENS.openrouter,
 	};
-	if (webSearch) {
-		body.tools = [{ type: "web_search_20250305", name: "web_search", max_uses: ANTHROPIC_WEB_SEARCH_MAX_USES }];
-	}
+	if (webSearch) body.tools = [{ type: "openrouter:web_search" }];
 
-	const res = await fetch(OPENROUTER_MESSAGES_URL, {
+	const res = await fetch(OPENROUTER_RESPONSES_URL, {
 		method: "POST",
-		headers: { ...openrouterHeaders(), "anthropic-version": "2023-06-01" },
+		headers: openrouterHeaders(),
 		body: JSON.stringify(body),
 	});
 	if (!res.ok) {
@@ -55,13 +48,23 @@ async function runClaude(modelSlug: string, prompt: string, webSearch: boolean):
 	}
 
 	const data: any = await res.json();
-	if (!Array.isArray(data?.content)) {
-		throw new Error(`OpenRouter Messages API returned no content (model=${modelSlug})`);
+	if (!Array.isArray(data?.output)) {
+		throw new Error(`OpenRouter Responses API returned no output (model=${modelSlug})`);
 	}
 
-	warnIfOutputCapped("openrouter", modelSlug, data.stop_reason);
+	warnIfOutputCapped(
+		"openrouter",
+		modelSlug,
+		data.incomplete_details?.reason === "max_output_tokens" ? "length" : null,
+	);
 
-	return { ...readMessagesResponse(data), modelVersion: data.model ?? modelSlug };
+	const searches = data.output.filter((item: any) => item?.action?.type === "search");
+	const queries = nonEmptyStrings(searches.flatMap((item: any) => [item.action.query, ...(item.action.queries ?? [])]));
+	return {
+		rawOutput: data,
+		webQueries: reportedWebQueries([...new Set(queries)], { webSearch, searchProven: searches.length > 0 }),
+		modelVersion: data.model ?? modelSlug,
+	};
 }
 
 function extractCitationsFromOpenRouterResponse(data: any): Citation[] {
