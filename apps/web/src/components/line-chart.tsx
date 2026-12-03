@@ -57,7 +57,7 @@ const INTERACTION = {
 
 function definitionFor(data: ChartDataPoint[], series: LineSeries[], activeSeries: string | null) {
 	const dates = data.map((point) => point.date);
-	const lastDate = dates.length > 1 ? dates[dates.length - 1] : undefined;
+	const lastDate = dates.length > 1 ? dates.at(-1) : undefined;
 	const highest = Math.max(
 		0,
 		...data.flatMap((point) => series.map((line) => point[line.id]).filter((value) => typeof value === "number")),
