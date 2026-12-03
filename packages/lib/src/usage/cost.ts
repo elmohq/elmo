@@ -20,14 +20,23 @@ const PROVIDER_COST_ESTIMATES_USD: Record<string, number> = {
 
 // The Anthropic estimate assumes Sonnet 5 pricing and a typical answer length.
 
-/** Anthropic bills native web search per use (plus tokens); max_uses is 1. */
+/** Anthropic bills native web search per use (plus tokens); max_uses is 1. OpenRouter passes it through for Claude. */
 const ANTHROPIC_WEB_SEARCH_SURCHARGE_USD = 0.01;
 
-export function estimateRunCostUsd(provider: string | null, webSearchEnabled: boolean): number | null {
+function usesAnthropicWebSearch(provider: string, version: string | undefined): boolean {
+	return provider === "anthropic-api" || (provider === "openrouter" && (version?.startsWith("anthropic/") ?? false));
+}
+
+export function estimateRunCostUsd(target: {
+	provider: string | null;
+	webSearch: boolean;
+	version?: string;
+}): number | null {
+	const { provider, webSearch, version } = target;
 	if (!provider) return null;
 	const base = PROVIDER_COST_ESTIMATES_USD[provider];
 	if (base === undefined) return null;
-	if (provider === "anthropic-api" && webSearchEnabled) {
+	if (webSearch && usesAnthropicWebSearch(provider, version)) {
 		return base + ANTHROPIC_WEB_SEARCH_SURCHARGE_USD;
 	}
 	return base;
