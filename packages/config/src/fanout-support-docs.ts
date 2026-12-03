@@ -57,6 +57,21 @@ function scraperCell(model: string, provider: string): string {
 	return base || `${pinnedCell} (pinned model only)`;
 }
 
+/** The cell most of a provider's models share, then each model that differs from it. */
+function apiCell(provider: string): string {
+	const cells = monitored
+		.filter((t) => t.provider === provider)
+		.map((t) => ({ model: t.model, cell: cell(getFanoutSupport(t)) }));
+	if (cells.length === 0) return "Unknown";
+	const counts = new Map<string, number>();
+	for (const { cell: c } of cells) counts.set(c, (counts.get(c) ?? 0) + 1);
+	const common = [...counts].sort((a, b) => b[1] - a[1])[0][0];
+	const exceptions = [
+		...new Set(cells.filter((c) => c.cell !== common).map((c) => `${c.cell} for ${getModelMeta(c.model).label}`)),
+	];
+	return exceptions.length ? `${common} (${exceptions.join(", ")})` : common;
+}
+
 const row = (cells: string[]) => `| ${cells.join(" | ")} |`;
 
 function table(header: string[], rows: string[][]): string {
@@ -71,10 +86,7 @@ export function fanoutSupportMarkdown(): string {
 	);
 	const apis = table(
 		["API", "Query fan-out"],
-		APIS.map(([id, name]) => {
-			const statuses = new Set(monitored.filter((t) => t.provider === id).map((t) => cell(getFanoutSupport(t))));
-			return [name, [...statuses].join(" / ") || "Unknown"];
-		}),
+		APIS.map(([id, name]) => [name, apiCell(id)]),
 	);
 	return [FANOUT_DOCS_START, "", scrapers, "", apis, "", FANOUT_DOCS_END].join("\n");
 }

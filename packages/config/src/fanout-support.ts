@@ -23,7 +23,6 @@ const FANOUT_SUPPORT: Record<string, FanoutSupport> = {
 	"chatgpt:oxylabs": discontinued("2026-09-29"),
 
 	"claude:anthropic-api": SUPPORTED,
-	"claude:openrouter": SUPPORTED,
 
 	"bing-ai-mode:cloro": NEVER,
 	"bing-ai-mode:searchapi": NEVER,
@@ -50,10 +49,11 @@ const FANOUT_SUPPORT: Record<string, FanoutSupport> = {
 	"google-ai-overview:searchapi": NEVER,
 
 	"perplexity:dataforseo": NEVER,
+	"perplexity:openrouter": NEVER,
 
 	"mistral:mistral-api": SUPPORTED,
 
-	"*:openrouter": NEVER,
+	"*:openrouter": SUPPORTED,
 	"*:stub": NEVER,
 };
 
