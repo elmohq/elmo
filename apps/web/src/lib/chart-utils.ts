@@ -457,7 +457,7 @@ export function extendLinesToChartEdges(chartData: ChartDataPoint[], dataKeys: s
 			.map((point, index) => ({ index, value: point[key] }))
 			.filter((entry) => entry.value !== null && entry.value !== undefined);
 		const first = observed[0];
-		const last = observed[observed.length - 1];
+		const last = observed.at(-1);
 		if (!first || !last) continue;
 
 		for (let i = 0; i < first.index; i++) {
