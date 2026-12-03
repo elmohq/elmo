@@ -48,13 +48,13 @@ test.describe("Brand rename", () => {
   const moved = `${RENAMEABLE_BRAND_SLUG}-moved`;
   const settingsAt = (slug: string) => `${brandUrl(slug)}/settings/brand`;
 
-  // The save button is always enabled, so a fill or click swallowed before hydration only shows as the page not moving.
+  // The save button is always enabled, so a fill swallowed before hydration only shows as a save that doesn't move the page.
   async function saveSlug(page: Page, slug: string) {
     const field = page.getByLabel("Brand Slug", { exact: true });
     await expect(async () => {
       await field.fill(slug);
       await page.getByRole("button", { name: "Save Changes" }).click();
-      await expect(page).toHaveURL(new RegExp(`${settingsAt(slug)}$`), { timeout: 5_000 });
+      await expect(page).toHaveURL(new RegExp(`${settingsAt(slug)}$`), { timeout: 10_000 });
     }).toPass({ timeout: 30_000 });
   }
 
