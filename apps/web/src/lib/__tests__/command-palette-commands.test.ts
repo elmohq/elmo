@@ -1,7 +1,13 @@
 import type { Brand } from "@workspace/lib/db/schema";
 import { describe, expect, it } from "vitest";
 import { brandSwitchLink } from "@/lib/command-palette/brand-switch";
-import { buildCommands, type CommandContext } from "@/lib/command-palette/commands";
+import {
+	buildCommands,
+	type CommandContext,
+	filterMenuGroups,
+	resolveFilterMenu,
+} from "@/lib/command-palette/commands";
+import { paletteShortcut } from "@/lib/command-palette/shortcuts";
 import type { OrganizationSummary } from "@/lib/organizations/types";
 
 const acme: OrganizationSummary = {
@@ -169,5 +175,86 @@ describe("page filters", () => {
 		expect(offered({ filters: filters({ tags: "pricing" }) }).some((command) => command.id === "filter:clear")).toBe(
 			true,
 		);
+	});
+
+	it("lists every filter the page has when the whole menu is asked for", () => {
+		const groups = filterMenuGroups(buildCommands(context({ filters: filters({ tags: "pricing" }) })), "all", "");
+
+		expect(groups.map((group) => [group.heading, group.commands.length])).toEqual([
+			["Time Range", 6],
+			["Model", 3],
+			["Tags", 2],
+			["Reset", 1],
+		]);
+	});
+
+	it("narrows the menu to one kind of filter, keeping the way to clear them", () => {
+		const groups = filterMenuGroups(buildCommands(context({ filters: filters({ model: "claude" }) })), "time", "");
+
+		expect(groups.map((group) => group.heading)).toEqual(["Time Range", "Reset"]);
+	});
+
+	it("narrows the menu by what is typed", () => {
+		const groups = filterMenuGroups(buildCommands(context({ filters: filters() })), "all", "pric");
+
+		expect(groups).toEqual([{ heading: "Tags", commands: [expect.objectContaining({ id: "filter:tag:pricing" })] }]);
+	});
+});
+
+describe("resolveFilterMenu", () => {
+	it("opens the full filter menu when the query starts with filter or filters", () => {
+		expect(resolveFilterMenu(null, true, "filters")).toEqual({ menu: "all", menuQuery: "" });
+		expect(resolveFilterMenu(null, true, "Filter claude")).toEqual({ menu: "all", menuQuery: "claude" });
+	});
+
+	it("leaves other queries alone, including words that merely start the same way", () => {
+		expect(resolveFilterMenu(null, true, "visibility").menu).toBeNull();
+		expect(resolveFilterMenu(null, true, "filtered water bottles").menu).toBeNull();
+	});
+
+	it("keeps a menu opened by its shortcut, searching it with everything typed", () => {
+		expect(resolveFilterMenu("time", true, "filters")).toEqual({ menu: "time", menuQuery: "filters" });
+	});
+
+	it("has no menu on a page without filters", () => {
+		expect(resolveFilterMenu("all", false, "filters").menu).toBeNull();
+	});
+});
+
+describe("paletteShortcut", () => {
+	const key = (name: string, modifiers: Partial<Parameters<typeof paletteShortcut>[0]> = {}) => ({
+		key: name,
+		shiftKey: false,
+		metaKey: false,
+		ctrlKey: false,
+		altKey: false,
+		...modifiers,
+	});
+	const onFilteredPage = { hasFilters: true, typing: false };
+
+	it("toggles the palette on Cmd+K or Ctrl+K, even while typing", () => {
+		expect(paletteShortcut(key("k", { metaKey: true }), { hasFilters: false, typing: true })).toBe("toggle");
+		expect(paletteShortcut(key("K", { ctrlKey: true }), onFilteredPage)).toBe("toggle");
+	});
+
+	it("opens a filter menu on its letter", () => {
+		expect(paletteShortcut(key("f"), onFilteredPage)).toBe("all");
+		expect(paletteShortcut(key("t"), onFilteredPage)).toBe("time");
+		expect(paletteShortcut(key("m"), onFilteredPage)).toBe("model");
+	});
+
+	it("clears filters on Shift+F", () => {
+		expect(paletteShortcut(key("F", { shiftKey: true }), onFilteredPage)).toBe("clear");
+	});
+
+	it("leaves the letters alone while typing or on a page without filters", () => {
+		expect(paletteShortcut(key("f"), { hasFilters: true, typing: true })).toBeNull();
+		expect(paletteShortcut(key("f"), { hasFilters: false, typing: false })).toBeNull();
+	});
+
+	it("ignores other keys and browser shortcuts that share a letter", () => {
+		expect(paletteShortcut(key("v"), onFilteredPage)).toBeNull();
+		expect(paletteShortcut(key("f", { ctrlKey: true }), onFilteredPage)).toBeNull();
+		expect(paletteShortcut(key("t", { metaKey: true }), onFilteredPage)).toBeNull();
 	});
 });

@@ -15,8 +15,6 @@ export interface NavItem {
 	link: LinkProps;
 	icon?: Icon;
 	exact?: boolean;
-	/** The key that follows G to jump here from anywhere in the app. */
-	shortcut?: string;
 }
 
 export interface NavGroup {

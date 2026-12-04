@@ -65,59 +65,22 @@ export function organizationNavGroups(
 export function brandNavGroups(organization: OrganizationSummary, brand: Brand): NavGroup[] {
 	const params = brandLinkParams(organization, brand);
 	const dashboard: NavItem[] = [
-		{
-			title: "Overview",
-			link: { to: "/app/org/$org/brand/$brand", params },
-			icon: IconDashboard,
-			exact: true,
-			shortcut: "o",
-		},
+		{ title: "Overview", link: { to: "/app/org/$org/brand/$brand", params }, icon: IconDashboard, exact: true },
 	];
 
 	if (brand.onboarded) {
 		dashboard.push(
-			{
-				title: "Visibility",
-				link: { to: "/app/org/$org/brand/$brand/visibility", params },
-				icon: IconChartBar,
-				shortcut: "v",
-			},
+			{ title: "Visibility", link: { to: "/app/org/$org/brand/$brand/visibility", params }, icon: IconChartBar },
 			{
 				title: "Share of Voice",
 				link: { to: "/app/org/$org/brand/$brand/share-of-voice", params },
 				icon: IconSpeakerphone,
-				shortcut: "s",
 			},
-			{
-				title: "Sentiment",
-				link: { to: "/app/org/$org/brand/$brand/sentiment", params },
-				icon: IconMoodSmile,
-				shortcut: "e",
-			},
-			{
-				title: "Responses",
-				link: { to: "/app/org/$org/brand/$brand/responses", params },
-				icon: IconMessages,
-				shortcut: "r",
-			},
-			{
-				title: "Query Fan-Out",
-				link: { to: "/app/org/$org/brand/$brand/query-fan-out", params },
-				icon: IconSitemap,
-				shortcut: "f",
-			},
-			{
-				title: "Citations",
-				link: { to: "/app/org/$org/brand/$brand/citations", params },
-				icon: IconLink,
-				shortcut: "c",
-			},
-			{
-				title: "Opportunities",
-				link: { to: "/app/org/$org/brand/$brand/opportunities", params },
-				icon: IconTarget,
-				shortcut: "u",
-			},
+			{ title: "Sentiment", link: { to: "/app/org/$org/brand/$brand/sentiment", params }, icon: IconMoodSmile },
+			{ title: "Responses", link: { to: "/app/org/$org/brand/$brand/responses", params }, icon: IconMessages },
+			{ title: "Query Fan-Out", link: { to: "/app/org/$org/brand/$brand/query-fan-out", params }, icon: IconSitemap },
+			{ title: "Citations", link: { to: "/app/org/$org/brand/$brand/citations", params }, icon: IconLink },
+			{ title: "Opportunities", link: { to: "/app/org/$org/brand/$brand/opportunities", params }, icon: IconTarget },
 		);
 	}
 
@@ -137,7 +100,6 @@ export function brandNavGroups(organization: OrganizationSummary, brand: Brand):
 					title: "Prompts",
 					link: { to: "/app/org/$org/brand/$brand/settings/prompts", params },
 					icon: IconListDetails,
-					shortcut: "p",
 				},
 				{ title: "LLMs", link: { to: "/app/org/$org/brand/$brand/settings/llms", params }, icon: IconCpu },
 			],
