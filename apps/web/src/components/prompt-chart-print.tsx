@@ -14,6 +14,7 @@ import {
 	visibilityBadgeProps,
 } from "@/lib/chart-utils";
 import type { LookbackPeriod } from "@/lib/lookback";
+import { m } from "@/paraglide/messages.js";
 import { BaseChartPrint } from "./base-chart-print";
 import { ChartDownloadFooter } from "./chart-footer";
 
@@ -160,11 +161,13 @@ export function PromptChartPrint({
 
 	const hasVisibilityData = hasAnyVisibility(chartData, [brand.id, ...selectedCompetitors.map((c) => c.id)]);
 	const badgeValue = resolveBadgeValue(sovChartData, chartData, brand, isReportContext);
-	const badgeLabel = isReportContext ? "SoV" : "Visibility";
+	const badgeLabel = isReportContext ? m.common_sov() : m.common_visibility();
 	const placeholderProps = { promptName, chartRef, isDownloading, onDownload: handleDownload };
 
 	if (hasNoRuns) {
-		const message = hasEverBeenEvaluated ? "No data in selected time range" : "Evaluating for the first time...";
+		const message = hasEverBeenEvaluated
+			? m.cached_prompt_chart_no_data_in_selected_time_range()
+			: m.prompt_chart_print_evaluating_for_the_first_time();
 
 		return (
 			<PlaceholderCard {...placeholderProps}>
@@ -182,9 +185,11 @@ export function PromptChartPrint({
 			<PlaceholderCard {...placeholderProps}>
 				<div className="h-[250px] flex items-center justify-center">
 					<div className="flex flex-col items-center text-center max-w-xs">
-						<p className="text-sm font-medium text-muted-foreground print:text-xs">No brands found in responses</p>
+						<p className="text-sm font-medium text-muted-foreground print:text-xs">
+							{m.cached_prompt_chart_no_brands_found_in_responses()}
+						</p>
 						<p className="text-xs text-muted-foreground/70 mt-1 print:text-[10px]">
-							Your brand and competitors weren't mentioned in the evaluated responses for this prompt.
+							{m.cached_prompt_chart_your_brand_and_competitors_werent_mentioned()}
 						</p>
 					</div>
 				</div>

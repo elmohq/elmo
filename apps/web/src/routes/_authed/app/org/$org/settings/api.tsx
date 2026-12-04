@@ -14,14 +14,15 @@ import { DemoModeAlert } from "@/components/demo-mode-alert";
 import { useAppOrigin } from "@/hooks/use-app-origin";
 import { useBranding, useDeploymentMode } from "@/hooks/use-deployment-features";
 import { pageHead } from "@/lib/route-head";
+import { m } from "@/paraglide/messages.js";
 
 const OPENAPI_PATH = "/api/v1/openapi.json";
 
 const ApiReference = lazy(() => import("@/components/api-reference"));
 
 export const Route = createFileRoute("/_authed/app/org/$org/settings/api")({
-	staticData: { crumb: "API Docs" },
-	head: pageHead({ description: "Browse the REST API this deployment serves." }),
+	staticData: { crumb: m.settings_api_api_docs },
+	head: pageHead({ description: m.settings_api_browse_the_rest_api_this_deployment }),
 	component: ApiSettingsPage,
 });
 
@@ -34,15 +35,15 @@ function ApiSettingsPage() {
 	return (
 		<div className="space-y-6">
 			<header className="space-y-1">
-				<h1 className="text-3xl font-bold">API Docs</h1>
-				<p className="max-w-2xl text-muted-foreground">Programmatic interface for {appName}.</p>
+				<h1 className="text-3xl font-bold">{m.settings_api_api_docs()}</h1>
+				<p className="max-w-2xl text-muted-foreground">{m.settings_api_programmatic_interface_for({ appName })}</p>
 			</header>
 
-			<DemoModeAlert>API access is disabled in demo mode.</DemoModeAlert>
+			<DemoModeAlert>{m.settings_api_api_access_is_disabled_in_demo()}</DemoModeAlert>
 
 			<div className="max-w-xl space-y-2">
-				<span className="text-sm font-medium">Base URL</span>
-				<CopyField value={baseUrl} label="Base URL" />
+				<span className="text-sm font-medium">{m.settings_api_base_url()}</span>
+				<CopyField value={baseUrl} label={m.settings_api_base_url()} />
 			</div>
 
 			{/* The SDKs are published under Elmo's name, so a whitelabel deployment doesn't advertise them. */}
@@ -60,7 +61,7 @@ function sdkDocs(baseUrl: string) {
 	return [
 		{
 			value: "typescript",
-			label: "TypeScript",
+			label: m.settings_api_typescript(),
 			install: "npm install @elmohq/sdk",
 			env,
 			usage: `import { Elmo } from "@elmohq/sdk";
@@ -73,7 +74,7 @@ for await (const brand of elmo.brands.list()) {
 		},
 		{
 			value: "python",
-			label: "Python",
+			label: m.settings_api_python(),
 			install: "pip install elmo-sdk",
 			env,
 			usage: `from elmo_sdk import Elmo
@@ -92,10 +93,8 @@ function SdkSection({ baseUrl }: { baseUrl: string }) {
 	return (
 		<section className="max-w-4xl space-y-3">
 			<div className="space-y-1">
-				<h2 className="text-lg font-semibold">SDKs</h2>
-				<p className="text-sm text-muted-foreground">
-					Typed clients for this API. Set the base URL — the SDKs can't know which deployment to call.
-				</p>
+				<h2 className="text-lg font-semibold">{m.settings_api_sdks()}</h2>
+				<p className="text-sm text-muted-foreground">{m.settings_api_typed_clients_for_this_api_set()}</p>
 			</div>
 			<Tabs defaultValue={sdks[0].value}>
 				<TabsList>

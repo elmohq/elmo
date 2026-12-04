@@ -3,6 +3,7 @@ import {
 	IconCheck,
 	IconExternalLink,
 	IconKey,
+	IconLanguage,
 	IconLogout,
 	IconPlus,
 	IconRefresh,
@@ -20,7 +21,12 @@ import {
 	DropdownMenuGroup,
 	DropdownMenuItem,
 	DropdownMenuLabel,
+	DropdownMenuRadioGroup,
+	DropdownMenuRadioItem,
 	DropdownMenuSeparator,
+	DropdownMenuSub,
+	DropdownMenuSubContent,
+	DropdownMenuSubTrigger,
 	DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@workspace/ui/components/sidebar";
@@ -34,6 +40,11 @@ import { resetCrispSession } from "@/lib/crisp";
 import { organizationTree } from "@/lib/organizations/tree";
 import type { OrganizationSummary } from "@/lib/organizations/types";
 import { resetPostHog } from "@/lib/posthog";
+import { m } from "@/paraglide/messages.js";
+import { getLocale, isLocale, type Locale, locales, setLocale } from "@/paraglide/runtime.js";
+
+// Each language is named in itself, so it can be found whatever the current one is.
+const LOCALE_NAMES: Record<Locale, string> = { en: "English", de: "Deutsch", "de-CH": "Deutsch (Schweiz)" };
 
 const INLINE_ORGANIZATION_LIMIT = 3;
 
@@ -67,7 +78,7 @@ export function NavUser({
 						render={
 							<SidebarMenuButton
 								size="lg"
-								aria-label={showOrganizations ? "Account and organizations" : "Account"}
+								aria-label={showOrganizations ? m.nav_user_account_and_organizations() : m.nav_user_account()}
 								className="data-popup-open:bg-sidebar-accent data-popup-open:text-sidebar-accent-foreground cursor-pointer"
 							/>
 						}
@@ -80,7 +91,7 @@ export function NavUser({
 						</Avatar>
 						<div className="grid flex-1 text-left text-sm leading-tight">
 							<span className="truncate font-medium">{user.name}</span>
-							<span className="truncate text-xs">{isNameEmailSame ? "Your Account" : user.email}</span>
+							<span className="truncate text-xs">{isNameEmailSame ? m.nav_user_your_account() : user.email}</span>
 						</div>
 						<IconSelector className="ml-auto size-4" />
 					</DropdownMenuTrigger>
@@ -102,7 +113,7 @@ export function NavUser({
 									</Avatar>
 									<div className="grid flex-1 text-left text-sm leading-tight">
 										<span className="truncate font-medium">{user.name}</span>
-										<span className="truncate text-xs">{isNameEmailSame ? "Your Account" : user.email}</span>
+										<span className="truncate text-xs">{isNameEmailSame ? m.nav_user_your_account() : user.email}</span>
 									</div>
 								</div>
 							</DropdownMenuLabel>
@@ -116,7 +127,7 @@ export function NavUser({
 										<DropdownMenuSeparator />
 										<DropdownMenuItem render={<Link to="/app/new" onClick={close} />} className="cursor-pointer">
 											<IconPlus />
-											New Organization
+											{m.common_new_organization()}
 										</DropdownMenuItem>
 									</>
 								)}
@@ -127,7 +138,7 @@ export function NavUser({
 							<>
 								<DropdownMenuSeparator />
 								<DropdownMenuGroup>
-									<DropdownMenuLabel className="text-muted-foreground text-xs">Admin</DropdownMenuLabel>
+									<DropdownMenuLabel className="text-muted-foreground text-xs">{m.common_admin()}</DropdownMenuLabel>
 									{adminItems.map((item) => (
 										<DropdownMenuItem
 											key={item.title}
@@ -151,7 +162,7 @@ export function NavUser({
 										className="cursor-pointer"
 									>
 										<IconExternalLink />
-										{parentDashboard.name} Dashboard
+										{m.nav_user_dashboard({ name: parentDashboard.name })}
 									</DropdownMenuItem>
 								</DropdownMenuGroup>
 							</>
@@ -171,11 +182,31 @@ function AccountActions({ onNavigate }: { onNavigate: () => void }) {
 
 	return (
 		<>
-			{(canChangePassword || canLogOut) && <DropdownMenuSeparator />}
+			<DropdownMenuSeparator />
+			<DropdownMenuSub>
+				<DropdownMenuSubTrigger className="cursor-pointer">
+					<IconLanguage />
+					{m.nav_user_language()}
+				</DropdownMenuSubTrigger>
+				<DropdownMenuSubContent>
+					<DropdownMenuRadioGroup
+						value={getLocale()}
+						onValueChange={(value) => {
+							if (isLocale(value)) setLocale(value);
+						}}
+					>
+						{locales.map((locale) => (
+							<DropdownMenuRadioItem key={locale} value={locale} className="cursor-pointer">
+								{LOCALE_NAMES[locale]}
+							</DropdownMenuRadioItem>
+						))}
+					</DropdownMenuRadioGroup>
+				</DropdownMenuSubContent>
+			</DropdownMenuSub>
 			{canChangePassword && (
 				<DropdownMenuItem render={<Link to="/change-password" onClick={onNavigate} />} className="cursor-pointer">
 					<IconKey />
-					Change Password
+					{m.common_change_password()}
 				</DropdownMenuItem>
 			)}
 			{canLogOut && (
@@ -194,7 +225,7 @@ function AccountActions({ onNavigate }: { onNavigate: () => void }) {
 					}}
 				>
 					<IconLogout />
-					Log Out
+					{m.nav_user_log_out()}
 				</DropdownMenuItem>
 			)}
 		</>
@@ -211,7 +242,7 @@ function OrganizationSwitcher({ onNavigate }: { onNavigate: () => void }) {
 				<DropdownMenuSeparator />
 				<DropdownMenuItem render={<Link to="/app" onClick={onNavigate} />} className="cursor-pointer">
 					<IconStatusChange />
-					Switch Brand
+					{m.nav_user_switch_brand()}
 				</DropdownMenuItem>
 			</>
 		);
@@ -231,7 +262,7 @@ function OrganizationSwitcher({ onNavigate }: { onNavigate: () => void }) {
 			{(isLoading || error) && <DropdownMenuSeparator />}
 			{isLoading && (
 				<DropdownMenuItem disabled>
-					<span className="text-muted-foreground">Loading organizations…</span>
+					<span className="text-muted-foreground">{m.nav_user_loading_organizations()}</span>
 				</DropdownMenuItem>
 			)}
 			{error && (
@@ -243,7 +274,7 @@ function OrganizationSwitcher({ onNavigate }: { onNavigate: () => void }) {
 					}}
 				>
 					<IconRefresh className={isFetching ? "animate-spin" : undefined} />
-					{isFetching ? "Retrying…" : "Couldn't load your organizations — retry"}
+					{isFetching ? m.nav_user_retrying() : m.nav_user_couldnt_load_your_organizations_retry()}
 				</DropdownMenuItem>
 			)}
 		</>

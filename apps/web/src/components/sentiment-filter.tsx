@@ -20,6 +20,8 @@ import {
 	sentimentTotal,
 } from "@/lib/sentiment";
 import { formatPercent } from "@/lib/utils";
+import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 
 export function SentimentBar({
 	counts,
@@ -64,9 +66,15 @@ export function SentimentBar({
 }
 
 const SORT_LABELS: Record<ResponseSort, string> = {
-	newest: "Newest first",
-	negative: "Most negative first",
-	positive: "Most positive first",
+	get newest() {
+		return m.sentiment_filter_newest_first();
+	},
+	get negative() {
+		return m.sentiment_filter_most_negative_first();
+	},
+	get positive() {
+		return m.sentiment_filter_most_positive_first();
+	},
 };
 
 export function ResponseSortDropdown({
@@ -128,7 +136,7 @@ function FilterOption({
 		>
 			{dot}
 			{label}
-			<span className="tabular-nums text-muted-foreground">{count.toLocaleString()}</span>
+			<span className="tabular-nums text-muted-foreground">{count.toLocaleString(getLocale())}</span>
 		</button>
 	);
 }
@@ -155,11 +163,16 @@ export function SentimentFilterCard({
 				<div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
 					<div className="text-sm">
 						{clear > 0 ? (
-							<span className="font-semibold tabular-nums">{formatPercent(counts.positive, clear)} positive</span>
+							<span className="font-semibold tabular-nums">
+								{m.sentiment_filter_positive({ positive: formatPercent(counts.positive, clear) })}
+							</span>
 						) : (
-							<span className="font-semibold">No sentiment yet</span>
+							<span className="font-semibold">{m.sentiment_filter_no_sentiment_yet()}</span>
 						)}
-						<span className="text-muted-foreground"> across {counts.all.toLocaleString()} answers</span>
+						<span className="text-muted-foreground">
+							{" "}
+							{m.sentiment_filter_across_answers({ all: counts.all.toLocaleString(getLocale()) })}
+						</span>
 					</div>
 					<ResponseSortDropdown value={sort} onChange={onSortChange} />
 				</div>
@@ -182,7 +195,7 @@ export function SentimentFilterCard({
 						dimmed={Boolean(value) && value !== "unmentioned"}
 						onClick={() => toggle("unmentioned")}
 						dot={<span className="size-2 rounded-full border border-muted-foreground/60" />}
-						label="Doesn't mention you"
+						label={m.sentiment_filter_doesnt_mention_you()}
 						count={counts.unmentioned}
 					/>
 				</div>

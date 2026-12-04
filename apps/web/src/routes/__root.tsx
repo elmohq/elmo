@@ -23,8 +23,13 @@ import { initClarity } from "@/lib/clarity";
 import { rootConfigQuery } from "@/lib/config/queries";
 import { initCrisp } from "@/lib/crisp";
 import { initAnalytics } from "@/lib/posthog";
+import { m } from "@/paraglide/messages.js";
+import { getLocale, type Locale } from "@/paraglide/runtime.js";
+import "@/lib/locale-client";
 import type { PublicClientConfig } from "@/server/config";
 import appCss from "../styles.css?url";
+
+const OG_LOCALES: Record<Locale, string> = { en: "en_US", de: "de_DE", "de-CH": "de_CH" };
 
 // clientConfig and envValidation are optional because the router renders against
 // its base context — which has neither — until this route's beforeLoad resolves.
@@ -65,8 +70,8 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 		const themeColor = hasCustomIcon ? "#000000" : ELMO_THEME_COLOR;
 		const appUrl = branding?.url ? branding.url.replace(/\/$/, "") : undefined;
 
-		const title = `${appName} - AI Search Optimization`;
-		const description = "Track and optimize your brand's visibility across AI models.";
+		const title = m.root_ai_search_optimization({ appName });
+		const description = m.root_track_and_optimize_your_brands_visibility();
 		// Don't pass `title` to /api/og — the renderer already shows the brand
 		// (Elmo logo or whitelabel icon + name), so a "Brand - AI Search Optimization"
 		// title would render redundantly. Pages that override og:image can supply
@@ -91,7 +96,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 				{ name: "theme-color", content: themeColor },
 				{ name: "apple-mobile-web-app-title", content: appName },
 				{ property: "og:site_name", content: appName },
-				{ property: "og:locale", content: "en_US" },
+				{ property: "og:locale", content: OG_LOCALES[getLocale()] },
 				{ property: "og:title", content: title },
 				{ property: "og:description", content: description },
 				{ property: "og:image", content: ogImage },
@@ -184,7 +189,7 @@ function RootComponent() {
 	// envValidation is absent while a navigation's root beforeLoad is in flight.
 	if (envValidation && !envValidation.isValid) {
 		return (
-			<html lang="en">
+			<html lang={getLocale()}>
 				<head>
 					<HeadContent />
 				</head>
@@ -197,7 +202,7 @@ function RootComponent() {
 	}
 
 	return (
-		<html lang="en">
+		<html lang={getLocale()}>
 			<head>
 				<HeadContent />
 			</head>

@@ -18,11 +18,12 @@ import { useOrganization, useOrganizationsChanged } from "@/hooks/use-organizati
 import { useBrandParams } from "@/hooks/use-route-params";
 import { pageHead } from "@/lib/route-head";
 import { useWriteErrorMessage } from "@/lib/write-errors";
+import { m } from "@/paraglide/messages.js";
 import { updateBrandFn } from "@/server/brands";
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/settings/brand")({
-	staticData: { crumb: "Brand" },
-	head: pageHead({ title: "Brand Settings", description: "Manage your brand name and website." }),
+	staticData: { crumb: m.common_brand },
+	head: pageHead({ title: m.settings_brand_settings, description: m.settings_manage_your_brand_name_and_website_2 }),
 	component: BrandSettingsPage,
 });
 
@@ -61,8 +62,8 @@ function BrandSettingsPage() {
 		return (
 			<div className="space-y-6">
 				<div>
-					<h1 className="text-3xl font-bold">Brand</h1>
-					<p className="text-muted-foreground">Loading...</p>
+					<h1 className="text-3xl font-bold">{m.common_brand()}</h1>
+					<p className="text-muted-foreground">{m.common_loading()}</p>
 				</div>
 			</div>
 		);
@@ -72,8 +73,8 @@ function BrandSettingsPage() {
 		return (
 			<div className="space-y-6">
 				<div>
-					<h1 className="text-3xl font-bold">Brand</h1>
-					<p className="text-destructive">Brand not found</p>
+					<h1 className="text-3xl font-bold">{m.common_brand()}</h1>
+					<p className="text-destructive">{m.common_brand_not_found()}</p>
 				</div>
 			</div>
 		);
@@ -107,7 +108,7 @@ function BrandSettingsPage() {
 			queryClient.invalidateQueries({ queryKey: citationKeys.all });
 			queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
 
-			setSuccess("Brand details updated successfully!");
+			setSuccess(m.settings_brand_details_updated_successfully());
 			await refetchBrand();
 			await organizationsChanged(
 				slugMoved
@@ -120,7 +121,7 @@ function BrandSettingsPage() {
 					: undefined,
 			);
 		} catch (err) {
-			setError(writeError(err, "Failed to save the brand."));
+			setError(writeError(err, m.settings_failed_to_save_the_brand()));
 		} finally {
 			setIsSubmitting(false);
 		}
@@ -129,29 +130,29 @@ function BrandSettingsPage() {
 	return (
 		<div className="space-y-6 max-w-2xl">
 			<div>
-				<h1 className="text-3xl font-bold">Brand</h1>
-				<p className="text-muted-foreground">Manage your brand name and website</p>
+				<h1 className="text-3xl font-bold">{m.common_brand()}</h1>
+				<p className="text-muted-foreground">{m.settings_manage_your_brand_name_and_website()}</p>
 			</div>
 
 			<form action={handleSubmit} className="space-y-6">
 				<div className="space-y-4">
 					<div className="space-y-2">
-						<Label htmlFor="name">Brand Name</Label>
+						<Label htmlFor="name">{m.common_brand_name()}</Label>
 						<Input
 							id="name"
 							name="name"
 							type="text"
-							placeholder="Brand Name"
+							placeholder={m.common_brand_name()}
 							defaultValue={brand.name}
 							required
 							disabled={isSubmitting}
 						/>
-						<p className="text-xs text-muted-foreground">Enter your brand&apos;s name</p>
+						<p className="text-xs text-muted-foreground">{m.settings_enter_your_brands_name()}</p>
 					</div>
 
 					<SlugField
 						id="brand-slug"
-						label="Brand Slug"
+						label={m.settings_brand_slug()}
 						prefix={brandSlugPrefix(organization)}
 						value={slug}
 						onChange={setSlug}
@@ -159,36 +160,35 @@ function BrandSettingsPage() {
 					/>
 
 					<div className="space-y-2">
-						<Label htmlFor="website">Website</Label>
+						<Label htmlFor="website">{m.common_website()}</Label>
 						<Input
 							id="website"
 							name="website"
 							type="text"
-							placeholder="example.com"
+							placeholder={"example.com"}
 							defaultValue={brand.website}
 							required
 							disabled={isSubmitting}
 						/>
-						<p className="text-xs text-muted-foreground">Your brand&apos;s primary website</p>
+						<p className="text-xs text-muted-foreground">{m.settings_your_brands_primary_website()}</p>
 					</div>
 
 					<div className="space-y-2">
 						<Label className="flex items-center gap-1.5">
-							Additional Domains
+							{m.settings_additional_domains()}
 							<Tooltip>
 								<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 								<TooltipContent className="max-w-xs text-xs font-normal">
-									Other domains your brand owns, like example.co.uk. Subdomains are covered automatically. Changes apply
-									to existing citations too.
+									{m.settings_other_domains_your_brand_owns_like()}
 								</TooltipContent>
 							</Tooltip>
 						</Label>
 						<TagsInput
 							value={additionalDomains}
 							onValueChange={setAdditionalDomains}
-							placeholder="Add domain..."
+							placeholder={m.common_add_domain()}
 							pasteSplitter={/[\n,\t]+/}
-							searchPlaceholder="Add domain..."
+							searchPlaceholder={m.common_add_domain()}
 							maxItems={10}
 							normalizeValue={(raw) => cleanAndValidateDomain(raw) ?? raw.trim()}
 							onValidate={validateDomain}
@@ -197,21 +197,20 @@ function BrandSettingsPage() {
 
 					<div className="space-y-2">
 						<Label className="flex items-center gap-1.5">
-							Brand Aliases
+							{m.settings_brand_aliases()}
 							<Tooltip>
 								<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 								<TooltipContent className="max-w-xs text-xs font-normal">
-									Alternative names for your brand (sub-brands, product lines, abbreviations). Used for mention
-									detection in <strong>future</strong> prompt runs only &mdash; does not apply retroactively to past
-									results.
+									{m.settings_alternative_names_for_your_brand_sub()} <strong>{m.common_future()}</strong>{" "}
+									{m.settings_prompt_runs_only_does_not_apply()}
 								</TooltipContent>
 							</Tooltip>
 						</Label>
 						<TagsInput
 							value={aliases}
 							onValueChange={handleAliasesChange}
-							placeholder="Add alias..."
-							searchPlaceholder="Add alias..."
+							placeholder={m.common_add_alias()}
+							searchPlaceholder={m.common_add_alias()}
 							maxItems={10}
 						/>
 					</div>
@@ -226,7 +225,7 @@ function BrandSettingsPage() {
 
 				<div className="flex gap-2">
 					<Button type="submit" disabled={isSubmitting} className="cursor-pointer">
-						{isSubmitting ? "Saving..." : "Save Changes"}
+						{isSubmitting ? m.settings_saving() : m.settings_save_changes()}
 					</Button>
 				</div>
 			</form>

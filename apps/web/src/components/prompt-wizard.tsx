@@ -25,6 +25,7 @@ import { usePolledBrandJob } from "@/hooks/use-polled-brand-job";
 import { promptsSummaryKeys } from "@/hooks/use-prompts-summary";
 import { trackEvent } from "@/lib/posthog";
 import { useWriteErrorMessage } from "@/lib/write-errors";
+import { m } from "@/paraglide/messages.js";
 import {
 	cancelAnalyzeBrandFn,
 	getAnalyzeBrandStatusFn,
@@ -52,7 +53,7 @@ const EditableTagsInput = memo(
 	({
 		items,
 		onValueChange,
-		placeholder = "Add item...",
+		placeholder = m.prompt_wizard_add_item(),
 		maxItems = 10,
 		normalizeValue,
 		pasteSplitter,
@@ -81,7 +82,7 @@ const EditableTagsInput = memo(
 				<strong>
 					{items.length}/{maxItems}
 				</strong>{" "}
-				{items.length >= maxItems ? "items added. Remove an item to add a new one." : "items entered."}
+				{items.length >= maxItems ? m.prompt_wizard_items_added_remove_an_item_to() : m.prompt_wizard_items_entered()}
 			</p>
 		</div>
 	),
@@ -149,7 +150,7 @@ export default function PromptWizard({ onComplete }: PromptWizardProps) {
 		},
 		onError: setError,
 		startErrorFallback: "Analysis failed",
-		timeoutMessage: "Brand analysis timed out. Please try again.",
+		timeoutMessage: m.prompt_wizard_brand_analysis_timed_out_please_try(),
 	});
 
 	const handleAnalyze = () => {
@@ -227,7 +228,7 @@ export default function PromptWizard({ onComplete }: PromptWizardProps) {
 
 			onComplete();
 		} catch (err) {
-			setSubmitError(writeError(err, "Failed to save"));
+			setSubmitError(writeError(err, m.prompt_wizard_failed_to_save()));
 		} finally {
 			setIsSaving(false);
 		}
@@ -237,8 +238,8 @@ export default function PromptWizard({ onComplete }: PromptWizardProps) {
 		return (
 			<div className="max-w-2xl mx-auto space-y-3">
 				<p className="text-sm text-muted-foreground">
-					We'll analyze <strong>{brand?.website}</strong> using web search to suggest competitors, additional
-					domains/aliases, and a starter set of AI prompts to track.
+					{m.prompt_wizard_well_analyze()} <strong>{brand?.website}</strong>{" "}
+					{m.prompt_wizard_using_web_search_to_suggest_competitors()}
 				</p>
 				{error && (
 					<div className="flex items-start gap-2 rounded-md border border-red-200 bg-red-50 p-2 text-sm text-red-800">
@@ -256,17 +257,17 @@ export default function PromptWizard({ onComplete }: PromptWizardProps) {
 					>
 						{analysis.running ? (
 							<>
-								<Spinner /> Analyzing brand…
+								<Spinner /> {m.prompt_wizard_analyzing_brand()}
 							</>
 						) : (
 							<>
-								<Play className="h-4 w-4" /> Analyze brand
+								<Play className="h-4 w-4" /> {m.prompt_wizard_analyze_brand()}
 							</>
 						)}
 					</Button>
 					{analysis.running && (
 						<Button variant="outline" onClick={analysis.cancel} className="cursor-pointer">
-							Cancel
+							{m.common_cancel()}
 						</Button>
 					)}
 				</div>
@@ -277,17 +278,19 @@ export default function PromptWizard({ onComplete }: PromptWizardProps) {
 	return (
 		<div className="max-w-2xl mx-auto space-y-6">
 			<div className="space-y-2">
-				<h2 className="text-2xl font-bold">Brand details</h2>
-				<p className="text-muted-foreground">
-					Confirm the brand identity, additional domains, and aliases used for tracking.
-				</p>
+				<h2 className="text-2xl font-bold">{m.prompt_wizard_brand_details()}</h2>
+				<p className="text-muted-foreground">{m.prompt_wizard_confirm_the_brand_identity_additional_domains()}</p>
 				<div className="space-y-3">
 					<div>
-						<p className="text-xs text-muted-foreground">Brand name</p>
-						<Input value={data.brandName} onChange={(e) => updateBrandName(e.target.value)} placeholder="Brand name" />
+						<p className="text-xs text-muted-foreground">{m.prompt_wizard_brand_name()}</p>
+						<Input
+							value={data.brandName}
+							onChange={(e) => updateBrandName(e.target.value)}
+							placeholder={m.prompt_wizard_brand_name()}
+						/>
 					</div>
 					<div>
-						<p className="text-xs text-muted-foreground">Website URL</p>
+						<p className="text-xs text-muted-foreground">{m.prompt_wizard_website_url()}</p>
 						<Input
 							type="url"
 							value={data.website}
@@ -296,11 +299,11 @@ export default function PromptWizard({ onComplete }: PromptWizardProps) {
 						/>
 					</div>
 					<div>
-						<p className="text-xs text-muted-foreground">Additional domains</p>
+						<p className="text-xs text-muted-foreground">{m.prompt_wizard_additional_domains()}</p>
 						<EditableTagsInput
 							items={data.additionalDomains}
 							onValueChange={updateAdditionalDomains}
-							placeholder="Add domain..."
+							placeholder={m.common_add_domain()}
 							maxItems={10}
 							normalizeValue={normalizeDomain}
 							pasteSplitter={DOMAIN_PASTE_SPLITTER}
@@ -308,11 +311,11 @@ export default function PromptWizard({ onComplete }: PromptWizardProps) {
 						/>
 					</div>
 					<div>
-						<p className="text-xs text-muted-foreground">Aliases</p>
+						<p className="text-xs text-muted-foreground">{m.common_aliases()}</p>
 						<EditableTagsInput
 							items={data.aliases}
 							onValueChange={updateAliases}
-							placeholder="Add alias..."
+							placeholder={m.common_add_alias()}
 							maxItems={10}
 						/>
 					</div>
@@ -323,8 +326,8 @@ export default function PromptWizard({ onComplete }: PromptWizardProps) {
 
 			<div className="space-y-3">
 				<div>
-					<h2 className="text-2xl font-bold">Competitors</h2>
-					<p className="text-muted-foreground">Companies you want tracked alongside your brand.</p>
+					<h2 className="text-2xl font-bold">{m.common_competitors_2()}</h2>
+					<p className="text-muted-foreground">{m.prompt_wizard_companies_you_want_tracked_alongside_your()}</p>
 				</div>
 				<CompetitorsEditor competitors={data.competitors} onChange={updateCompetitors} disabled={isSaving} />
 			</div>
@@ -333,11 +336,8 @@ export default function PromptWizard({ onComplete }: PromptWizardProps) {
 
 			<div className="space-y-3">
 				<div>
-					<h2 className="text-2xl font-bold">Prompts</h2>
-					<p className="text-muted-foreground">
-						Pick which AI tracking prompts to start with. Untick any you don't want, edit tags, or add your own at the
-						bottom.
-					</p>
+					<h2 className="text-2xl font-bold">{m.common_prompts_2()}</h2>
+					<p className="text-muted-foreground">{m.prompt_wizard_pick_which_ai_tracking_prompts_to()}</p>
 				</div>
 				<PromptsListEditor prompts={data.prompts} onChange={updatePrompts} showSystemTags={false} />
 			</div>
@@ -358,11 +358,12 @@ export default function PromptWizard({ onComplete }: PromptWizardProps) {
 			>
 				{isSaving ? (
 					<>
-						<Spinner /> Saving…
+						<Spinner /> {m.common_saving()}
 					</>
 				) : (
 					<>
-						<Rocket className="h-4 w-4" /> Start tracking ({previewCounts.totalNew} new prompts)
+						<Rocket className="h-4 w-4" />{" "}
+						{m.prompt_wizard_start_tracking_new_prompts({ totalNew: previewCounts.totalNew })}
 					</>
 				)}
 			</Button>

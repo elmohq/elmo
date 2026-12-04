@@ -8,6 +8,7 @@ import { embedBinaries } from "@workspace/og/vite-plugin";
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 import pkg from "./package.json" with { type: "json" };
+import { paraglide } from "./paraglide.ts";
 
 const tslibEsm = fileURLToPath(import.meta.resolve("tslib/tslib.es6.mjs"));
 
@@ -35,6 +36,7 @@ export default defineConfig({
 		},
 	},
 	plugins: [
+		paraglide(),
 		embedBinaries(),
 		devtools(),
 		tailwindcss(),

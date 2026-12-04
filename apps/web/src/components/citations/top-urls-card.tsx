@@ -16,6 +16,8 @@ import type { CitationListControls, CitationUrlItem } from "@/components/citatio
 import { ListPagination } from "@/components/list-pagination";
 import { SiteIcon } from "@/components/site-icon";
 import { useBrandParams } from "@/hooks/use-route-params";
+import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 
 export function TopUrlsCard({
 	list,
@@ -42,22 +44,20 @@ export function TopUrlsCard({
 				<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
 					<div className="space-y-1 min-w-0">
 						<CardTitle className="flex items-center gap-1.5">
-							Top Cited URLs
+							{m.citations_top_urls_card_top_cited_urls()}
 							<Tooltip>
 								<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 								<TooltipContent className="max-w-xs text-sm font-normal">
-									<p className="mb-2">
-										The specific pages most frequently cited by AI models. Filter by category to focus on brand,
-										competitor, or other sources.
-									</p>
+									<p className="mb-2">{m.citations_top_urls_card_the_specific_pages_most_frequently_cited()}</p>
 									<p>
-										<strong>Competitor</strong> domains are only those in your{" "}
+										<strong>{m.common_competitor()}</strong>{" "}
+										{m.citations_top_urls_card_domains_are_only_those_in_your()}{" "}
 										<Link
 											to="/app/org/$org/brand/$brand/settings/competitors"
 											params={brandParams}
 											className="underline"
 										>
-											tracked competitors list
+											{m.common_tracked_competitors_list()}
 										</Link>
 										.
 									</p>
@@ -65,18 +65,19 @@ export function TopUrlsCard({
 							</Tooltip>
 						</CardTitle>
 						<CardDescription>
-							Individual pages cited by LLMs
+							{m.citations_top_urls_card_individual_pages_cited_by_llms()}
 							{brandIsCited && brandName && (
 								<>
 									{" "}
-									&mdash; {brandName} accounts for <strong>{brandShare}%</strong> of all citations
+									{m.citations_top_urls_card_accounts_for({ brandName })} <strong>{brandShare}%</strong>{" "}
+									{m.citations_top_urls_card_of_all_citations()}
 								</>
 							)}
 						</CardDescription>
 					</div>
 					<InputGroup className="h-8 shrink-0 sm:w-48">
 						<InputGroupInput
-							placeholder="Search URLs..."
+							placeholder={m.citations_top_urls_card_search_urls()}
 							value={list.search}
 							onChange={(e) => list.setSearch(e.target.value)}
 							className="h-8 text-xs"
@@ -149,10 +150,10 @@ export function TopUrlsCard({
 											<TooltipTrigger
 												render={<span className="text-[11px] text-muted-foreground tabular-nums max-sm:hidden" />}
 											>
-												avg {citation.avgPosition.toFixed(1)}
+												{m.citations_top_urls_card_avg({ position: citation.avgPosition.toFixed(1) })}
 											</TooltipTrigger>
 											<TooltipContent className="text-xs">
-												Average citation position (lower = cited earlier in the response)
+												{m.citations_top_urls_card_average_citation_position_lower_cited_earlier()}
 											</TooltipContent>
 										</Tooltip>
 									)}
@@ -160,10 +161,10 @@ export function TopUrlsCard({
 										<TooltipTrigger
 											render={<span className="text-sm font-semibold tabular-nums min-w-[2rem] text-right" />}
 										>
-											{citation.count.toLocaleString()}
+											{citation.count.toLocaleString(getLocale())}
 										</TooltipTrigger>
 										<TooltipContent className="text-xs">
-											Total times this URL was cited across all prompt evaluations
+											{m.citations_top_urls_card_total_times_this_url_was_cited()}
 										</TooltipContent>
 									</Tooltip>
 									<IconExternalLink className="h-3.5 w-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity max-sm:hidden" />
@@ -172,7 +173,9 @@ export function TopUrlsCard({
 						);
 					})}
 					{list.totalItems === 0 && !list.isFetching && (
-						<p className="text-sm text-muted-foreground text-center pt-8 pb-4">No URLs match the current filters.</p>
+						<p className="text-sm text-muted-foreground text-center pt-8 pb-4">
+							{m.citations_top_urls_card_no_urls_match_the_current_filters()}
+						</p>
 					)}
 				</div>
 				<ListPagination page={list.page} pageSize={maxUrls} totalItems={list.totalItems} onPageChange={list.setPage} />

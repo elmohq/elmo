@@ -2,6 +2,7 @@ import { useRouteContext } from "@tanstack/react-router";
 import { legalUrl } from "@workspace/config/legal";
 import type { ClientConfig } from "@workspace/config/types";
 import { cn } from "@workspace/ui/lib/utils";
+import { m } from "@/paraglide/messages.js";
 
 /**
  * The "by doing this you agree to…" line under a signup or checkout action.
@@ -17,13 +18,13 @@ export function LegalConsentNotice({ action, className }: { action: string; clas
 
 	return (
 		<p className={cn("text-center text-xs text-muted-foreground", className)}>
-			By {action} you agree to Elmo's{" "}
+			{m.legal_consent_notice_by_you_agree_to_elmos({ action })}{" "}
 			<a href={legalUrl("terms")} target="_blank" rel="noreferrer" className={linkClass}>
-				Terms of Service
+				{m.legal_consent_notice_terms_of_service()}
 			</a>{" "}
-			and{" "}
+			{m.common_and()}{" "}
 			<a href={legalUrl("privacy")} target="_blank" rel="noreferrer" className={linkClass}>
-				Privacy Policy
+				{m.legal_consent_notice_privacy_policy()}
 			</a>
 			.
 		</p>

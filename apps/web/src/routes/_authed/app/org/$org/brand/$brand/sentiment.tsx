@@ -28,11 +28,13 @@ import { brandOf, chartedCompanies, type Landscape } from "@/lib/landscape";
 import { METRIC_META } from "@/lib/overview-metrics";
 import { pageHead } from "@/lib/route-head";
 import { SENTIMENT_STYLES, SENTIMENTS, sentimentTotal } from "@/lib/sentiment";
+import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 import type { PromptSentiment, SentimentQuote } from "@/server/analytics-core";
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/sentiment")({
-	staticData: { crumb: "Sentiment" },
-	head: pageHead({ description: "See how AI answers describe your brand when they mention it." }),
+	staticData: { crumb: m.common_sentiment },
+	head: pageHead({ description: m.sentiment_see_how_ai_answers_describe_your }),
 	component: SentimentPage,
 });
 
@@ -45,7 +47,7 @@ function TitleWithInfo({ title, children }: { title: string; children: React.Rea
 			{title}
 			<Tooltip>
 				<TooltipTrigger
-					aria-label={`About ${title}`}
+					aria-label={m.sentiment_about({ title })}
 					render={<IconInfoCircle className="size-3.5 cursor-help text-muted-foreground" />}
 				/>
 				<TooltipContent className="max-w-xs text-sm font-normal">{children}</TooltipContent>
@@ -61,10 +63,7 @@ function SentimentOverview({ landscape, colors }: { landscape: Landscape; colors
 		<>
 			<Card>
 				<CardHeader>
-					<TitleWithInfo title="Sentiment">
-						How AI answers that mention you describe you, from each prompt's latest answers. The number in the middle is
-						your score out of 100: 50 is neutral, higher means more praise than criticism.
-					</TitleWithInfo>
+					<TitleWithInfo title={m.common_sentiment()}>{m.sentiment_how_ai_answers_that_mention_you()}</TitleWithInfo>
 				</CardHeader>
 				<CardContent>
 					<RingChart
@@ -80,9 +79,8 @@ function SentimentOverview({ landscape, colors }: { landscape: Landscape; colors
 			</Card>
 			<Card>
 				<CardHeader>
-					<TitleWithInfo title="Sentiment Trends">
-						Your sentiment score each day beside your closest competitors'. A company only has a score on days when an
-						answer mentions it.
+					<TitleWithInfo title={m.sentiment_sentiment_trends()}>
+						{m.sentiment_your_sentiment_score_each_day_beside()}
 					</TitleWithInfo>
 				</CardHeader>
 				<CardContent>
@@ -104,9 +102,9 @@ function SentimentOverview({ landscape, colors }: { landscape: Landscape; colors
 }
 
 const QUOTE_SIDES = {
-	praise: "No positive answers in this period.",
-	mixed: "No mixed answers in this period.",
-	criticism: "No negative answers in this period.",
+	praise: m.sentiment_no_positive_answers_in_this_period,
+	mixed: m.sentiment_no_mixed_answers_in_this_period,
+	criticism: m.sentiment_no_negative_answers_in_this_period,
 } as const;
 
 type QuoteSide = keyof typeof QUOTE_SIDES;
@@ -117,11 +115,10 @@ function Quotes({ quotesBySide }: { quotesBySide: Record<QuoteSide, SentimentQuo
 	return (
 		<Card>
 			<CardHeader className={`${ROW_HEADER} flex-wrap justify-between gap-4`}>
-				<TitleWithInfo title="What AI Says About You">
-					The passages from this period where AI speaks of you most clearly, at most one per prompt. Click a prompt to
-					see the full answer.
+				<TitleWithInfo title={m.sentiment_what_ai_says_about_you()}>
+					{m.sentiment_the_passages_from_this_period_where()}
 				</TitleWithInfo>
-				<div role="tablist" aria-label="Sentiment" className="inline-flex rounded-lg bg-muted p-0.5 text-sm">
+				<div role="tablist" aria-label={m.common_sentiment()} className="inline-flex rounded-lg bg-muted p-0.5 text-sm">
 					{(Object.keys(QUOTE_SIDES) as QuoteSide[]).map((value) => (
 						<button
 							key={value}
@@ -141,7 +138,7 @@ function Quotes({ quotesBySide }: { quotesBySide: Record<QuoteSide, SentimentQuo
 			</CardHeader>
 			<CardContent>
 				{quotes.length === 0 ? (
-					<p className="py-8 text-center text-sm text-muted-foreground">{QUOTE_SIDES[side]}</p>
+					<p className="py-8 text-center text-sm text-muted-foreground">{QUOTE_SIDES[side]()}</p>
 				) : (
 					<div className="divide-y">
 						{quotes.map((quote) => (
@@ -178,10 +175,10 @@ function QuoteRow({ quote }: { quote: SentimentQuote }) {
 						search={{ tab: "responses", sentiment: quote.sentiment }}
 						className="truncate hover:text-foreground hover:underline"
 					>
-						{quote.prompt || "(untitled prompt)"}
+						{quote.prompt || m.common_untitled_prompt()}
 					</BrandPromptLink>
 					<span>·</span>
-					<span className="shrink-0">{new Date(quote.createdAt).toLocaleDateString()}</span>
+					<span className="shrink-0">{new Date(quote.createdAt).toLocaleDateString(getLocale())}</span>
 				</figcaption>
 			</div>
 		</figure>
@@ -250,7 +247,7 @@ function SentimentAnswersLink({ prompt, sentiment }: { prompt: PromptSentiment; 
 			search={(prev) => ({ ...prev, prompts: prompt.promptId, sentiment })}
 			className={cn("whitespace-nowrap hover:underline", SENTIMENT_STYLES[sentiment].text)}
 		>
-			{count} {count === 1 ? "answer" : "answers"}
+			{m.sentiment_answer_count({ count })}
 		</Link>
 	);
 }
@@ -270,39 +267,38 @@ function PromptTable({ prompts }: { prompts: PromptSentiment[] }) {
 	return (
 		<Card>
 			<CardHeader>
-				<TitleWithInfo title="Sentiment by Prompt">
-					Every answer in the period that mentions you, grouped by prompt. Mentions counts those answers, the score is
-					out of 100 as above, and the bar splits them into positive, neutral, mixed and negative.
+				<TitleWithInfo title={m.sentiment_sentiment_by_prompt()}>
+					{m.sentiment_every_answer_in_the_period_that()}
 				</TitleWithInfo>
 			</CardHeader>
 			<CardContent>
 				{prompts.length === 0 ? (
-					<p className="py-8 text-center text-sm text-muted-foreground">No prompt mentions you yet.</p>
+					<p className="py-8 text-center text-sm text-muted-foreground">{m.sentiment_no_prompt_mentions_you_yet()}</p>
 				) : (
 					<Table>
 						<TableHeader>
 							<TableRow>
-								<TableHead className="w-[40%]">Prompt</TableHead>
-								<TableHead className="w-[24%] max-sm:min-w-16">Sentiment</TableHead>
+								<TableHead className="w-[40%]">{m.common_prompt_2()}</TableHead>
+								<TableHead className="w-[24%] max-sm:min-w-16">{m.common_sentiment()}</TableHead>
 								<SortableHead
 									className="max-sm:hidden"
 									sortKey="mentions"
-									label="Mentions"
+									label={m.common_mentions()}
 									sort={sort}
 									onSort={onSort}
 								/>
-								<SortableHead sortKey="score" label="Score" sort={sort} onSort={onSort} />
+								<SortableHead sortKey="score" label={m.sentiment_score()} sort={sort} onSort={onSort} />
 								<SortableHead
 									className="max-sm:hidden"
 									sortKey="positive"
-									label="Positive"
+									label={m.sentiment_positive()}
 									sort={sort}
 									onSort={onSort}
 								/>
 								<SortableHead
 									className="max-sm:hidden"
 									sortKey="negative"
-									label="Negative"
+									label={m.sentiment_negative()}
 									sort={sort}
 									onSort={onSort}
 								/>
@@ -317,7 +313,7 @@ function PromptTable({ prompts }: { prompts: PromptSentiment[] }) {
 											search={{ tab: "responses" }}
 											className="font-medium hover:underline"
 										>
-											{p.value || "(untitled prompt)"}
+											{p.value || m.common_untitled_prompt()}
 										</BrandPromptLink>
 										{p.tags.length > 0 && <div className="text-xs text-muted-foreground">{p.tags.join(" · ")}</div>}
 									</TableCell>
@@ -325,7 +321,7 @@ function PromptTable({ prompts }: { prompts: PromptSentiment[] }) {
 										<SentimentBar counts={p.sentiment} className="h-1.5" />
 									</TableCell>
 									<TableCell className="text-right tabular-nums text-muted-foreground max-sm:hidden">
-										{sentimentTotal(p.sentiment).toLocaleString()}
+										{sentimentTotal(p.sentiment).toLocaleString(getLocale())}
 									</TableCell>
 									<TableCell className="text-right font-medium tabular-nums">
 										{p.sentiment.score === null ? "—" : METRIC_META.sentiment.format(p.sentiment.score)}
@@ -359,12 +355,9 @@ function SentimentPage() {
 
 	const infoContent = (
 		<div className="space-y-2">
-			<p>When an AI answer mentions your brand, it's read as positive, neutral, mixed or negative toward you.</p>
-			<p>
-				The score turns those into a number out of 100: positive answers count 100, neutral and mixed 50, negative 0. So
-				50 means neutral overall, and above 50 means more praise than criticism.
-			</p>
-			<p>Answers that don't mention you aren't counted.</p>
+			<p>{m.sentiment_when_an_ai_answer_mentions_your()}</p>
+			<p>{m.sentiment_the_score_turns_those_into_a()}</p>
+			<p>{m.sentiment_answers_that_dont_mention_you_arent()}</p>
 		</div>
 	);
 
@@ -373,7 +366,7 @@ function SentimentPage() {
 		content = (
 			<Card>
 				<CardContent className="py-8 text-center text-muted-foreground">
-					Couldn't load sentiment right now. Reload the page to try again.
+					{m.sentiment_couldnt_load_sentiment_right_now_reload()}
 				</CardContent>
 			</Card>
 		);
@@ -383,7 +376,7 @@ function SentimentPage() {
 		content = (
 			<Card>
 				<CardContent className="py-8 text-center text-muted-foreground">
-					No answers mention you for the selected filters yet.
+					{m.sentiment_no_answers_mention_you_for_the()}
 				</CardContent>
 			</Card>
 		);
@@ -395,9 +388,8 @@ function SentimentPage() {
 						<SentimentOverview landscape={landscape} colors={colors} />
 						<Card>
 							<CardHeader className={ROW_HEADER}>
-								<TitleWithInfo title="Sentiment by Model">
-									Each company's sentiment score in each AI model's latest answers. "All" combines every model. A dash
-									means that model hasn't mentioned the company.
+								<TitleWithInfo title={m.sentiment_sentiment_by_model()}>
+									{m.sentiment_each_companys_sentiment_score_in_each()}
 								</TitleWithInfo>
 							</CardHeader>
 							{/* A long field of competitors scrolls in place rather than stretching the page. */}
@@ -415,8 +407,8 @@ function SentimentPage() {
 
 	return (
 		<PageHeader
-			title="Sentiment"
-			subtitle="How AI answers describe your brand when they mention it."
+			title={m.common_sentiment()}
+			subtitle={m.sentiment_how_ai_answers_describe_your_brand()}
 			infoContent={infoContent}
 		>
 			<FilterSection>
