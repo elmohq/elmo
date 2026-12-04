@@ -3,7 +3,6 @@ import { brandLinkParams, type SluggableBrand, type SluggableOrg } from "@worksp
 
 const OVERVIEW = "/app/org/$org/brand/$brand" satisfies LinkProps["to"];
 
-/** The pages every onboarded brand has, so being on one says where to land in another. */
 const SHARED_BRAND_PAGES = {
 	visibility: "/app/org/$org/brand/$brand/visibility",
 	"share-of-voice": "/app/org/$org/brand/$brand/share-of-voice",

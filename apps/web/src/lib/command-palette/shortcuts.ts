@@ -2,7 +2,6 @@ import type { FilterMenu } from "@/lib/command-palette/commands";
 
 export type FilterShortcut = FilterMenu | "clear";
 
-/** Shown beside the commands these keys run, so the palette teaches them. */
 export const FILTER_SHORTCUT_KEYS: Record<FilterShortcut, string[]> = {
 	all: ["F"],
 	time: ["T"],
@@ -20,10 +19,6 @@ interface KeyPress {
 	altKey: boolean;
 }
 
-/**
- * Cmd/Ctrl+K works everywhere. The bare letters belong to the page's filters,
- * so they only count on a page that has them and while nothing is being typed.
- */
 export function paletteShortcut(
 	press: KeyPress,
 	page: { hasFilters: boolean; typing: boolean },
@@ -39,7 +34,6 @@ export function paletteShortcut(
 	return null;
 }
 
-/** Keys typed into a field, or a menu or dialog that owns the keyboard, are not shortcuts. */
 export function ownsKeyboard(target: EventTarget | null): boolean {
 	if (!(target instanceof HTMLElement)) return false;
 	if (target.isContentEditable) return true;

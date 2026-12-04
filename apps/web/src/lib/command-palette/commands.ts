@@ -42,18 +42,13 @@ export interface PaletteCommand extends Searchable {
 	group: CommandGroupName;
 	hint?: string;
 	icon?: Icon;
-	/** Set on brands, which show their site icon instead of a glyph. */
 	website?: string;
 	link?: LinkProps;
 	action?: CommandAction;
-	/** Applied to the open page's filters instead of leaving it. */
 	filter?: Partial<BrandFilterSearch>;
 	filterKind?: FilterKind;
-	/** Narrows the palette to one set of filters instead of closing it. */
 	opens?: FilterMenu;
-	/** The keys that do this from the page, without the palette. */
 	shortcut?: string[];
-	/** Offered before anything is typed. */
 	suggested?: boolean;
 	current?: boolean;
 }
@@ -67,13 +62,11 @@ export interface CommandContext {
 	isAdmin: boolean;
 	hasReportAccess: boolean;
 	supportChat: boolean;
-	/** Present only on pages that have the filter bar. */
 	filters?: PageFilters;
 }
 
 export interface PageFilters {
 	search: BrandFilterSearch;
-	/** What the model dropdown offers, "all" included when there is more than one. */
 	models: string[];
 	tags: string[];
 }
@@ -290,13 +283,11 @@ const FILTER_SECTIONS: Array<{ kind: FilterKind; heading: string }> = [
 
 const FILTER_QUERY = /^filters?(?:\s+|$)/i;
 
-/** Typing "filters" asks for every filter, with whatever follows narrowing them. */
 function parseFilterQuery(query: string): string | null {
 	const trimmed = query.trimStart();
 	return FILTER_QUERY.test(trimmed) ? trimmed.replace(FILTER_QUERY, "") : null;
 }
 
-/** Every filter the page has. Nothing is capped: the menu exists to show all of what can be changed. */
 export function filterMenuGroups(commands: readonly PaletteCommand[], menu: FilterMenu, query: string): ResultGroup[] {
 	const choices = commands.filter(
 		(command) =>
@@ -476,7 +467,6 @@ export function searchGroups(
 	return [...byGroup].map(([heading, members]) => ({ heading, commands: members }));
 }
 
-/** An opened menu wins; otherwise typing "filters" reaches the same one. */
 export function resolveFilterMenu(
 	opened: FilterMenu | null,
 	hasFilters: boolean,

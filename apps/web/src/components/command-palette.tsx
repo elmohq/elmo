@@ -35,7 +35,6 @@ import { getAvailableModels } from "@/lib/model-filter";
 import type { ShellScope } from "@/lib/shell-scope";
 import { signOut } from "@/lib/sign-out";
 
-/** The dashboard pages that carry the filter bar. */
 const FILTERED_PAGE =
 	/^\/app\/org\/[^/]+\/brand\/[^/]+(\/(visibility|share-of-voice|sentiment|responses|query-fan-out|citations))?\/?$/;
 
