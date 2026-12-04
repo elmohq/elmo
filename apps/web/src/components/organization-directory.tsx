@@ -6,6 +6,7 @@ import { OrganizationRowIcon } from "@/components/organization-row-icon";
 import { useDeploymentFeatures } from "@/hooks/use-deployment-features";
 import { organizationTree } from "@/lib/organizations/tree";
 import type { OrganizationSummary } from "@/lib/organizations/types";
+import { m } from "@/paraglide/messages.js";
 
 const ROW = "flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent hover:text-accent-foreground";
 
@@ -20,7 +21,7 @@ export function OrganizationDirectory({ organizations }: { organizations: Organi
 			{features?.canCreateOrganizations && (
 				<Link to="/app/new" className={buttonVariants({ variant: "outline", className: "w-full gap-1.5" })}>
 					<IconPlus className="size-4" />
-					New Organization
+					{m.common_new_organization()}
 				</Link>
 			)}
 		</div>
@@ -42,7 +43,7 @@ function OrganizationBlock({ organization }: { organization: OrganizationSummary
 					</span>
 					<IconSettings className="size-4 shrink-0 text-muted-foreground" />
 				</TooltipTrigger>
-				<TooltipContent>Organization Settings</TooltipContent>
+				<TooltipContent>{m.common_organization_settings()}</TooltipContent>
 			</Tooltip>
 
 			{children.length > 0 && (

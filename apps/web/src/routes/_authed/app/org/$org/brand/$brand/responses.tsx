@@ -17,15 +17,16 @@ import { useResponseSearch, useResponseSentimentCounts } from "@/hooks/use-respo
 import { type SentimentSearch, useSentimentSearch, validateSentimentSearch } from "@/hooks/use-sentiment-search";
 import { useSiteIcons } from "@/hooks/use-site-icons";
 import { pageHead } from "@/lib/route-head";
+import { m } from "@/paraglide/messages.js";
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/responses")({
-	staticData: { crumb: "Responses" },
+	staticData: { crumb: m.common_responses },
 	// Comma-joined IDs, like `tags`, so a filtered view stays linkable.
 	validateSearch: (search: Record<string, unknown>): ResponsesSearch => ({
 		prompts: typeof search.prompts === "string" && search.prompts ? search.prompts : undefined,
 		...validateSentimentSearch(search),
 	}),
-	head: pageHead({ description: "Read and search every AI answer to your prompts." }),
+	head: pageHead({ description: m.responses_read_and_search_every_ai_answer }),
 	component: ResponsesPage,
 });
 
@@ -77,12 +78,7 @@ function ResponsesPage() {
 	});
 	const { data: sentimentFilterCounts } = useResponseSentimentCounts(brandId, search);
 
-	const infoContent = (
-		<p>
-			Every answer the AI engines gave to your prompts. Search finds responses containing the exact text you type,
-			ignoring case.
-		</p>
-	);
+	const infoContent = <p>{m.responses_every_answer_the_ai_engines_gave()}</p>;
 
 	const empty = emptyMessage(data, error, sentimentFilterCounts?.all);
 	let content: React.ReactNode;
@@ -113,7 +109,7 @@ function ResponsesPage() {
 								search={{ tab: "responses" }}
 								className="font-medium hover:underline"
 							>
-								{match.promptValue || "(untitled prompt)"}
+								{match.promptValue || m.common_untitled_prompt()}
 							</BrandPromptLink>
 						}
 						brandName={brand?.name}
@@ -126,13 +122,17 @@ function ResponsesPage() {
 	}
 
 	return (
-		<PageHeader title="Responses" subtitle="Every AI answer to your prompts." infoContent={infoContent}>
+		<PageHeader
+			title={m.common_responses()}
+			subtitle={m.responses_every_ai_answer_to_your_prompts()}
+			infoContent={infoContent}
+		>
 			<FilterSection>
 				<FilterBar
 					availableTags={availableTags}
 					trackedTargets={trackedTargets}
 					showSearch
-					searchPlaceholder="Search responses..."
+					searchPlaceholder={m.responses_search_responses()}
 					showModelSelector
 					extraControls={
 						<PromptsFilterDropdown
@@ -168,14 +168,14 @@ function emptyMessage(
 	/** Answers the search finds before the sentiment filter; with some, it's the filter that left none. */
 	searchMatches: number | undefined,
 ): string | null {
-	if (error && !data) return "Couldn't load responses right now. Reload the page to try again.";
+	if (error && !data) return m.responses_couldnt_load_responses_right_now_reload();
 	if (!data || data.totalRuns === 0) {
-		return "No responses for the selected filters yet. Responses appear once your prompts have been run.";
+		return m.responses_no_responses_for_the_selected_filters();
 	}
 	if (data.matches.length > 0) return null;
 	return data.query && !searchMatches
-		? `No responses contain "${data.query}" in this period.`
-		: "No responses match the selected filters in this period.";
+		? m.responses_no_responses_contain_in_this_period({ query: data.query })
+		: m.responses_no_responses_match_the_selected_filters();
 }
 
 function EmptyState({ message }: { message: string }) {

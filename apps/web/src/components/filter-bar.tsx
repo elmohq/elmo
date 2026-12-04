@@ -21,6 +21,7 @@ import { formatLookbackLabel, LookbackPicker } from "@/components/lookback-picke
 import { SEARCH_DEBOUNCE_MS } from "@/hooks/use-debounced-value";
 import { DEFAULT_LOOKBACK, type LookbackPeriod, parseCustomLookback } from "@/lib/lookback";
 import { BRAND_ROUTE_ID } from "@/lib/route-subject";
+import { m } from "@/paraglide/messages.js";
 
 export { ALL_MODELS_VALUE } from "@workspace/config/model-filter";
 
@@ -170,7 +171,7 @@ function TagsDropdown({ availableTags }: { availableTags: readonly string[] }) {
 				render={
 					<FilterTriggerButton
 						icon={<TagIcon className="size-3.5" />}
-						label="Tags"
+						label={m.common_tags()}
 						active={selected.length > 0}
 						badgeCount={selected.length > 0 ? selected.length : undefined}
 					/>
@@ -178,19 +179,19 @@ function TagsDropdown({ availableTags }: { availableTags: readonly string[] }) {
 			/>
 			<PopoverContent align="start" className="w-64 p-0" initialFocus={false}>
 				<div className="flex items-center justify-between px-3 h-10 border-b">
-					<span className="font-medium text-sm">Tags</span>
+					<span className="font-medium text-sm">{m.common_tags()}</span>
 					{selected.length > 0 && (
 						<button
 							type="button"
 							onClick={() => commit([])}
 							className="text-xs text-muted-foreground hover:text-foreground cursor-pointer"
 						>
-							Clear
+							{m.common_clear()}
 						</button>
 					)}
 				</div>
 				{availableTags.length === 0 ? (
-					<p className="text-sm text-muted-foreground py-6 text-center">No tags available</p>
+					<p className="text-sm text-muted-foreground py-6 text-center">{m.filter_bar_no_tags_available()}</p>
 				) : (
 					<div className="py-1 max-h-64 overflow-y-auto">
 						{availableTags.map((tag) => {
@@ -222,7 +223,7 @@ function TagsDropdown({ availableTags }: { availableTags: readonly string[] }) {
 }
 
 function SearchInput({
-	placeholder = "Search prompts...",
+	placeholder = m.common_search_prompts(),
 	searching = false,
 	debounceMs = SEARCH_DEBOUNCE_MS,
 }: {
@@ -283,11 +284,20 @@ function SearchInput({
 				className="h-8 text-sm"
 			/>
 			<InputGroupAddon className="pl-2.5">
-				{searching ? <Spinner className="size-3.5" aria-label="Searching" /> : <Search className="size-3.5" />}
+				{searching ? (
+					<Spinner className="size-3.5" aria-label={m.filter_bar_searching()} />
+				) : (
+					<Search className="size-3.5" />
+				)}
 			</InputGroupAddon>
 			{local && (
 				<InputGroupAddon align="inline-end" className="pr-1.5">
-					<InputGroupButton size="icon-xs" onClick={clear} className="cursor-pointer" aria-label="Clear search">
+					<InputGroupButton
+						size="icon-xs"
+						onClick={clear}
+						className="cursor-pointer"
+						aria-label={m.filter_bar_clear_search()}
+					>
 						<X className="size-3.5" />
 					</InputGroupButton>
 				</InputGroupAddon>
@@ -305,8 +315,9 @@ function ResultCount({ count, total }: { count: number | undefined; total?: numb
 	const showTotal = total !== undefined && total !== count;
 	return (
 		<span className="text-xs text-muted-foreground tabular-nums ml-1">
-			{count.toLocaleString()}
-			{showTotal && ` of ${total.toLocaleString()}`} {count === 1 && !showTotal ? "result" : "results"}
+			{showTotal
+				? m.filter_bar_results_of_total({ count: count.toLocaleString(), total: total.toLocaleString() })
+				: m.filter_bar_results({ count })}
 		</span>
 	);
 }

@@ -5,6 +5,7 @@ import {
 	type CitationCategory,
 	PAGE_TYPE_CONFIG,
 } from "@workspace/lib/citations/domain-categories";
+import { m } from "@/paraglide/messages.js";
 
 export const getCategoryLabel = (category: string) => CATEGORY_CONFIG[category as CitationCategory]?.label ?? category;
 
@@ -24,13 +25,13 @@ export const formatUrlForDisplay = (url: string) => {
 };
 
 export function formatPeriodLabel(days: number): string {
-	if (days === 1) return "24 hours";
+	if (days === 1) return m.citations_shared_24_hours();
 	if (days === 7) return "week";
-	if (days === 14) return "2 weeks";
+	if (days === 14) return m.citations_shared_2_weeks();
 	if (days === 30) return "month";
-	if (days === 60) return "2 months";
-	if (days === 90) return "3 months";
-	return `${days} days`;
+	if (days === 60) return m.citations_shared_2_months();
+	if (days === 90) return m.citations_shared_3_months();
+	return m.citations_shared_days({ days });
 }
 
 export const extractFilenameFromUrl = (url: string) => {
@@ -64,7 +65,7 @@ export function UnderlineTabs<T extends string>({
 	onSelect: (key: T) => void;
 }) {
 	return (
-		<nav className="-mb-px flex gap-4 overflow-x-auto border-b border-border" aria-label="Tabs">
+		<nav className="-mb-px flex gap-4 overflow-x-auto border-b border-border" aria-label={m.common_tabs()}>
 			{tabs.map(({ key, label }) => (
 				<button
 					key={key}

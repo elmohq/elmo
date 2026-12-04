@@ -9,9 +9,10 @@ import { DEFAULT_LOOKBACK } from "@/lib/lookback";
 import { coercePromptOrder, DEFAULT_PROMPT_ORDER, type PromptOrder } from "@/lib/prompt-order";
 import { pageHead } from "@/lib/route-head";
 import { viewerTimezone } from "@/lib/viewer-timezone";
+import { m } from "@/paraglide/messages.js";
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/visibility")({
-	staticData: { crumb: "Visibility" },
+	staticData: { crumb: m.common_visibility },
 	validateSearch: (search: Record<string, unknown>): { order?: PromptOrder } => {
 		const order = coercePromptOrder(search.order);
 		return order === DEFAULT_PROMPT_ORDER ? {} : { order };
@@ -29,7 +30,7 @@ export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/visibil
 		void context.queryClient.prefetchQuery(promptsSummaryQuery(context.brandId, filters, timezone));
 		void context.queryClient.prefetchQuery(batchChartDataQuery(context.brandId, filters, timezone));
 	},
-	head: pageHead({ description: "Track how LLMs respond to prompts about your brand." }),
+	head: pageHead({ description: m.visibility_track_how_llms_respond_to_prompts }),
 	component: VisibilityPage,
 });
 
@@ -38,9 +39,9 @@ function VisibilityPage() {
 
 	const infoContent = (
 		<>
-			Track how different LLMs respond to prompts related to your brand, products, and{" "}
+			{m.visibility_track_how_different_llms_respond_to()}{" "}
 			<Link to="/app/org/$org/brand/$brand/settings/competitors" params={params} className="underline">
-				competitors
+				{m.common_competitors()}
 			</Link>
 			.
 		</>
@@ -48,8 +49,8 @@ function VisibilityPage() {
 
 	return (
 		<PromptsDisplay
-			pageTitle="Visibility"
-			pageDescription="See how LLMs are evaluating prompts related to your brand."
+			pageTitle={m.common_visibility()}
+			pageDescription={m.visibility_see_how_llms_are_evaluating_prompts()}
 			pageInfoContent={infoContent}
 		/>
 	);
