@@ -3,7 +3,7 @@ import { useHydrated } from "@tanstack/react-router";
 import { useResolvedBrandId } from "@/hooks/use-brand-id";
 import type { LookbackPeriod } from "@/lib/lookback";
 import { browserTimezone } from "@/lib/viewer-timezone";
-import { getPromptsSummaryFn } from "@/server/prompts";
+import { getPromptsSummaryFn, listPromptNamesFn } from "@/server/prompts";
 
 export interface PromptsSummaryFilters {
 	lookback?: LookbackPeriod;
@@ -15,7 +15,14 @@ export const promptsSummaryKeys = {
 	all: ["prompts-summary"] as const,
 	list: (brandId: string, filters: PromptsSummaryFilters | undefined, timezone: string) =>
 		[...promptsSummaryKeys.all, brandId, filters, timezone] as const,
+	names: (brandId: string) => [...promptsSummaryKeys.all, brandId, "names"] as const,
 };
+
+export const promptNamesQuery = (brandId: string) => ({
+	queryKey: promptsSummaryKeys.names(brandId),
+	queryFn: () => listPromptNamesFn({ data: { brandId } }),
+	staleTime: 60_000,
+});
 
 export const promptsSummaryQuery = (brandId: string, filters: PromptsSummaryFilters | undefined, timezone: string) => ({
 	queryKey: promptsSummaryKeys.list(brandId, filters, timezone),
