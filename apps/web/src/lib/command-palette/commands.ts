@@ -1,25 +1,33 @@
 import {
 	type Icon,
 	IconBriefcase,
+	IconCalendar,
 	IconCopy,
+	IconCpu,
+	IconFilterOff,
 	IconKey,
 	IconLogout,
 	IconMessageCircle,
 	IconPlus,
 	IconStatusChange,
+	IconTag,
 } from "@tabler/icons-react";
 import type { LinkProps } from "@tanstack/react-router";
+import { ALL_MODELS_VALUE, labelForModelFilter } from "@workspace/config/model-filter";
 import type { DeploymentMode, FeaturesConfig } from "@workspace/config/types";
 import { orgLinkParams } from "@workspace/lib/app-urls";
+import { formatLookbackLabel } from "@/components/lookback-picker";
 import type { NavGroup } from "@/components/nav-main";
+import { type BrandFilterSearch, joinTags, splitTags } from "@/hooks/use-list-filters";
 import { adminNavItems } from "@/lib/admin-nav";
 import { brandSwitchLink } from "@/lib/command-palette/brand-switch";
 import type { Searchable } from "@/lib/command-palette/search";
+import { DEFAULT_LOOKBACK, LOOKBACK_PERIODS } from "@/lib/lookback";
 import type { OrganizationSummary } from "@/lib/organizations/types";
 import { brandNavGroups, organizationNavGroups } from "@/lib/shell-nav";
 import type { ShellScope } from "@/lib/shell-scope";
 
-export type CommandGroupName = "Pages" | "Brands" | "Prompts" | "Organizations" | "Actions";
+export type CommandGroupName = "Pages" | "Brands" | "Prompts" | "Filters" | "Organizations" | "Actions";
 
 export type CommandAction = "copy-link" | "contact-support" | "log-out";
 
@@ -32,6 +40,10 @@ export interface PaletteCommand extends Searchable {
 	website?: string;
 	link?: LinkProps;
 	action?: CommandAction;
+	/** Applied to the open page's filters instead of leaving it. */
+	filter?: Partial<BrandFilterSearch>;
+	/** The key that follows G to run this without opening the palette. */
+	shortcut?: string;
 	/** Offered before anything is typed. */
 	suggested?: boolean;
 	current?: boolean;
@@ -46,6 +58,15 @@ export interface CommandContext {
 	isAdmin: boolean;
 	hasReportAccess: boolean;
 	supportChat: boolean;
+	/** Present only on pages that have the filter bar. */
+	filters?: PageFilters;
+}
+
+export interface PageFilters {
+	search: BrandFilterSearch;
+	/** What the model dropdown offers, "all" included when there is more than one. */
+	models: string[];
+	tags: string[];
 }
 
 const SUGGESTED_BRANDS = 5;
@@ -72,6 +93,7 @@ function pages(
 			icon: item.icon,
 			link: item.link,
 			keywords: [group.label, ...options.keywords],
+			shortcut: item.shortcut,
 			suggested: options.suggested,
 		})),
 	);
@@ -125,6 +147,77 @@ function brandCommands({ scope, organizations, pathname }: CommandContext): Pale
 			};
 		}),
 	);
+}
+
+function capitalize(text: string): string {
+	return text.replace(/(^|\s)\S/g, (letter) => letter.toUpperCase());
+}
+
+function filterCommands(filters: PageFilters | undefined): PaletteCommand[] {
+	if (!filters) return [];
+	const { search, models, tags } = filters;
+	const lookback = search.lookback ?? DEFAULT_LOOKBACK;
+	const defaultModel = models.includes(ALL_MODELS_VALUE) ? ALL_MODELS_VALUE : models[0];
+	const model = search.model && models.includes(search.model) ? search.model : defaultModel;
+	const activeTags = splitTags(search.tags);
+
+	const commands: PaletteCommand[] = LOOKBACK_PERIODS.map((period) => ({
+		id: `filter:lookback:${period}`,
+		group: "Filters",
+		label: formatLookbackLabel(period),
+		hint: "Time Range",
+		icon: IconCalendar,
+		filter: { lookback: period === DEFAULT_LOOKBACK ? undefined : period },
+		keywords: ["filter", "time range", "date", "lookback", period],
+		current: period === lookback,
+	}));
+
+	if (models.length > 1) {
+		commands.push(
+			...models.map(
+				(value): PaletteCommand => ({
+					id: `filter:model:${value}`,
+					group: "Filters",
+					label: labelForModelFilter(value),
+					hint: "Model",
+					icon: IconCpu,
+					filter: { model: value === defaultModel ? undefined : value },
+					keywords: ["filter", "model", "llm", "engine", value],
+					current: value === model,
+				}),
+			),
+		);
+	}
+
+	commands.push(
+		...tags.map((tag): PaletteCommand => {
+			const active = activeTags.includes(tag);
+			return {
+				id: `filter:tag:${tag}`,
+				group: "Filters",
+				label: capitalize(tag),
+				hint: active ? "Remove Tag Filter" : "Filter by Tag",
+				icon: IconTag,
+				filter: { tags: joinTags(active ? activeTags.filter((other) => other !== tag) : [...activeTags, tag]) },
+				keywords: ["filter", "tag"],
+				current: active,
+			};
+		}),
+	);
+
+	if (search.q || activeTags.length > 0 || model !== defaultModel || lookback !== DEFAULT_LOOKBACK) {
+		commands.push({
+			id: "filter:clear",
+			group: "Filters",
+			label: "Clear Filters",
+			icon: IconFilterOff,
+			filter: { q: undefined, tags: undefined, model: undefined, lookback: undefined },
+			keywords: ["reset", "remove"],
+			suggested: true,
+		});
+	}
+
+	return commands;
 }
 
 function organizationCommands({ scope, organizations }: CommandContext): PaletteCommand[] {
@@ -236,6 +329,7 @@ export function buildCommands(context: CommandContext): PaletteCommand[] {
 	return [
 		...pageCommands(context),
 		...brandCommands(context),
+		...filterCommands(context.filters),
 		...organizationCommands(context),
 		...creationCommands(context),
 		...accountCommands(context),

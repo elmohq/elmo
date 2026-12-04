@@ -116,3 +116,58 @@ describe("brandSwitchLink", () => {
 		);
 	});
 });
+
+describe("page filters", () => {
+	const filters = (search: Record<string, string> = {}) => ({
+		search,
+		models: ["all", "chatgpt", "claude"],
+		tags: ["comparison", "pricing"],
+	});
+	const offered = (overrides: Partial<CommandContext>) =>
+		buildCommands(context(overrides)).filter((command) => command.group === "Filters");
+
+	it("offers no filters on a page without a filter bar", () => {
+		expect(offered({})).toEqual([]);
+	});
+
+	it("marks the time range and model in effect, defaults included", () => {
+		const current = offered({ filters: filters() })
+			.filter((command) => command.current)
+			.map((command) => command.id);
+
+		expect(current).toEqual(["filter:lookback:1m", "filter:model:all"]);
+	});
+
+	it("drops a filter from the URL when it is set back to its default", () => {
+		const commands = offered({ filters: filters({ lookback: "1w", model: "claude" }) });
+
+		expect(commands.find((command) => command.id === "filter:lookback:1m")?.filter).toEqual({ lookback: undefined });
+		expect(commands.find((command) => command.id === "filter:lookback:3m")?.filter).toEqual({ lookback: "3m" });
+		expect(commands.find((command) => command.id === "filter:model:all")?.filter).toEqual({ model: undefined });
+	});
+
+	it("adds a tag to the ones already chosen and removes one that is", () => {
+		const commands = offered({ filters: filters({ tags: "pricing" }) });
+
+		expect(commands.find((command) => command.id === "filter:tag:comparison")?.filter).toEqual({
+			tags: "pricing,comparison",
+		});
+		expect(commands.find((command) => command.id === "filter:tag:pricing")).toMatchObject({
+			current: true,
+			filter: { tags: undefined },
+		});
+	});
+
+	it("leaves the model choice out when the brand tracks a single model", () => {
+		const commands = offered({ filters: { ...filters(), models: ["chatgpt"] } });
+
+		expect(commands.some((command) => command.hint === "Model")).toBe(false);
+	});
+
+	it("offers to clear filters only when one is set", () => {
+		expect(offered({ filters: filters() }).some((command) => command.id === "filter:clear")).toBe(false);
+		expect(offered({ filters: filters({ tags: "pricing" }) }).some((command) => command.id === "filter:clear")).toBe(
+			true,
+		);
+	});
+});

@@ -6,10 +6,12 @@ import { Button } from "@workspace/ui/components/button";
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from "@workspace/ui/components/command";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@workspace/ui/components/dialog";
 import { Kbd } from "@workspace/ui/components/kbd";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { SiteIcon } from "@/components/site-icon";
+import { brandDetailQuery } from "@/hooks/use-brands";
 import { useCrispChat } from "@/hooks/use-crisp-chat";
 import { useDeploymentFeatures, useDeploymentMode } from "@/hooks/use-deployment-features";
+import { validateBrandFilterSearch } from "@/hooks/use-list-filters";
 import { useOrganizations } from "@/hooks/use-organizations";
 import { promptNamesQuery } from "@/hooks/use-prompts-summary";
 import { useViewer } from "@/hooks/use-route-context";
@@ -18,10 +20,14 @@ import {
 	buildCommands,
 	type CommandAction,
 	type CommandGroupName,
+	type PageFilters,
 	type PaletteCommand,
 } from "@/lib/command-palette/commands";
+import { advanceChord, GO_TO_LEADER, IDLE_CHORD, ownsKeyboard } from "@/lib/command-palette/go-to";
 import { indexItems, searchItems } from "@/lib/command-palette/search";
 import { openCrispChat } from "@/lib/crisp";
+import { getAvailableModels } from "@/lib/model-filter";
+import { brandNavGroups } from "@/lib/shell-nav";
 import type { ShellScope } from "@/lib/shell-scope";
 import { signOut } from "@/lib/sign-out";
 
@@ -31,6 +37,7 @@ const PROMPT_RESULTS = 8;
 // Brands lead because the rail already lists the pages; switching is what it takes a menu to reach.
 const SUGGESTED_HEADINGS: Record<CommandGroupName, string> = {
 	Brands: "Switch Brand",
+	Filters: "Filters",
 	Pages: "Go To",
 	Prompts: "Prompts",
 	Organizations: "Organizations",
@@ -41,6 +48,10 @@ interface ResultGroup {
 	heading: string;
 	commands: PaletteCommand[];
 }
+
+/** The dashboard pages that carry the filter bar. */
+const FILTERED_PAGE =
+	/^\/app\/org\/[^/]+\/brand\/[^/]+(\/(visibility|share-of-voice|sentiment|responses|query-fan-out|citations))?\/?$/;
 
 function isApplePlatform(): boolean {
 	return /mac|iphone|ipad/i.test(navigator.platform);
@@ -67,6 +78,8 @@ export function CommandPalette() {
 		window.addEventListener("keydown", onKeyDown);
 		return () => window.removeEventListener("keydown", onKeyDown);
 	}, [available]);
+
+	useGoToShortcuts(scope, !open);
 
 	if (!available) return null;
 
@@ -98,9 +111,44 @@ export function CommandPalette() {
 	);
 }
 
+function useGoToShortcuts(scope: ShellScope | null, enabled: boolean) {
+	const router = useRouter();
+	const chord = useRef(IDLE_CHORD);
+	const organization = scope?.organization;
+	const brand = scope?.brand;
+
+	const destinations = useMemo(() => {
+		if (!organization || !brand) return null;
+		const items = brandNavGroups(organization, brand).flatMap((group) => group.items);
+		return new Map(items.flatMap((item) => (item.shortcut ? [[item.shortcut, item.link] as const] : [])));
+	}, [organization, brand]);
+
+	useEffect(() => {
+		if (!enabled || !destinations) return;
+
+		const onKeyDown = (event: KeyboardEvent) => {
+			if (event.metaKey || event.ctrlKey || event.altKey || event.defaultPrevented || ownsKeyboard(event.target)) {
+				chord.current = IDLE_CHORD;
+				return;
+			}
+
+			const next = advanceChord(chord.current, event.key, Date.now());
+			chord.current = next.state;
+			const link = next.letter ? destinations.get(next.letter) : undefined;
+			if (!link) return;
+			event.preventDefault();
+			router.navigate(link);
+		};
+
+		window.addEventListener("keydown", onKeyDown);
+		return () => window.removeEventListener("keydown", onKeyDown);
+	}, [enabled, destinations, router]);
+}
+
 function PaletteBody({ scope, onClose }: { scope: ShellScope; onClose: () => void }) {
 	const router = useRouter();
 	const pathname = useLocation({ select: (location) => location.pathname });
+	const search = useLocation({ select: (location) => location.search as Record<string, unknown> });
 	const { data: organizations } = useOrganizations();
 	const features = useDeploymentFeatures();
 	const mode = useDeploymentMode();
@@ -113,9 +161,31 @@ function PaletteBody({ scope, onClose }: { scope: ShellScope; onClose: () => voi
 	const searchesPrompts = !!organization && !!brand?.onboarded;
 	const promptNames = useQuery({ ...promptNamesQuery(brand?.id ?? ""), enabled: searchesPrompts });
 
+	const filtersPage = searchesPrompts && FILTERED_PAGE.test(pathname);
+	const trackedTargets = useQuery({ ...brandDetailQuery(brand?.id ?? ""), enabled: filtersPage }).data?.trackedTargets;
+	const filters = useMemo((): PageFilters | undefined => {
+		if (!filtersPage) return undefined;
+		return {
+			search: validateBrandFilterSearch(search),
+			models: getAvailableModels(trackedTargets ?? []),
+			tags: [...new Set((promptNames.data ?? []).flatMap((prompt) => prompt.tags))].sort(),
+		};
+	}, [filtersPage, search, trackedTargets, promptNames.data]);
+
 	const commands = useMemo(
-		() => buildCommands({ scope, organizations, pathname, features, mode, isAdmin, hasReportAccess, supportChat }),
-		[scope, organizations, pathname, features, mode, isAdmin, hasReportAccess, supportChat],
+		() =>
+			buildCommands({
+				scope,
+				organizations,
+				pathname,
+				features,
+				mode,
+				isAdmin,
+				hasReportAccess,
+				supportChat,
+				filters,
+			}),
+		[scope, organizations, pathname, features, mode, isAdmin, hasReportAccess, supportChat, filters],
 	);
 	const commandIndex = useMemo(() => indexItems(commands), [commands]);
 
@@ -192,7 +262,15 @@ function PaletteBody({ scope, onClose }: { scope: ShellScope; onClose: () => voi
 	const run = (command: PaletteCommand) => {
 		onClose();
 		if (command.action) actions[command.action]();
-		else if (command.link) router.navigate(command.link);
+		else if (command.filter) {
+			const updates = command.filter;
+			router.navigate({
+				to: ".",
+				search: (previous: Record<string, unknown>) => ({ ...previous, ...updates }),
+				replace: true,
+				resetScroll: false,
+			});
+		} else if (command.link) router.navigate(command.link);
 	};
 
 	const loadingPrompts = searching && searchesPrompts && promptNames.isLoading;
@@ -213,10 +291,18 @@ function PaletteBody({ scope, onClose }: { scope: ShellScope; onClose: () => voi
 							<CommandItem key={command.id} value={command.id} onSelect={() => run(command)} className="cursor-pointer">
 								<CommandIcon command={command} />
 								<span className="truncate">{command.label}</span>
-								{command.current && <IconCheck className="size-3.5" aria-label="Current brand" />}
-								{command.hint && (searching || command.group !== "Pages") && (
-									<span className="ml-auto shrink-0 pl-4 text-xs text-muted-foreground">{command.hint}</span>
-								)}
+								{command.current && <IconCheck className="size-3.5" aria-label="Current" />}
+								<span className="ml-auto flex shrink-0 items-center gap-3 pl-4">
+									{command.hint && (searching || command.group !== "Pages") && (
+										<span className="text-xs text-muted-foreground">{command.hint}</span>
+									)}
+									{command.shortcut && (
+										<span className="flex items-center gap-1">
+											<Kbd>{GO_TO_LEADER.toUpperCase()}</Kbd>
+											<Kbd>{command.shortcut.toUpperCase()}</Kbd>
+										</span>
+									)}
+								</span>
 							</CommandItem>
 						))}
 					</CommandGroup>
