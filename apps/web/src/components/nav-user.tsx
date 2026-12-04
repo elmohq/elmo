@@ -12,7 +12,6 @@ import {
 	IconUser,
 } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
-import { authClient } from "@workspace/lib/auth/client";
 import { Avatar, AvatarFallback, AvatarImage } from "@workspace/ui/components/avatar";
 import {
 	DropdownMenu,
@@ -30,10 +29,9 @@ import { useAuth } from "@/hooks/use-auth";
 import { useBrandId } from "@/hooks/use-brand-id";
 import { useBranding, useDeploymentFeatures, useDeploymentMode } from "@/hooks/use-deployment-features";
 import { useOrganizations } from "@/hooks/use-organizations";
-import { resetCrispSession } from "@/lib/crisp";
 import { organizationTree } from "@/lib/organizations/tree";
 import type { OrganizationSummary } from "@/lib/organizations/types";
-import { resetPostHog } from "@/lib/posthog";
+import { signOut } from "@/lib/sign-out";
 
 const INLINE_ORGANIZATION_LIMIT = 3;
 
@@ -179,20 +177,7 @@ function AccountActions({ onNavigate }: { onNavigate: () => void }) {
 				</DropdownMenuItem>
 			)}
 			{canLogOut && (
-				<DropdownMenuItem
-					className="cursor-pointer"
-					onClick={() => {
-						authClient.signOut({
-							fetchOptions: {
-								onSuccess: () => {
-									resetPostHog();
-									resetCrispSession();
-									window.location.href = "/auth/logout";
-								},
-							},
-						});
-					}}
-				>
+				<DropdownMenuItem className="cursor-pointer" onClick={signOut}>
 					<IconLogout />
 					Log Out
 				</DropdownMenuItem>
