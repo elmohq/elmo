@@ -60,10 +60,6 @@ function scoreToken(entry: IndexedItem<unknown>, token: string): number {
 	return 0;
 }
 
-/**
- * Every word of the query has to land somewhere in the item. Ties keep the
- * order the items were given in, so callers rank by listing the likeliest first.
- */
 export function searchItems<T>(index: readonly IndexedItem<T>[], query: string, limit: number): SearchHit<T>[] {
 	const normalized = normalize(query).trim();
 	const tokens = normalized.split(/\s+/).filter(Boolean);

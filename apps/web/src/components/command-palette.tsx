@@ -15,15 +15,9 @@ import { useOrganizations } from "@/hooks/use-organizations";
 import { promptNamesQuery } from "@/hooks/use-prompts-summary";
 import { useViewer } from "@/hooks/use-route-context";
 import { useShellScope } from "@/hooks/use-shell-scope";
-import {
-	buildCommands,
-	CLEARED_FILTERS,
-	type CommandAction,
-	type PaletteCommand,
-	resultGroups,
-} from "@/lib/command-palette/commands";
+import { buildCommands, type CommandAction, type PaletteCommand, resultGroups } from "@/lib/command-palette/commands";
 import { indexItems } from "@/lib/command-palette/search";
-import { anotherDialogIsOpen, ownsKeyboard, paletteShortcut } from "@/lib/command-palette/shortcuts";
+import { anotherDialogIsOpen, togglesPalette } from "@/lib/command-palette/shortcuts";
 import { openCrispChat } from "@/lib/crisp";
 import { useFilterBarShown } from "@/lib/filter-bar-presence";
 import type { ShellScope } from "@/lib/shell-scope";
@@ -44,7 +38,6 @@ function isApplePlatform(): boolean {
 export function CommandPalette() {
 	const scope = useShellScope();
 	const hydrated = useHydrated();
-	const setFilters = useFilterNavigate();
 	const filtersPage = useFilterBarShown();
 	const [open, setOpen] = useState(false);
 	// A gate page has nowhere to send anyone, so it gets no palette either.
@@ -54,27 +47,16 @@ export function CommandPalette() {
 	useEffect(() => {
 		if (!available) return;
 
-		const toggle = () => {
+		const onKeyDown = (event: KeyboardEvent) => {
+			if (event.defaultPrevented || event.isComposing || !togglesPalette(event, apple)) return;
+			event.preventDefault();
 			if (open) setOpen(false);
 			else if (!anotherDialogIsOpen()) setOpen(true);
 		};
 
-		const onKeyDown = (event: KeyboardEvent) => {
-			if (event.defaultPrevented || event.isComposing) return;
-			const shortcut = paletteShortcut(event, {
-				apple,
-				filters: filtersPage,
-				typing: ownsKeyboard(event.target),
-			});
-			if (!shortcut) return;
-			event.preventDefault();
-			if (shortcut === "clear-filters") setFilters(CLEARED_FILTERS);
-			else toggle();
-		};
-
 		window.addEventListener("keydown", onKeyDown);
 		return () => window.removeEventListener("keydown", onKeyDown);
-	}, [available, apple, filtersPage, open, setFilters]);
+	}, [available, apple, open]);
 
 	if (!available) return null;
 
@@ -313,13 +295,6 @@ function PaletteRow({
 			)}
 			{command.hint && showHint && (
 				<span className="ml-auto shrink-0 pl-4 text-xs text-muted-foreground">{command.hint}</span>
-			)}
-			{command.shortcut && (
-				<span className="ml-auto flex shrink-0 items-center gap-1 pl-4">
-					{command.shortcut.map((key) => (
-						<Kbd key={key}>{key}</Kbd>
-					))}
-				</span>
 			)}
 		</CommandItem>
 	);

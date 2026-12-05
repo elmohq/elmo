@@ -34,7 +34,6 @@ export interface PaletteCommand extends Searchable {
 	link?: LinkProps;
 	action?: CommandAction;
 	filter?: Partial<BrandFilterSearch>;
-	shortcut?: string[];
 	suggested?: boolean;
 	current?: boolean;
 }
@@ -48,7 +47,6 @@ export interface CommandContext {
 	isAdmin: boolean;
 	hasReportAccess: boolean;
 	supportChat: boolean;
-	/** The page's current filters, when the page on screen shows the filter bar. */
 	filters?: BrandFilterSearch;
 }
 
@@ -132,7 +130,7 @@ function brandCommands({ scope, organizations, pathname }: CommandContext): Pale
 }
 
 /** The same set the filter bar's own reset clears: the time range is a view setting, not a narrowing filter. */
-export const CLEARED_FILTERS: BrandFilterSearch = { q: undefined, tags: undefined, model: undefined };
+const CLEARED_FILTERS: BrandFilterSearch = { q: undefined, tags: undefined, model: undefined };
 
 function clearFiltersCommand(filters: BrandFilterSearch | undefined): PaletteCommand[] {
 	if (!filters || !(filters.q || filters.tags || filters.model)) return [];
@@ -143,7 +141,6 @@ function clearFiltersCommand(filters: BrandFilterSearch | undefined): PaletteCom
 			label: "Clear Filters",
 			icon: IconFilterOff,
 			filter: CLEARED_FILTERS,
-			shortcut: ["Shift", "F"],
 			keywords: ["reset", "remove"],
 			suggested: true,
 		},
@@ -293,7 +290,6 @@ function suggestedGroups(commands: readonly PaletteCommand[]): ResultGroup[] {
 	})).filter((group) => group.commands.length > 0);
 }
 
-/** The best match decides which group leads, so Enter always takes the top hit. */
 function searchGroups(
 	commandIndex: readonly IndexedItem<PaletteCommand>[],
 	promptIndex: readonly IndexedItem<PaletteCommand>[],

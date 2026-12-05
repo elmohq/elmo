@@ -19,11 +19,6 @@ const SHARED_BRAND_PAGES = {
 
 const BRAND_PAGE = /^\/app\/org\/[^/]+\/brand\/[^/]+\/(.+?)\/?$/;
 
-/**
- * Switching brands keeps the viewer on the page they were reading when the
- * target has that page. Anything keyed to the old brand, like one prompt's
- * history, has no counterpart and lands on the overview.
- */
 export function brandSwitchLink(
 	pathname: string,
 	organization: SluggableOrg,

@@ -2,7 +2,7 @@ import type { Brand } from "@workspace/lib/db/schema";
 import { describe, expect, it } from "vitest";
 import { brandSwitchLink } from "@/lib/command-palette/brand-switch";
 import { buildCommands, type CommandContext } from "@/lib/command-palette/commands";
-import { type KeyPress, paletteShortcut } from "@/lib/command-palette/shortcuts";
+import { type KeyPress, togglesPalette } from "@/lib/command-palette/shortcuts";
 import type { OrganizationSummary } from "@/lib/organizations/types";
 
 const acme: OrganizationSummary = {
@@ -139,7 +139,7 @@ describe("clearing filters", () => {
 	});
 });
 
-describe("paletteShortcut", () => {
+describe("togglesPalette", () => {
 	const key = (name: string, modifiers: Partial<KeyPress> = {}): KeyPress => ({
 		key: name,
 		code: "",
@@ -150,47 +150,29 @@ describe("paletteShortcut", () => {
 		repeat: false,
 		...modifiers,
 	});
-	const page = { apple: false, filters: true, typing: false };
 
-	it("toggles the palette on Ctrl+K, even while typing or on a page without filters", () => {
-		expect(paletteShortcut(key("k", { ctrlKey: true }), { apple: false, filters: false, typing: true })).toBe("toggle");
+	it("opens on Ctrl+K away from Apple platforms", () => {
+		expect(togglesPalette(key("k", { ctrlKey: true }), false)).toBe(true);
+		expect(togglesPalette(key("k", { metaKey: true }), false)).toBe(false);
 	});
 
 	it("uses Cmd+K on Apple platforms and leaves Ctrl+K to the text field", () => {
-		const apple = { ...page, apple: true };
-
-		expect(paletteShortcut(key("k", { metaKey: true }), apple)).toBe("toggle");
-		expect(paletteShortcut(key("k", { ctrlKey: true }), apple)).toBeNull();
-		expect(paletteShortcut(key("k", { metaKey: true }), page)).toBeNull();
-	});
-
-	it("clears filters on Shift+F and leaves a plain F alone", () => {
-		expect(paletteShortcut(key("F", { shiftKey: true }), page)).toBe("clear-filters");
-		expect(paletteShortcut(key("f"), page)).toBeNull();
+		expect(togglesPalette(key("k", { metaKey: true }), true)).toBe(true);
+		expect(togglesPalette(key("k", { ctrlKey: true }), true)).toBe(false);
 	});
 
 	it("reads the key's position when the layout does not type Latin letters", () => {
-		expect(paletteShortcut(key("А", { code: "KeyF", shiftKey: true }), page)).toBe("clear-filters");
-		expect(paletteShortcut(key("л", { code: "KeyK", ctrlKey: true }), page)).toBe("toggle");
+		expect(togglesPalette(key("л", { code: "KeyK", ctrlKey: true }), false)).toBe(true);
 	});
 
 	it("follows the letter, not the position, on a rearranged Latin layout", () => {
-		expect(paletteShortcut(key("U", { code: "KeyF", shiftKey: true }), page)).toBeNull();
+		expect(togglesPalette(key("t", { code: "KeyK", ctrlKey: true }), false)).toBe(false);
 	});
 
-	it("ignores a key that is being held down", () => {
-		expect(paletteShortcut(key("F", { shiftKey: true, repeat: true }), page)).toBeNull();
-		expect(paletteShortcut(key("k", { ctrlKey: true, repeat: true }), page)).toBeNull();
-	});
-
-	it("leaves Shift+F alone while typing or on a page without filters", () => {
-		expect(paletteShortcut(key("F", { shiftKey: true }), { ...page, typing: true })).toBeNull();
-		expect(paletteShortcut(key("F", { shiftKey: true }), { ...page, filters: false })).toBeNull();
-	});
-
-	it("ignores other keys and browser shortcuts that share a letter", () => {
-		expect(paletteShortcut(key("v"), page)).toBeNull();
-		expect(paletteShortcut(key("f", { ctrlKey: true }), page)).toBeNull();
-		expect(paletteShortcut(key("F", { shiftKey: true, ctrlKey: true }), page)).toBeNull();
+	it("ignores a held key, a plain K, and other shortcuts", () => {
+		expect(togglesPalette(key("k", { ctrlKey: true, repeat: true }), false)).toBe(false);
+		expect(togglesPalette(key("k"), false)).toBe(false);
+		expect(togglesPalette(key("K", { ctrlKey: true, shiftKey: true }), false)).toBe(false);
+		expect(togglesPalette(key("f", { ctrlKey: true }), false)).toBe(false);
 	});
 });
