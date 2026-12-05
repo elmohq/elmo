@@ -82,6 +82,20 @@ export const getPromptMetadataFn = createServerFn({ method: "GET" })
 		};
 	});
 
+export const listPromptNamesFn = createServerFn({ method: "GET" })
+	.validator(z.object({ brandId: z.string() }))
+	.handler(async ({ data }) => {
+		await requireBrandSession(data.brandId);
+
+		const rows = await db
+			.select({ id: prompts.id, value: prompts.value, tags: prompts.tags, systemTags: prompts.systemTags })
+			.from(prompts)
+			.where(and(eq(prompts.brandId, data.brandId), eq(prompts.enabled, true)))
+			.orderBy(prompts.value);
+
+		return rows.map((row) => ({ id: row.id, value: row.value, tags: effectiveTags(row) }));
+	});
+
 function summarizePrompt(
 	prompt: {
 		id: string;
