@@ -93,16 +93,8 @@ export const listPromptNamesFn = createServerFn({ method: "GET" })
 			.where(and(eq(prompts.brandId, data.brandId), eq(prompts.enabled, true)))
 			.orderBy(prompts.value);
 
-		return {
-			prompts: rows.map((row) => ({ id: row.id, value: row.value, tags: effectiveTags(row) })),
-			availableTags: availableTagsFor(rows.flatMap((row) => row.tags ?? [])),
-		};
+		return rows.map((row) => ({ id: row.id, value: row.value, tags: effectiveTags(row) }));
 	});
-
-function availableTagsFor(userTags: Iterable<string>): string[] {
-	const systemTags: string[] = [SYSTEM_TAGS.BRANDED, SYSTEM_TAGS.UNBRANDED];
-	return [...systemTags, ...[...new Set(userTags)].filter((tag) => !systemTags.includes(tag.toLowerCase())).sort()];
-}
 
 function summarizePrompt(
 	prompt: {
@@ -213,7 +205,13 @@ export const getPromptsSummaryFn = createServerFn({ method: "GET" })
 		return {
 			prompts: sortedPrompts,
 			totalPrompts: promptSummaries.length,
-			availableTags: availableTagsFor(allUserTags),
+			availableTags: [
+				SYSTEM_TAGS.BRANDED,
+				SYSTEM_TAGS.UNBRANDED,
+				...Array.from(allUserTags)
+					.filter((tag) => tag.toLowerCase() !== SYSTEM_TAGS.BRANDED && tag.toLowerCase() !== SYSTEM_TAGS.UNBRANDED)
+					.sort(),
+			],
 		};
 	});
 

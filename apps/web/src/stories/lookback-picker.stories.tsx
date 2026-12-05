@@ -10,10 +10,9 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import { FilterBar, FilterTriggerButton } from "@/components/filter-bar";
-import { LookbackPicker } from "@/components/lookback-picker";
+import { formatLookbackLabel, LookbackPicker } from "@/components/lookback-picker";
 import { LookbackSelector } from "@/components/lookback-selector";
 import type { LookbackPeriod } from "@/lib/lookback";
-import { formatLookbackLabel } from "@/lib/lookback";
 import { getMockSearch, setMockSearch, useSearch } from "./_mocks/tanstack-router";
 import { setMockBrand } from "./_mocks/use-brands";
 

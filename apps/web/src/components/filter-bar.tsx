@@ -17,10 +17,10 @@ import { Spinner } from "@workspace/ui/components/spinner";
 import { ChevronDown, Clock, Search, Tag as TagIcon, X } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { MdSelectAll } from "react-icons/md";
-import { LookbackPicker } from "@/components/lookback-picker";
+import { formatLookbackLabel, LookbackPicker } from "@/components/lookback-picker";
 import { SEARCH_DEBOUNCE_MS } from "@/hooks/use-debounced-value";
 import { useAnnounceFilterBar } from "@/lib/filter-bar-presence";
-import { DEFAULT_LOOKBACK, formatLookbackLabel, type LookbackPeriod, parseCustomLookback } from "@/lib/lookback";
+import { DEFAULT_LOOKBACK, type LookbackPeriod, parseCustomLookback } from "@/lib/lookback";
 import { BRAND_ROUTE_ID } from "@/lib/route-subject";
 
 export { ALL_MODELS_VALUE } from "@workspace/config/model-filter";

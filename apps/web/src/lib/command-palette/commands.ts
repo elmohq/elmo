@@ -1,40 +1,29 @@
 import {
 	type Icon,
 	IconBriefcase,
-	IconCalendar,
 	IconCopy,
-	IconCpu,
-	IconFilter,
 	IconFilterOff,
 	IconKey,
-	IconKeyboard,
-	IconKeyboardOff,
 	IconLogout,
 	IconMessageCircle,
 	IconPlus,
 	IconStatusChange,
-	IconTag,
 } from "@tabler/icons-react";
 import type { LinkProps } from "@tanstack/react-router";
-import { ALL_MODELS_VALUE, labelForModelFilter } from "@workspace/config/model-filter";
 import type { DeploymentMode, FeaturesConfig } from "@workspace/config/types";
 import { orgLinkParams } from "@workspace/lib/app-urls";
 import type { NavGroup } from "@/components/nav-main";
-import { type BrandFilterSearch, coerceLookback, joinTags, splitTags } from "@/hooks/use-list-filters";
+import type { BrandFilterSearch } from "@/hooks/use-list-filters";
 import { adminNavItems } from "@/lib/admin-nav";
 import { brandSwitchLink } from "@/lib/command-palette/brand-switch";
-import { type IndexedItem, indexItems, type Searchable, searchItems } from "@/lib/command-palette/search";
-import { FILTER_SHORTCUT_KEYS, type FilterMenu, type FilterShortcut } from "@/lib/command-palette/shortcuts";
-import { DEFAULT_LOOKBACK, formatLookbackLabel, LOOKBACK_PERIODS } from "@/lib/lookback";
+import { type IndexedItem, type Searchable, searchItems } from "@/lib/command-palette/search";
 import type { OrganizationSummary } from "@/lib/organizations/types";
 import { brandNavGroups, organizationNavGroups } from "@/lib/shell-nav";
 import type { ShellScope } from "@/lib/shell-scope";
 
-type CommandGroupName = "Pages" | "Brands" | "Prompts" | "Filters" | "Organizations" | "Actions";
+type CommandGroupName = "Pages" | "Brands" | "Prompts" | "Organizations" | "Actions";
 
-type FilterKind = "time" | "model" | "tag" | "clear";
-
-export type CommandAction = "copy-link" | "contact-support" | "log-out" | "toggle-filter-shortcuts";
+export type CommandAction = "copy-link" | "contact-support" | "log-out";
 
 export interface PaletteCommand extends Searchable {
 	id: string;
@@ -45,8 +34,6 @@ export interface PaletteCommand extends Searchable {
 	link?: LinkProps;
 	action?: CommandAction;
 	filter?: Partial<BrandFilterSearch>;
-	filterKind?: FilterKind;
-	opens?: FilterMenu;
 	shortcut?: string[];
 	suggested?: boolean;
 	current?: boolean;
@@ -61,14 +48,8 @@ export interface CommandContext {
 	isAdmin: boolean;
 	hasReportAccess: boolean;
 	supportChat: boolean;
-	filters?: PageFilters;
-}
-
-export interface PageFilters {
-	search: BrandFilterSearch;
-	models: string[];
-	tags: string[];
-	shortcutsEnabled: boolean;
+	/** The page's current filters, when the page on screen shows the filter bar. */
+	filters?: BrandFilterSearch;
 }
 
 const SUGGESTED_BRANDS = 5;
@@ -150,155 +131,23 @@ function brandCommands({ scope, organizations, pathname }: CommandContext): Pale
 	);
 }
 
-function capitalize(text: string): string {
-	return text.replace(/(^|\s)\S/g, (letter) => letter.toUpperCase());
-}
-
-function filterCommands(filters: PageFilters | undefined): PaletteCommand[] {
-	if (!filters) return [];
-	const { search, models, tags, shortcutsEnabled } = filters;
-	const keys = (shortcut: FilterShortcut) => (shortcutsEnabled ? FILTER_SHORTCUT_KEYS[shortcut] : undefined);
-	const lookback = coerceLookback(search.lookback, DEFAULT_LOOKBACK);
-	const defaultModel = models.includes(ALL_MODELS_VALUE) ? ALL_MODELS_VALUE : models[0];
-	const model = search.model && models.includes(search.model) ? search.model : defaultModel;
-	const activeTags = splitTags(search.tags);
-	const choosesModel = models.length > 1;
-
-	const menus: PaletteCommand[] = [
-		{
-			id: "filter:menu:all",
-			group: "Filters",
-			label: "Show All Filters",
-			icon: IconFilter,
-			opens: "all",
-			shortcut: keys("open"),
-			keywords: ["filters"],
-			suggested: true,
-		},
-		{
-			id: "filter:menu:time",
-			group: "Filters",
-			label: "Change Time Range",
-			hint: `Currently ${formatLookbackLabel(lookback)}`,
-			icon: IconCalendar,
-			opens: "time",
-			keywords: ["filter", "date", "lookback"],
-			suggested: true,
-		},
-	];
-
-	if (choosesModel) {
-		menus.push({
-			id: "filter:menu:model",
-			group: "Filters",
-			label: "Filter by Model",
-			hint: `Currently ${labelForModelFilter(model)}`,
-			icon: IconCpu,
-			opens: "model",
-			keywords: ["filter", "llm", "engine"],
-			suggested: true,
-		});
-	}
-
-	const times = LOOKBACK_PERIODS.map(
-		(period): PaletteCommand => ({
-			id: `filter:lookback:${period}`,
-			group: "Filters",
-			filterKind: "time",
-			label: formatLookbackLabel(period),
-			hint: "Set Time Range",
-			icon: IconCalendar,
-			filter: { lookback: period === DEFAULT_LOOKBACK ? undefined : period },
-			keywords: ["filter", "time range", "date", "lookback", period],
-			current: period === lookback,
-		}),
-	);
-
-	const modelChoices = choosesModel
-		? models.map(
-				(value): PaletteCommand => ({
-					id: `filter:model:${value}`,
-					group: "Filters",
-					filterKind: "model",
-					label: labelForModelFilter(value),
-					hint: "Filter by Model",
-					icon: IconCpu,
-					filter: { model: value === defaultModel ? undefined : value },
-					keywords: ["filter", "model", "llm", "engine", value],
-					current: value === model,
-				}),
-			)
-		: [];
-
-	const tagChoices = tags.map((tag): PaletteCommand => {
-		const active = activeTags.includes(tag);
-		return {
-			id: `filter:tag:${tag}`,
-			group: "Filters",
-			filterKind: "tag",
-			label: capitalize(tag),
-			hint: active ? "Remove Tag Filter" : "Filter by Tag",
-			icon: IconTag,
-			filter: { tags: joinTags(active ? activeTags.filter((other) => other !== tag) : [...activeTags, tag]) },
-			keywords: ["filter", "tag"],
-			current: active,
-		};
-	});
-
-	const filtered = Boolean(search.q) || activeTags.length > 0 || model !== defaultModel;
-	const clear: PaletteCommand[] = filtered
-		? [
-				{
-					id: "filter:clear",
-					group: "Filters",
-					filterKind: "clear",
-					label: "Clear Filters",
-					icon: IconFilterOff,
-					filter: CLEARED_FILTERS,
-					shortcut: keys("clear"),
-					keywords: ["reset", "remove"],
-					suggested: true,
-				},
-			]
-		: [];
-
-	const shortcutsToggle: PaletteCommand = {
-		id: "filter:shortcuts",
-		group: "Filters",
-		label: shortcutsEnabled ? "Turn Off Filter Keyboard Shortcuts" : "Turn On Filter Keyboard Shortcuts",
-		hint: "F and Shift+F",
-		icon: shortcutsEnabled ? IconKeyboardOff : IconKeyboard,
-		action: "toggle-filter-shortcuts",
-		keywords: ["keyboard", "keys", "disable", "enable", "accessibility"],
-	};
-
-	const [filterThisPage, ...otherMenus] = menus;
-	return [filterThisPage, ...clear, ...otherMenus, ...times, ...modelChoices, ...tagChoices, shortcutsToggle];
-}
-
 /** The same set the filter bar's own reset clears: the time range is a view setting, not a narrowing filter. */
 export const CLEARED_FILTERS: BrandFilterSearch = { q: undefined, tags: undefined, model: undefined };
 
-const FILTER_SECTIONS: Array<{ kind: FilterKind; heading: string }> = [
-	{ kind: "time", heading: "Set Time Range" },
-	{ kind: "model", heading: "Filter by Model" },
-	{ kind: "tag", heading: "Filter by Tag" },
-	{ kind: "clear", heading: "Clear" },
-];
-
-export function filterMenuGroups(commands: readonly PaletteCommand[], menu: FilterMenu, query: string): ResultGroup[] {
-	const choices = commands.filter(
-		(command) =>
-			command.filterKind && (menu === "all" || command.filterKind === menu || command.filterKind === "clear"),
-	);
-	const matching = query.trim()
-		? searchItems(indexItems(choices), query, choices.length).map((hit) => hit.item)
-		: choices;
-
-	return FILTER_SECTIONS.map(({ kind, heading }) => ({
-		heading,
-		commands: matching.filter((command) => command.filterKind === kind),
-	})).filter((section) => section.commands.length > 0);
+function clearFiltersCommand(filters: BrandFilterSearch | undefined): PaletteCommand[] {
+	if (!filters || !(filters.q || filters.tags || filters.model)) return [];
+	return [
+		{
+			id: "filter:clear",
+			group: "Actions",
+			label: "Clear Filters",
+			icon: IconFilterOff,
+			filter: CLEARED_FILTERS,
+			shortcut: ["Shift", "F"],
+			keywords: ["reset", "remove"],
+			suggested: true,
+		},
+	];
 }
 
 function organizationCommands({ scope, organizations }: CommandContext): PaletteCommand[] {
@@ -410,8 +259,8 @@ export function buildCommands(context: CommandContext): PaletteCommand[] {
 	return [
 		...pageCommands(context),
 		...brandCommands(context),
-		...filterCommands(context.filters),
 		...organizationCommands(context),
+		...clearFiltersCommand(context.filters),
 		...creationCommands(context),
 		...accountCommands(context),
 	];
@@ -426,11 +275,10 @@ const COMMAND_RESULTS = 12;
 const PROMPT_RESULTS = 8;
 
 // Brands lead because the rail already lists the pages; switching is what it takes a menu to reach.
-const SUGGESTED_GROUPS: CommandGroupName[] = ["Brands", "Filters", "Pages", "Actions"];
+const SUGGESTED_GROUPS: CommandGroupName[] = ["Brands", "Pages", "Actions"];
 
 const GROUP_HEADINGS: Record<CommandGroupName, string> = {
 	Brands: "Switch Brand",
-	Filters: "Filters on This Page",
 	Pages: "Go to Page",
 	Prompts: "Open Prompt",
 	Organizations: "Go to Organization",
@@ -465,33 +313,12 @@ function searchGroups(
 	return [...byGroup].map(([group, members]) => ({ heading: GROUP_HEADINGS[group], commands: members }));
 }
 
-export function resolveFilterMenu(opened: FilterMenu | null, commands: readonly PaletteCommand[]): FilterMenu | null {
-	return commands.some((command) => command.filterKind) ? opened : null;
-}
-
-const FILTER_QUERY = /^filters?$/i;
-
-export function isFilterQuery(query: string): boolean {
-	return FILTER_QUERY.test(query.trim());
-}
-
 export function resultGroups(input: {
 	commands: readonly PaletteCommand[];
 	commandIndex: readonly IndexedItem<PaletteCommand>[];
 	promptIndex: readonly IndexedItem<PaletteCommand>[];
-	menu: FilterMenu | null;
 	query: string;
 }): ResultGroup[] {
-	const { commands, commandIndex, promptIndex, menu, query } = input;
-	if (menu) return filterMenuGroups(commands, menu, query);
-	if (!query.trim()) return suggestedGroups(commands);
-
-	const found = searchGroups(commandIndex, promptIndex, query);
-	if (!isFilterQuery(query)) return found;
-
-	// The word alone asks for every filter; whatever else it matches still follows.
-	const everyFilter = filterMenuGroups(commands, "all", "");
-	return everyFilter.length > 0
-		? [...everyFilter, ...found.filter((group) => group.heading !== GROUP_HEADINGS.Filters)]
-		: found;
+	const { commands, commandIndex, promptIndex, query } = input;
+	return query.trim() ? searchGroups(commandIndex, promptIndex, query) : suggestedGroups(commands);
 }

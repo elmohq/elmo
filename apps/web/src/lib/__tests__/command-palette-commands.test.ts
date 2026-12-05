@@ -1,14 +1,7 @@
 import type { Brand } from "@workspace/lib/db/schema";
 import { describe, expect, it } from "vitest";
 import { brandSwitchLink } from "@/lib/command-palette/brand-switch";
-import {
-	buildCommands,
-	type CommandContext,
-	filterMenuGroups,
-	resolveFilterMenu,
-	resultGroups,
-} from "@/lib/command-palette/commands";
-import { indexItems } from "@/lib/command-palette/search";
+import { buildCommands, type CommandContext } from "@/lib/command-palette/commands";
 import { type KeyPress, paletteShortcut } from "@/lib/command-palette/shortcuts";
 import type { OrganizationSummary } from "@/lib/organizations/types";
 
@@ -125,141 +118,23 @@ describe("brandSwitchLink", () => {
 	});
 });
 
-describe("page filters", () => {
-	const filters = (search: Record<string, string> = {}) => ({
-		search,
-		models: ["all", "chatgpt", "claude"],
-		tags: ["branded", "unbranded", "pricing"],
-		shortcutsEnabled: true,
-	});
-	const all = (overrides: Partial<CommandContext>) => buildCommands(context(overrides));
-	const choices = (overrides: Partial<CommandContext>) => all(overrides).filter((command) => command.filterKind);
-	const byId = (overrides: Partial<CommandContext>, id: string) => all(overrides).find((command) => command.id === id);
+describe("clearing filters", () => {
+	const clear = (filters?: Record<string, string>) =>
+		buildCommands(context({ filters })).find((command) => command.id === "filter:clear");
 
-	it("offers no filters on a page without a filter bar", () => {
-		expect(all({}).filter((command) => command.group === "Filters")).toEqual([]);
+	it("is not offered on a page without a filter bar", () => {
+		expect(clear()).toBeUndefined();
 	});
 
-	it("marks the time range and model in effect, defaults included", () => {
-		const current = choices({ filters: filters() })
-			.filter((command) => command.current)
-			.map((command) => command.id);
-
-		expect(current).toEqual(["filter:lookback:1m", "filter:model:all"]);
-	});
-
-	it("drops a filter from the URL when it is set back to its default", () => {
-		const page = { filters: filters({ lookback: "1w", model: "claude" }) };
-
-		expect(byId(page, "filter:lookback:1m")?.filter).toEqual({ lookback: undefined });
-		expect(byId(page, "filter:lookback:3m")?.filter).toEqual({ lookback: "3m" });
-		expect(byId(page, "filter:model:all")?.filter).toEqual({ model: undefined });
-	});
-
-	it("adds a tag to the ones already chosen and removes one that is", () => {
-		const page = { filters: filters({ tags: "pricing" }) };
-
-		expect(byId(page, "filter:tag:branded")?.filter).toEqual({ tags: "pricing,branded" });
-		expect(byId(page, "filter:tag:pricing")).toMatchObject({ current: true, filter: { tags: undefined } });
-	});
-
-	it("leaves the model choice out when the brand tracks a single model", () => {
-		const page = { filters: { ...filters(), models: ["chatgpt"] } };
-
-		expect(choices(page).some((command) => command.filterKind === "model")).toBe(false);
-		expect(byId(page, "filter:menu:model")).toBeUndefined();
-	});
-
-	it("offers to clear filters only when something narrows the page, and leaves the time range alone", () => {
-		expect(byId({ filters: filters() }, "filter:clear")).toBeUndefined();
-		expect(byId({ filters: filters({ lookback: "1w" }) }, "filter:clear")).toBeUndefined();
-		expect(byId({ filters: filters({ tags: "pricing", lookback: "1w" }) }, "filter:clear")?.filter).toEqual({
+	it("is offered only when something narrows the page, and leaves the time range alone", () => {
+		expect(clear({})).toBeUndefined();
+		expect(clear({ lookback: "1w" })).toBeUndefined();
+		expect(clear({ model: "claude" })).toBeDefined();
+		expect(clear({ q: "boots" })).toBeDefined();
+		expect(clear({ tags: "pricing", lookback: "1w" })?.filter).toEqual({
 			q: undefined,
 			tags: undefined,
 			model: undefined,
-		});
-	});
-
-	it("shows the keys on the two commands they run, until the viewer turns the shortcuts off", () => {
-		const on = { filters: filters({ tags: "pricing" }) };
-		const off = { filters: { ...filters({ tags: "pricing" }), shortcutsEnabled: false } };
-
-		expect(
-			all(on)
-				.filter((command) => command.shortcut)
-				.map((command) => [command.label, command.shortcut]),
-		).toEqual([
-			["Show All Filters", ["F"]],
-			["Clear Filters", ["Shift", "F"]],
-		]);
-		expect(all(off).filter((command) => command.shortcut)).toEqual([]);
-		expect(byId(off, "filter:shortcuts")?.label).toBe("Turn On Filter Keyboard Shortcuts");
-		expect(byId({ filters: filters() }, "filter:shortcuts")?.label).toBe("Turn Off Filter Keyboard Shortcuts");
-	});
-
-	it("lists every filter the page has when the whole menu is asked for", () => {
-		const groups = filterMenuGroups(all({ filters: filters({ tags: "pricing" }) }), "all", "");
-
-		expect(groups.map((group) => [group.heading, group.commands.length])).toEqual([
-			["Set Time Range", 6],
-			["Filter by Model", 3],
-			["Filter by Tag", 3],
-			["Clear", 1],
-		]);
-	});
-
-	it("narrows the menu to one kind of filter, keeping the way to clear them", () => {
-		const groups = filterMenuGroups(all({ filters: filters({ model: "claude" }) }), "time", "");
-
-		expect(groups.map((group) => group.heading)).toEqual(["Set Time Range", "Clear"]);
-	});
-
-	it("narrows the menu by what is typed", () => {
-		const groups = filterMenuGroups(all({ filters: filters() }), "all", "pric");
-
-		expect(groups).toEqual([
-			{ heading: "Filter by Tag", commands: [expect.objectContaining({ id: "filter:tag:pricing" })] },
-		]);
-	});
-
-	it("has no filter menu on a page without filters", () => {
-		expect(resolveFilterMenu("all", all({}))).toBeNull();
-	});
-
-	describe("searching", () => {
-		const prompts = indexItems([
-			{ id: "prompt:1", group: "Prompts" as const, label: "filter pitcher reviews" },
-			{ id: "prompt:2", group: "Prompts" as const, label: "best water filters" },
-		]);
-		const search = (query: string, overrides: Partial<CommandContext> = { filters: filters() }) => {
-			const commands = all(overrides);
-			return resultGroups({ commands, commandIndex: indexItems(commands), promptIndex: prompts, menu: null, query });
-		};
-		const headings = (query: string) => search(query).map((group) => group.heading);
-
-		it("lists every filter for the word filters, followed by whatever else it matches", () => {
-			expect(headings("filters")).toEqual(["Set Time Range", "Filter by Model", "Filter by Tag", "Open Prompt"]);
-			expect(
-				search("filters")
-					.at(-1)
-					?.commands.map((command) => command.label),
-			).toContain("best water filters");
-		});
-
-		it("still finds a prompt whose text starts with the word filter", () => {
-			const found = search("filter pitcher").flatMap((group) => group.commands.map((command) => command.label));
-
-			expect(found).toEqual(["filter pitcher reviews"]);
-		});
-
-		it("finds one filter by naming it after the word", () => {
-			const found = search("filter claude").flatMap((group) => group.commands.map((command) => command.id));
-
-			expect(found).toEqual(["filter:model:claude"]);
-		});
-
-		it("treats the word as an ordinary search on a page without filters", () => {
-			expect(search("filters", {}).map((group) => group.heading)).toEqual(["Open Prompt"]);
 		});
 	});
 });
@@ -275,12 +150,10 @@ describe("paletteShortcut", () => {
 		repeat: false,
 		...modifiers,
 	});
-	const page = { apple: false, filterKeys: true, typing: false };
+	const page = { apple: false, filters: true, typing: false };
 
-	it("toggles the palette on Ctrl+K, even while typing or with filter keys off", () => {
-		expect(paletteShortcut(key("k", { ctrlKey: true }), { apple: false, filterKeys: false, typing: true })).toBe(
-			"toggle",
-		);
+	it("toggles the palette on Ctrl+K, even while typing or on a page without filters", () => {
+		expect(paletteShortcut(key("k", { ctrlKey: true }), { apple: false, filters: false, typing: true })).toBe("toggle");
 	});
 
 	it("uses Cmd+K on Apple platforms and leaves Ctrl+K to the text field", () => {
@@ -291,38 +164,33 @@ describe("paletteShortcut", () => {
 		expect(paletteShortcut(key("k", { metaKey: true }), page)).toBeNull();
 	});
 
-	it("opens the filters on F and leaves the other letters alone", () => {
-		expect(paletteShortcut(key("f"), page)).toBe("open");
-		expect(paletteShortcut(key("t"), page)).toBeNull();
-		expect(paletteShortcut(key("m"), page)).toBeNull();
-	});
-
-	it("clears filters on Shift+F", () => {
-		expect(paletteShortcut(key("F", { shiftKey: true }), page)).toBe("clear");
+	it("clears filters on Shift+F and leaves a plain F alone", () => {
+		expect(paletteShortcut(key("F", { shiftKey: true }), page)).toBe("clear-filters");
+		expect(paletteShortcut(key("f"), page)).toBeNull();
 	});
 
 	it("reads the key's position when the layout does not type Latin letters", () => {
-		expect(paletteShortcut(key("а", { code: "KeyF" }), page)).toBe("open");
+		expect(paletteShortcut(key("А", { code: "KeyF", shiftKey: true }), page)).toBe("clear-filters");
 		expect(paletteShortcut(key("л", { code: "KeyK", ctrlKey: true }), page)).toBe("toggle");
 	});
 
 	it("follows the letter, not the position, on a rearranged Latin layout", () => {
-		expect(paletteShortcut(key("u", { code: "KeyF" }), page)).toBeNull();
+		expect(paletteShortcut(key("U", { code: "KeyF", shiftKey: true }), page)).toBeNull();
 	});
 
 	it("ignores a key that is being held down", () => {
-		expect(paletteShortcut(key("f", { repeat: true }), page)).toBeNull();
+		expect(paletteShortcut(key("F", { shiftKey: true, repeat: true }), page)).toBeNull();
 		expect(paletteShortcut(key("k", { ctrlKey: true, repeat: true }), page)).toBeNull();
 	});
 
-	it("leaves the letters alone while typing or when filter keys are off", () => {
-		expect(paletteShortcut(key("f"), { ...page, typing: true })).toBeNull();
-		expect(paletteShortcut(key("f"), { ...page, filterKeys: false })).toBeNull();
+	it("leaves Shift+F alone while typing or on a page without filters", () => {
+		expect(paletteShortcut(key("F", { shiftKey: true }), { ...page, typing: true })).toBeNull();
+		expect(paletteShortcut(key("F", { shiftKey: true }), { ...page, filters: false })).toBeNull();
 	});
 
 	it("ignores other keys and browser shortcuts that share a letter", () => {
 		expect(paletteShortcut(key("v"), page)).toBeNull();
 		expect(paletteShortcut(key("f", { ctrlKey: true }), page)).toBeNull();
-		expect(paletteShortcut(key("t", { metaKey: true }), page)).toBeNull();
+		expect(paletteShortcut(key("F", { shiftKey: true, ctrlKey: true }), page)).toBeNull();
 	});
 });

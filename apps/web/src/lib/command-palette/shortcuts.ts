@@ -1,13 +1,4 @@
-export type FilterMenu = "all" | "time" | "model";
-
-export type FilterShortcut = "open" | "clear";
-
-export const FILTER_SHORTCUT_KEYS: Record<FilterShortcut, string[]> = {
-	open: ["F"],
-	clear: ["Shift", "F"],
-};
-
-export type PaletteShortcut = "toggle" | FilterShortcut;
+export type PaletteShortcut = "toggle" | "clear-filters";
 
 export interface KeyPress {
 	key: string;
@@ -22,7 +13,8 @@ export interface KeyPress {
 export interface ShortcutContext {
 	/** Ctrl+K is "delete to end of line" in every macOS text field, so there only Cmd+K opens the palette. */
 	apple: boolean;
-	filterKeys: boolean;
+	/** Whether the page on screen has filters to clear. */
+	filters: boolean;
 	typing: boolean;
 }
 
@@ -41,9 +33,8 @@ export function paletteShortcut(press: KeyPress, context: ShortcutContext): Pale
 	if (press.repeat || press.altKey) return null;
 	const letter = pressedLetter(press);
 	if (press.metaKey || press.ctrlKey) return isToggle(press, letter, context.apple) ? "toggle" : null;
-	if (!context.filterKeys || context.typing) return null;
-	if (letter !== "f") return null;
-	return press.shiftKey ? "clear" : "open";
+	if (!context.filters || context.typing) return null;
+	return letter === "f" && press.shiftKey ? "clear-filters" : null;
 }
 
 export function ownsKeyboard(target: EventTarget | null): boolean {

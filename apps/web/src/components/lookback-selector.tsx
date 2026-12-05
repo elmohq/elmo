@@ -2,12 +2,11 @@ import { useSearch } from "@tanstack/react-router";
 import { Popover, PopoverContent, PopoverTrigger } from "@workspace/ui/components/popover";
 import { CalendarRange } from "lucide-react";
 import { useState } from "react";
-import { CustomRangeFields } from "@/components/lookback-picker";
+import { CustomRangeFields, formatLookbackLabel } from "@/components/lookback-picker";
 import { coerceLookback, useFilterNavigate } from "@/hooks/use-list-filters";
 import {
 	DEFAULT_LOOKBACK,
 	formatCustomLookback,
-	formatLookbackLabel,
 	LOOKBACK_PERIODS,
 	type LookbackPeriod,
 	type LookbackPreset,
