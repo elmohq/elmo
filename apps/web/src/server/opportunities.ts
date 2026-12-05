@@ -24,6 +24,7 @@ import {
 import { resolveLookbackRange, resolveTimezone } from "@/lib/timezone-utils";
 import { computeVolatility, stabilityScore } from "@/lib/visibility-stats";
 import { resolveFilteredPrompts } from "@/server/prompt-resolution";
+import { reportLanguageInstruction } from "@/server/report-language";
 
 /** First occurrence of each entry, by whatever `key` identifies it. */
 function distinctBy<T>(items: T[], key: (item: T) => string): T[] {
@@ -564,7 +565,7 @@ export async function resolveOpportunities(brandId: string, timezone = "UTC"): P
 		return { report: null, reason: "insufficient-data", generatedFor: null, lastEvaluatedAt, model: null };
 	}
 
-	const prompt = `${GUIDANCE}\n\n=== BRAND DATA ===\n${digest.text}\n\n=== TASK ===\n${TASK}`;
+	const prompt = `${GUIDANCE}\n\n=== BRAND DATA ===\n${digest.text}\n\n=== TASK ===\n${TASK}${reportLanguageInstruction()}`;
 	const generated = await generateValidReport(prompt);
 	if (!generated) {
 		// No schema-valid report; serve the last good one if there is one.
