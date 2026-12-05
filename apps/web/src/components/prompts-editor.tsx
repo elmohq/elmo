@@ -33,8 +33,10 @@ interface PromptsEditorProps {
 }
 
 /** Order-insensitive, since the picker appends and the server returns catalog order. */
-function sameModels(a: string[], b: string[]): boolean {
-	return a.length === b.length && [...a].sort().join() === [...b].sort().join();
+function sameMembers(a: string[], b: string[]): boolean {
+	if (a.length !== b.length) return false;
+	const sortedB = [...b].sort();
+	return [...a].sort().every((t, i) => t === sortedB[i]);
 }
 
 /** Same ordering the route loader asks Postgres for, so the list a save leaves
@@ -55,12 +57,6 @@ function toEditablePrompts(rows: PromptRow[]): EditablePrompt[] {
 		);
 }
 
-function sameTags(a: string[], b: string[]) {
-	if (a.length !== b.length) return false;
-	const sortedB = [...b].sort();
-	return [...a].sort().every((t, i) => t === sortedB[i]);
-}
-
 /** How one row differs from its baseline, or null when it is unchanged.
  *  Clearing the text drops the prompt on save, so it counts as removed rather
  *  than edited; an untouched blank row from "Add Prompt" isn't a change yet. */
@@ -73,8 +69,8 @@ function classifyPrompt(
 	const edited =
 		prompt.value.trim() !== prev.value.trim() ||
 		prompt.enabled !== prev.enabled ||
-		!sameModels(prompt.premiumModels, prev.premiumModels) ||
-		!sameTags(prompt.tags, prev.tags);
+		!sameMembers(prompt.premiumModels, prev.premiumModels) ||
+		!sameMembers(prompt.tags, prev.tags);
 	return edited ? "edited" : null;
 }
 
