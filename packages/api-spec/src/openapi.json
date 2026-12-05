@@ -435,7 +435,8 @@
 						"type": "array",
 						"items": {
 							"type": "string"
-						}
+						},
+						"maxItems": 50
 					},
 					"competitors": {
 						"type": "array",
@@ -458,7 +459,8 @@
 									"default": [],
 									"items": {
 										"type": "string"
-									}
+									},
+									"maxItems": 50
 								}
 							},
 							"required": ["name"]
@@ -517,7 +519,8 @@
 						"type": "array",
 						"items": {
 							"type": "string"
-						}
+						},
+						"maxItems": 50
 					},
 					"enabled": {
 						"type": "boolean",
@@ -698,7 +701,8 @@
 						"type": "array",
 						"items": {
 							"type": "string"
-						}
+						},
+						"maxItems": 50
 					}
 				},
 				"required": ["brandId", "name"]
@@ -722,7 +726,8 @@
 						"type": "array",
 						"items": {
 							"type": "string"
-						}
+						},
+						"maxItems": 50
 					}
 				}
 			},

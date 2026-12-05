@@ -14,6 +14,7 @@ import { competitors } from "@workspace/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { ApiError, createApiHandler, withMethodGuard } from "@/lib/api/handler";
+import { aliasesInputSchema } from "@/lib/api/schemas/aliases";
 import { competitorSchema } from "@/lib/api/schemas/competitors";
 import { isBrandInScope } from "@/lib/api/scope";
 import { toCompetitorSummary } from "@/server/competitors-core";
@@ -24,7 +25,7 @@ const updateCompetitorBody = z
 	.object({
 		name: z.string().trim().min(1, "name must be a non-empty string").optional(),
 		domains: z.array(z.string()).optional(),
-		aliases: z.array(z.string()).optional(),
+		aliases: aliasesInputSchema.optional(),
 	})
 	.refine((body) => Object.keys(body).length > 0, "At least one of name, domains, or aliases must be provided");
 
