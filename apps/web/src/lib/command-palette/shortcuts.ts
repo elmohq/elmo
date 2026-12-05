@@ -2,10 +2,10 @@ export type FilterMenu = "all" | "time" | "model";
 
 export type FilterShortcut = "open" | "clear";
 
-export const FILTER_SHORTCUTS: Array<{ shortcut: FilterShortcut; keys: string[]; label: string }> = [
-	{ shortcut: "open", keys: ["F"], label: "Open Filters" },
-	{ shortcut: "clear", keys: ["Shift", "F"], label: "Clear Filters" },
-];
+export const FILTER_SHORTCUT_KEYS: Record<FilterShortcut, string[]> = {
+	open: ["F"],
+	clear: ["Shift", "F"],
+};
 
 export type PaletteShortcut = "toggle" | FilterShortcut;
 

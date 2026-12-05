@@ -24,7 +24,7 @@ import { type BrandFilterSearch, coerceLookback, joinTags, splitTags } from "@/h
 import { adminNavItems } from "@/lib/admin-nav";
 import { brandSwitchLink } from "@/lib/command-palette/brand-switch";
 import { type IndexedItem, indexItems, type Searchable, searchItems } from "@/lib/command-palette/search";
-import type { FilterMenu } from "@/lib/command-palette/shortcuts";
+import { FILTER_SHORTCUT_KEYS, type FilterMenu, type FilterShortcut } from "@/lib/command-palette/shortcuts";
 import { DEFAULT_LOOKBACK, formatLookbackLabel, LOOKBACK_PERIODS } from "@/lib/lookback";
 import type { OrganizationSummary } from "@/lib/organizations/types";
 import { brandNavGroups, organizationNavGroups } from "@/lib/shell-nav";
@@ -47,6 +47,7 @@ export interface PaletteCommand extends Searchable {
 	filter?: Partial<BrandFilterSearch>;
 	filterKind?: FilterKind;
 	opens?: FilterMenu;
+	shortcut?: string[];
 	suggested?: boolean;
 	current?: boolean;
 }
@@ -156,6 +157,7 @@ function capitalize(text: string): string {
 function filterCommands(filters: PageFilters | undefined): PaletteCommand[] {
 	if (!filters) return [];
 	const { search, models, tags, shortcutsEnabled } = filters;
+	const keys = (shortcut: FilterShortcut) => (shortcutsEnabled ? FILTER_SHORTCUT_KEYS[shortcut] : undefined);
 	const lookback = coerceLookback(search.lookback, DEFAULT_LOOKBACK);
 	const defaultModel = models.includes(ALL_MODELS_VALUE) ? ALL_MODELS_VALUE : models[0];
 	const model = search.model && models.includes(search.model) ? search.model : defaultModel;
@@ -169,6 +171,7 @@ function filterCommands(filters: PageFilters | undefined): PaletteCommand[] {
 			label: "Filter This Page",
 			icon: IconFilter,
 			opens: "all",
+			shortcut: keys("open"),
 			keywords: ["filters"],
 			suggested: true,
 		},
@@ -252,6 +255,7 @@ function filterCommands(filters: PageFilters | undefined): PaletteCommand[] {
 					label: "Clear Filters",
 					icon: IconFilterOff,
 					filter: CLEARED_FILTERS,
+					shortcut: keys("clear"),
 					keywords: ["reset", "remove"],
 					suggested: true,
 				},
@@ -267,7 +271,8 @@ function filterCommands(filters: PageFilters | undefined): PaletteCommand[] {
 		keywords: ["keyboard", "keys", "disable", "enable", "accessibility"],
 	};
 
-	return [...menus, ...times, ...modelChoices, ...tagChoices, ...clear, shortcutsToggle];
+	const [filterThisPage, ...otherMenus] = menus;
+	return [filterThisPage, ...clear, ...otherMenus, ...times, ...modelChoices, ...tagChoices, shortcutsToggle];
 }
 
 /** The same set the filter bar's own reset clears: the time range is a view setting, not a narrowing filter. */

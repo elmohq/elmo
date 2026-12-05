@@ -180,9 +180,19 @@ describe("page filters", () => {
 		});
 	});
 
-	it("offers to turn the filter shortcuts back on once they are off", () => {
+	it("shows the keys on the two commands they run, until the viewer turns the shortcuts off", () => {
+		const on = { filters: filters({ tags: "pricing" }) };
 		const off = { filters: { ...filters({ tags: "pricing" }), shortcutsEnabled: false } };
 
+		expect(
+			all(on)
+				.filter((command) => command.shortcut)
+				.map((command) => [command.label, command.shortcut]),
+		).toEqual([
+			["Filter This Page", ["F"]],
+			["Clear Filters", ["Shift", "F"]],
+		]);
+		expect(all(off).filter((command) => command.shortcut)).toEqual([]);
 		expect(byId(off, "filter:shortcuts")?.label).toBe("Turn On Filter Shortcuts");
 		expect(byId({ filters: filters() }, "filter:shortcuts")?.label).toBe("Turn Off Filter Shortcuts");
 	});
