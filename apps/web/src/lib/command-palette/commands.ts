@@ -168,7 +168,7 @@ function filterCommands(filters: PageFilters | undefined): PaletteCommand[] {
 		{
 			id: "filter:menu:all",
 			group: "Filters",
-			label: "Filter This Page",
+			label: "Show All Filters",
 			icon: IconFilter,
 			opens: "all",
 			shortcut: keys("open"),
@@ -179,7 +179,7 @@ function filterCommands(filters: PageFilters | undefined): PaletteCommand[] {
 			id: "filter:menu:time",
 			group: "Filters",
 			label: "Change Time Range",
-			hint: formatLookbackLabel(lookback),
+			hint: `Currently ${formatLookbackLabel(lookback)}`,
 			icon: IconCalendar,
 			opens: "time",
 			keywords: ["filter", "date", "lookback"],
@@ -191,8 +191,8 @@ function filterCommands(filters: PageFilters | undefined): PaletteCommand[] {
 		menus.push({
 			id: "filter:menu:model",
 			group: "Filters",
-			label: "Change Model",
-			hint: labelForModelFilter(model),
+			label: "Filter by Model",
+			hint: `Currently ${labelForModelFilter(model)}`,
 			icon: IconCpu,
 			opens: "model",
 			keywords: ["filter", "llm", "engine"],
@@ -206,7 +206,7 @@ function filterCommands(filters: PageFilters | undefined): PaletteCommand[] {
 			group: "Filters",
 			filterKind: "time",
 			label: formatLookbackLabel(period),
-			hint: "Time Range",
+			hint: "Set Time Range",
 			icon: IconCalendar,
 			filter: { lookback: period === DEFAULT_LOOKBACK ? undefined : period },
 			keywords: ["filter", "time range", "date", "lookback", period],
@@ -221,7 +221,7 @@ function filterCommands(filters: PageFilters | undefined): PaletteCommand[] {
 					group: "Filters",
 					filterKind: "model",
 					label: labelForModelFilter(value),
-					hint: "Model",
+					hint: "Filter by Model",
 					icon: IconCpu,
 					filter: { model: value === defaultModel ? undefined : value },
 					keywords: ["filter", "model", "llm", "engine", value],
@@ -265,7 +265,8 @@ function filterCommands(filters: PageFilters | undefined): PaletteCommand[] {
 	const shortcutsToggle: PaletteCommand = {
 		id: "filter:shortcuts",
 		group: "Filters",
-		label: shortcutsEnabled ? "Turn Off Filter Shortcuts" : "Turn On Filter Shortcuts",
+		label: shortcutsEnabled ? "Turn Off Filter Keyboard Shortcuts" : "Turn On Filter Keyboard Shortcuts",
+		hint: "F and Shift+F",
 		icon: shortcutsEnabled ? IconKeyboardOff : IconKeyboard,
 		action: "toggle-filter-shortcuts",
 		keywords: ["keyboard", "keys", "disable", "enable", "accessibility"],
@@ -279,10 +280,10 @@ function filterCommands(filters: PageFilters | undefined): PaletteCommand[] {
 export const CLEARED_FILTERS: BrandFilterSearch = { q: undefined, tags: undefined, model: undefined };
 
 const FILTER_SECTIONS: Array<{ kind: FilterKind; heading: string }> = [
-	{ kind: "time", heading: "Time Range" },
-	{ kind: "model", heading: "Model" },
-	{ kind: "tag", heading: "Tags" },
-	{ kind: "clear", heading: "Reset" },
+	{ kind: "time", heading: "Set Time Range" },
+	{ kind: "model", heading: "Filter by Model" },
+	{ kind: "tag", heading: "Filter by Tag" },
+	{ kind: "clear", heading: "Clear" },
 ];
 
 export function filterMenuGroups(commands: readonly PaletteCommand[], menu: FilterMenu, query: string): ResultGroup[] {
@@ -425,17 +426,21 @@ const COMMAND_RESULTS = 12;
 const PROMPT_RESULTS = 8;
 
 // Brands lead because the rail already lists the pages; switching is what it takes a menu to reach.
-const SUGGESTED_GROUPS: Array<{ group: CommandGroupName; heading: string }> = [
-	{ group: "Brands", heading: "Switch Brand" },
-	{ group: "Filters", heading: "Filters" },
-	{ group: "Pages", heading: "Go To" },
-	{ group: "Actions", heading: "Actions" },
-];
+const SUGGESTED_GROUPS: CommandGroupName[] = ["Brands", "Filters", "Pages", "Actions"];
+
+const GROUP_HEADINGS: Record<CommandGroupName, string> = {
+	Brands: "Switch Brand",
+	Filters: "Filters on This Page",
+	Pages: "Go to Page",
+	Prompts: "Open Prompt",
+	Organizations: "Go to Organization",
+	Actions: "Actions",
+};
 
 function suggestedGroups(commands: readonly PaletteCommand[]): ResultGroup[] {
 	const suggested = commands.filter((command) => command.suggested);
-	return SUGGESTED_GROUPS.map(({ group, heading }) => ({
-		heading,
+	return SUGGESTED_GROUPS.map((group) => ({
+		heading: GROUP_HEADINGS[group],
 		commands: suggested.filter((command) => command.group === group),
 	})).filter((group) => group.commands.length > 0);
 }
@@ -457,7 +462,7 @@ function searchGroups(
 		if (members) members.push(item);
 		else byGroup.set(item.group, [item]);
 	}
-	return [...byGroup].map(([heading, members]) => ({ heading, commands: members }));
+	return [...byGroup].map(([group, members]) => ({ heading: GROUP_HEADINGS[group], commands: members }));
 }
 
 export function resolveFilterMenu(opened: FilterMenu | null, commands: readonly PaletteCommand[]): FilterMenu | null {
@@ -486,5 +491,5 @@ export function resultGroups(input: {
 
 	// The word alone asks for every filter; whatever else it matches still follows.
 	const everyFilter = filterMenuGroups(commands, "all", "");
-	return everyFilter.length > 0 ? [...everyFilter, ...found.filter((group) => group.heading !== "Filters")] : found;
+	return everyFilter.length > 0 ? [...everyFilter, ...found.filter((group) => group.heading !== GROUP_HEADINGS.Filters)] : found;
 }

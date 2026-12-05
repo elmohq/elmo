@@ -189,35 +189,35 @@ describe("page filters", () => {
 				.filter((command) => command.shortcut)
 				.map((command) => [command.label, command.shortcut]),
 		).toEqual([
-			["Filter This Page", ["F"]],
+			["Show All Filters", ["F"]],
 			["Clear Filters", ["Shift", "F"]],
 		]);
 		expect(all(off).filter((command) => command.shortcut)).toEqual([]);
-		expect(byId(off, "filter:shortcuts")?.label).toBe("Turn On Filter Shortcuts");
-		expect(byId({ filters: filters() }, "filter:shortcuts")?.label).toBe("Turn Off Filter Shortcuts");
+		expect(byId(off, "filter:shortcuts")?.label).toBe("Turn On Filter Keyboard Shortcuts");
+		expect(byId({ filters: filters() }, "filter:shortcuts")?.label).toBe("Turn Off Filter Keyboard Shortcuts");
 	});
 
 	it("lists every filter the page has when the whole menu is asked for", () => {
 		const groups = filterMenuGroups(all({ filters: filters({ tags: "pricing" }) }), "all", "");
 
 		expect(groups.map((group) => [group.heading, group.commands.length])).toEqual([
-			["Time Range", 6],
-			["Model", 3],
-			["Tags", 3],
-			["Reset", 1],
+			["Set Time Range", 6],
+			["Filter by Model", 3],
+			["Filter by Tag", 3],
+			["Clear", 1],
 		]);
 	});
 
 	it("narrows the menu to one kind of filter, keeping the way to clear them", () => {
 		const groups = filterMenuGroups(all({ filters: filters({ model: "claude" }) }), "time", "");
 
-		expect(groups.map((group) => group.heading)).toEqual(["Time Range", "Reset"]);
+		expect(groups.map((group) => group.heading)).toEqual(["Set Time Range", "Clear"]);
 	});
 
 	it("narrows the menu by what is typed", () => {
 		const groups = filterMenuGroups(all({ filters: filters() }), "all", "pric");
 
-		expect(groups).toEqual([{ heading: "Tags", commands: [expect.objectContaining({ id: "filter:tag:pricing" })] }]);
+		expect(groups).toEqual([{ heading: "Filter by Tag", commands: [expect.objectContaining({ id: "filter:tag:pricing" })] }]);
 	});
 
 	it("has no filter menu on a page without filters", () => {
@@ -236,7 +236,7 @@ describe("page filters", () => {
 		const headings = (query: string) => search(query).map((group) => group.heading);
 
 		it("lists every filter for the word filters, followed by whatever else it matches", () => {
-			expect(headings("filters")).toEqual(["Time Range", "Model", "Tags", "Prompts"]);
+			expect(headings("filters")).toEqual(["Set Time Range", "Filter by Model", "Filter by Tag", "Open Prompt"]);
 			expect(
 				search("filters")
 					.at(-1)
@@ -257,7 +257,7 @@ describe("page filters", () => {
 		});
 
 		it("treats the word as an ordinary search on a page without filters", () => {
-			expect(search("filters", {}).map((group) => group.heading)).toEqual(["Prompts"]);
+			expect(search("filters", {}).map((group) => group.heading)).toEqual(["Open Prompt"]);
 		});
 	});
 });
