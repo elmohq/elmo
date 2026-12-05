@@ -28,6 +28,7 @@ Which surfaces each one reaches:
 | Google AI Overview | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Gemini | ✅ | ✅ | – | ✅ | ✅ | ✅ |
 | Bing AI Mode | ✅ | – | – | ✅ | – | – |
+| Meta | ✅ | – | – | – | – | – |
 | Perplexity | – | – | – | – | – | API-only |
 
 <Callout>
@@ -52,6 +53,7 @@ The Query Fan-Out page shows the web searches an engine ran while answering a pr
 | Google AI Overview | – | – | – | – | – | – |
 | Gemini | – | – | Not offered | – | – | – (✅ with a pinned model) |
 | Bing AI Mode | – | Not offered | Not offered | – | Not offered | Not offered |
+| Meta | – | Not offered | Not offered | Not offered | Not offered | Not offered |
 | Perplexity | Not offered | Not offered | Not offered | Not offered | Not offered | – |
 
 | API | Query fan-out |
@@ -87,13 +89,16 @@ bing-ai-mode:cloro:online
 gemini:cloro:online
 google-ai-mode:cloro:online
 google-ai-overview:cloro:online
+meta:cloro:online
 ```
 
 [Cloro](https://cloro.dev?fpr=elmo&fp_sid=docs) authenticates with a single bearer API key. Elmo submits each request through Cloro's [asynchronous task API](https://cloro.dev/docs/) and polls until the task completes, which also lets Cloro meter concurrency for us instead of holding a synchronous connection open. Every Cloro surface is the live web-search UI, so the `:online` suffix is required.
 
-Cloro bills [credits from a monthly plan](https://cloro.dev/pricing/), not per request, and each surface costs a different number: Gemini, Google AI Mode, and Bing AI Mode 4, Google AI Overview 5, ChatGPT 7. The asynchronous API Elmo uses carries no surcharge — the synchronous endpoints add 2 credits per request — and failed requests aren't charged.
+Cloro bills [credits from a monthly plan](https://cloro.dev/pricing/), not per request, and each surface costs a different number: Gemini, Google AI Mode, Bing AI Mode, and Meta AI 4, Google AI Overview 5, ChatGPT 7. The asynchronous API Elmo uses carries no surcharge — the synchronous endpoints add 2 credits per request — and failed requests aren't charged.
 
 Cloro publishes [per-engine uptime](https://status.cloro.dev/), where most scraping providers only report on their API as a whole. Its status page tracks ChatGPT, Gemini, Google AI Mode, Google AI Overview, and Bing AI Mode separately, with incident history for each. When a surface's runs start failing in Elmo, that page tells you whether the problem is upstream before you start digging through your own setup.
+
+`meta:cloro:online` reads the answer that signed-out visitors get at meta.ai, the same way `gemini:cloro:online` reads gemini.google.com. Signed out, Meta AI ends some "best X" product prompts without an answer. Those runs fail, and a retry of the same prompt does not help.
 
 ### BrightData
 

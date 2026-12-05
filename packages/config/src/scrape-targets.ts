@@ -75,7 +75,7 @@ export function parseScrapeTargets(envValue?: string): ModelConfig[] {
 }
 
 function parseAllScrapeTargets(envValue?: string): ModelConfig[] {
-	if (!envValue || !envValue.trim()) {
+	if (!envValue?.trim()) {
 		throw new Error(
 			"SCRAPE_TARGETS environment variable is required. " +
 				"Set it to configure which AI models to track. Example:\n" +
@@ -130,6 +130,7 @@ export const STATUS_TARGETS = [
 	"bing-ai-mode:cloro:online",
 	"google-ai-mode:cloro:online",
 	"google-ai-overview:cloro:online",
+	"meta:cloro:online",
 	"google-ai-mode:dataforseo:online",
 	"google-ai-overview:dataforseo:online",
 	"chatgpt:dataforseo:online",

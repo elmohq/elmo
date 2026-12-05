@@ -30,6 +30,7 @@ import { isGroundedApiTarget, resolveProviderAccess, selectTargetsForBrand } fro
 import { defaultPlatformPicks, resolvePromptRunPlan } from "@workspace/lib/run-policy";
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
+import { aliasesInputSchema } from "@/lib/api/schemas/aliases";
 import {
 	requireAuthSession,
 	requireBrandOrganization,
@@ -297,7 +298,7 @@ export const updateBrandFn = createServerFn({ method: "POST" })
 			website: z.string().optional(),
 			slug: z.string().trim().toLowerCase().max(MAX_SLUG_LENGTH).optional(),
 			additionalDomains: z.array(z.string()).optional(),
-			aliases: z.array(z.string()).optional(),
+			aliases: aliasesInputSchema.optional(),
 		}),
 	)
 	.handler(async ({ data }) => {
@@ -360,7 +361,7 @@ export const updateCompetitors = createServerFn({ method: "POST" })
 				z.object({
 					name: z.string(),
 					domains: z.array(z.string()).min(1),
-					aliases: z.array(z.string()).optional().default([]),
+					aliases: aliasesInputSchema.optional().default([]),
 				}),
 			),
 		}),

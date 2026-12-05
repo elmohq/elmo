@@ -17,6 +17,7 @@ import {
 import { computeSystemTags, sanitizeUserTags } from "@workspace/lib/tag-utils";
 import { count, desc, eq, type SQL } from "drizzle-orm";
 import { z } from "zod";
+import { aliasesInputSchema } from "@/lib/api/schemas/aliases";
 import { createMultiplePromptJobSchedulers } from "@/lib/job-scheduler";
 
 export class BrandConflictError extends Error {
@@ -36,7 +37,7 @@ export class BrandNotFoundError extends Error {
 const competitorInputSchema = z.object({
 	name: z.string().min(1),
 	domains: z.array(z.string()).optional().default([]),
-	aliases: z.array(z.string()).optional().default([]),
+	aliases: aliasesInputSchema.optional().default([]),
 });
 
 const promptInputSchema = z.object({
@@ -52,7 +53,7 @@ export const createBrandInputSchema = z.object({
 	id: z.string().min(1),
 	name: z.string().min(1),
 	domains: z.array(z.string()).min(1),
-	aliases: z.array(z.string()).optional(),
+	aliases: aliasesInputSchema.optional(),
 	competitors: z.array(competitorInputSchema).optional(),
 	prompts: z.array(promptInputSchema).optional(),
 	/** Omitted, an admin key provisions a new organization — the only way to
@@ -63,7 +64,7 @@ export const createBrandInputSchema = z.object({
 export const updateBrandBodySchema = z.object({
 	brandName: z.string().min(1).optional(),
 	domains: z.array(z.string()).min(1).optional(),
-	aliases: z.array(z.string()).optional(),
+	aliases: aliasesInputSchema.optional(),
 	enabled: z.boolean().optional(),
 });
 
@@ -72,7 +73,7 @@ export const wizardOnboardingInputSchema = z.object({
 	brandName: z.string().min(1).optional(),
 	website: z.string().min(1).optional(),
 	additionalDomains: z.array(z.string()).optional(),
-	aliases: z.array(z.string()).optional(),
+	aliases: aliasesInputSchema.optional(),
 	competitors: z.array(competitorInputSchema).optional(),
 	prompts: z.array(promptInputSchema).optional(),
 });

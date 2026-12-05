@@ -27,6 +27,8 @@ const FANOUT_SUPPORT: Record<string, FanoutSupport> = {
 	"bing-ai-mode:cloro": NEVER,
 	"bing-ai-mode:searchapi": NEVER,
 
+	"meta:cloro": NEVER,
+
 	"gemini:dataforseo:pinned": SUPPORTED,
 	"gemini:dataforseo": NEVER,
 	"gemini:brightdata": NEVER,
