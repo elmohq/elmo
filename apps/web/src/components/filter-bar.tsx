@@ -19,7 +19,6 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { MdSelectAll } from "react-icons/md";
 import { formatLookbackLabel, LookbackPicker } from "@/components/lookback-picker";
 import { SEARCH_DEBOUNCE_MS } from "@/hooks/use-debounced-value";
-import { useAnnounceFilterBar } from "@/lib/filter-bar-presence";
 import { DEFAULT_LOOKBACK, type LookbackPeriod, parseCustomLookback } from "@/lib/lookback";
 import { BRAND_ROUTE_ID } from "@/lib/route-subject";
 
@@ -340,8 +339,6 @@ export function FilterBar({
 	 *  (e.g. the prompts list's sort dropdown). */
 	extraControls?: ReactNode;
 }) {
-	useAnnounceFilterBar();
-
 	return (
 		<div className="flex flex-wrap items-center justify-between gap-2">
 			<div className="flex flex-wrap items-center gap-1.5">

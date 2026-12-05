@@ -1,62 +1,60 @@
-import { IconCheck, IconMessage2, IconSearch } from "@tabler/icons-react";
+import { IconFilterOff, IconMessage2, IconPlus, IconSearch, IconStatusChange } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
-import { useHydrated, useLocation, useRouter } from "@tanstack/react-router";
-import { brandLinkParams } from "@workspace/lib/app-urls";
+import { type LinkProps, useHydrated, useLocation, useRouter } from "@tanstack/react-router";
+import { brandLinkParams, orgLinkParams } from "@workspace/lib/app-urls";
 import { Button } from "@workspace/ui/components/button";
-import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from "@workspace/ui/components/command";
+import {
+	Command,
+	CommandEmpty,
+	CommandGroup,
+	CommandInput,
+	CommandItem,
+	CommandList,
+} from "@workspace/ui/components/command";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@workspace/ui/components/dialog";
 import { Kbd } from "@workspace/ui/components/kbd";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { SiteIcon } from "@/components/site-icon";
-import { useCrispChat } from "@/hooks/use-crisp-chat";
 import { useDeploymentFeatures, useDeploymentMode } from "@/hooks/use-deployment-features";
 import { useFilterNavigate, validateBrandFilterSearch } from "@/hooks/use-list-filters";
 import { useOrganizations } from "@/hooks/use-organizations";
 import { promptNamesQuery } from "@/hooks/use-prompts-summary";
 import { useViewer } from "@/hooks/use-route-context";
 import { useShellScope } from "@/hooks/use-shell-scope";
-import { buildCommands, type CommandAction, type PaletteCommand, resultGroups } from "@/lib/command-palette/commands";
-import { indexItems } from "@/lib/command-palette/search";
-import { anotherDialogIsOpen, togglesPalette } from "@/lib/command-palette/shortcuts";
-import { openCrispChat } from "@/lib/crisp";
-import { useFilterBarShown } from "@/lib/filter-bar-presence";
+import { adminNavItems } from "@/lib/admin-nav";
+import { brandNavGroups, organizationNavGroups } from "@/lib/shell-nav";
 import type { ShellScope } from "@/lib/shell-scope";
-import { signOut } from "@/lib/sign-out";
 
-const PRELOAD_DELAY_MS = 120;
-const COPY_NOTICE_MS = 900;
+const PROMPT_SEARCH_MIN_LENGTH = 2;
 
-const SEARCH_PLACEHOLDERS = {
-	prompts: "Search pages, brands, and prompts…",
-	pages: "Search pages and brands…",
-};
-
-function isApplePlatform(): boolean {
-	return /mac|iphone|ipad/i.test(navigator.platform);
+// cmdk's default fuzzy scoring matches scattered letters, which buries a page under hundreds of prompts.
+function matchesEveryWord(value: string, search: string, keywords: string[] = []): number {
+	const text = [value, ...keywords].join(" ").toLowerCase();
+	return search
+		.toLowerCase()
+		.split(/\s+/)
+		.every((word) => text.includes(word))
+		? 1
+		: 0;
 }
 
 export function CommandPalette() {
 	const scope = useShellScope();
 	const hydrated = useHydrated();
-	const filtersPage = useFilterBarShown();
 	const [open, setOpen] = useState(false);
 	// A gate page has nowhere to send anyone, so it gets no palette either.
 	const available = !!scope && scope.section !== "account";
-	const apple = hydrated && isApplePlatform();
 
 	useEffect(() => {
 		if (!available) return;
-
 		const onKeyDown = (event: KeyboardEvent) => {
-			if (event.defaultPrevented || event.isComposing || !togglesPalette(event, apple)) return;
+			if (event.key.toLowerCase() !== "k" || !(event.metaKey || event.ctrlKey)) return;
 			event.preventDefault();
-			if (open) setOpen(false);
-			else if (!anotherDialogIsOpen()) setOpen(true);
+			setOpen((current) => !current);
 		};
-
 		window.addEventListener("keydown", onKeyDown);
 		return () => window.removeEventListener("keydown", onKeyDown);
-	}, [available, apple, open]);
+	}, [available]);
 
 	if (!available) return null;
 
@@ -67,240 +65,172 @@ export function CommandPalette() {
 				size="sm"
 				onClick={() => setOpen(true)}
 				aria-label="Search"
-				aria-keyshortcuts={apple ? "Meta+K" : "Control+K"}
 				className="cursor-pointer text-muted-foreground shadow-none hover:text-foreground sm:w-44 sm:justify-start"
 			>
 				<IconSearch />
 				<span className="hidden sm:inline">Search</span>
-				{hydrated && <Kbd className="ml-auto hidden sm:inline-flex">{apple ? "⌘K" : "Ctrl K"}</Kbd>}
+				{hydrated && (
+					<Kbd className="ml-auto hidden sm:inline-flex">{/mac/i.test(navigator.platform) ? "⌘K" : "Ctrl K"}</Kbd>
+				)}
 			</Button>
 			<Dialog open={open} onOpenChange={setOpen}>
-				<DialogContent
-					showCloseButton={false}
-					className="top-[18%] translate-y-0 gap-0 overflow-hidden p-0 duration-100 sm:max-w-xl"
-				>
+				<DialogContent showCloseButton={false} className="top-[18%] translate-y-0 overflow-hidden p-0 sm:max-w-xl">
 					<DialogTitle className="sr-only">Search</DialogTitle>
-					<DialogDescription className="sr-only">Jump to a page, brand, or prompt, or run an action.</DialogDescription>
-					<PaletteBody scope={scope} filtersPage={filtersPage} onClose={() => setOpen(false)} />
+					<DialogDescription className="sr-only">Jump to a page, brand, or prompt.</DialogDescription>
+					<Command filter={matchesEveryWord}>
+						<PaletteItems scope={scope} onClose={() => setOpen(false)} />
+					</Command>
 				</DialogContent>
 			</Dialog>
 		</>
 	);
 }
 
-function usePaletteCommands(scope: ShellScope, filtersPage: boolean) {
-	const pathname = useLocation({ select: (location) => location.pathname });
+function PaletteItems({ scope, onClose }: { scope: ShellScope; onClose: () => void }) {
+	const router = useRouter();
 	const search = useLocation({ select: (location) => location.search as Record<string, unknown> });
+	const setFilters = useFilterNavigate();
 	const { data: organizations } = useOrganizations();
 	const features = useDeploymentFeatures();
 	const mode = useDeploymentMode();
 	const { isAdmin, hasReportAccess } = useViewer();
-	const supportChat = useCrispChat().launcher === "header";
+	const [query, setQuery] = useState("");
 
 	const { organization, brand } = scope;
-	const searchesPrompts = !!organization && !!brand?.onboarded;
-	const promptNames = useQuery({ ...promptNamesQuery(brand?.id ?? ""), enabled: searchesPrompts });
-	const filters = useMemo(() => (filtersPage ? validateBrandFilterSearch(search) : undefined), [filtersPage, search]);
+	const { data: prompts = [] } = useQuery({
+		...promptNamesQuery(brand?.id ?? ""),
+		enabled: !!organization && !!brand?.onboarded,
+	});
 
-	const commands = useMemo(
-		() =>
-			buildCommands({
-				scope,
-				organizations,
-				pathname,
-				features,
-				mode,
-				isAdmin,
-				hasReportAccess,
-				supportChat,
-				filters,
-			}),
-		[scope, organizations, pathname, features, mode, isAdmin, hasReportAccess, supportChat, filters],
-	);
-
-	const promptIndex = useMemo(() => {
-		if (!organization || !brand || !promptNames.data) return [];
-		const params = brandLinkParams(organization, brand);
-		return indexItems(
-			promptNames.data.map(
-				(prompt): PaletteCommand => ({
-					id: `prompt:${prompt.id}`,
-					group: "Prompts",
-					label: prompt.value,
-					icon: IconMessage2,
-					keywords: prompt.tags,
-					link: { to: "/app/org/$org/brand/$brand/prompts/$promptId", params: { ...params, promptId: prompt.id } },
-				}),
-			),
-		);
-	}, [organization, brand, promptNames.data]);
-
-	return {
-		commands,
-		promptIndex,
-		searchesPrompts,
-		promptsLoading: searchesPrompts && promptNames.isLoading,
-	};
-}
-
-function PaletteBody({
-	scope,
-	filtersPage,
-	onClose,
-}: {
-	scope: ShellScope;
-	filtersPage: boolean;
-	onClose: () => void;
-}) {
-	const router = useRouter();
-	const setFilters = useFilterNavigate();
-	const [query, setQuery] = useState("");
-	const [selected, setSelected] = useState("");
-	const [notice, setNotice] = useState<{ id: string; label: string } | null>(null);
-	const { commands, promptIndex, searchesPrompts, promptsLoading } = usePaletteCommands(scope, filtersPage);
-	const commandIndex = useMemo(() => indexItems(commands), [commands]);
-
-	const searching = query.trim().length > 0;
-
-	const groups = useMemo(
-		() => resultGroups({ commands, commandIndex, promptIndex, query }),
-		[commands, commandIndex, promptIndex, query],
-	);
-
-	const byId = useMemo(
-		() => new Map(groups.flatMap((group) => group.commands).map((command) => [command.id, command])),
-		[groups],
-	);
-
-	const firstId = groups[0]?.commands[0]?.id ?? "";
-	const [resultsFor, setResultsFor] = useState<string | null>(null);
-	if (resultsFor !== query || !byId.has(selected)) {
-		if (resultsFor !== query) setResultsFor(query);
-		if (selected !== firstId) setSelected(firstId);
-	}
-
-	// Waits for the highlight to settle: arrowing down a list would otherwise run every row's loaders.
-	const highlighted = byId.get(selected)?.link;
-	useEffect(() => {
-		if (!highlighted) return;
-		const timer = setTimeout(() => router.preloadRoute(highlighted).catch(() => {}), PRELOAD_DELAY_MS);
-		return () => clearTimeout(timer);
-	}, [highlighted, router]);
-
-	const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-	useEffect(() => () => clearTimeout(closeTimer.current), []);
-
-	const copyLink = async (command: PaletteCommand) => {
-		try {
-			await navigator.clipboard.writeText(window.location.href);
-			setNotice({ id: command.id, label: "Link Copied" });
-			closeTimer.current = setTimeout(onClose, COPY_NOTICE_MS);
-		} catch {
-			setNotice({ id: command.id, label: "Couldn't Copy the Link" });
-		}
+	const go = (link: LinkProps) => {
+		onClose();
+		router.navigate(link);
 	};
 
-	const actions: Record<CommandAction, (command: PaletteCommand) => void> = {
-		"copy-link": copyLink,
-		"contact-support": () => {
-			onClose();
-			openCrispChat();
+	const otherBrands = organizations.flatMap((owner) =>
+		owner.brands.filter((candidate) => candidate.id !== brand?.id).map((candidate) => ({ owner, candidate })),
+	);
+	const pageGroups = [
+		...(organization && brand ? brandNavGroups(organization, brand) : []),
+		...(organization ? organizationNavGroups(organization, features, mode) : []),
+		{
+			label: "Admin",
+			items: adminNavItems({ isAdmin, hasReportAccess, reportsEnabled: features?.reportGeneration ?? true }),
 		},
-		"log-out": signOut,
-	};
-
-	const run = (command: PaletteCommand) => {
-		if (command.action) {
-			actions[command.action](command);
-		} else if (command.filter) {
-			onClose();
-			setFilters(command.filter);
-		} else if (command.link) {
-			onClose();
-			router.navigate(command.link);
-		}
-	};
-
-	const loadingPrompts = searching && promptsLoading;
+	];
+	const filters = validateBrandFilterSearch(search);
+	const filtered = Boolean(filters.q || filters.tags || filters.model);
+	const searchesPrompts = query.trim().length >= PROMPT_SEARCH_MIN_LENGTH;
 
 	return (
-		<Command shouldFilter={false} value={selected} onValueChange={setSelected} className="rounded-lg">
-			<CommandInput
-				value={query}
-				onValueChange={setQuery}
-				placeholder={SEARCH_PLACEHOLDERS[searchesPrompts ? "prompts" : "pages"]}
-				className="h-12"
-				autoFocus
-			/>
+		<>
+			<CommandInput value={query} onValueChange={setQuery} placeholder="Search pages, brands, and prompts…" />
 			<CommandList className="max-h-[min(26rem,60vh)]">
-				{groups.map((group) => (
-					<CommandGroup key={group.heading} heading={group.heading}>
-						{group.commands.map((command) => (
-							<PaletteRow
-								key={command.id}
-								command={command}
-								notice={notice?.id === command.id ? notice.label : undefined}
-								showHint={searching || command.group !== "Pages"}
-								onSelect={() => run(command)}
-							/>
+				<CommandEmpty>No results found.</CommandEmpty>
+				{otherBrands.length > 0 && (
+					<CommandGroup heading="Switch Brand">
+						{otherBrands.map(({ owner, candidate }) => (
+							<PaletteItem
+								key={candidate.id}
+								value={`${candidate.name} ${owner.name}`}
+								keywords={[candidate.website]}
+								icon={<SiteIcon domain={candidate.website} size="xs" />}
+								hint={organizations.length > 1 ? owner.name : undefined}
+								onSelect={() => go({ to: "/app/org/$org/brand/$brand", params: brandLinkParams(owner, candidate) })}
+							>
+								{candidate.name}
+							</PaletteItem>
 						))}
 					</CommandGroup>
-				))}
-				{groups.length === 0 && !loadingPrompts && (
-					<p className="px-4 py-8 text-center text-sm text-muted-foreground">No results for “{query.trim()}”.</p>
 				)}
-				{loadingPrompts && <p className="px-4 py-3 text-xs text-muted-foreground">Searching prompts…</p>}
+				<CommandGroup heading="Go to Page">
+					{pageGroups.flatMap((group) =>
+						group.items.map((item) => (
+							<PaletteItem
+								key={`${group.label}:${item.title}`}
+								value={`${item.title} ${group.label}`}
+								icon={item.icon && <item.icon />}
+								hint={group.label}
+								onSelect={() => go(item.link)}
+							>
+								{item.title}
+							</PaletteItem>
+						)),
+					)}
+				</CommandGroup>
+				{searchesPrompts && organization && brand && prompts.length > 0 && (
+					<CommandGroup heading="Open Prompt">
+						{prompts.map((prompt) => (
+							<PaletteItem
+								key={prompt.id}
+								value={prompt.value}
+								keywords={prompt.tags}
+								icon={<IconMessage2 />}
+								onSelect={() =>
+									go({
+										to: "/app/org/$org/brand/$brand/prompts/$promptId",
+										params: { ...brandLinkParams(organization, brand), promptId: prompt.id },
+									})
+								}
+							>
+								{prompt.value}
+							</PaletteItem>
+						))}
+					</CommandGroup>
+				)}
+				<CommandGroup heading="Actions">
+					{filtered && (
+						<PaletteItem
+							value="Clear Filters"
+							keywords={["reset"]}
+							icon={<IconFilterOff />}
+							onSelect={() => {
+								onClose();
+								setFilters({ q: undefined, tags: undefined, model: undefined });
+							}}
+						>
+							Clear Filters
+						</PaletteItem>
+					)}
+					{organization?.brandCreation.kind === "allowed" && (
+						<PaletteItem
+							value="New Brand"
+							keywords={["create", "add"]}
+							icon={<IconPlus />}
+							onSelect={() => go({ to: "/app/org/$org/new", params: orgLinkParams(organization) })}
+						>
+							New Brand
+						</PaletteItem>
+					)}
+					<PaletteItem value="View All Brands" icon={<IconStatusChange />} onSelect={() => go({ to: "/app" })}>
+						View All Brands
+					</PaletteItem>
+				</CommandGroup>
 			</CommandList>
-			<div className="hidden items-center gap-4 border-t px-3 py-2 text-xs text-muted-foreground sm:flex">
-				<span className="flex items-center gap-1">
-					<Kbd>↑</Kbd>
-					<Kbd>↓</Kbd>
-					Navigate
-				</span>
-				<span className="flex items-center gap-1">
-					<Kbd>Enter</Kbd>
-					Open
-				</span>
-				<span className="ml-auto flex items-center gap-1">
-					<Kbd>Esc</Kbd>
-					Close
-				</span>
-			</div>
-		</Command>
+		</>
 	);
 }
 
-function PaletteRow({
-	command,
-	notice,
-	showHint,
+function PaletteItem({
+	value,
+	keywords,
+	icon,
+	hint,
 	onSelect,
+	children,
 }: {
-	command: PaletteCommand;
-	notice?: string;
-	showHint: boolean;
+	value: string;
+	keywords?: string[];
+	icon?: ReactNode;
+	hint?: string;
 	onSelect: () => void;
+	children: ReactNode;
 }) {
 	return (
-		<CommandItem value={command.id} onSelect={onSelect} className="cursor-pointer">
-			<CommandIcon command={command} />
-			<span className="truncate" aria-live="polite">
-				{notice ?? command.label}
-			</span>
-			{command.current && (
-				<>
-					<IconCheck className="size-3.5" aria-hidden="true" />
-					<span className="sr-only">Current</span>
-				</>
-			)}
-			{command.hint && showHint && (
-				<span className="ml-auto shrink-0 pl-4 text-xs text-muted-foreground">{command.hint}</span>
-			)}
+		<CommandItem value={value} keywords={keywords} onSelect={onSelect} className="cursor-pointer">
+			{icon}
+			<span className="truncate">{children}</span>
+			{hint && <span className="ml-auto shrink-0 pl-4 text-xs text-muted-foreground">{hint}</span>}
 		</CommandItem>
 	);
-}
-
-function CommandIcon({ command }: { command: PaletteCommand }) {
-	if (command.website) return <SiteIcon domain={command.website} size="xs" />;
-	return command.icon ? <command.icon /> : null;
 }
