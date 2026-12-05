@@ -1,5 +1,5 @@
 import { getCredential } from "../../secrets";
-import { type Citation, normalizeCitationTitle } from "../../text-extraction";
+import { extractCitationsFromOpenRouter } from "../../text-extraction";
 import { API_PROVIDER_MAX_OUTPUT_TOKENS, configuredWhen, reportedWebQueries, warnIfOutputCapped } from "../config";
 import type {
 	Provider,
@@ -9,9 +9,11 @@ import type {
 	StructuredResearchResult,
 } from "../types";
 import { jsonSchemaResponseFormat, parseSchemaJson } from "./ai-sdk";
+import { failureDetails, nonEmptyStrings } from "./scrape-shared";
 
 const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
 const OPENROUTER_API_URL = `${OPENROUTER_BASE_URL}/chat/completions`;
+const OPENROUTER_RESPONSES_URL = `${OPENROUTER_BASE_URL}/responses`;
 // Must be a family with OpenRouter's *native* web-search plugin (vs the Exa
 // fallback); per the docs that's OpenAI, Anthropic, Perplexity, and xAI.
 const DEFAULT_RESEARCH_MODEL = "anthropic/claude-sonnet-5.5";
@@ -25,32 +27,61 @@ function openrouterHeaders(): Record<string, string> {
 	};
 }
 
-function extractCitationsFromOpenRouterResponse(data: any): Citation[] {
-	const citations: Citation[] = [];
-	let idx = 0;
-	const seen = new Set<string>();
-	const annotations = data?.choices?.[0]?.message?.annotations ?? [];
-	for (const ann of annotations) {
-		if (ann?.type !== "url_citation") continue;
-		// OpenRouter nests citation data under url_citation, but also support flat layout
-		const cite = ann.url_citation ?? ann;
-		const url = cite.url;
-		if (!url || typeof url !== "string" || !url.startsWith("http")) continue;
-		if (seen.has(url)) continue;
-		seen.add(url);
-		try {
-			const parsed = new URL(url);
-			citations.push({
-				url,
-				title: normalizeCitationTitle(cite.title),
-				domain: parsed.hostname.replace(/^www\./, ""),
-				citationIndex: idx++,
-			});
-		} catch (e) {
-			console.warn(`OpenRouter: skipping invalid citation URL: ${url}`, e);
-		}
+// xAI ignores OpenRouter's search caps and runs eight or more searches per
+// grounded answer, so reasoning effort is the only lever on Grok's cost.
+function reasoningFor(modelSlug: string): Record<string, unknown> {
+	return modelSlug.startsWith("x-ai/") ? { reasoning: { effort: "minimal" } } : {};
+}
+
+// Runs go through the Responses endpoint because, unlike Chat Completions, it
+// returns the query behind each web search.
+async function runResponses(modelSlug: string, prompt: string, webSearch: boolean): Promise<ScrapeResult> {
+	const res = await fetch(OPENROUTER_RESPONSES_URL, {
+		method: "POST",
+		headers: openrouterHeaders(),
+		body: JSON.stringify({
+			model: modelSlug,
+			input: prompt,
+			max_output_tokens: API_PROVIDER_MAX_OUTPUT_TOKENS.openrouter,
+			// Perplexity always searches and has no tool-use endpoint.
+			...(webSearch && !modelSlug.startsWith("perplexity/") && { tools: [{ type: "openrouter:web_search" }] }),
+			...reasoningFor(modelSlug),
+		}),
+	});
+	if (!res.ok) {
+		throw new Error(`OpenRouter API error (${res.status}): ${await res.text()}`);
 	}
-	return citations;
+
+	const data: any = await res.json();
+	if (data?.error || data?.status === "failed" || !Array.isArray(data?.output)) {
+		throw new Error(`OpenRouter Responses API failed (model=${modelSlug})${failureDetails(data?.error)}`);
+	}
+	const answered = data.output.some(
+		(item: any) =>
+			item?.type === "message" && item.content?.some((c: any) => c?.type === "output_text" && c.text?.trim()),
+	);
+	if (!answered) {
+		throw new Error(`OpenRouter Responses API returned no answer (model=${modelSlug}, status=${data.status})`);
+	}
+
+	warnIfOutputCapped(
+		"openrouter",
+		modelSlug,
+		data.incomplete_details?.reason === "max_output_tokens" ? "length" : null,
+	);
+
+	const searches = data.output.filter((item: any) => item?.action?.type === "search");
+	const queries: string[] = searches.flatMap((item: any) =>
+		nonEmptyStrings([item.action.query, ...nonEmptyStrings(item.action.queries)]),
+	);
+	return {
+		rawOutput: data,
+		webQueries: reportedWebQueries([...new Set(queries)], {
+			webSearch,
+			searchProven: searches.length > 0 || extractCitationsFromOpenRouter(data).length > 0,
+		}),
+		modelVersion: data.model ?? modelSlug,
+	};
 }
 
 export const openrouter: Provider = {
@@ -106,44 +137,6 @@ export const openrouter: Provider = {
 			);
 		}
 
-		const modelSlug = version.replace(/:online$/, "");
-
-		const body: Record<string, unknown> = {
-			model: modelSlug,
-			messages: [{ role: "user", content: prompt }],
-			max_tokens: API_PROVIDER_MAX_OUTPUT_TOKENS.openrouter,
-		};
-		// Perplexity always searches and has no tool-use endpoint.
-		if (options?.webSearch && !modelSlug.startsWith("perplexity/")) {
-			body.tools = [{ type: "openrouter:web_search" }];
-		}
-		// xAI ignores OpenRouter's search caps and runs eight or more searches per
-		// grounded answer, so reasoning effort is the only lever on Grok's cost.
-		if (modelSlug.startsWith("x-ai/")) body.reasoning = { effort: "minimal" };
-
-		// Raw fetch: the SDK's ChatAssistantMessage schema strips the annotations
-		// that carry web search citations.
-		const res = await fetch(OPENROUTER_API_URL, {
-			method: "POST",
-			headers: openrouterHeaders(),
-			body: JSON.stringify(body),
-		});
-
-		if (!res.ok) {
-			throw new Error(`OpenRouter API error (${res.status}): ${await res.text()}`);
-		}
-
-		const data: any = await res.json();
-
-		warnIfOutputCapped("openrouter", modelSlug, data?.choices?.[0]?.finish_reason);
-
-		const citations = extractCitationsFromOpenRouterResponse(data);
-
-		return {
-			rawOutput: data,
-			// OpenRouter doesn't expose the search queries the model made internally.
-			webQueries: reportedWebQueries([], { searchProven: citations.length > 0 }),
-			modelVersion: data?.model ?? modelSlug,
-		};
+		return runResponses(version.replace(/:online$/, ""), prompt, options?.webSearch ?? false);
 	},
 };

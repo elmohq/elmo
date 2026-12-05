@@ -160,7 +160,7 @@ async function recordUsageEvent(input: {
 	config: ModelConfig;
 }): Promise<void> {
 	try {
-		const cost = estimateRunCostUsd(input.config.provider, input.config.webSearch);
+		const cost = estimateRunCostUsd(input.config);
 		await db.insert(usageEvents).values({
 			organizationId: input.organizationId,
 			brandId: input.brandId,
