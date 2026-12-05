@@ -491,5 +491,7 @@ export function resultGroups(input: {
 
 	// The word alone asks for every filter; whatever else it matches still follows.
 	const everyFilter = filterMenuGroups(commands, "all", "");
-	return everyFilter.length > 0 ? [...everyFilter, ...found.filter((group) => group.heading !== GROUP_HEADINGS.Filters)] : found;
+	return everyFilter.length > 0
+		? [...everyFilter, ...found.filter((group) => group.heading !== GROUP_HEADINGS.Filters)]
+		: found;
 }

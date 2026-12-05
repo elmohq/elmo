@@ -217,7 +217,9 @@ describe("page filters", () => {
 	it("narrows the menu by what is typed", () => {
 		const groups = filterMenuGroups(all({ filters: filters() }), "all", "pric");
 
-		expect(groups).toEqual([{ heading: "Filter by Tag", commands: [expect.objectContaining({ id: "filter:tag:pricing" })] }]);
+		expect(groups).toEqual([
+			{ heading: "Filter by Tag", commands: [expect.objectContaining({ id: "filter:tag:pricing" })] },
+		]);
 	});
 
 	it("has no filter menu on a page without filters", () => {
