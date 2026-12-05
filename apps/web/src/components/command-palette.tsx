@@ -6,7 +6,7 @@ import { Button } from "@workspace/ui/components/button";
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from "@workspace/ui/components/command";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@workspace/ui/components/dialog";
 import { Kbd } from "@workspace/ui/components/kbd";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { SiteIcon } from "@/components/site-icon";
 import { brandDetailQuery } from "@/hooks/use-brands";
 import { useCrispChat } from "@/hooks/use-crisp-chat";
@@ -20,23 +20,29 @@ import {
 	buildCommands,
 	CLEARED_FILTERS,
 	type CommandAction,
-	type FilterMenu,
-	filterMenuGroups,
+	isFilterQuery,
 	type PageFilters,
 	type PaletteCommand,
 	resolveFilterMenu,
-	searchGroups,
-	suggestedGroups,
+	resultGroups,
 } from "@/lib/command-palette/commands";
 import { indexItems } from "@/lib/command-palette/search";
-import { ownsKeyboard, paletteShortcut } from "@/lib/command-palette/shortcuts";
+import { setFilterShortcutsEnabled, useFilterShortcutsEnabled } from "@/lib/command-palette/shortcut-preference";
+import {
+	anotherDialogIsOpen,
+	type FilterMenu,
+	ownsKeyboard,
+	type PaletteShortcut,
+	paletteShortcut,
+} from "@/lib/command-palette/shortcuts";
 import { openCrispChat } from "@/lib/crisp";
+import { useFilterBarShown } from "@/lib/filter-bar-presence";
 import { getAvailableModels } from "@/lib/model-filter";
 import type { ShellScope } from "@/lib/shell-scope";
 import { signOut } from "@/lib/sign-out";
 
-const FILTERED_PAGE =
-	/^\/app\/org\/[^/]+\/brand\/[^/]+(\/(visibility|share-of-voice|sentiment|responses|query-fan-out|citations))?\/?$/;
+const PRELOAD_DELAY_MS = 120;
+const COPY_NOTICE_MS = 900;
 
 const FILTER_MENU_LABELS: Record<FilterMenu, string> = {
 	all: "Filters",
@@ -63,36 +69,59 @@ export function CommandPalette() {
 	const scope = useShellScope();
 	const hydrated = useHydrated();
 	const setFilters = useFilterNavigate();
-	const pathname = useLocation({ select: (location) => location.pathname });
+	const filtersPage = useFilterBarShown();
+	const shortcutsEnabled = useFilterShortcutsEnabled();
 	const [open, setOpen] = useState(false);
 	const [menu, setMenu] = useState<FilterMenu | null>(null);
+	const openingKey = useRef<string | null>(null);
 	// A gate page has nowhere to send anyone, so it gets no palette either.
 	const available = !!scope && scope.section !== "account";
-	const filtersPage = !!scope?.brand?.onboarded && FILTERED_PAGE.test(pathname);
+	const apple = hydrated && isApplePlatform();
 
 	useEffect(() => {
 		if (!available) return;
 
+		const show = (next: FilterMenu | null) => {
+			if (anotherDialogIsOpen()) return;
+			setMenu(next);
+			setOpen(true);
+		};
+
+		const act = (shortcut: PaletteShortcut) => {
+			if (shortcut === "clear") setFilters(CLEARED_FILTERS);
+			else if (shortcut !== "toggle") show(shortcut);
+			else if (open) setOpen(false);
+			else show(null);
+		};
+
 		const onKeyDown = (event: KeyboardEvent) => {
-			if (event.defaultPrevented) return;
-			const shortcut = paletteShortcut(event, { hasFilters: filtersPage, typing: ownsKeyboard(event.target) });
+			if (event.defaultPrevented || event.isComposing) return;
+			// The key that opened a menu is still down, and its repeats would type into the search field.
+			if (event.repeat && event.code === openingKey.current) {
+				event.preventDefault();
+				return;
+			}
+			const shortcut = paletteShortcut(event, {
+				apple,
+				filterKeys: filtersPage && shortcutsEnabled,
+				typing: ownsKeyboard(event.target),
+			});
 			if (!shortcut) return;
 			event.preventDefault();
-
-			if (shortcut === "clear") {
-				setFilters(CLEARED_FILTERS);
-			} else if (shortcut === "toggle") {
-				setMenu(null);
-				setOpen((current) => !current);
-			} else {
-				setMenu(shortcut);
-				setOpen(true);
-			}
+			openingKey.current = event.code;
+			act(shortcut);
+		};
+		const onKeyUp = () => {
+			openingKey.current = null;
 		};
 
 		window.addEventListener("keydown", onKeyDown);
-		return () => window.removeEventListener("keydown", onKeyDown);
-	}, [available, filtersPage, setFilters]);
+		window.addEventListener("keyup", onKeyUp);
+		return () => {
+			window.removeEventListener("keydown", onKeyDown);
+			window.removeEventListener("keyup", onKeyUp);
+		};
+	}, [available, apple, filtersPage, shortcutsEnabled, open, setFilters]);
 
 	if (!available) return null;
 
@@ -106,12 +135,12 @@ export function CommandPalette() {
 					setOpen(true);
 				}}
 				aria-label="Search"
-				aria-keyshortcuts="Meta+K Control+K"
+				aria-keyshortcuts={apple ? "Meta+K" : "Control+K"}
 				className="cursor-pointer text-muted-foreground shadow-none hover:text-foreground sm:w-44 sm:justify-start"
 			>
 				<IconSearch />
 				<span className="hidden sm:inline">Search</span>
-				{hydrated && <Kbd className="ml-auto hidden sm:inline-flex">{isApplePlatform() ? "⌘K" : "Ctrl K"}</Kbd>}
+				{hydrated && <Kbd className="ml-auto hidden sm:inline-flex">{apple ? "⌘K" : "Ctrl K"}</Kbd>}
 			</Button>
 			<Dialog open={open} onOpenChange={setOpen}>
 				<DialogContent
@@ -138,6 +167,7 @@ export function CommandPalette() {
 function usePaletteCommands(scope: ShellScope, filtersPage: boolean) {
 	const pathname = useLocation({ select: (location) => location.pathname });
 	const search = useLocation({ select: (location) => location.search as Record<string, unknown> });
+	const shortcutsEnabled = useFilterShortcutsEnabled();
 	const { data: organizations } = useOrganizations();
 	const features = useDeploymentFeatures();
 	const mode = useDeploymentMode();
@@ -154,9 +184,10 @@ function usePaletteCommands(scope: ShellScope, filtersPage: boolean) {
 		return {
 			search: validateBrandFilterSearch(search),
 			models: getAvailableModels(trackedTargets ?? []),
-			tags: [...new Set((promptNames.data ?? []).flatMap((prompt) => prompt.tags))].sort(),
+			tags: promptNames.data?.availableTags ?? [],
+			shortcutsEnabled,
 		};
-	}, [filtersPage, search, trackedTargets, promptNames.data]);
+	}, [filtersPage, search, trackedTargets, promptNames.data, shortcutsEnabled]);
 
 	const commands = useMemo(
 		() =>
@@ -178,7 +209,7 @@ function usePaletteCommands(scope: ShellScope, filtersPage: boolean) {
 		if (!organization || !brand || !promptNames.data) return [];
 		const params = brandLinkParams(organization, brand);
 		return indexItems(
-			promptNames.data.map(
+			promptNames.data.prompts.map(
 				(prompt): PaletteCommand => ({
 					id: `prompt:${prompt.id}`,
 					group: "Prompts",
@@ -194,7 +225,7 @@ function usePaletteCommands(scope: ShellScope, filtersPage: boolean) {
 	return {
 		commands,
 		promptIndex,
-		hasFilters: !!filters,
+		shortcutsEnabled,
 		searchesPrompts,
 		promptsLoading: searchesPrompts && promptNames.isLoading,
 	};
@@ -217,16 +248,20 @@ function PaletteBody({
 	const setFilters = useFilterNavigate();
 	const [query, setQuery] = useState("");
 	const [selected, setSelected] = useState("");
-	const { commands, promptIndex, hasFilters, searchesPrompts, promptsLoading } = usePaletteCommands(scope, filtersPage);
+	const [notice, setNotice] = useState<{ id: string; label: string } | null>(null);
+	const { commands, promptIndex, shortcutsEnabled, searchesPrompts, promptsLoading } = usePaletteCommands(
+		scope,
+		filtersPage,
+	);
 	const commandIndex = useMemo(() => indexItems(commands), [commands]);
 
-	const { menu, menuQuery } = resolveFilterMenu(openedMenu, hasFilters, query);
+	const menu = resolveFilterMenu(openedMenu, commands);
 	const searching = query.trim().length > 0;
 
-	const groups = useMemo(() => {
-		if (menu) return filterMenuGroups(commands, menu, menuQuery);
-		return searching ? searchGroups(commandIndex, promptIndex, query) : suggestedGroups(commands);
-	}, [menu, menuQuery, searching, commands, commandIndex, promptIndex, query]);
+	const groups = useMemo(
+		() => resultGroups({ commands, commandIndex, promptIndex, menu, query }),
+		[commands, commandIndex, promptIndex, menu, query],
+	);
 
 	const byId = useMemo(
 		() => new Map(groups.flatMap((group) => group.commands).map((command) => [command.id, command])),
@@ -243,30 +278,53 @@ function PaletteBody({
 		if (selected !== firstId) setSelected(firstId);
 	}
 
+	// Waits for the highlight to settle: arrowing down a list would otherwise run every row's loaders.
 	const highlighted = byId.get(selected)?.link;
 	useEffect(() => {
-		if (highlighted) router.preloadRoute(highlighted).catch(() => {});
+		if (!highlighted) return;
+		const timer = setTimeout(() => router.preloadRoute(highlighted).catch(() => {}), PRELOAD_DELAY_MS);
+		return () => clearTimeout(timer);
 	}, [highlighted, router]);
 
-	const actions: Record<CommandAction, () => void> = {
-		"copy-link": () => {
-			navigator.clipboard?.writeText(window.location.href);
+	const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+	useEffect(() => () => clearTimeout(closeTimer.current), []);
+
+	const copyLink = async (command: PaletteCommand) => {
+		try {
+			await navigator.clipboard.writeText(window.location.href);
+			setNotice({ id: command.id, label: "Link Copied" });
+			closeTimer.current = setTimeout(onClose, COPY_NOTICE_MS);
+		} catch {
+			setNotice({ id: command.id, label: "Couldn't Copy the Link" });
+		}
+	};
+
+	const actions: Record<CommandAction, (command: PaletteCommand) => void> = {
+		"copy-link": copyLink,
+		"contact-support": () => {
+			onClose();
+			openCrispChat();
 		},
-		"contact-support": openCrispChat,
 		"log-out": signOut,
+		"toggle-filter-shortcuts": () => {
+			setFilterShortcutsEnabled(!shortcutsEnabled);
+			onClose();
+		},
 	};
 
 	const run = (command: PaletteCommand) => {
 		if (command.opens) {
 			onMenuChange(command.opens);
 			setQuery("");
-			return;
+		} else if (command.action) {
+			actions[command.action](command);
+		} else if (command.filter) {
+			if (!(menu && command.filterKind === "tag")) onClose();
+			setFilters(command.filter);
+		} else if (command.link) {
+			onClose();
+			router.navigate(command.link);
 		}
-		// Tags add up, so the menu stays for the next one.
-		if (!(menu && command.filterKind === "tag")) onClose();
-		if (command.action) actions[command.action]();
-		else if (command.filter) setFilters(command.filter);
-		else if (command.link) router.navigate(command.link);
 	};
 
 	const loadingPrompts = !menu && searching && promptsLoading;
@@ -280,7 +338,7 @@ function PaletteBody({
 				query={query}
 				onQueryChange={setQuery}
 				placeholder={placeholder}
-				menu={openedMenu}
+				menu={menu}
 				onLeaveMenu={() => onMenuChange(null)}
 			/>
 			<CommandList className="max-h-[min(26rem,60vh)]">
@@ -290,7 +348,8 @@ function PaletteBody({
 							<PaletteRow
 								key={command.id}
 								command={command}
-								showHint={!menu && (searching || command.group !== "Pages")}
+								notice={notice?.id === command.id ? notice.label : undefined}
+								showHint={showsHint(command, { menu, searching, filterQuery: isFilterQuery(query) })}
 								onSelect={() => run(command)}
 							/>
 						))}
@@ -339,7 +398,7 @@ function PaletteInput({
 				value={query}
 				onValueChange={onQueryChange}
 				onKeyDown={(event) => {
-					if (event.key === "Backspace" && query === "" && menu) onLeaveMenu();
+					if (event.key === "Backspace" && !event.repeat && query === "" && menu) onLeaveMenu();
 				}}
 				placeholder={placeholder}
 				className={menu ? "h-12 pr-32" : "h-12"}
@@ -360,20 +419,37 @@ function PaletteInput({
 	);
 }
 
+function showsHint(
+	command: PaletteCommand,
+	view: { menu: FilterMenu | null; searching: boolean; filterQuery: boolean },
+): boolean {
+	if (command.filterKind) return !view.menu && !view.filterQuery;
+	return view.searching || command.group !== "Pages";
+}
+
 function PaletteRow({
 	command,
+	notice,
 	showHint,
 	onSelect,
 }: {
 	command: PaletteCommand;
+	notice?: string;
 	showHint: boolean;
 	onSelect: () => void;
 }) {
 	return (
 		<CommandItem value={command.id} onSelect={onSelect} className="cursor-pointer">
 			<CommandIcon command={command} />
-			<span className="truncate">{command.label}</span>
-			{command.current && <IconCheck className="size-3.5" aria-label="Current" />}
+			<span className="truncate" aria-live="polite">
+				{notice ?? command.label}
+			</span>
+			{command.current && (
+				<>
+					<IconCheck className="size-3.5" aria-hidden="true" />
+					<span className="sr-only">Current</span>
+				</>
+			)}
 			<span className="ml-auto flex shrink-0 items-center gap-3 pl-4">
 				{command.hint && showHint && <span className="text-xs text-muted-foreground">{command.hint}</span>}
 				{command.shortcut && (

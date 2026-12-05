@@ -4,39 +4,14 @@ import { ArrowRight, Check, X } from "lucide-react";
 import { type ComponentProps, type ReactElement, useState } from "react";
 import {
 	type DateRange,
+	formatCalendarDate,
 	formatCustomLookback,
+	formatLookbackLabel,
 	LOOKBACK_PERIODS,
 	type LookbackPeriod,
-	type LookbackPreset,
+	PRESET_LABELS,
 	parseCustomLookback,
 } from "@/lib/lookback";
-
-const PRESET_LABELS: Record<LookbackPreset, string> = {
-	"1w": "Last 7 days",
-	"1m": "Last 30 days",
-	"3m": "Last 3 months",
-	"6m": "Last 6 months",
-	"1y": "Last 12 months",
-	all: "All time",
-};
-
-// Calendar days are bare dates: read and write them in UTC so the viewer's
-// offset can never move a range end onto the neighbouring day.
-const rangeFormatter = new Intl.DateTimeFormat(undefined, {
-	month: "short",
-	day: "numeric",
-	year: "numeric",
-	timeZone: "UTC",
-});
-
-export function formatLookbackLabel(lookback: LookbackPeriod): string {
-	const custom = parseCustomLookback(lookback);
-	if (!custom) return PRESET_LABELS[lookback as LookbackPreset];
-	const asDate = (date: string) => new Date(`${date}T00:00:00Z`);
-	if (custom.from && custom.to) return rangeFormatter.formatRange(asDate(custom.from), asDate(custom.to));
-	if (custom.from) return `Since ${rangeFormatter.format(asDate(custom.from))}`;
-	return `Until ${rangeFormatter.format(asDate(custom.to as string))}`;
-}
 
 // react-day-picker works in local Dates; the range is plain YYYY-MM-DD.
 function toLocalDate(date: string): Date {
@@ -120,7 +95,7 @@ function DateField({
 	disabled: ComponentProps<typeof Calendar>["disabled"];
 }) {
 	const [open, setOpen] = useState(false);
-	const display = value ? rangeFormatter.format(new Date(`${toDateString(value)}T00:00:00Z`)) : null;
+	const display = value ? formatCalendarDate(toDateString(value)) : null;
 
 	return (
 		<div className="relative min-w-0 flex-1">

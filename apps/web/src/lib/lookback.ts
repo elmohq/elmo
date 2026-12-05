@@ -68,3 +68,35 @@ export function daysInRange(range: { from: string; to: string }): number {
 	const ms = Date.parse(`${range.to}T00:00:00Z`) - Date.parse(`${range.from}T00:00:00Z`);
 	return Math.round(ms / 86_400_000) + 1;
 }
+
+export const PRESET_LABELS: Record<LookbackPreset, string> = {
+	"1w": "Last 7 days",
+	"1m": "Last 30 days",
+	"3m": "Last 3 months",
+	"6m": "Last 6 months",
+	"1y": "Last 12 months",
+	all: "All time",
+};
+
+// Calendar days are bare dates: read and write them in UTC so the viewer's
+// offset can never move a range end onto the neighbouring day.
+const rangeFormatter = new Intl.DateTimeFormat(undefined, {
+	month: "short",
+	day: "numeric",
+	year: "numeric",
+	timeZone: "UTC",
+});
+
+const asDate = (date: string) => new Date(`${date}T00:00:00Z`);
+
+export function formatCalendarDate(date: string): string {
+	return rangeFormatter.format(asDate(date));
+}
+
+export function formatLookbackLabel(lookback: LookbackPeriod): string {
+	const custom = parseCustomLookback(lookback);
+	if (!custom) return PRESET_LABELS[lookback as LookbackPreset];
+	if (custom.from && custom.to) return rangeFormatter.formatRange(asDate(custom.from), asDate(custom.to));
+	if (custom.from) return `Since ${formatCalendarDate(custom.from)}`;
+	return `Until ${formatCalendarDate(custom.to as string)}`;
+}
