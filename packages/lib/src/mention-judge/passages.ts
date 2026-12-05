@@ -82,7 +82,8 @@ export function matcher(subject: Subject): (text: string) => boolean {
 
 function termPatterns(subject: Subject): RegExp[] {
 	const { name, aliases, domains } = judgedSubject(subject);
-	return [name, ...aliases, ...domains].filter(Boolean).map((term) => wholeWordPattern(term));
+	const terms = new Set([name, ...aliases, ...domains].filter(Boolean).map((term) => term.toLowerCase()));
+	return [...terms].map((term) => wholeWordPattern(term));
 }
 
 /** Sentences after a mention that may still be about it: a heading's description, a tagline's detail. */

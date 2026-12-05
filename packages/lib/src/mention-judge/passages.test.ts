@@ -109,6 +109,12 @@ describe("mentionOffsets", () => {
 		expect(mentionOffsets(text, peec)).toEqual([0, 20, 39]);
 	});
 
+	it("counts each mention once however often an alias is repeated", () => {
+		const repeated = { ...elmo, aliases: [...Array(5000).fill("elmo"), ...Array(5000).fill("ELMO")] };
+		const text = "Elmo and more. ".repeat(2000);
+		expect(mentionOffsets(text, repeated)).toHaveLength(2000);
+	});
+
 	it("counts a name once when an alias is part of it", () => {
 		const santander = { name: "Banco Santander", aliases: ["Santander"], domains: ["santander.com"] };
 		const text = "Banco Santander leads. Santander is cheap, see santander.com.";
