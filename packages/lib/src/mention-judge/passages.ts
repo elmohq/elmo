@@ -82,8 +82,8 @@ export function matcher(subject: Subject): (text: string) => boolean {
 
 function termPatterns(subject: Subject): RegExp[] {
 	const { name, aliases, domains } = judgedSubject(subject);
-	const terms = new Map([name, ...aliases, ...domains].filter(Boolean).map((term) => [term.toLowerCase(), term]));
-	return [...terms.values()].map((term) => wholeWordPattern(term));
+	const terms = new Set([name, ...aliases, ...domains].filter(Boolean).map((term) => term.toLowerCase()));
+	return [...terms].map((term) => wholeWordPattern(term));
 }
 
 /** Sentences after a mention that may still be about it: a heading's description, a tagline's detail. */
@@ -144,19 +144,17 @@ export function mentionOffsets(answer: string, subject: Subject): number[] {
 
 /** A term found inside a longer one ("Santander" in "Banco Santander") is the same mention. */
 function offsetsIn(text: string, subject: Subject): number[] {
-	const endAt = new Map<number, number>();
+	const spans: [number, number][] = [];
 	for (const pattern of termPatterns(subject)) {
-		for (const match of text.matchAll(pattern)) {
-			const start = match.index ?? 0;
-			endAt.set(start, Math.max(endAt.get(start) ?? 0, start + match[0].length));
-		}
+		for (const match of text.matchAll(pattern)) spans.push([match.index ?? 0, (match.index ?? 0) + match[0].length]);
 	}
+	spans.sort(([a, aEnd], [b, bEnd]) => a - b || bEnd - aEnd);
 	const offsets: number[] = [];
 	let covered = 0;
-	for (const start of [...endAt.keys()].sort((a, b) => a - b)) {
+	for (const [start, end] of spans) {
 		if (start < covered) continue;
 		offsets.push(start);
-		covered = endAt.get(start) ?? start;
+		covered = end;
 	}
 	return offsets;
 }
