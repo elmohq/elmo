@@ -22,10 +22,10 @@
   "devDependencies": {
     "@better-auth/utils": "0.5.1",
     "@modelcontextprotocol/sdk": "catalog:",
-    "@playwright/test": "^1.65.0",
+    "@playwright/test": "^1.65.1",
     "@types/node": "catalog:",
     "@types/pg": "catalog:",
-    "@usebruno/cli": "4.3.0",
+    "@usebruno/cli": "4.4.0",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
     "pg": "catalog:",
