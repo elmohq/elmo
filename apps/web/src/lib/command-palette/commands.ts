@@ -24,7 +24,7 @@ import { type BrandFilterSearch, coerceLookback, joinTags, splitTags } from "@/h
 import { adminNavItems } from "@/lib/admin-nav";
 import { brandSwitchLink } from "@/lib/command-palette/brand-switch";
 import { type IndexedItem, indexItems, type Searchable, searchItems } from "@/lib/command-palette/search";
-import { FILTER_SHORTCUT_KEYS, type FilterMenu } from "@/lib/command-palette/shortcuts";
+import type { FilterMenu } from "@/lib/command-palette/shortcuts";
 import { DEFAULT_LOOKBACK, formatLookbackLabel, LOOKBACK_PERIODS } from "@/lib/lookback";
 import type { OrganizationSummary } from "@/lib/organizations/types";
 import { brandNavGroups, organizationNavGroups } from "@/lib/shell-nav";
@@ -47,7 +47,6 @@ export interface PaletteCommand extends Searchable {
 	filter?: Partial<BrandFilterSearch>;
 	filterKind?: FilterKind;
 	opens?: FilterMenu;
-	shortcut?: string[];
 	suggested?: boolean;
 	current?: boolean;
 }
@@ -157,8 +156,6 @@ function capitalize(text: string): string {
 function filterCommands(filters: PageFilters | undefined): PaletteCommand[] {
 	if (!filters) return [];
 	const { search, models, tags, shortcutsEnabled } = filters;
-	const keys = (shortcut: keyof typeof FILTER_SHORTCUT_KEYS) =>
-		shortcutsEnabled ? FILTER_SHORTCUT_KEYS[shortcut] : undefined;
 	const lookback = coerceLookback(search.lookback, DEFAULT_LOOKBACK);
 	const defaultModel = models.includes(ALL_MODELS_VALUE) ? ALL_MODELS_VALUE : models[0];
 	const model = search.model && models.includes(search.model) ? search.model : defaultModel;
@@ -172,7 +169,6 @@ function filterCommands(filters: PageFilters | undefined): PaletteCommand[] {
 			label: "Filter This Page",
 			icon: IconFilter,
 			opens: "all",
-			shortcut: keys("all"),
 			keywords: ["filters"],
 			suggested: true,
 		},
@@ -183,7 +179,6 @@ function filterCommands(filters: PageFilters | undefined): PaletteCommand[] {
 			hint: formatLookbackLabel(lookback),
 			icon: IconCalendar,
 			opens: "time",
-			shortcut: keys("time"),
 			keywords: ["filter", "date", "lookback"],
 			suggested: true,
 		},
@@ -197,7 +192,6 @@ function filterCommands(filters: PageFilters | undefined): PaletteCommand[] {
 			hint: labelForModelFilter(model),
 			icon: IconCpu,
 			opens: "model",
-			shortcut: keys("model"),
 			keywords: ["filter", "llm", "engine"],
 			suggested: true,
 		});
@@ -258,7 +252,6 @@ function filterCommands(filters: PageFilters | undefined): PaletteCommand[] {
 					label: "Clear Filters",
 					icon: IconFilterOff,
 					filter: CLEARED_FILTERS,
-					shortcut: keys("clear"),
 					keywords: ["reset", "remove"],
 					suggested: true,
 				},
@@ -269,7 +262,6 @@ function filterCommands(filters: PageFilters | undefined): PaletteCommand[] {
 		id: "filter:shortcuts",
 		group: "Filters",
 		label: shortcutsEnabled ? "Turn Off Filter Shortcuts" : "Turn On Filter Shortcuts",
-		hint: FILTER_SHORTCUT_LETTERS,
 		icon: shortcutsEnabled ? IconKeyboardOff : IconKeyboard,
 		action: "toggle-filter-shortcuts",
 		keywords: ["keyboard", "keys", "disable", "enable", "accessibility"],
@@ -277,10 +269,6 @@ function filterCommands(filters: PageFilters | undefined): PaletteCommand[] {
 
 	return [...menus, ...times, ...modelChoices, ...tagChoices, ...clear, shortcutsToggle];
 }
-
-const FILTER_SHORTCUT_LETTERS = Object.values(FILTER_SHORTCUT_KEYS)
-	.map((keys) => keys.join("+"))
-	.join(", ");
 
 /** The same set the filter bar's own reset clears: the time range is a view setting, not a narrowing filter. */
 export const CLEARED_FILTERS: BrandFilterSearch = { q: undefined, tags: undefined, model: undefined };
@@ -467,11 +455,8 @@ function searchGroups(
 	return [...byGroup].map(([heading, members]) => ({ heading, commands: members }));
 }
 
-/** A brand tracking one model has no model menu, so its key opens the whole filter menu instead. */
 export function resolveFilterMenu(opened: FilterMenu | null, commands: readonly PaletteCommand[]): FilterMenu | null {
-	if (!opened || !commands.some((command) => command.filterKind)) return null;
-	if (opened === "model" && !commands.some((command) => command.filterKind === "model")) return "all";
-	return opened;
+	return commands.some((command) => command.filterKind) ? opened : null;
 }
 
 const FILTER_QUERY = /^filters?$/i;

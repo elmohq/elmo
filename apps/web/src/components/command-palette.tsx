@@ -30,6 +30,7 @@ import { indexItems } from "@/lib/command-palette/search";
 import { setFilterShortcutsEnabled, useFilterShortcutsEnabled } from "@/lib/command-palette/shortcut-preference";
 import {
 	anotherDialogIsOpen,
+	FILTER_SHORTCUTS,
 	type FilterMenu,
 	ownsKeyboard,
 	type PaletteShortcut,
@@ -89,7 +90,7 @@ export function CommandPalette() {
 
 		const act = (shortcut: PaletteShortcut) => {
 			if (shortcut === "clear") setFilters(CLEARED_FILTERS);
-			else if (shortcut !== "toggle") show(shortcut);
+			else if (shortcut === "open") show("all");
 			else if (open) setOpen(false);
 			else show(null);
 		};
@@ -360,6 +361,19 @@ function PaletteBody({
 				)}
 				{loadingPrompts && <p className="px-4 py-3 text-xs text-muted-foreground">Searching prompts…</p>}
 			</CommandList>
+			{filtersPage && shortcutsEnabled && !menu && (
+				<div className="hidden items-center gap-4 border-t px-3 py-2 text-xs text-muted-foreground sm:flex">
+					<span className="font-medium">Shortcuts on This Page</span>
+					{FILTER_SHORTCUTS.map(({ shortcut, keys, label }) => (
+						<span key={shortcut} className="flex items-center gap-1">
+							{keys.map((key) => (
+								<Kbd key={key}>{key}</Kbd>
+							))}
+							{label}
+						</span>
+					))}
+				</div>
+			)}
 			<div className="hidden items-center gap-4 border-t px-3 py-2 text-xs text-muted-foreground sm:flex">
 				<span className="flex items-center gap-1">
 					<Kbd>↑</Kbd>
@@ -450,16 +464,9 @@ function PaletteRow({
 					<span className="sr-only">Current</span>
 				</>
 			)}
-			<span className="ml-auto flex shrink-0 items-center gap-3 pl-4">
-				{command.hint && showHint && <span className="text-xs text-muted-foreground">{command.hint}</span>}
-				{command.shortcut && (
-					<span className="flex items-center gap-1">
-						{command.shortcut.map((key) => (
-							<Kbd key={key}>{key}</Kbd>
-						))}
-					</span>
-				)}
-			</span>
+			{command.hint && showHint && (
+				<span className="ml-auto shrink-0 pl-4 text-xs text-muted-foreground">{command.hint}</span>
+			)}
 		</CommandItem>
 	);
 }

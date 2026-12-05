@@ -180,10 +180,9 @@ describe("page filters", () => {
 		});
 	});
 
-	it("stops advertising the keys once the viewer turns the shortcuts off", () => {
+	it("offers to turn the filter shortcuts back on once they are off", () => {
 		const off = { filters: { ...filters({ tags: "pricing" }), shortcutsEnabled: false } };
 
-		expect(all(off).filter((command) => command.shortcut)).toEqual([]);
 		expect(byId(off, "filter:shortcuts")?.label).toBe("Turn On Filter Shortcuts");
 		expect(byId({ filters: filters() }, "filter:shortcuts")?.label).toBe("Turn Off Filter Shortcuts");
 	});
@@ -209,13 +208,6 @@ describe("page filters", () => {
 		const groups = filterMenuGroups(all({ filters: filters() }), "all", "pric");
 
 		expect(groups).toEqual([{ heading: "Tags", commands: [expect.objectContaining({ id: "filter:tag:pricing" })] }]);
-	});
-
-	it("opens the whole filter menu from the model key when there is no model to choose", () => {
-		const oneModel = all({ filters: { ...filters(), models: ["chatgpt"] } });
-
-		expect(resolveFilterMenu("model", oneModel)).toBe("all");
-		expect(resolveFilterMenu("model", all({ filters: filters() }))).toBe("model");
 	});
 
 	it("has no filter menu on a page without filters", () => {
@@ -287,10 +279,10 @@ describe("paletteShortcut", () => {
 		expect(paletteShortcut(key("k", { metaKey: true }), page)).toBeNull();
 	});
 
-	it("opens a filter menu on its letter", () => {
-		expect(paletteShortcut(key("f"), page)).toBe("all");
-		expect(paletteShortcut(key("t"), page)).toBe("time");
-		expect(paletteShortcut(key("m"), page)).toBe("model");
+	it("opens the filters on F and leaves the other letters alone", () => {
+		expect(paletteShortcut(key("f"), page)).toBe("open");
+		expect(paletteShortcut(key("t"), page)).toBeNull();
+		expect(paletteShortcut(key("m"), page)).toBeNull();
 	});
 
 	it("clears filters on Shift+F", () => {
@@ -298,7 +290,7 @@ describe("paletteShortcut", () => {
 	});
 
 	it("reads the key's position when the layout does not type Latin letters", () => {
-		expect(paletteShortcut(key("а", { code: "KeyF" }), page)).toBe("all");
+		expect(paletteShortcut(key("а", { code: "KeyF" }), page)).toBe("open");
 		expect(paletteShortcut(key("л", { code: "KeyK", ctrlKey: true }), page)).toBe("toggle");
 	});
 

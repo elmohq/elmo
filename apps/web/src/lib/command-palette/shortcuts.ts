@@ -1,13 +1,11 @@
 export type FilterMenu = "all" | "time" | "model";
 
-export type FilterShortcut = FilterMenu | "clear";
+export type FilterShortcut = "open" | "clear";
 
-export const FILTER_SHORTCUT_KEYS: Record<FilterShortcut, string[]> = {
-	all: ["F"],
-	time: ["T"],
-	model: ["M"],
-	clear: ["Shift", "F"],
-};
+export const FILTER_SHORTCUTS: Array<{ shortcut: FilterShortcut; keys: string[]; label: string }> = [
+	{ shortcut: "open", keys: ["F"], label: "Open Filters" },
+	{ shortcut: "clear", keys: ["Shift", "F"], label: "Clear Filters" },
+];
 
 export type PaletteShortcut = "toggle" | FilterShortcut;
 
@@ -39,20 +37,13 @@ function isToggle(press: KeyPress, letter: string, apple: boolean): boolean {
 	return apple ? press.metaKey && !press.ctrlKey : press.ctrlKey && !press.metaKey;
 }
 
-function filterKey(letter: string, shiftKey: boolean): FilterShortcut | null {
-	if (letter === "f") return shiftKey ? "clear" : "all";
-	if (shiftKey) return null;
-	if (letter === "t") return "time";
-	if (letter === "m") return "model";
-	return null;
-}
-
 export function paletteShortcut(press: KeyPress, context: ShortcutContext): PaletteShortcut | null {
 	if (press.repeat || press.altKey) return null;
 	const letter = pressedLetter(press);
 	if (press.metaKey || press.ctrlKey) return isToggle(press, letter, context.apple) ? "toggle" : null;
 	if (!context.filterKeys || context.typing) return null;
-	return filterKey(letter, press.shiftKey);
+	if (letter !== "f") return null;
+	return press.shiftKey ? "clear" : "open";
 }
 
 export function ownsKeyboard(target: EventTarget | null): boolean {
