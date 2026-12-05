@@ -3,20 +3,28 @@ import { estimateRunCostUsd, projectMonthlyTargetCostUsd } from "./cost";
 
 describe("estimateRunCostUsd", () => {
 	it("prices a run by provider", () => {
-		expect(estimateRunCostUsd("brightdata", false)).toBe(0.01);
-		expect(estimateRunCostUsd("dataforseo", false)).toBe(0.005);
+		expect(estimateRunCostUsd({ provider: "brightdata", webSearch: false })).toBe(0.01);
+		expect(estimateRunCostUsd({ provider: "dataforseo", webSearch: false })).toBe(0.005);
 	});
 
 	it("adds Anthropic's per-use web search charge only when grounded", () => {
-		const base = estimateRunCostUsd("anthropic-api", false);
-		const grounded = estimateRunCostUsd("anthropic-api", true);
+		const base = estimateRunCostUsd({ provider: "anthropic-api", webSearch: false });
+		const grounded = estimateRunCostUsd({ provider: "anthropic-api", webSearch: true });
 		expect(base).not.toBeNull();
 		expect(grounded).toBeGreaterThan(base as number);
 	});
 
+	it("adds the same charge for grounded Claude on OpenRouter, and only for Claude", () => {
+		const claude = { provider: "openrouter", version: "anthropic/claude-sonnet-5.5:online" };
+		const base = estimateRunCostUsd({ ...claude, webSearch: false });
+		expect(estimateRunCostUsd({ ...claude, webSearch: true })).toBeGreaterThan(base as number);
+		const other = { provider: "openrouter", version: "x-ai/grok-4.7:online", webSearch: true };
+		expect(estimateRunCostUsd(other)).toBe(base);
+	});
+
 	it("reports nothing for an unpriced or missing provider", () => {
-		expect(estimateRunCostUsd("some-new-provider", false)).toBeNull();
-		expect(estimateRunCostUsd(null, false)).toBeNull();
+		expect(estimateRunCostUsd({ provider: "some-new-provider", webSearch: false })).toBeNull();
+		expect(estimateRunCostUsd({ provider: null, webSearch: false })).toBeNull();
 	});
 });
 

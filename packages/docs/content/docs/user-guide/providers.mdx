@@ -61,7 +61,7 @@ The Query Fan-Out page shows the web searches an engine ran while answering a pr
 | OpenAI API | ✅ |
 | Anthropic API | ✅ |
 | Mistral API | ✅ |
-| OpenRouter | – |
+| OpenRouter | ✅ (– for Perplexity) |
 
 {/* fanout-support:end */}
 
@@ -248,7 +248,7 @@ OpenAI/Anthropic/Mistral/OpenRouter entries all require a version slug as the th
 
 DataForSEO straddles both halves of this page. Left alone it scrapes, but pinning a `model_name` switches ChatGPT or Gemini to a model API instead, and Perplexity always goes that way because no Perplexity scraper exists. See [DataForSEO](#dataforseo) above.
 
-On OpenRouter, `:online` runs the underlying model's own web search where one exists (Anthropic, Google, OpenAI, Perplexity, xAI) and falls back to OpenRouter's Exa search elsewhere. `perplexity/sonar` is the cheapest way to track Perplexity: $1/M tokens each way plus $0.005 per request. `perplexity/sonar-pro-search` is closer to the agentic stack perplexity.ai itself serves, at roughly seven times the cost ($3/$15 per M tokens plus $0.018 per request).
+On OpenRouter, `:online` runs the underlying model's own web search where one exists (Anthropic, Google, OpenAI, Perplexity, xAI) and falls back to OpenRouter's Exa search elsewhere. Every model except Perplexity reports its search queries for the Query Fan-Out page, though some leave out the query for a few of their searches. `perplexity/sonar` is the cheapest way to track Perplexity: $1/M tokens each way plus $0.005 per request. `perplexity/sonar-pro-search` is closer to the agentic stack perplexity.ai itself serves, at roughly seven times the cost ($3/$15 per M tokens plus $0.018 per request).
 
 ## Recommended setups
 

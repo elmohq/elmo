@@ -442,14 +442,15 @@ function collectCitations(traverse: (add: AddCitation) => void): Citation[] {
 	return citations;
 }
 
+function addOutputTextCitations(output: unknown, add: AddCitation): void {
+	const texts = pluck(byType(asArray(output), "message"), "content").filter((c: any) => c?.type === "output_text");
+	for (const annotation of pluck(texts, "annotations")) {
+		if (annotation?.type === "url_citation") add(annotation.url, annotation.title);
+	}
+}
+
 export function extractCitationsFromOpenAI(rawOutput: any): Citation[] {
-	return collectCitations((add) => {
-		const messages = asArray(rawOutput?.output).filter((message: any) => message?.type === "message");
-		const texts = pluck(messages, "content").filter((content: any) => content?.type === "output_text");
-		for (const annotation of pluck(texts, "annotations")) {
-			if (annotation?.type === "url_citation") add(annotation.url, annotation.title);
-		}
-	});
+	return collectCitations((add) => addOutputTextCitations(rawOutput?.output, add));
 }
 
 export function extractCitationsFromGoogle(rawOutput: any): Citation[] {
@@ -489,6 +490,7 @@ export function extractCitationsFromOpenRouter(rawOutput: any): Citation[] {
 			const cite = annotation.url_citation ?? annotation;
 			add(cite?.url, cite?.title);
 		}
+		addOutputTextCitations(rawOutput?.output, add);
 	});
 }
 
