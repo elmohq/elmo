@@ -150,6 +150,20 @@ export const ENV_REGISTRY: EnvVarSpec[] = [
 			"Comma-separated model:provider[:version][:online] entries. Example: chatgpt:olostep:online,google-ai-mode:olostep:online,gemini:olostep:online",
 	},
 	{
+		name: "SCRAPE_COUNTRY",
+		scope: "server",
+		requiredBy: "optional",
+		description:
+			"ISO 3166-1 alpha-2 country the scrapers fetch answers for (DataForSEO, SearchApi, Cloro, Bright Data's AI Overview). Default US.",
+	},
+	{
+		name: "SCRAPE_LANGUAGE",
+		scope: "server",
+		requiredBy: "optional",
+		description:
+			"ISO 639-1 language the scrapers ask for (DataForSEO, and the Google surfaces of SearchApi and Bright Data). Default en.",
+	},
+	{
 		name: "SEARCHAPI_API_KEY",
 		scope: "server",
 		requiredBy: "dynamic-scrape-targets",
