@@ -18,8 +18,7 @@ function apiReq(method: string, pathname: string): RequestInfo {
 }
 
 const VALID_API_KEY = "test-key-abc123";
-const INVALID_API_KEY = "wrong-key";
-const API_KEYS = [VALID_API_KEY, "another-key"];
+
 
 describe("evaluateDeploymentPolicy", () => {
 	describe("local mode", () => {
