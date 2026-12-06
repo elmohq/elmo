@@ -12,7 +12,6 @@ import { cn } from "@workspace/ui/lib/utils";
 import { List } from "lucide-react";
 import { FilterTriggerButton } from "@/components/filter-bar";
 import { useBrandParams } from "@/hooks/use-route-params";
-import type { PromptDetailTab } from "@/lib/prompt-detail-tabs";
 
 export interface PromptVariant {
 	id: string;
@@ -24,12 +23,10 @@ export interface PromptVariant {
 export function PromptVariantsMenu({
 	promptId,
 	variants,
-	tab,
 }: {
 	promptId: string;
 	/** Every prompt in the group, the one being viewed included. */
 	variants: PromptVariant[];
-	tab?: PromptDetailTab;
 }) {
 	const params = useBrandParams();
 	const navigate = useNavigate();
@@ -39,7 +36,7 @@ export function PromptVariantsMenu({
 		navigate({
 			to: "/app/org/$org/brand/$brand/prompts/$promptId",
 			params: { ...params, promptId: id },
-			search: { tab },
+			search: true,
 		});
 
 	return (

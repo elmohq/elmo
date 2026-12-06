@@ -74,6 +74,8 @@ export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/prompts
 		...validateSentimentSearch(search),
 	}),
 	head: pageHead({ title: "Prompt Details", description: "Detailed analysis of a tracked prompt's performance." }),
+	// Switching variants keeps the route, so page state such as the Responses page would otherwise carry over.
+	remountDeps: ({ params }) => params.promptId,
 	component: PromptHistoryPage,
 });
 
@@ -99,12 +101,10 @@ function PromptHeader({
 	promptMeta,
 	isMetaLoading,
 	onLookbackChange,
-	tab,
 }: {
 	promptMeta: PromptMetadata | null;
 	isMetaLoading: boolean;
 	onLookbackChange: () => void;
-	tab?: PromptDetailTab;
 }) {
 	const brandParams = useBrandParams();
 	const systemTags = promptMeta?.systemTags || [];
@@ -122,7 +122,7 @@ function PromptHeader({
 					)}
 				</div>
 				<div className="flex shrink-0 flex-wrap items-center gap-1.5">
-					{promptMeta && <PromptVariantsMenu promptId={promptMeta.id} variants={promptMeta.variants} tab={tab} />}
+					{promptMeta && <PromptVariantsMenu promptId={promptMeta.id} variants={promptMeta.variants} />}
 					<LookbackSelector onLookbackChange={onLookbackChange} />
 				</div>
 			</div>
@@ -203,8 +203,6 @@ function PromptHistoryPage() {
 	const lookback = useLookbackPeriod();
 
 	const activeTab = Route.useSearch({ select: (s) => s.tab ?? "mentions" });
-	// Unset on the default tab, so switching variants doesn't write the default into the URL.
-	const tabInUrl = Route.useSearch({ select: (s) => s.tab });
 	const navigate = Route.useNavigate();
 	const setActiveTab = useCallback(
 		(tab: PromptDetailTab) =>
@@ -304,12 +302,7 @@ function PromptHistoryPage() {
 
 	return (
 		<div className="space-y-0">
-			<PromptHeader
-				promptMeta={promptMeta}
-				isMetaLoading={isMetaLoading}
-				onLookbackChange={handleLookbackChange}
-				tab={tabInUrl}
-			/>
+			<PromptHeader promptMeta={promptMeta} isMetaLoading={isMetaLoading} onLookbackChange={handleLookbackChange} />
 
 			<div className="border-b border-border">
 				<div className="flex items-end justify-between">
