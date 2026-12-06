@@ -53,7 +53,7 @@ WHERE m."brand_mentioned"
 	AND (m."assessments"->'brand'->'passage'->>'start')::int < (m."assessments"->'brand'->'passage'->>'end')::int
 	AND re."text_content" IS NOT NULL
 ORDER BY pr."brand_id", 2, pr."prompt_id", pr."model", 5, pr."web_search_enabled", 7, 9 DESC, pr."created_at" DESC, pr."id";--> statement-breakpoint
-ALTER TABLE "rollup_citation_pages" ADD CONSTRAINT "rollup_citation_pages_brand_id_brands_id_fk" FOREIGN KEY ("brand_id") REFERENCES "public"."brands"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "rollup_sentiment_quotes" ADD CONSTRAINT "rollup_sentiment_quotes_prompt_id_prompts_id_fk" FOREIGN KEY ("prompt_id") REFERENCES "public"."prompts"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "rollup_citation_pages" ADD CONSTRAINT "rollup_citation_pages_brand_id_brands_id_fk" FOREIGN KEY ("brand_id") REFERENCES "brands"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "rollup_sentiment_quotes" ADD CONSTRAINT "rollup_sentiment_quotes_prompt_id_prompts_id_fk" FOREIGN KEY ("prompt_id") REFERENCES "prompts"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "rollup_citation_pages_page_id_idx" ON "rollup_citation_pages" USING btree ("page_id");--> statement-breakpoint
 CREATE INDEX "rollup_sentiment_quotes_prompt_id_bucket_idx" ON "rollup_sentiment_quotes" USING btree ("prompt_id","bucket");

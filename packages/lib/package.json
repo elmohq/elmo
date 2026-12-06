@@ -15,6 +15,7 @@
 	"exports": {
 		"./db/db": "./src/db/db.ts",
 		"./db/db-connection": "./src/db/db-connection.ts",
+		"./db/schema-config": "./src/db/schema-config.ts",
 		"./db/schema": "./src/db/schema.ts",
 		"./db/runs": "./src/db/runs.ts",
 		"./db/heap-walk": "./src/db/heap-walk.ts",
