@@ -19,7 +19,6 @@ function apiReq(method: string, pathname: string): RequestInfo {
 
 const VALID_API_KEY = "test-key-abc123";
 
-
 describe("evaluateDeploymentPolicy", () => {
 	describe("local mode", () => {
 		const features = LOCAL_FEATURES;
