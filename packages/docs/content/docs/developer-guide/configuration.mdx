@@ -31,6 +31,8 @@ When you run `elmo init`, the CLI generates a `.env` file in your config directo
 | `DISABLE_TELEMETRY` | Set to `1` to disable all telemetry. See [Telemetry](/docs/developer-guide/telemetry). | — |
 | `DEFAULT_DELAY_HOURS` | How often each enabled prompt is re-run against the AI models, in hours. | `24` |
 | `RUNS_PER_PROMPT` | How many times each run samples every tracked platform. Answers vary between identical calls, so several samples make a mention rate a measurement rather than an anecdote — but each one is a provider call you pay for. | `5` |
+| `SCRAPE_COUNTRY` | Country the scrapers fetch answers for, as an ISO code such as `DE`. DataForSEO, SearchApi, Cloro and Bright Data's AI Overview honor it. | `US` |
+| `SCRAPE_LANGUAGE` | Language DataForSEO and the Google surfaces of SearchApi and Bright Data ask for, as an ISO code such as `de`. | `en` |
 
 <Callout type="warn">
 	Back up `ELMO_ENCRYPTION_KEY` alongside your database. Credentials stored in the database are encrypted with it and nothing else — if you lose the key, or restore a database backup onto a deployment that generated a different one, those credentials cannot be recovered and have to be entered again. Elmo logs an error and falls back to the provider keys in your `.env` when a stored credential will not decrypt.

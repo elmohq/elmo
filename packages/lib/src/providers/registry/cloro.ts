@@ -1,6 +1,7 @@
 import { getCredential } from "../../secrets";
 import { type Citation, cloroAnswer, extractCitationsFromCloro } from "../../text-extraction";
 import { configuredWhen, reportedWebQueries } from "../config";
+import { scrapeLocale } from "../locale";
 import type { ModelConfig, Provider, ScrapeResult } from "../types";
 import { pollTask, type TaskState } from "./poll-task";
 import { failureDetails, isTransientStatus, queriesFromKeys, responseError } from "./scrape-shared";
@@ -43,9 +44,6 @@ const CLORO_GENERATION_TIMEOUT_MS = 10 * 60 * 1000;
 
 /** Sized past the deepest backlog one cycle can queue, so a queue that never drains can't pin a worker. */
 const CLORO_TOTAL_TIMEOUT_MS = 60 * 60 * 1000;
-
-// Cloro localizes every answer; default to a US audience.
-const CLORO_COUNTRY = "US";
 
 /** Statuses meaning "accepted, not started" — see CLORO_GENERATION_TIMEOUT_MS. */
 const CLORO_QUEUED_STATUSES = new Set(["QUEUED", "PENDING", "CREATED", "SCHEDULED"]);
@@ -154,7 +152,7 @@ export const cloro: Provider = {
 
 		const payload: Record<string, any> = {
 			[task.field]: prompt,
-			country: CLORO_COUNTRY,
+			country: scrapeLocale().country,
 			include: task.include,
 			...task.params,
 		};

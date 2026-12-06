@@ -1,6 +1,7 @@
 import * as client from "dataforseo-client";
 import { getCredential } from "../../secrets";
 import { configuredWhen } from "../config";
+import { dataforseoLocationCode, scrapeLocale } from "../locale";
 import { type Attempt, nonEmptyStrings } from "./scrape-shared";
 
 /**
@@ -11,10 +12,10 @@ import { type Attempt, nonEmptyStrings } from "./scrape-shared";
 
 const MAX_PROMPT_CHARS = 500;
 
-// Country localization is intentionally not exposed via SCRAPE_TARGETS yet
-// because support differs by DataForSEO surface and underlying model.
-export const DFS_LOCATION_CODE = 2840;
-export const DFS_LANGUAGE_CODE = "en";
+export function dfsLocale(): { location_code: number; language_code: string } {
+	const { country, language } = scrapeLocale();
+	return { location_code: dataforseoLocationCode(country), language_code: language };
+}
 
 export const isDataforseoConfigured = configuredWhen("DATAFORSEO_LOGIN", "DATAFORSEO_PASSWORD");
 

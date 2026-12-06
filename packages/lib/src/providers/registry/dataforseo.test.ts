@@ -69,6 +69,7 @@ const stored = (result: { rawOutput: unknown }) => extractRun(result.rawOutput, 
 afterEach(() => {
 	vi.clearAllMocks();
 	vi.unstubAllGlobals();
+	vi.unstubAllEnvs();
 	vi.useRealTimers();
 });
 
@@ -133,6 +134,17 @@ describe("dataforseo provider", () => {
 			expect(stored(result).citations).toHaveLength(1);
 			expect(stored(result).citations[0].domain).toBe("techradar.com");
 			expect(result.modelVersion).toBe("gpt-5-5");
+		});
+
+		it("scrapes for the market SCRAPE_COUNTRY and SCRAPE_LANGUAGE name", async () => {
+			vi.stubEnv("SCRAPE_COUNTRY", "de");
+			vi.stubEnv("SCRAPE_LANGUAGE", "de");
+			dataforseoClient.chatGptLlmScraperLiveAdvanced.mockResolvedValueOnce(scraperResponse(CHATGPT_SCRAPE));
+
+			await dataforseo.run("chatgpt", "Welcher Lautsprecher ist gut?", { webSearch: true });
+
+			const [payload] = dataforseoClient.chatGptLlmScraperLiveAdvanced.mock.calls[0];
+			expect(payload[0]).toMatchObject({ location_code: 2276, language_code: "de" });
 		});
 
 		it("routes to LLM Responses instead when the target pins a model_name", async () => {
