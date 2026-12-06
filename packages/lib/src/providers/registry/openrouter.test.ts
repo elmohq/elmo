@@ -30,72 +30,101 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
+const search = (query: string | null) => ({
+	type: "openrouter:web_search",
+	status: "completed",
+	action: { type: "search", query, sources: [{ type: "url", url: "https://example.com/list" }] },
+});
+const message = {
+	type: "message",
+	role: "assistant",
+	content: [
+		{
+			type: "output_text",
+			text: "Acme leads.",
+			annotations: [{ type: "url_citation", url: "https://example.com/review", title: "Review" }],
+		},
+	],
+};
+const answer = {
+	model: "openai/gpt-5-mini-2025-08-07",
+	status: "completed",
+	output: [search("best crm 2026"), search("acme crm review"), { type: "reasoning", summary: [] }, message],
+};
+
+function stubResponses(response: Record<string, unknown> = answer) {
+	const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => response });
+	vi.stubGlobal("fetch", fetchMock);
+	return fetchMock;
+}
+
 describe("openrouter run", () => {
-	it("caps output tokens and requests web search through OpenRouter's web search tool", async () => {
-		const fetchMock = stubFetch();
+	it("sends no search tool when webSearch is off, and reports no queries", async () => {
+		const fetchMock = stubResponses({ ...answer, output: [message] });
 
-		await openrouter.run("chatgpt", "prompt", { webSearch: true, version: "openai/gpt-5-mini" });
+		const result = await openrouter.run("chatgpt", "prompt", { webSearch: false, version: "openai/gpt-5-mini" });
 
-		const body = sentBody(fetchMock);
-		expect(body.max_tokens).toBe(API_PROVIDER_MAX_OUTPUT_TOKENS.openrouter);
-		expect(body.model).toBe("openai/gpt-5-mini");
-		expect(body.tools).toEqual([{ type: "openrouter:web_search" }]);
-		expect(body.messages).toEqual([{ role: "user", content: "prompt" }]);
+		const [url] = fetchMock.mock.calls[0];
+		expect(url).toBe("https://openrouter.ai/api/v1/responses");
+		expect(sentBody(fetchMock).tools).toBeUndefined();
+		expect(result.webQueries).toEqual([]);
+		expect(stored(result).textContent).toBe("Acme leads.");
 	});
 
-	it("caps output tokens and sends no search tool when webSearch is off", async () => {
-		const fetchMock = stubFetch();
+	it("gives Perplexity, which searches on every request, no search tool, and marks its queries unavailable", async () => {
+		const fetchMock = stubResponses({ ...answer, output: [message] });
 
-		await openrouter.run("chatgpt", "prompt", { webSearch: false, version: "openai/gpt-5-mini" });
+		const result = await openrouter.run("perplexity", "prompt", { webSearch: true, version: "perplexity/sonar" });
 
-		const body = sentBody(fetchMock);
-		expect(body.max_tokens).toBe(API_PROVIDER_MAX_OUTPUT_TOKENS.openrouter);
-		expect(body.model).toBe("openai/gpt-5-mini");
-		expect(body.tools).toBeUndefined();
+		expect(sentBody(fetchMock).tools).toBeUndefined();
+		expect(stored(result).citations.map((citation) => citation.url)).toEqual(["https://example.com/review"]);
+		expect(result.webQueries).toEqual(["unavailable"]);
 	});
 
-	it("drops a deprecated :online suffix left on the version", async () => {
-		const fetchMock = stubFetch();
+	it("asks the Responses endpoint with OpenRouter's web search tool, dropping a deprecated :online suffix", async () => {
+		const fetchMock = stubResponses();
 
 		await openrouter.run("chatgpt", "prompt", { webSearch: true, version: "openai/gpt-5-mini:online" });
 
+		const [url] = fetchMock.mock.calls[0];
+		expect(url).toBe("https://openrouter.ai/api/v1/responses");
 		const body = sentBody(fetchMock);
 		expect(body.model).toBe("openai/gpt-5-mini");
+		expect(body.input).toBe("prompt");
+		expect(body.max_output_tokens).toBe(API_PROVIDER_MAX_OUTPUT_TOKENS.openrouter);
 		expect(body.tools).toEqual([{ type: "openrouter:web_search" }]);
 	});
 
-	it("leaves Perplexity, which searches on every request, without a search tool", async () => {
-		const fetchMock = stubFetch();
+	it("reports the queries the model searched and stores its answer and citations", async () => {
+		stubResponses();
 
-		await openrouter.run("perplexity", "prompt", { webSearch: true, version: "perplexity/sonar" });
+		const result = await openrouter.run("claude", "prompt", { webSearch: true, version: "anthropic/claude-haiku-5.5" });
 
-		const body = sentBody(fetchMock);
-		expect(body.model).toBe("perplexity/sonar");
-		expect(body.tools).toBeUndefined();
-	});
-
-	it("reads back the answer and citations a grounded run returns", async () => {
-		stubFetch({
-			choices: [
-				{
-					message: {
-						content: "Acme leads.",
-						annotations: [
-							{ type: "url_citation", url_citation: { url: "https://example.com/review", title: "Review" } },
-						],
-					},
-				},
-			],
-		});
-
-		const result = await openrouter.run("chatgpt", "prompt", { webSearch: true, version: "openai/gpt-5-mini" });
-
+		expect(result.webQueries).toEqual(["best crm 2026", "acme crm review"]);
+		expect(result.modelVersion).toBe("openai/gpt-5-mini-2025-08-07");
 		expect(stored(result).textContent).toBe("Acme leads.");
 		expect(stored(result).citations.map((citation) => citation.url)).toEqual(["https://example.com/review"]);
 	});
 
+	it("marks the queries unavailable when a search reports none", async () => {
+		stubResponses({ ...answer, output: [search(null), message] });
+
+		const result = await openrouter.run("grok", "prompt", { webSearch: true, version: "x-ai/grok-4.7" });
+
+		expect(result.webQueries).toEqual(["unavailable"]);
+	});
+
+	it("reports no queries when the model answers without searching or citing", async () => {
+		stubResponses({ ...answer, output: [{ ...message, content: [{ ...message.content[0], annotations: [] }] }] });
+
+		const result = await openrouter.run("claude", "prompt", { webSearch: true, version: "anthropic/claude-haiku-5.5" });
+
+		expect(result.webQueries).toEqual([]);
+		expect(stored(result).textContent).toBe("Acme leads.");
+	});
+
 	it("runs Grok at minimal reasoning effort to hold down the cost of a grounded answer", async () => {
-		const fetchMock = stubFetch();
+		const fetchMock = stubResponses();
 
 		await openrouter.run("grok", "prompt", { webSearch: true, version: "x-ai/grok-4.7" });
 
@@ -103,22 +132,33 @@ describe("openrouter run", () => {
 	});
 
 	it("leaves reasoning effort to the model's default elsewhere", async () => {
-		const fetchMock = stubFetch();
+		const fetchMock = stubResponses();
 
-		await openrouter.run("claude", "prompt", { webSearch: true, version: "anthropic/claude-haiku-5.5" });
+		await openrouter.run("deepseek", "prompt", { webSearch: true, version: "deepseek/deepseek-v3.2" });
 
 		expect(sentBody(fetchMock).reasoning).toBeUndefined();
 	});
 
-	it("logs a warning when the response stops on the output cap", async () => {
+	it("stores an answer cut off at the output cap, with a warning", async () => {
 		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-		stubFetch({ choices: [{ message: { content: "clipped" }, finish_reason: "length" }] });
+		stubResponses({ ...answer, status: "incomplete", incomplete_details: { reason: "max_output_tokens" } });
 
-		const result = await openrouter.run("chatgpt", "prompt", { webSearch: false, version: "openai/gpt-5-mini" });
+		const result = await openrouter.run("claude", "prompt", { webSearch: true, version: "anthropic/claude-haiku-5.5" });
 
 		expect(warn).toHaveBeenCalledWith(expect.stringContaining("hit the output cap"));
-		// Logged, never thrown — the partial answer still flows through.
-		expect(stored(result).textContent).toBe("clipped");
+		expect(stored(result).textContent).toBe("Acme leads.");
+	});
+
+	it("fails instead of storing a blank run when the response failed or holds no answer", async () => {
+		stubResponses({ status: "failed", output: [], error: { message: "upstream error" } });
+		await expect(
+			openrouter.run("claude", "prompt", { webSearch: true, version: "anthropic/claude-haiku-5.5" }),
+		).rejects.toThrow("upstream error");
+
+		stubResponses({ ...answer, status: "incomplete", output: [search("best crm 2026")] });
+		await expect(
+			openrouter.run("claude", "prompt", { webSearch: true, version: "anthropic/claude-haiku-5.5" }),
+		).rejects.toThrow("returned no answer");
 	});
 });
 

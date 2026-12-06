@@ -87,7 +87,7 @@ function toOption(config: ModelConfig, forOperator: boolean): PlatformOption {
 		...shared,
 		providerName: describeProvider(config.provider).name,
 		version: config.version,
-		costPerRunUsd: estimateRunCostUsd(config.provider, config.webSearch),
+		costPerRunUsd: estimateRunCostUsd(config),
 	};
 }
 
