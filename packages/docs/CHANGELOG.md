@@ -1,5 +1,11 @@
 # @workspace/docs
 
+## 0.7.13
+
+### Patch Changes
+
+- @workspace/ui@0.7.13
+
 ## 0.7.12
 
 ### Patch Changes

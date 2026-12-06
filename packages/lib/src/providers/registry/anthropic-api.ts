@@ -104,7 +104,7 @@ export const anthropicApi: Provider = {
 	// The search tool takes a location; without search there is nothing to locate.
 	localizes: (config) => config.webSearch,
 
-	async run(model: string, prompt: string, options?: ProviderOptions): Promise<ScrapeResult> {
+	async run(_model: string, prompt: string, options?: ProviderOptions): Promise<ScrapeResult> {
 		const version = options?.version ?? DEFAULT_RESEARCH_MODEL;
 		return runAnthropic(prompt, version, options);
 	},

@@ -42,6 +42,7 @@ const CLORO_TASKS: Record<string, CloroTaskConfig> = {
 		include: { aioverview: { markdown: true } },
 		takesLanguage: true,
 	},
+	meta: { taskType: "META_AI", field: "prompt", include: { markdown: true } },
 };
 
 // Answers can take minutes, so tasks go through the async queue. It absorbs work
