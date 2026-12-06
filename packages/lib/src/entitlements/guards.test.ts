@@ -37,7 +37,7 @@ function planEntitlements(plan: string): Entitlements {
 }
 
 const PRO = planEntitlements("pro");
-const STARTER = planEntitlements("starter");
+
 
 describe("unlimited entitlements short-circuit every guard", () => {
 	it("allows everything", () => {
