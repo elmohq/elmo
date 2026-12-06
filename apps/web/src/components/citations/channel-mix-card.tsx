@@ -6,6 +6,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/component
 import { SiteIcon } from "@/components/site-icon";
 import { type CitationFilters, useCitationChannels } from "@/hooks/use-citations";
 import { type ChannelMix, OWNED_CHANNEL } from "@/lib/citation-channels";
+import { m } from "@/paraglide/messages.js";
 
 type Channel = ChannelMix["channels"][number];
 type Subject = ChannelMix["subjects"][number];
@@ -25,14 +26,17 @@ const formatShare = (count: number, total: number) => {
 	return share > 0 && share < 1 ? "<1%" : `${Math.round(share)}%`;
 };
 
-const subjectLabel = (subject: Subject) => (subject.kind === "brand" ? "You" : subject.name);
+const subjectLabel = (subject: Subject) => (subject.kind === "brand" ? m.common_you() : subject.name);
 
 const ZERO = <span className="text-muted-foreground/60">0</span>;
 
 function RateCell({ subject, channel }: { subject: Subject; channel: Channel }) {
 	const citations = channel.bySubject[subject.id] ?? 0;
 	if (citations === 0) return <td className="px-2 py-1.5 text-center tabular-nums">{ZERO}</td>;
-	const counts = `${citations.toLocaleString()} of ${channel.citations.toLocaleString()}`;
+	const counts = m.citations_channel_mix_card_of({
+		citations: citations.toLocaleString(),
+		citations2: channel.citations.toLocaleString(),
+	});
 	return (
 		<td
 			className="rounded border-x border-transparent bg-clip-padding px-2 py-1.5 text-center tabular-nums"
@@ -44,8 +48,15 @@ function RateCell({ subject, channel }: { subject: Subject; channel: Channel }) 
 				</TooltipTrigger>
 				<TooltipContent className="max-w-xs text-xs font-normal">
 					{channel.key === OWNED_CHANNEL
-						? `${counts} Own Website citations point to ${subject.kind === "brand" ? "your" : `${subject.name}'s`} domains`
-						: `${counts} ${channel.label} citations came from answers that mention ${subject.kind === "brand" ? "you" : subject.name}`}
+						? m.citations_channel_mix_card_own_website_citations_point_to_domains({
+								counts,
+								domains: subject.kind === "brand" ? m.citations_channel_mix_card_your() : `${subject.name}'s`,
+							})
+						: m.citations_channel_mix_card_citations_came_from_answers_that_mention({
+								counts,
+								label: channel.label,
+								subject: subject.kind === "brand" ? m.citations_channel_mix_card_you() : subject.name,
+							})}
 				</TooltipContent>
 			</Tooltip>
 		</td>
@@ -88,20 +99,15 @@ function ChannelMixCard({ channelMix }: { channelMix: ChannelMix }) {
 		<Card>
 			<CardHeader>
 				<CardTitle className="flex items-center gap-1.5">
-					Channels
+					{m.citations_channel_mix_card_channels()}
 					<Tooltip>
 						<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 						<TooltipContent className="max-w-xs text-sm font-normal">
-							Each cell is the share of a channel&apos;s citations that came from answers mentioning that company.
-							Compare a row with All Channels to see where a company shows up more or less than usual. Own Website is
-							the share of citations pointing to each company&apos;s own domains. Use the model filter to see one AI
-							ecosystem at a time.
+							{m.citations_channel_mix_card_each_cell_is_the_share_of()}
 						</TooltipContent>
 					</Tooltip>
 				</CardTitle>
-				<CardDescription>
-					How often answers citing each channel mention you and your competitors, compared with all channels
-				</CardDescription>
+				<CardDescription>{m.citations_channel_mix_card_how_often_answers_citing_each_channel()}</CardDescription>
 			</CardHeader>
 			<Separator />
 			<CardContent>
@@ -116,15 +122,14 @@ function ChannelMixCard({ channelMix }: { channelMix: ChannelMix }) {
 						</colgroup>
 						<thead>
 							<tr className="text-xs text-muted-foreground">
-								<th className="pb-2 pl-2 text-left font-medium">Channel</th>
+								<th className="pb-2 pl-2 text-left font-medium">{m.citations_channel_mix_card_channel()}</th>
 								<th className="pb-2 pr-3 text-right font-medium whitespace-nowrap">
 									<span className="inline-flex items-center gap-1">
-										Channel Total
+										{m.citations_channel_mix_card_channel_total()}
 										<Tooltip>
 											<TooltipTrigger render={<IconInfoCircle className="h-3 w-3 cursor-help" />} />
 											<TooltipContent className="max-w-xs text-xs font-normal">
-												Every citation to a source in this channel, whether or not the answer mentions a tracked
-												company, and its share of all citations.
+												{m.citations_channel_mix_card_every_citation_to_a_source_in()}
 											</TooltipContent>
 										</Tooltip>
 									</span>
@@ -141,7 +146,9 @@ function ChannelMixCard({ channelMix }: { channelMix: ChannelMix }) {
 						</thead>
 						<tbody>
 							<tr className="font-semibold [&>td]:bg-muted">
-								<td className="rounded-l-md py-2 pr-3 pl-2 whitespace-nowrap">All Channels</td>
+								<td className="rounded-l-md py-2 pr-3 pl-2 whitespace-nowrap">
+									{m.citations_channel_mix_card_all_channels()}
+								</td>
 								<td className="py-2 pr-3 text-right whitespace-nowrap tabular-nums">
 									{totalCitations.toLocaleString()}
 									<span className="ml-1.5 inline-block w-9" />

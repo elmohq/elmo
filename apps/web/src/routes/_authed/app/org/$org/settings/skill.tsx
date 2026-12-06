@@ -3,26 +3,27 @@ import { orgLinkParams } from "@workspace/lib/app-urls";
 import { CodeBlock, InlineCode } from "@/components/code-block";
 import { useOrganization } from "@/hooks/use-organizations";
 import { pageHead } from "@/lib/route-head";
+import { m } from "@/paraglide/messages.js";
 
 const INSTALL_COMMAND = "npx skills add elmohq/elmo";
 const SKILL_URL = "https://github.com/elmohq/elmo/tree/main/skills/aeo";
 const LAUNCH_POST_URL = "https://www.elmohq.com/blog/aeo-skill";
 
 const EXAMPLE_ASKS = [
-	"How's our brand doing in AI search this week?",
-	"Why did our Google AI Overviews visibility drop last month?",
-	"Audit our site's access for AI crawlers and fix what's blocking them.",
-	"Which pages do the engines cite when we lose, and how do we get onto them?",
+	m.settings_skill_hows_our_brand_doing_in_ai,
+	m.settings_skill_why_did_our_google_ai_overviews,
+	m.settings_skill_audit_our_sites_access_for_ai,
+	m.settings_skill_which_pages_do_the_engines_cite,
 ];
 
 export const Route = createFileRoute("/_authed/app/org/$org/settings/skill")({
-	staticData: { crumb: "Skill" },
+	staticData: { crumb: m.common_skill },
 	beforeLoad: ({ context }) => {
 		if (context.clientConfig?.mode === "whitelabel") {
 			throw notFound();
 		}
 	},
-	head: pageHead({ description: "Install the aeo skill for Claude Code, Cursor, Codex, and other agents." }),
+	head: pageHead({ description: m.settings_skill_install_the_aeo_skill_for_claude }),
 	component: SkillPage,
 });
 
@@ -32,50 +33,49 @@ function SkillPage() {
 	return (
 		<div className="max-w-4xl space-y-8">
 			<header className="space-y-1">
-				<h1 className="text-3xl font-bold">Skill</h1>
+				<h1 className="text-3xl font-bold">{m.common_skill()}</h1>
 				<p className="max-w-2xl text-muted-foreground">
-					The <InlineCode>aeo</InlineCode> skill teaches Claude Code, Cursor, Codex, and other coding agents an
-					evidence-based answer engine optimization workflow: measure, diagnose, fix, then measure again.
+					{m.settings_skill_the()} <InlineCode>aeo</InlineCode>{" "}
+					{m.settings_skill_skill_teaches_claude_code_cursor_codex()}
 				</p>
 			</header>
 
 			<section className="space-y-3">
-				<h2 className="text-lg font-semibold">Install</h2>
+				<h2 className="text-lg font-semibold">{m.settings_skill_install()}</h2>
 				<CodeBlock code={INSTALL_COMMAND} />
 				<p className="text-sm text-muted-foreground">
-					The skills CLI finds the agents on your machine and installs the skill for each. To install by hand, copy{" "}
+					{m.settings_skill_the_skills_cli_finds_the_agents()}{" "}
 					<a href={SKILL_URL} target="_blank" rel="noreferrer" className="underline underline-offset-4">
-						skills/aeo
+						{"skills/aeo"}
 					</a>{" "}
-					into your agent's skills directory.
+					{m.settings_skill_into_your_agents_skills_directory()}
 				</p>
 			</section>
 
 			<section className="space-y-3">
-				<h2 className="text-lg font-semibold">Connect It to Your Data</h2>
+				<h2 className="text-lg font-semibold">{m.settings_skill_connect_it_to_your_data()}</h2>
 				<p className="text-sm text-muted-foreground">
-					With this deployment connected over{" "}
+					{m.settings_skill_with_this_deployment_connected_over()}{" "}
 					<Link to="/app/org/$org/settings/mcp" params={linkParams} className="underline underline-offset-4">
 						MCP
 					</Link>
-					, the agent reads your tracked visibility, citations, and fan-out queries instead of guessing. Without it, the
-					skill falls back to sampling answers by hand.
+					{m.settings_skill_the_agent_reads_your_tracked_visibility()}
 				</p>
 			</section>
 
 			<section className="space-y-3">
-				<h2 className="text-lg font-semibold">Try Asking</h2>
+				<h2 className="text-lg font-semibold">{m.settings_skill_try_asking()}</h2>
 				<ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
 					{EXAMPLE_ASKS.map((ask) => (
-						<li key={ask}>{ask}</li>
+						<li key={ask.name}>{ask()}</li>
 					))}
 				</ul>
 			</section>
 
 			<p className="text-sm text-muted-foreground">
-				The skill is MIT-licensed.{" "}
+				{m.settings_skill_the_skill_is_mit_licensed()}{" "}
 				<a href={LAUNCH_POST_URL} target="_blank" rel="noreferrer" className="underline underline-offset-4">
-					Read how it compares with other AEO skills
+					{m.settings_skill_read_how_it_compares_with_other()}
 				</a>
 				.
 			</p>

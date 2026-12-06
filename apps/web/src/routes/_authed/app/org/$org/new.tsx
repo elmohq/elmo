@@ -12,11 +12,12 @@ import { validateWebsiteUrl } from "@/lib/brand-website";
 import { trackEvent } from "@/lib/posthog";
 import { pageHead } from "@/lib/route-head";
 import { useWriteErrorMessage } from "@/lib/write-errors";
+import { m } from "@/paraglide/messages.js";
 import { createBrandInOrgFn } from "@/server/brands";
 import { getOnboardingPlatformStateFn, type OnboardingPlatformState } from "@/server/platform-picks";
 
 export const Route = createFileRoute("/_authed/app/org/$org/new")({
-	staticData: { crumb: "New Brand" },
+	staticData: { crumb: m.organizations_tree_new_brand },
 	loader: ({ context }) => {
 		const { brandCreation, name, id } = context.organization;
 		if (brandCreation.kind === "not-offered") {
@@ -28,7 +29,7 @@ export const Route = createFileRoute("/_authed/app/org/$org/new")({
 			blocked: brandCreation.kind === "denied" ? brandCreation : null,
 		};
 	},
-	head: pageHead({ description: "Start tracking a new brand in this organization." }),
+	head: pageHead({ description: m.new_start_tracking_a_new_brand_in }),
 	component: NewBrandPage,
 });
 
@@ -64,7 +65,7 @@ function NewBrandPage() {
 				navigate({ to: "/app/org/$org/brand/$brand", params: { ...organizationParams, brand: brandSlug } }),
 			);
 		} catch (err) {
-			setError(writeError(err, "Could not create the brand."));
+			setError(writeError(err, m.brand_onboarding_could_not_create_the_brand()));
 		} finally {
 			setIsLoading(false);
 		}
@@ -93,7 +94,7 @@ function NewBrandPage() {
 			setSelected(new Set(state.defaultSelected));
 			setStep("platforms");
 		} catch (err) {
-			setError(err instanceof Error ? err.message : "Could not read this organization's platforms.");
+			setError(err instanceof Error ? err.message : m.new_could_not_read_this_organizations_platforms());
 		} finally {
 			setIsLoading(false);
 		}
@@ -103,7 +104,9 @@ function NewBrandPage() {
 		return (
 			<FullPageCard
 				title={
-					blocked.code === "no-active-plan" ? "This organization has no plan" : "You've used every brand on your plan"
+					blocked.code === "no-active-plan"
+						? m.new_this_organization_has_no_plan()
+						: m.new_youve_used_every_brand_on_your()
 				}
 				subtitle={blocked.message}
 				showBackButton
@@ -113,7 +116,7 @@ function NewBrandPage() {
 					params={organizationParams}
 					className={buttonVariants({ className: "w-full" })}
 				>
-					Go to billing
+					{m.new_go_to_billing()}
 				</Link>
 			</FullPageCard>
 		);
@@ -121,7 +124,10 @@ function NewBrandPage() {
 
 	if (step === "platforms" && platformState) {
 		return (
-			<FullPageCard title={`Create ${details.brandName}`} subtitle="Choose which AI platforms to track">
+			<FullPageCard
+				title={m.new_create({ brandName: details.brandName })}
+				subtitle={m.brand_onboarding_choose_which_ai_platforms_to_track()}
+			>
 				<PlatformSelectionStep
 					state={platformState}
 					selected={selected}
@@ -130,22 +136,26 @@ function NewBrandPage() {
 					error={error}
 					onBack={() => setStep("details")}
 					onSubmit={() => createBrand(details.brandName, details.website, [...selected])}
-					submitLabel={isLoading ? "Creating..." : "Create brand"}
+					submitLabel={isLoading ? m.new_creating() : m.new_create_brand()}
 				/>
 			</FullPageCard>
 		);
 	}
 
 	return (
-		<FullPageCard title="Create a new brand" subtitle={`Start tracking a brand in ${organizationName}`} showBackButton>
+		<FullPageCard
+			title={m.new_create_a_new_brand()}
+			subtitle={m.new_start_tracking_a_brand_in({ organizationName })}
+			showBackButton
+		>
 			<form action={handleDetailsSubmit} className="space-y-4">
 				<div className="space-y-2">
-					<Label htmlFor="brandName">Brand Name</Label>
+					<Label htmlFor="brandName">{m.common_brand_name()}</Label>
 					<Input
 						id="brandName"
 						name="brandName"
 						type="text"
-						placeholder="Acme"
+						placeholder={m.new_acme()}
 						required
 						disabled={isLoading}
 						defaultValue={details.brandName}
@@ -153,12 +163,12 @@ function NewBrandPage() {
 				</div>
 
 				<div className="space-y-2">
-					<Label htmlFor="website">Website</Label>
+					<Label htmlFor="website">{m.common_website()}</Label>
 					<Input
 						id="website"
 						name="website"
 						type="text"
-						placeholder="example.com"
+						placeholder={"example.com"}
 						required
 						disabled={isLoading}
 						defaultValue={details.website}
@@ -172,7 +182,7 @@ function NewBrandPage() {
 				)}
 
 				<Button type="submit" className="w-full" disabled={isLoading}>
-					{isLoading ? "Creating..." : "Continue"}
+					{isLoading ? m.new_creating() : m.common_continue()}
 				</Button>
 			</form>
 		</FullPageCard>

@@ -9,6 +9,7 @@
 import tailwindcss from "@tailwindcss/vite";
 import viteReact from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
+import { paraglide } from "../paraglide.ts";
 
 // Stand-in for the app's /api/site-icon route, which Storybook doesn't serve.
 const siteIconRoute: Plugin = {
@@ -36,5 +37,5 @@ const siteIconRoute: Plugin = {
 };
 
 export default defineConfig({
-	plugins: [tailwindcss(), viteReact(), siteIconRoute],
+	plugins: [paraglide(), tailwindcss(), viteReact(), siteIconRoute],
 });

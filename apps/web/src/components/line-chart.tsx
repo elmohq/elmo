@@ -8,6 +8,7 @@ import { tooltip } from "@tanstack/charts/tooltip";
 import { curveBumpX } from "d3-shape";
 import type { CSSProperties } from "react";
 import { type ChartDataPoint, formatShortDate, isExtendedDataPoint } from "@/lib/chart-utils";
+import { m } from "@/paraglide/messages.js";
 
 export interface LineSeries {
 	id: string;
@@ -180,7 +181,7 @@ export function LineChart({
 	return (
 		<Chart
 			definition={definitionFor(data, series, activeSeries)}
-			ariaLabel="Visibility over time"
+			ariaLabel={m.line_chart_visibility_over_time()}
 			className="min-h-0 w-full flex-1 text-muted-foreground"
 			style={BARE_TOOLTIP}
 			renderTooltipBody={({ points }) => (

@@ -23,6 +23,7 @@ import { describeTargetSchedule, type TrackedTarget } from "@/lib/model-filter";
 import { setPersonProperties } from "@/lib/posthog";
 import { pageHead } from "@/lib/route-head";
 import { BRAND_ROUTE_ID } from "@/lib/route-subject";
+import { m } from "@/paraglide/messages.js";
 import type { DashboardSummaryResponse } from "@/server/dashboard";
 
 function formatRelativeTime(dateString: string | null): string {
@@ -57,8 +58,8 @@ function formatRunFrequency(hours: number): string {
 }
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/")({
-	staticData: { crumb: "Overview" },
-	head: pageHead({ description: "How AI answers talk about your brand and your competitors." }),
+	staticData: { crumb: m.common_overview },
+	head: pageHead({ description: m.overview_how_ai_answers_talk_about_your }),
 	component: DashboardPage,
 });
 
@@ -88,10 +89,30 @@ function StatWithTooltip({
 }
 
 const STAT_PLACEHOLDERS = [
-	{ label: "prompts tracked", icon: IconList },
-	{ label: "evaluations", icon: IconActivity },
-	{ label: "run frequency", icon: IconClock },
-	{ label: "last updated", icon: IconRefresh },
+	{
+		get label() {
+			return m.overview_prompts_tracked();
+		},
+		icon: IconList,
+	},
+	{
+		get label() {
+			return m.overview_evaluations();
+		},
+		icon: IconActivity,
+	},
+	{
+		get label() {
+			return m.overview_run_frequency();
+		},
+		icon: IconClock,
+	},
+	{
+		get label() {
+			return m.overview_last_updated();
+		},
+		icon: IconRefresh,
+	},
 ];
 
 function TrackingStats({
@@ -126,12 +147,12 @@ function TrackingStats({
 		<div className="flex flex-wrap justify-center items-center gap-x-8 gap-y-3 text-sm text-muted-foreground">
 			<StatWithTooltip
 				icon={IconList}
-				label="prompts tracked"
+				label={m.overview_prompts_tracked()}
 				value={totalPrompts.toLocaleString()}
 				tooltip={
 					trackedTargets.length > 0 ? (
 						<>
-							<p>Prompts monitored for AI visibility, each evaluated on:</p>
+							<p>{m.overview_prompts_monitored_for_ai_visibility_each()}</p>
 							<ul className="mt-1 space-y-0.5">
 								{trackedTargets.map((target) => (
 									<li key={target.value}>{labelForModelFilter(target.value)}</li>
@@ -139,7 +160,7 @@ function TrackingStats({
 							</ul>
 						</>
 					) : (
-						"Prompts monitored for AI visibility. No platforms are configured for this brand yet."
+						m.overview_prompts_monitored_for_ai_visibility_no()
 					)
 				}
 			/>
@@ -147,11 +168,11 @@ function TrackingStats({
 				icon={IconActivity}
 				label="evaluations"
 				value={totalRuns.toLocaleString()}
-				tooltip="Total number of times we have evaluated prompts against LLMs in the selected period. Each prompt is evaluated multiple times across different AI models."
+				tooltip={m.overview_total_number_of_times_we_have()}
 			/>
 			<StatWithTooltip
 				icon={IconClock}
-				label="run frequency"
+				label={m.overview_run_frequency()}
 				value={formatRunFrequency(delayHours)}
 				tooltip={
 					trackedTargets.length > 0 ? (
@@ -159,7 +180,7 @@ function TrackingStats({
 							{/* One rate for the brand is a summary, not the truth: a
 							    grounded call samples far less often than a scraped one,
 							    and self-hosted repeats every sample. */}
-							<p>How often each platform is sampled:</p>
+							<p>{m.overview_how_often_each_platform_is_sampled()}</p>
 							<ul className="mt-1 space-y-0.5">
 								{trackedTargets.map((target) => (
 									<li key={target.value}>{describeTargetSchedule(target)}</li>
@@ -167,18 +188,18 @@ function TrackingStats({
 							</ul>
 						</>
 					) : (
-						"No platforms are configured for this brand yet."
+						m.overview_no_platforms_are_configured_for_this()
 					)
 				}
 			/>
 			<StatWithTooltip
 				icon={IconRefresh}
-				label="last updated"
+				label={m.overview_last_updated()}
 				value={formatRelativeTime(lastUpdatedAt)}
 				tooltip={
 					lastUpdatedAt
-						? `The last prompts we evaluated for your brand were run on ${new Date(lastUpdatedAt).toLocaleString()}`
-						: "No evaluations have been run yet."
+						? m.overview_the_last_prompts_we_evaluated_for({ date: new Date(lastUpdatedAt).toLocaleString() })
+						: m.overview_no_evaluations_have_been_run_yet()
 				}
 			/>
 		</div>
@@ -193,24 +214,26 @@ function AwaitingFirstEvaluation({ totalPrompts, hasPrompts }: { totalPrompts: n
 	const params = useBrandParams();
 	const hasEnabledPrompts = totalPrompts > 0;
 	const message = hasEnabledPrompts
-		? "You are ready to track your AI visibility. We're currently running the first evaluation against AI models. This usually takes a few minutes."
+		? m.overview_you_are_ready_to_track_your()
 		: hasPrompts
-			? "You have prompts configured but none are currently enabled. Add or enable some prompts to start tracking your AI visibility."
-			: "Set up prompts to start tracking your AI visibility. Once configured, we'll evaluate them against AI models automatically.";
+			? m.overview_you_have_prompts_configured_but_none()
+			: m.overview_set_up_prompts_to_start_tracking();
 
 	return (
 		<div className="flex flex-1 flex-col items-center justify-center p-8 max-w-xl mx-auto text-center">
 			<div className="rounded-full bg-muted p-4 mb-6">
 				<IconClock className="h-10 w-10 text-muted-foreground" />
 			</div>
-			<h2 className="text-2xl font-bold mb-3">{hasEnabledPrompts ? "Waiting for First Evaluation" : "No Data Yet"}</h2>
+			<h2 className="text-2xl font-bold mb-3">
+				{hasEnabledPrompts ? m.overview_waiting_for_first_evaluation() : m.overview_no_data_yet()}
+			</h2>
 			<p className="text-muted-foreground mb-6 text-balance">{message}</p>
 			<div className="flex flex-col gap-3 w-full">
 				{hasEnabledPrompts && (
 					<div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
 						<div className="flex items-center gap-2">
 							<IconList className="h-5 w-5 text-muted-foreground" />
-							<span className="text-sm">Prompts configured and enabled</span>
+							<span className="text-sm">{m.overview_prompts_configured_and_enabled()}</span>
 						</div>
 						<span className="font-semibold">{totalPrompts.toLocaleString()}</span>
 					</div>
@@ -220,14 +243,16 @@ function AwaitingFirstEvaluation({ totalPrompts, hasPrompts }: { totalPrompts: n
 					params={params}
 					className={buttonVariants({ variant: "outline", className: "w-full" })}
 				>
-					{hasEnabledPrompts ? "View Your Prompts" : hasPrompts ? "Edit Prompts" : "Set Up Prompts"}{" "}
+					{hasEnabledPrompts
+						? m.overview_view_your_prompts()
+						: hasPrompts
+							? m.overview_edit_prompts()
+							: m.overview_set_up_prompts()}{" "}
 					<IconArrowRight className="h-4 w-4 ml-1" />
 				</Link>
 			</div>
 			{hasEnabledPrompts && (
-				<p className="text-xs text-muted-foreground mt-6">
-					Refresh this page in a few minutes to see your AI visibility data.
-				</p>
+				<p className="text-xs text-muted-foreground mt-6">{m.overview_refresh_this_page_in_a_few()}</p>
 			)}
 		</div>
 	);
@@ -237,11 +262,8 @@ function ResearchBrandData({ brandId, clientConfig }: { brandId: string; clientC
 	return (
 		<div className="space-y-6 max-w-2xl p-4">
 			<div className="space-y-2">
-				<h2 className="text-2xl font-bold">Research Brand Data</h2>
-				<p className="text-muted-foreground text-balance">
-					We will analyze your website and find the best generative AI prompts to track. This process may take a couple
-					of minutes.
-				</p>
+				<h2 className="text-2xl font-bold">{m.overview_research_brand_data()}</h2>
+				<p className="text-muted-foreground text-balance">{m.overview_we_will_analyze_your_website_and()}</p>
 			</div>
 			<PromptWizard
 				onComplete={() => {
@@ -272,7 +294,7 @@ function OverviewFigures({
 	if (failed) {
 		return (
 			<p className="py-8 text-center text-sm text-muted-foreground">
-				Couldn't load the overview right now. Reload the page to try again.
+				{m.overview_couldnt_load_the_overview_right_now()}
 			</p>
 		);
 	}
@@ -340,14 +362,9 @@ function DashboardPage() {
 			    landscape instead of the page. */}
 			<div className="flex w-full max-w-[1600px] flex-col gap-4 xl:h-[max(40rem,calc(100svh-8rem-2px))]">
 				<PageHeader
-					title="Overview"
-					subtitle="How AI answers talk about your brand and your competitors."
-					infoContent={
-						<p>
-							Each figure counts every prompt's latest answers, as of the end of the selected period, for the selected
-							models and tags. The change beside it is from the start of the period to its end.
-						</p>
-					}
+					title={m.common_overview()}
+					subtitle={m.overview_how_ai_answers_talk_about_your()}
+					infoContent={<p>{m.overview_each_figure_counts_every_prompts_latest()}</p>}
 				>
 					<FilterSection>
 						<FilterBar

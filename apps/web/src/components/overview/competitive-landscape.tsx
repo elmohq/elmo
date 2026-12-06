@@ -20,30 +20,32 @@ import {
 	sortByMetric,
 } from "@/lib/landscape";
 import { METRIC_META } from "@/lib/overview-metrics";
+import { m } from "@/paraglide/messages.js";
 
 /** The headline cards define each measure for the brand alone; here it applies to every company. */
-const MEASURE_INFO: Record<LandscapeMetric, string> = {
-	visibility: "Visibility is the share of AI answers to your prompts that mention each company.",
-	share: "Share of voice is each company's share of every mention of you and your tracked competitors.",
-	sentiment: "Sentiment is how AI answers that mention each company speak of it, from 0 (negative) to 100 (positive).",
-	position:
-		"Position is where each company comes among the tracked companies an answer names, on average. 1 means named first, so lower is better.",
+const MEASURE_INFO: Record<LandscapeMetric, () => string> = {
+	visibility: m.overview_competitive_landscape_visibility_is_the_share_of_ai,
+	share: m.overview_competitive_landscape_share_of_voice_is_each_companys,
+	sentiment: m.overview_competitive_landscape_sentiment_is_how_ai_answers,
+	position: m.overview_competitive_landscape_position_is_where_each_company,
 };
 
 function LandscapeInfo({ metric }: { metric: LandscapeMetric }) {
 	return (
 		<Tooltip>
 			<TooltipTrigger
-				aria-label="About the competitive landscape"
+				aria-label={m.overview_competitive_landscape_about_the_competitive_landscape()}
 				className="text-muted-foreground opacity-60 hover:opacity-100"
 			>
 				<IconInfoCircle className="size-3.5" />
 			</TooltipTrigger>
 			<TooltipContent className="max-w-72 space-y-1.5">
-				<p>{MEASURE_INFO[metric]}</p>
+				<p>{MEASURE_INFO[metric]()}</p>
 				<p>
-					The chart shows how {METRIC_META[metric].short.toLowerCase()} has changed over time for your brand and the top{" "}
-					{CHARTED_COMPETITORS} competitors on it.
+					{m.overview_competitive_landscape_the_chart_shows_how_has_changed({
+						short: METRIC_META[metric].short.toLowerCase(),
+						CHARTED_COMPETITORS,
+					})}
 				</p>
 			</TooltipContent>
 		</Tooltip>
@@ -61,7 +63,7 @@ function MetricSwitch({ value, onChange }: { value: LandscapeMetric; onChange: (
 	return (
 		<div
 			role="tablist"
-			aria-label="Measure"
+			aria-label={m.overview_competitive_landscape_measure()}
 			className="flex w-full rounded-lg bg-muted p-0.5 text-sm max-[380px]:text-xs sm:inline-flex sm:w-auto"
 		>
 			{LANDSCAPE_METRICS.map((metric) => (
@@ -161,9 +163,11 @@ export function ModelGrid({ landscape, metric }: { landscape: Landscape; metric:
 				<tr className="text-xs text-muted-foreground">
 					{/* Takes whatever width the panel has to spare, keeping the figures together on the right. */}
 					<th className="py-2.5 pl-4">
-						<span className="sr-only">Rank</span>
+						<span className="sr-only">{m.overview_competitive_landscape_rank()}</span>
 					</th>
-					<th className="w-full py-2.5 pr-4 pl-3 text-left font-medium">Company</th>
+					<th className="w-full py-2.5 pr-4 pl-3 text-left font-medium">
+						{m.overview_competitive_landscape_company()}
+					</th>
 					<th className="px-2 py-2.5 font-medium" aria-sort={ariaSort(ALL_COLUMN)}>
 						<button
 							type="button"
@@ -174,7 +178,7 @@ export function ModelGrid({ landscape, metric }: { landscape: Landscape; metric:
 							)}
 						>
 							<SortArrow active={column === ALL_COLUMN} descending={descending} />
-							All
+							{m.overview_competitive_landscape_all()}
 						</button>
 					</th>
 					{landscape.models.map((model) => {
@@ -185,7 +189,7 @@ export function ModelGrid({ landscape, metric }: { landscape: Landscape; metric:
 									<TooltipTrigger
 										onClick={() => onSort(model)}
 										className="flex w-full cursor-pointer justify-center hover:text-foreground"
-										aria-label={`Sort by ${label}`}
+										aria-label={m.overview_competitive_landscape_sort_by({ label })}
 									>
 										<span className="relative">
 											<SortArrow active={column === model} descending={descending} />
@@ -259,7 +263,7 @@ export function CompetitiveLandscape({ landscape, loading }: { landscape?: Lands
 		<Card className="gap-0 xl:min-h-0 xl:flex-1 border-slate-200 bg-slate-50/70 py-0 shadow-none">
 			<CardHeader className="flex flex-row flex-wrap items-center justify-between gap-4 px-5 pt-4 pb-0">
 				<div className="flex items-center gap-2">
-					<CardTitle className="text-base">Competitive Landscape</CardTitle>
+					<CardTitle className="text-base">{m.common_competitive_landscape()}</CardTitle>
 					<LandscapeInfo metric={metric} />
 				</div>
 				<MetricSwitch value={metric} onChange={setMetric} />

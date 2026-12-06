@@ -7,6 +7,7 @@ import { useState } from "react";
 import { formatUrlForDisplay } from "@/components/citations/shared";
 import { ListPagination, usePagedList } from "@/components/list-pagination";
 import type { Subreddit } from "@/lib/subreddits";
+import { m } from "@/paraglide/messages.js";
 
 const SUBREDDITS_PAGE_SIZE = 8;
 
@@ -18,18 +19,15 @@ export function RedditCard({ subreddits }: { subreddits: Subreddit[] }) {
 		<Card>
 			<CardHeader>
 				<CardTitle className="flex items-center gap-1.5">
-					Reddit
+					{m.common_reddit()}
 					<Tooltip>
 						<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 						<TooltipContent className="max-w-xs text-sm font-normal">
-							Reddit communities most frequently cited by AI models. Extracted from all reddit.com URLs in your citation
-							data.
+							{m.citations_reddit_card_reddit_communities_most_frequently_cited_by()}
 						</TooltipContent>
 					</Tooltip>
 				</CardTitle>
-				<CardDescription>
-					Top cited subreddits — which Reddit communities AI models reference when answering your prompts
-				</CardDescription>
+				<CardDescription>{m.citations_reddit_card_top_cited_subreddits_which_reddit_communities()}</CardDescription>
 			</CardHeader>
 			<Separator />
 			<CardContent>
@@ -56,9 +54,15 @@ export function RedditCard({ subreddits }: { subreddits: Subreddit[] }) {
 											</Badge>
 										)}
 										{!sub.allNew && sub.newPages > 0 && (
-											<span className="text-[10px] text-green-600 whitespace-nowrap">+{sub.newPages} new</span>
+											<span className="text-[10px] text-green-600 whitespace-nowrap">
+												{m.citations_reddit_card_new({ newPages: sub.newPages })}
+											</span>
 										)}
-										{sub.hasDropped && <span className="text-[10px] text-red-500 whitespace-nowrap">some dropped</span>}
+										{sub.hasDropped && (
+											<span className="text-[10px] text-red-500 whitespace-nowrap">
+												{m.citations_reddit_card_some_dropped()}
+											</span>
+										)}
 									</button>
 									<div className="flex items-center gap-2 shrink-0 ml-3">
 										<span className="text-sm font-semibold tabular-nums">{sub.count.toLocaleString()}</span>

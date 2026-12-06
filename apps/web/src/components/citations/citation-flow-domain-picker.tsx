@@ -16,6 +16,7 @@ import { cn } from "@workspace/ui/lib/utils";
 import { useMemo } from "react";
 import { SiteIcon } from "@/components/site-icon";
 import { type FlowDomainOption, matchesDomain } from "@/lib/citation-flow";
+import { m } from "@/paraglide/messages.js";
 
 interface DomainGroup {
 	value: string;
@@ -103,18 +104,18 @@ export function DomainPicker({
 						variant="outline"
 						size="sm"
 						className="w-full min-w-0 justify-between gap-2 font-normal @xl/card-header:w-64"
-						aria-label="Domain to analyze"
+						aria-label={m.citation_flow_domain_picker_domain_to_analyze()}
 					/>
 				}
 			>
 				<span className="flex min-w-0 items-center gap-2">
 					<SiteIcon domain={value} size="xs" />
-					<span className="truncate font-medium">{value ?? "Choose a Domain"}</span>
+					<span className="truncate font-medium">{value ?? m.citation_flow_domain_picker_choose_a_domain()}</span>
 				</span>
 			</ComboboxTrigger>
 			<ComboboxContent align="end" className="w-80">
-				<ComboboxInput showTrigger={false} placeholder="Search domains…" />
-				<ComboboxEmpty>No cited domains match.</ComboboxEmpty>
+				<ComboboxInput showTrigger={false} placeholder={m.citation_flow_domain_picker_search_domains()} />
+				<ComboboxEmpty>{m.citation_flow_domain_picker_no_cited_domains_match()}</ComboboxEmpty>
 				<ComboboxList>
 					{(group: DomainGroup) => (
 						<ComboboxGroup key={group.value} items={group.items}>

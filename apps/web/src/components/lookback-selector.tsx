@@ -12,6 +12,7 @@ import {
 	type LookbackPreset,
 	parseCustomLookback,
 } from "@/lib/lookback";
+import { m } from "@/paraglide/messages.js";
 
 const LOOKBACK_LABELS: Record<LookbackPreset, string> = {
 	"1w": "1w",
@@ -65,7 +66,11 @@ export function LookbackSelector({ defaultPeriod, onLookbackChange }: LookbackSe
 						<button
 							type="button"
 							className={`${segmentClass(customRange !== null)} flex items-center gap-1.5`}
-							aria-label={customRange ? `Custom range: ${formatLookbackLabel(selectedLookback)}` : "Custom range"}
+							aria-label={
+								customRange
+									? m.lookback_selector_custom_range_2({ selectedLookback: formatLookbackLabel(selectedLookback) })
+									: m.lookback_selector_custom_range()
+							}
 						>
 							<CalendarRange className="size-3.5" />
 							{customRange && formatLookbackLabel(selectedLookback)}

@@ -29,11 +29,12 @@ import { useBrandParams, useOrganizationParams } from "@/hooks/use-route-params"
 import { groupPlatformOptions, type PlatformGroup, platformGroupCopy } from "@/lib/platform-groups";
 import { pageHead } from "@/lib/route-head";
 import { useWriteErrorMessage } from "@/lib/write-errors";
+import { m } from "@/paraglide/messages.js";
 import { getModelPickerStateFn, type ModelPickerState, updateEnabledModelsFn } from "@/server/platform-picks";
 import { getPremiumPoolFn, type PremiumPool } from "@/server/premium-tracking";
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/settings/llms")({
-	staticData: { crumb: "LLMs" },
+	staticData: { crumb: m.common_llms },
 	loader: async ({ context }): Promise<{ picker: ModelPickerState; premium: PremiumPool }> => {
 		const [picker, premium] = await Promise.all([
 			getModelPickerStateFn({ data: { brandId: context.brandId } }),
@@ -41,7 +42,7 @@ export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/setting
 		]);
 		return { picker, premium };
 	},
-	head: pageHead({ description: "Choose which AI models this brand is tracked against." }),
+	head: pageHead({ description: m.settings_llms_choose_which_ai_models_this_brand }),
 	component: LlmsSettingsPage,
 });
 
@@ -51,11 +52,8 @@ function LlmsSettingsPage() {
 	return (
 		<div className="max-w-6xl space-y-8">
 			<div>
-				<h1 className="text-3xl font-bold">LLMs</h1>
-				<p className="text-muted-foreground">
-					Your prompts are evaluated against these AI models to track how your brand appears across different types of
-					AI search.
-				</p>
+				<h1 className="text-3xl font-bold">{m.common_llms()}</h1>
+				<p className="text-muted-foreground">{m.settings_llms_your_prompts_are_evaluated_against_these()}</p>
 			</div>
 
 			{picker.retiredTargets.length > 0 && <RetiredTargetsAlert targets={picker.retiredTargets} />}
@@ -72,19 +70,19 @@ function RetiredTargetsAlert({ targets }: { targets: ModelPickerState["retiredTa
 	return (
 		<Alert>
 			<IconAlertTriangle />
-			<AlertTitle>Some Scrape Targets No Longer Run</AlertTitle>
+			<AlertTitle>{m.settings_llms_some_scrape_targets_no_longer_run()}</AlertTitle>
 			<AlertDescription>
 				<p>
-					Elmo skips these <code className="font-mono text-xs">SCRAPE_TARGETS</code> entries, so they collect no new
-					data. Update the variable and restart to track them again.
+					{m.settings_llms_elmo_skips_these()} <code className="font-mono text-xs">SCRAPE_TARGETS</code>{" "}
+					{m.settings_llms_entries_so_they_collect_no_new()}
 				</p>
 				<ul className="list-disc space-y-1 pl-5">
 					{targets.map(({ target, reason, replacements }) => (
 						<li key={target}>
-							<code className="font-mono text-xs">{target}</code>: {reason} Replace it with{" "}
+							<code className="font-mono text-xs">{target}</code>: {reason} {m.settings_llms_replace_it_with()}{" "}
 							{replacements.map((replacement, index) => (
 								<Fragment key={replacement}>
-									{index > 0 && " or "}
+									{index > 0 && m.settings_llms_or()}
 									<code className="font-mono text-xs">{replacement}</code>
 								</Fragment>
 							))}
@@ -93,7 +91,7 @@ function RetiredTargetsAlert({ targets }: { targets: ModelPickerState["retiredTa
 					))}
 				</ul>
 				<a href={PROVIDERS_DOCS_URL} target="_blank" rel="noopener noreferrer" className="underline">
-					Provider setup guide
+					{m.settings_llms_provider_setup_guide()}
 				</a>
 			</AlertDescription>
 		</Alert>
@@ -104,10 +102,10 @@ function NoPlatformsCard() {
 	return (
 		<Card>
 			<CardHeader>
-				<CardTitle>Tracked platforms</CardTitle>
+				<CardTitle>{m.settings_llms_tracked_platforms()}</CardTitle>
 			</CardHeader>
 			<CardContent>
-				<p className="text-sm text-muted-foreground">This brand is not tracked on any platform yet.</p>
+				<p className="text-sm text-muted-foreground">{m.settings_llms_this_brand_is_not_tracked_on()}</p>
 			</CardContent>
 		</Card>
 	);
@@ -181,7 +179,7 @@ function PlatformGroups({ picker }: { picker: ModelPickerState }) {
 			await updateEnabledModelsFn({ data: { brandId, models: [...selected] } });
 			await router.invalidate();
 		} catch (err) {
-			setError(writeError(err, "Could not save platform picks"));
+			setError(writeError(err, m.settings_llms_could_not_save_platform_picks()));
 		} finally {
 			setSaving(false);
 		}
@@ -194,23 +192,22 @@ function PlatformGroups({ picker }: { picker: ModelPickerState }) {
 			{spend && costBasis && (
 				<div className="flex flex-wrap items-center justify-between gap-3 rounded-md border bg-muted/30 px-4 py-3">
 					<p className="text-sm text-muted-foreground">
-						Estimated provider spend for this brand: {costBasis.enabledPrompts} tracked prompt
-						{costBasis.enabledPrompts === 1 ? "" : "s"} sampled {costBasis.runsPerDay}×/day across the platforms below.
+						{m.settings_llms_estimated_provider_spend({
+							enabledPrompts: costBasis.enabledPrompts,
+							runsPerDay: costBasis.runsPerDay,
+						})}
 					</p>
 					<Badge variant="secondary" className="font-mono tabular-nums">
-						≈{formatUsd(spend.saved)}/mo
+						{m.settings_llms_mo({ saved: formatUsd(spend.saved) })}
 					</Badge>
 				</div>
 			)}
 
 			{limit !== null && (
 				<div className="flex items-center justify-between gap-3 rounded-md border bg-muted/30 px-4 py-3">
-					<p className="text-sm text-muted-foreground">
-						Your plan tracks up to {limit} platform{limit === 1 ? "" : "s"} for this brand, in any combination below.
-						Changes apply from the next sampling cycle.
-					</p>
+					<p className="text-sm text-muted-foreground">{m.settings_llms_your_plan_tracks_up_to_platforms({ limit })}</p>
 					<Badge variant={overLimit ? "destructive" : "secondary"}>
-						{selected.size} / {limit} picks
+						{m.settings_llms_picks({ size: selected.size, limit })}
 					</Badge>
 				</div>
 			)}
@@ -232,13 +229,13 @@ function PlatformGroups({ picker }: { picker: ModelPickerState }) {
 
 			{selected.size === 0 && (
 				<Alert variant="destructive">
-					<AlertDescription>Pick at least one platform — a brand with none is not tracked.</AlertDescription>
+					<AlertDescription>{m.settings_llms_pick_at_least_one_platform_a()}</AlertDescription>
 				</Alert>
 			)}
 			{overLimit && (
 				<Alert variant="destructive">
 					<AlertDescription>
-						That is {selected.size - (limit ?? 0)} more than your plan allows. Clear some, or upgrade.
+						{m.settings_llms_that_is_more_than_your_plan({ excess: selected.size - (limit ?? 0) })}
 					</AlertDescription>
 				</Alert>
 			)}
@@ -260,10 +257,12 @@ function PlatformGroups({ picker }: { picker: ModelPickerState }) {
 
 /** What the bar says: how many platforms, and where saving leaves the bill. */
 function summarizeSelection(count: number, spend: { saved: number; next: number } | null): string {
-	const platforms = `${count} platform${count === 1 ? "" : "s"} selected`;
+	const platforms = m.settings_llms_platform_selected({ count });
 	if (!spend) return platforms;
-	const direction = spend.next > spend.saved ? "up from" : spend.next < spend.saved ? "down from" : "unchanged from";
-	return `${platforms} · ≈${formatUsd(spend.next)}/mo, ${direction} ${formatUsd(spend.saved)}`;
+	const amounts = { platforms, next: formatUsd(spend.next), saved: formatUsd(spend.saved) };
+	if (spend.next > spend.saved) return m.settings_llms_spend_up(amounts);
+	if (spend.next < spend.saved) return m.settings_llms_spend_down(amounts);
+	return m.settings_llms_spend_unchanged(amounts);
 }
 
 /**
@@ -275,7 +274,7 @@ function UpgradePanel({ options }: { options: ModelPickerState["upgradeOptions"]
 	const organizationParams = useOrganizationParams();
 	return (
 		<div className="space-y-3 rounded-md border border-dashed p-4">
-			<p className="text-sm font-medium">Upgrade to track more platforms</p>
+			<p className="text-sm font-medium">{m.settings_llms_upgrade_to_track_more_platforms()}</p>
 			<div className="space-y-2.5">
 				{groupPlatformOptions(options).map((group) => (
 					<div key={group.id} className="space-y-1.5">
@@ -299,7 +298,7 @@ function UpgradePanel({ options }: { options: ModelPickerState["upgradeOptions"]
 				params={organizationParams}
 				className={buttonVariants({ variant: "outline", size: "sm" })}
 			>
-				Compare plans
+				{m.settings_llms_compare_plans()}
 				<IconArrowUpRight className="h-4 w-4" />
 			</Link>
 		</div>
@@ -324,7 +323,7 @@ function PremiumApiPool({ premium }: { premium: PremiumPool }) {
 				<CardTitle className="flex items-center justify-between gap-3">
 					<span>{copy.title}</span>
 					<Badge variant={remaining === 0 ? "destructive" : "secondary"}>
-						{premium.assigned} / {premium.total} pairings
+						{m.settings_llms_pairings({ assigned: premium.assigned, total: premium.total })}
 					</Badge>
 				</CardTitle>
 				<CardDescription>{copy.description}</CardDescription>
@@ -336,7 +335,7 @@ function PremiumApiPool({ premium }: { premium: PremiumPool }) {
 							<ModelIcon iconId={getModelMeta(model).iconId} className="size-5" />
 							<span className="flex-1 text-sm font-medium">{premiumModelLabel(model)}</span>
 							<span className="font-mono text-[10px] text-muted-foreground tabular-nums">
-								{PREMIUM_RUNS_PER_DAY}×/day
+								{m.common_day({ PREMIUM_RUNS_PER_DAY })}
 							</span>
 						</div>
 					))}
@@ -344,8 +343,8 @@ function PremiumApiPool({ premium }: { premium: PremiumPool }) {
 
 				<p className="text-sm text-muted-foreground">
 					{remaining > 0
-						? `${remaining} of ${premium.total} pairings still available, shared across every brand in this organization. A prompt spends one for each model you track it on.`
-						: `All ${premium.total} pairings are in use. Free one up or buy more to add another.`}
+						? m.settings_llms_of_pairings_still_available_shared_across({ remaining, total: premium.total })
+						: m.settings_llms_all_pairings_are_in_use_free({ total: premium.total })}
 				</p>
 
 				<div className="flex flex-wrap gap-2">
@@ -354,14 +353,14 @@ function PremiumApiPool({ premium }: { premium: PremiumPool }) {
 						params={brandParams}
 						className={buttonVariants({ variant: "outline", size: "sm" })}
 					>
-						Choose prompts
+						{m.settings_llms_choose_prompts()}
 					</Link>
 					<Link
 						to="/app/org/$org/settings/billing"
 						params={organizationParams}
 						className={buttonVariants({ variant: "ghost", size: "sm" })}
 					>
-						Change how many
+						{m.settings_llms_change_how_many()}
 						<IconArrowUpRight className="h-4 w-4" />
 					</Link>
 				</div>
@@ -380,8 +379,18 @@ function PremiumApiPool({ premium }: { premium: PremiumPool }) {
  * single list of provider names hid that choice.
  */
 const PROVIDER_COLUMNS = [
-	{ access: "scraped", header: "Scrapers" },
-	{ access: "api", header: "Direct APIs" },
+	{
+		access: "scraped",
+		get header() {
+			return m.settings_llms_scrapers();
+		},
+	},
+	{
+		access: "api",
+		get header() {
+			return m.settings_llms_direct_apis();
+		},
+	},
 ] as const;
 
 const PROVIDER_GRID = "grid grid-cols-[minmax(7rem,1fr)_1.5fr_1fr] gap-x-4";
@@ -390,16 +399,15 @@ function AddPlatformsCard({ platforms }: { platforms: ModelPickerState["unconfig
 	return (
 		<Card>
 			<CardHeader>
-				<CardTitle>Track more platforms</CardTitle>
+				<CardTitle>{m.settings_llms_track_more_platforms()}</CardTitle>
 				<CardDescription>
-					Add these to <code className="font-mono text-xs">SCRAPE_TARGETS</code> to start tracking them. One account is
-					enough, but which kind you pick changes the data: a scraper reads the product a visitor uses, an API asks the
-					model directly.
+					{m.settings_llms_add_these_to()} <code className="font-mono text-xs">SCRAPE_TARGETS</code>{" "}
+					{m.settings_llms_to_start_tracking_them_one_account()}
 				</CardDescription>
 			</CardHeader>
 			<CardContent className="space-y-3">
 				<div className={`${PROVIDER_GRID} gap-y-2 border-b pb-2 text-xs font-medium text-muted-foreground`}>
-					<span>Platform</span>
+					<span>{m.settings_llms_platform_2()}</span>
 					{PROVIDER_COLUMNS.map((column) => (
 						<span key={column.access}>{column.header}</span>
 					))}
@@ -426,7 +434,7 @@ function AddPlatformsCard({ platforms }: { platforms: ModelPickerState["unconfig
 					rel="noopener noreferrer"
 					className={buttonVariants({ variant: "outline", size: "sm" })}
 				>
-					Provider setup guide
+					{m.settings_llms_provider_setup_guide()}
 					<IconExternalLink className="h-4 w-4" />
 				</a>
 			</CardContent>

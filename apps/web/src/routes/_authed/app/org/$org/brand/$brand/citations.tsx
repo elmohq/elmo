@@ -15,10 +15,11 @@ import { dashboardKeys } from "@/hooks/use-dashboard-summary";
 import { useListFilters } from "@/hooks/use-list-filters";
 import { useBrandParams } from "@/hooks/use-route-params";
 import { pageHead } from "@/lib/route-head";
+import { m } from "@/paraglide/messages.js";
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/citations")({
-	staticData: { crumb: "Citations" },
-	head: pageHead({ description: "See which sources LLMs cite in responses to your prompts." }),
+	staticData: { crumb: m.common_citations },
+	head: pageHead({ description: m.citations_see_which_sources_llms_cite_in }),
 	component: CitationsPage,
 });
 
@@ -54,16 +55,13 @@ function CitationsPage() {
 
 	const infoContent = (
 		<>
-			<p className="mb-2">
-				Citations are the links and sources that AI models include in their responses when answering your prompts. They
-				show which websites the AI considers authoritative or relevant to your topics.
-			</p>
+			<p className="mb-2">{m.citations_citations_are_the_links_and_sources()}</p>
 			<p>
-				<strong>Competitor</strong> domains are only those you&apos;ve added to your{" "}
+				<strong>{m.common_competitor()}</strong> {m.citations_domains_are_only_those_youve_added()}{" "}
 				<Link to="/app/org/$org/brand/$brand/settings/competitors" params={brandParams} className="underline">
-					tracked competitors list
+					{m.common_tracked_competitors_list()}
 				</Link>
-				. Other domains appear under their detected category (Google, Social Media, Institutional, or Other).
+				{m.citations_other_domains_appear_under_their_detected()}
 			</p>
 		</>
 	);
@@ -72,8 +70,8 @@ function CitationsPage() {
 
 	return (
 		<PageHeader
-			title="Citations"
-			subtitle="See which sources LLMs cite when responding to your prompts."
+			title={m.common_citations()}
+			subtitle={m.citations_see_which_sources_llms_cite_when()}
 			infoContent={infoContent}
 		>
 			<FilteredListShell
@@ -101,19 +99,19 @@ function CitationsPage() {
 					<Card>
 						<CardContent className="pt-6">
 							<div className="text-red-600 text-sm bg-red-50 p-3 rounded-md">
-								Failed to load citation data. Please try again.
+								{m.citations_failed_to_load_citation_data_please()}
 							</div>
 						</CardContent>
 					</Card>
 				}
 				totalCount={citationData?.totalCitations}
-				noMatchesTitle="No citations found for the selected filters."
-				noMatchesDescription="Try adjusting your filters or time period."
+				noMatchesTitle={m.citations_no_citations_found_for_the_selected()}
+				noMatchesDescription={m.citations_try_adjusting_your_filters_or_time()}
 				emptyState={
 					<Card>
 						<CardContent className="pt-6">
 							<div className="text-muted-foreground text-center py-8">
-								No citations found. Citations are only available from prompts evaluated with web search enabled.
+								{m.citations_no_citations_found_citations_are_only()}
 							</div>
 						</CardContent>
 					</Card>

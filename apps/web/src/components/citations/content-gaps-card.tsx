@@ -4,6 +4,7 @@ import { Separator } from "@workspace/ui/components/separator";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { BrandPromptLink } from "@/components/brand-prompt-link";
 import { ListPagination, usePagedList } from "@/components/list-pagination";
+import { m } from "@/paraglide/messages.js";
 
 const PAGE_SIZE = 6;
 
@@ -18,16 +19,15 @@ export function ContentGapsCard({
 		<Card className="h-full flex flex-col">
 			<CardHeader>
 				<CardTitle className="flex items-center gap-1.5">
-					Content Gaps
+					{m.common_content_gaps()}
 					<Tooltip>
 						<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 						<TooltipContent className="max-w-xs text-sm font-normal">
-							Prompts where competitors are cited but your brand isn&apos;t — opportunities to improve your citation
-							presence.
+							{m.citations_content_gaps_card_prompts_where_competitors_are_cited_but_2()}
 						</TooltipContent>
 					</Tooltip>
 				</CardTitle>
-				<CardDescription>Prompts where competitors are cited but your brand isn&apos;t</CardDescription>
+				<CardDescription>{m.citations_content_gaps_card_prompts_where_competitors_are_cited_but()}</CardDescription>
 			</CardHeader>
 			<Separator />
 			<CardContent className="flex-1 flex flex-col">
@@ -44,9 +44,10 @@ export function ContentGapsCard({
 									</span>
 								</div>
 								<p className="text-xs text-muted-foreground mt-0.5">
-									{prompt.uniqueCompetitors} {prompt.uniqueCompetitors === 1 ? "competitor" : "competitors"} cited{" "}
-									{prompt.competitorCitationCount} {prompt.competitorCitationCount === 1 ? "time" : "times"} &mdash;
-									your brand cited 0 times
+									{m.citations_content_gaps_card_competitors_cited({ uniqueCompetitors: prompt.uniqueCompetitors })}{" "}
+									{m.citations_content_gaps_card_times_your_brand_cited_0_times({
+										competitorCitationCount: prompt.competitorCitationCount,
+									})}
 								</p>
 							</div>
 						</BrandPromptLink>

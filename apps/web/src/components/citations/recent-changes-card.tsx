@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
 import { formatPeriodLabel, formatUrlForDisplay, UnderlineTabs } from "@/components/citations/shared";
 import type { CitationData } from "@/components/citations/types";
+import { m } from "@/paraglide/messages.js";
 
 type WhatsChanged = NonNullable<CitationData["whatsChanged"]>;
 
@@ -18,11 +19,38 @@ type Change =
 	| ({ type: "dropped_domains" } & WhatsChanged["droppedDomains"][number]);
 
 const CHANGE_TYPE_TABS: { key: ChangeType; label: string }[] = [
-	{ key: "new_pages", label: "New Pages" },
-	{ key: "dropped_pages", label: "Dropped Pages" },
-	{ key: "new_domains", label: "New Domains" },
-	{ key: "dropped_domains", label: "Dropped Domains" },
+	{
+		key: "new_pages",
+		get label() {
+			return m.citations_recent_changes_card_new_pages();
+		},
+	},
+	{
+		key: "dropped_pages",
+		get label() {
+			return m.citations_recent_changes_card_dropped_pages();
+		},
+	},
+	{
+		key: "new_domains",
+		get label() {
+			return m.citations_recent_changes_card_new_domains();
+		},
+	},
+	{
+		key: "dropped_domains",
+		get label() {
+			return m.citations_recent_changes_card_dropped_domains();
+		},
+	},
 ];
+
+const NO_CHANGES: Record<ChangeType, () => string> = {
+	new_pages: m.citations_recent_changes_card_no_new_pages,
+	dropped_pages: m.citations_recent_changes_card_no_dropped_pages,
+	new_domains: m.citations_recent_changes_card_no_new_domains,
+	dropped_domains: m.citations_recent_changes_card_no_dropped_domains,
+};
 
 const CHANGE_ICONS: Record<ChangeType, ReactNode> = {
 	new_pages: <IconPlus className="h-3.5 w-3.5 text-green-600" />,
@@ -33,8 +61,6 @@ const CHANGE_ICONS: Record<ChangeType, ReactNode> = {
 
 const MAX_VISIBLE_CHANGES = 6;
 
-const plural = (count: number) => (count === 1 ? "" : "s");
-
 function describeChange(change: Change): { id: string; label: string; url: string; description: ReactNode } {
 	switch (change.type) {
 		case "new_pages":
@@ -42,28 +68,36 @@ function describeChange(change: Change): { id: string; label: string; url: strin
 				id: change.url,
 				label: formatUrlForDisplay(change.url),
 				url: change.url,
-				description: `0 → ${change.count} citations across ${change.promptCount} prompt${plural(change.promptCount)}`,
+				description: m.citations_recent_changes_card_0_citations_across_prompt({
+					count: change.count,
+					promptCount: change.promptCount,
+				}),
 			};
 		case "dropped_pages":
 			return {
 				id: change.url,
 				label: formatUrlForDisplay(change.url),
 				url: change.url,
-				description: `${change.previousCount} → ${change.currentCount} citations`,
+				description: m.citations_recent_changes_card_citations({
+					previousCount: change.previousCount,
+					currentCount: change.currentCount,
+				}),
 			};
 		case "new_domains":
 			return {
 				id: change.domain,
 				label: change.domain,
 				url: `https://${change.domain}`,
-				description: `${change.count} citation${plural(change.count)} in the current period`,
+				description: m.citations_recent_changes_card_citation_in_the_current_period({ count: change.count }),
 			};
 		case "dropped_domains":
 			return {
 				id: change.domain,
 				label: change.domain,
 				url: `https://${change.domain}`,
-				description: `${change.previousCount} citation${plural(change.previousCount)} last period, none now`,
+				description: m.citations_recent_changes_card_citation_last_period_none_now({
+					previousCount: change.previousCount,
+				}),
 			};
 	}
 }
@@ -96,22 +130,24 @@ export function RecentChangesCard({ whatsChanged, days }: { whatsChanged: WhatsC
 		return byType[changeTypeFilter].slice(0, MAX_VISIBLE_CHANGES);
 	}, [whatsChanged, changeTypeFilter]);
 
-	const activeTabLabel = CHANGE_TYPE_TABS.find((t) => t.key === changeTypeFilter)?.label.toLowerCase();
-
 	return (
 		<Card className="h-full flex flex-col">
 			<CardHeader>
 				<CardTitle className="flex items-center gap-1.5">
-					Recent Changes
+					{m.citations_recent_changes_card_recent_changes()}
 					<Tooltip>
 						<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 						<TooltipContent className="max-w-xs text-sm font-normal">
-							Compares this {formatPeriodLabel(days)} with the {formatPeriodLabel(days)} before it. Shows new and
-							dropped pages and domains.
+							{m.citations_recent_changes_card_compares_this_with_the_before_it({
+								days: formatPeriodLabel(days),
+								days2: formatPeriodLabel(days),
+							})}
 						</TooltipContent>
 					</Tooltip>
 				</CardTitle>
-				<CardDescription>How AI citations have shifted over the past {formatPeriodLabel(days)}</CardDescription>
+				<CardDescription>
+					{m.citations_recent_changes_card_how_ai_citations_have_shifted_over({ days: formatPeriodLabel(days) })}
+				</CardDescription>
 			</CardHeader>
 			<Separator />
 			<CardContent className="flex-1">
@@ -126,9 +162,7 @@ export function RecentChangesCard({ whatsChanged, days }: { whatsChanged: WhatsC
 						return <ChangeRow key={`${change.type}-${described.id}`} icon={CHANGE_ICONS[change.type]} {...described} />;
 					})}
 					{visibleChanges.length === 0 && (
-						<p className="text-sm text-muted-foreground text-center py-4">
-							No {activeTabLabel ?? changeTypeFilter} changes in this period.
-						</p>
+						<p className="text-sm text-muted-foreground text-center py-4">{NO_CHANGES[changeTypeFilter]()}</p>
 					)}
 				</div>
 			</CardContent>
