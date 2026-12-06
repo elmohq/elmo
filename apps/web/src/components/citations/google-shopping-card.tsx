@@ -7,6 +7,8 @@ import { BrandPromptLink } from "@/components/brand-prompt-link";
 import { attributionDotClass } from "@/components/citations/shared";
 import type { GoogleModuleData } from "@/components/citations/types";
 import { ListPagination } from "@/components/list-pagination";
+import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 
 export const PRODUCTS_PAGE_SIZE = 10;
 export const QUERIES_PAGE_SIZE = 5;
@@ -25,7 +27,9 @@ function PromptCountList({
 					<span className="text-muted-foreground group-hover:text-foreground group-hover:underline truncate min-w-0">
 						{promptValues[p.id]}
 					</span>
-					<span className="tabular-nums text-muted-foreground shrink-0 ml-3">{p.count.toLocaleString()}</span>
+					<span className="tabular-nums text-muted-foreground shrink-0 ml-3">
+						{p.count.toLocaleString(getLocale())}
+					</span>
 				</BrandPromptLink>
 			))}
 		</div>
@@ -68,22 +72,24 @@ export function GoogleShoppingCard({
 		<Card>
 			<CardHeader>
 				<CardTitle className="flex items-center gap-1.5">
-					Google Shopping
+					{m.citations_google_shopping_card_google_shopping()}
 					<Tooltip>
 						<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 						<TooltipContent className="max-w-xs text-sm font-normal">
-							Product cards Google AI Mode showed when answering your prompts. The number next to each is how many times
-							that card appeared across results (card inclusions, not unique products). Kept separate from the citation
-							mix above.
+							{m.citations_google_shopping_card_product_cards_google_ai_mode_showed()}
 						</TooltipContent>
 					</Tooltip>
 				</CardTitle>
 				<CardDescription>
-					Products Google AI Mode surfaced —{" "}
-					<span className="font-medium text-emerald-600">{googleModule.shopping.brandCount.toLocaleString()}</span>{" "}
-					appearances for yours vs{" "}
-					<span className="font-medium text-red-600">{googleModule.shopping.competitorCount.toLocaleString()}</span> for
-					competitors
+					{m.citations_google_shopping_card_products_google_ai_mode_surfaced()}{" "}
+					<span className="font-medium text-emerald-600">
+						{googleModule.shopping.brandCount.toLocaleString(getLocale())}
+					</span>{" "}
+					{m.citations_google_shopping_card_appearances_for_yours_vs()}{" "}
+					<span className="font-medium text-red-600">
+						{googleModule.shopping.competitorCount.toLocaleString(getLocale())}
+					</span>{" "}
+					{m.citations_google_shopping_card_for_competitors()}
 				</CardDescription>
 			</CardHeader>
 			<Separator />
@@ -91,7 +97,7 @@ export function GoogleShoppingCard({
 				{productCounts.all > 0 && (
 					<div>
 						<div className="flex items-center justify-between mb-2 gap-2">
-							<h4 className="text-sm font-medium shrink-0">Products</h4>
+							<h4 className="text-sm font-medium shrink-0">{m.citations_google_shopping_card_products()}</h4>
 							<div className="flex items-center gap-1">
 								{(
 									[
@@ -106,7 +112,7 @@ export function GoogleShoppingCard({
 										onClick={() => setProductFilter(key)}
 										className={`px-2 py-0.5 rounded text-[11px] cursor-pointer transition-colors ${productFilter === key ? "bg-muted text-foreground font-medium" : "text-muted-foreground hover:text-foreground"}`}
 									>
-										{label} ({productCounts[key].toLocaleString()})
+										{label} ({productCounts[key].toLocaleString(getLocale())})
 									</button>
 								))}
 							</div>
@@ -136,7 +142,7 @@ export function GoogleShoppingCard({
 												)}
 											</button>
 											<span className="text-sm font-semibold tabular-nums shrink-0">
-												{product.count.toLocaleString()}
+												{product.count.toLocaleString(getLocale())}
 											</span>
 										</div>
 										{isExpanded && product.prompts.length > 0 && (
@@ -157,7 +163,7 @@ export function GoogleShoppingCard({
 
 				{googleModule.search.queryCount > 0 && (
 					<div>
-						<h4 className="text-sm font-medium mb-2">Search queries</h4>
+						<h4 className="text-sm font-medium mb-2">{m.citations_google_shopping_card_search_queries()}</h4>
 						<div className={`divide-y divide-border/50 transition-opacity ${queries.isFetching ? "opacity-60" : ""}`}>
 							{queries.items.map((q) => {
 								const isExpanded = expandedQuery === q.query;
@@ -177,7 +183,9 @@ export function GoogleShoppingCard({
 													{q.query}
 												</span>
 											</button>
-											<span className="text-sm font-semibold tabular-nums shrink-0">{q.count.toLocaleString()}</span>
+											<span className="text-sm font-semibold tabular-nums shrink-0">
+												{q.count.toLocaleString(getLocale())}
+											</span>
 										</div>
 										{isExpanded && q.prompts.length > 0 && (
 											<PromptCountList prompts={q.prompts} promptValues={promptValues} />

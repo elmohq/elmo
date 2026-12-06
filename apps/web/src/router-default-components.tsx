@@ -2,6 +2,7 @@ import * as Sentry from "@sentry/tanstackstart-react";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { useEffect } from "react";
+import { m } from "@/paraglide/messages.js";
 import FullPageCard from "./components/full-page-card";
 
 export function DefaultPendingComponent() {
@@ -27,8 +28,8 @@ export function DefaultErrorComponent({ error }: ErrorComponentProps) {
 
 	return (
 		<FullPageCard
-			title="Something went wrong"
-			subtitle="An unexpected error occurred while loading this page."
+			title={m.router_default_components_something_went_wrong()}
+			subtitle={m.router_default_components_an_unexpected_error_occurred_while_loading()}
 			showBackButton={true}
 		/>
 	);

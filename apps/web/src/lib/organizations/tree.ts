@@ -1,6 +1,7 @@
 import type { LinkProps } from "@tanstack/react-router";
 import { brandLinkParams, orgLinkParams } from "@workspace/lib/app-urls";
 import type { OrganizationSummary } from "@/lib/organizations/types";
+import { m } from "@/paraglide/messages.js";
 
 interface RowBase {
 	key: string;
@@ -35,14 +36,17 @@ export function organizationTree(organization: OrganizationSummary): Organizatio
 			kind: "new-brand",
 			key: "new-brand",
 			link: { to: "/app/org/$org/new", params },
-			label: organization.brands.length > 0 ? "New Brand" : "Create Your First Brand",
+			label:
+				organization.brands.length > 0
+					? m.organizations_tree_new_brand()
+					: m.organizations_tree_create_your_first_brand(),
 		});
 	} else if (needsSetup(organization)) {
 		children.push({
 			kind: "set-up",
 			key: "set-up",
 			link: { to: "/app/org/$org", params },
-			label: `Set up ${organization.name}`,
+			label: m.organizations_tree_set_up({ name: organization.name }),
 		});
 	}
 
@@ -51,7 +55,7 @@ export function organizationTree(organization: OrganizationSummary): Organizatio
 			key: organization.id,
 			link: { to: "/app/org/$org/settings", params },
 			label: organization.name,
-			ariaLabel: `${organization.name} organization settings`,
+			ariaLabel: m.organizations_tree_organization_settings({ name: organization.name }),
 		},
 		children,
 	};

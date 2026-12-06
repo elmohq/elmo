@@ -6,6 +6,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/component
 import { cn } from "@workspace/ui/lib/utils";
 import { InfoTip } from "@/components/fanout-sections";
 import type { TrackedTarget } from "@/lib/model-filter";
+import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 
 type Status = FanoutSupport["status"];
 
@@ -25,7 +27,7 @@ const PILL: Record<Status, { pill: string; status: string }> = {
 };
 
 const formatDay = (day: string, year = true) =>
-	new Date(`${day}T00:00:00Z`).toLocaleDateString("en-US", {
+	new Date(`${day}T00:00:00Z`).toLocaleDateString(getLocale(), {
 		month: "short",
 		day: "numeric",
 		...(year ? { year: "numeric" } : {}),
@@ -35,26 +37,26 @@ const formatDay = (day: string, year = true) =>
 function label(support: FanoutSupport): string {
 	switch (support.status) {
 		case "supported":
-			return "Available";
+			return m.fanout_engine_status_available();
 		case "discontinued":
-			return `Stopped ${formatDay(support.since, false)}`;
+			return m.fanout_engine_status_stopped({ since: formatDay(support.since, false) });
 		case "never":
-			return "Not exposed";
+			return m.fanout_engine_status_not_exposed();
 		case "unknown":
-			return "Unknown";
+			return m.fanout_engine_status_unknown();
 	}
 }
 
 function detail(name: string, support: FanoutSupport): string {
 	switch (support.status) {
 		case "supported":
-			return `${name} reveals the web searches behind its answers.`;
+			return m.fanout_engine_status_reveals_the_web_searches_behind_its({ name });
 		case "discontinued":
-			return `${name} stopped revealing its web searches on ${formatDay(support.since)}. Earlier periods still show theirs.`;
+			return m.fanout_engine_status_stopped_revealing_its_web_searches_on({ name, since: formatDay(support.since) });
 		case "never":
-			return `${name} doesn't reveal the web searches behind its answers.`;
+			return m.fanout_engine_status_doesnt_reveal_the_web_searches_behind({ name });
 		case "unknown":
-			return `We haven't confirmed whether ${name} reveals its web searches.`;
+			return m.fanout_engine_status_we_havent_confirmed_whether_reveals_its({ name });
 	}
 }
 
@@ -75,8 +77,8 @@ export function FanoutEngineStatusCard({ targets, model }: { targets: TrackedTar
 		<Card className="gap-3 py-4">
 			<CardHeader className="max-sm:px-4">
 				<CardTitle className="flex items-center gap-1 text-base">
-					Query Availability
-					<InfoTip>Not every engine reveals the web searches it runs. Hover an engine for details.</InfoTip>
+					{m.fanout_engine_status_query_availability()}
+					<InfoTip>{m.fanout_engine_status_not_every_engine_reveals_the_web()}</InfoTip>
 				</CardTitle>
 			</CardHeader>
 			<CardContent className="flex flex-wrap gap-2 text-sm max-sm:px-4">

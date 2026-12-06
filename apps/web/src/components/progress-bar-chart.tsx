@@ -1,6 +1,7 @@
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { cn } from "@workspace/ui/lib/utils";
 import React from "react";
+import { getLocale } from "@/paraglide/runtime.js";
 
 export type ProgressBarItem = {
 	label: string;
@@ -143,7 +144,7 @@ export function ProgressBarChart({
 								{item.action}
 							</div>
 							<div className="flex items-center gap-2 ml-2 shrink-0">
-								<span className="text-sm">{item.count.toLocaleString()}</span>
+								<span className="text-sm">{item.count.toLocaleString(getLocale())}</span>
 								{item.suffix}
 							</div>
 						</div>

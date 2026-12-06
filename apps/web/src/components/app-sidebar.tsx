@@ -44,6 +44,7 @@ import { useLooseRouteContext, useViewer } from "@/hooks/use-route-context";
 import { adminNavItems } from "@/lib/admin-nav";
 import type { OrganizationSummary } from "@/lib/organizations/types";
 import type { ShellScope } from "@/lib/shell-scope";
+import { m } from "@/paraglide/messages.js";
 
 export type AppSidebarProps = ShellScope;
 
@@ -54,19 +55,28 @@ function organizationGroups(
 ): NavGroup[] {
 	const params = orgLinkParams(organization);
 	const items: NavItem[] = [
-		{ title: "Organization", link: { to: "/app/org/$org/settings", params }, icon: IconBriefcase, exact: true },
-		{ title: "Brands", link: { to: "/app/org/$org/settings/brands", params }, icon: IconBuildings },
+		{
+			title: m.common_organization(),
+			link: { to: "/app/org/$org/settings", params },
+			icon: IconBriefcase,
+			exact: true,
+		},
+		{ title: m.common_brands(), link: { to: "/app/org/$org/settings/brands", params }, icon: IconBuildings },
 	];
 
 	if (features?.teamInvites) {
-		items.push({ title: "Team", link: { to: "/app/org/$org/settings/members", params }, icon: IconUsers });
+		items.push({ title: m.common_team(), link: { to: "/app/org/$org/settings/members", params }, icon: IconUsers });
 	}
 
 	if (features?.billing) {
-		items.push({ title: "Billing", link: { to: "/app/org/$org/settings/billing", params }, icon: IconCreditCard });
+		items.push({
+			title: m.common_billing(),
+			link: { to: "/app/org/$org/settings/billing", params },
+			icon: IconCreditCard,
+		});
 	}
 
-	items.push({ title: "API Keys", link: { to: "/app/org/$org/settings/api-keys", params }, icon: IconKey });
+	items.push({ title: m.common_api_keys(), link: { to: "/app/org/$org/settings/api-keys", params }, icon: IconKey });
 
 	const docs: NavItem[] = [
 		{ title: "API", link: { to: "/app/org/$org/settings/api", params }, icon: IconCode },
@@ -75,55 +85,80 @@ function organizationGroups(
 
 	// The skill is Elmo's, and whitelabel deployments never point users at Elmo.
 	if (mode !== "whitelabel") {
-		docs.push({ title: "Skill", link: { to: "/app/org/$org/settings/skill", params }, icon: IconSchool });
+		docs.push({ title: m.common_skill(), link: { to: "/app/org/$org/settings/skill", params }, icon: IconSchool });
 	}
 
 	return [
-		{ label: "Organization Settings", items },
-		{ label: "Docs", items: docs },
+		{ label: m.common_organization_settings(), items },
+		{ label: m.common_docs(), items: docs },
 	];
 }
 
 function brandGroups(organization: OrganizationSummary, brand: Brand): NavGroup[] {
 	const params = brandLinkParams(organization, brand);
 	const dashboard: NavItem[] = [
-		{ title: "Overview", link: { to: "/app/org/$org/brand/$brand", params }, icon: IconDashboard, exact: true },
+		{
+			title: m.common_overview(),
+			link: { to: "/app/org/$org/brand/$brand", params },
+			icon: IconDashboard,
+			exact: true,
+		},
 	];
 
 	if (brand.onboarded) {
 		dashboard.push(
-			{ title: "Visibility", link: { to: "/app/org/$org/brand/$brand/visibility", params }, icon: IconChartBar },
 			{
-				title: "Share of Voice",
+				title: m.common_visibility(),
+				link: { to: "/app/org/$org/brand/$brand/visibility", params },
+				icon: IconChartBar,
+			},
+			{
+				title: m.common_share_of_voice(),
 				link: { to: "/app/org/$org/brand/$brand/share-of-voice", params },
 				icon: IconSpeakerphone,
 			},
-			{ title: "Sentiment", link: { to: "/app/org/$org/brand/$brand/sentiment", params }, icon: IconMoodSmile },
-			{ title: "Responses", link: { to: "/app/org/$org/brand/$brand/responses", params }, icon: IconMessages },
-			{ title: "Query Fan-Out", link: { to: "/app/org/$org/brand/$brand/query-fan-out", params }, icon: IconSitemap },
-			{ title: "Citations", link: { to: "/app/org/$org/brand/$brand/citations", params }, icon: IconLink },
-			{ title: "Opportunities", link: { to: "/app/org/$org/brand/$brand/opportunities", params }, icon: IconTarget },
+			{
+				title: m.common_sentiment(),
+				link: { to: "/app/org/$org/brand/$brand/sentiment", params },
+				icon: IconMoodSmile,
+			},
+			{ title: m.common_responses(), link: { to: "/app/org/$org/brand/$brand/responses", params }, icon: IconMessages },
+			{
+				title: m.common_query_fan_out(),
+				link: { to: "/app/org/$org/brand/$brand/query-fan-out", params },
+				icon: IconSitemap,
+			},
+			{ title: m.common_citations(), link: { to: "/app/org/$org/brand/$brand/citations", params }, icon: IconLink },
+			{
+				title: m.common_opportunities(),
+				link: { to: "/app/org/$org/brand/$brand/opportunities", params },
+				icon: IconTarget,
+			},
 		);
 	}
 
-	const groups: NavGroup[] = [{ label: "Dashboard", items: dashboard }];
+	const groups: NavGroup[] = [{ label: m.app_sidebar_dashboard(), items: dashboard }];
 
 	if (brand.onboarded) {
 		groups.push({
-			label: "Settings",
+			label: m.app_sidebar_settings(),
 			items: [
-				{ title: "Brand", link: { to: "/app/org/$org/brand/$brand/settings/brand", params }, icon: IconBuilding },
 				{
-					title: "Competitors",
+					title: m.common_brand(),
+					link: { to: "/app/org/$org/brand/$brand/settings/brand", params },
+					icon: IconBuilding,
+				},
+				{
+					title: m.common_competitors_2(),
 					link: { to: "/app/org/$org/brand/$brand/settings/competitors", params },
 					icon: IconBuildings,
 				},
 				{
-					title: "Prompts",
+					title: m.common_prompts_2(),
 					link: { to: "/app/org/$org/brand/$brand/settings/prompts", params },
 					icon: IconListDetails,
 				},
-				{ title: "LLMs", link: { to: "/app/org/$org/brand/$brand/settings/llms", params }, icon: IconCpu },
+				{ title: m.common_llms(), link: { to: "/app/org/$org/brand/$brand/settings/llms", params }, icon: IconCpu },
 			],
 		});
 	}
@@ -146,7 +181,7 @@ export function AppSidebar({ section, organization, brand }: AppSidebarProps) {
 	const groups: NavGroup[] = [
 		...(section === "brand" && organization && brand ? brandGroups(organization, brand) : []),
 		...(section === "organization" && organization ? organizationGroups(organization, features, mode) : []),
-		...(section === "admin" && adminItems.length > 0 ? [{ label: "Admin", items: adminItems }] : []),
+		...(section === "admin" && adminItems.length > 0 ? [{ label: m.common_admin(), items: adminItems }] : []),
 	];
 	const brandmark = (
 		<>

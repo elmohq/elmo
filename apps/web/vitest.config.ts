@@ -4,10 +4,12 @@ import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
 import pkg from "./package.json" with { type: "json" };
+import { paraglide } from "./paraglide.ts";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
+	plugins: [paraglide()],
 	define: {
 		__APP_VERSION__: JSON.stringify(pkg.version),
 	},

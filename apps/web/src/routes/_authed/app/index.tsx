@@ -5,6 +5,7 @@ import { OrganizationDirectory } from "@/components/organization-directory";
 import { invalidateOrganizations, organizationsQuery } from "@/lib/organizations/queries";
 import type { OrganizationSummary } from "@/lib/organizations/types";
 import { pageHead } from "@/lib/route-head";
+import { m } from "@/paraglide/messages.js";
 import { syncOrganizationMembershipsFn } from "@/server/organizations";
 
 function OrganizationPickerSkeleton() {
@@ -29,7 +30,10 @@ export const Route = createFileRoute("/_authed/app/")({
 		}
 		return (await context.queryClient.ensureQueryData(organizationsQuery)).organizations;
 	},
-	head: pageHead({ title: "Organizations and Brands", description: "Modify organizations or navigate to brands." }),
+	head: pageHead({
+		title: m.home_organizations_and_brands,
+		description: m.home_modify_organizations_or_navigate_to_brands,
+	}),
 	component: OrganizationPickerPage,
 });
 
@@ -38,14 +42,17 @@ function OrganizationPickerPage() {
 
 	if (organizations.length === 0) {
 		return (
-			<FullPageCard title="No organizations" subtitle="Your account isn't a member of an organization yet.">
-				<p className="text-center text-muted-foreground">Ask an admin to invite you, then reload this page.</p>
+			<FullPageCard title={m.home_no_organizations()} subtitle={m.home_your_account_isnt_a_member_of()}>
+				<p className="text-center text-muted-foreground">{m.home_ask_an_admin_to_invite_you()}</p>
 			</FullPageCard>
 		);
 	}
 
 	return (
-		<FullPageCard title="Organizations and Brands" subtitle="Modify organizations or navigate to brands.">
+		<FullPageCard
+			title={m.home_organizations_and_brands()}
+			subtitle={m.home_modify_organizations_or_navigate_to_brands()}
+		>
 			<OrganizationDirectory organizations={organizations} />
 		</FullPageCard>
 	);

@@ -10,6 +10,7 @@ import { PromptsEditor } from "@/components/prompts-editor";
 import { useBrandId } from "@/hooks/use-brand-id";
 import { requireAuthSession, requireBrandAccess } from "@/lib/auth/helpers";
 import { pageHead } from "@/lib/route-head";
+import { m } from "@/paraglide/messages.js";
 import { getPremiumPoolFn } from "@/server/premium-tracking";
 
 const getPromptsForEditing = createServerFn({ method: "GET" })
@@ -48,7 +49,7 @@ function PromptsSettingsSkeleton() {
 }
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/settings/prompts")({
-	staticData: { crumb: "Prompts" },
+	staticData: { crumb: m.common_prompts_2 },
 	loader: async ({ context }) => {
 		const [brandPrompts, premiumPool] = await Promise.all([
 			getPromptsForEditing({ data: { brandId: context.brandId } }),
@@ -68,7 +69,7 @@ export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/setting
 				: undefined,
 		};
 	},
-	head: pageHead({ description: "Add, edit, or remove tracked prompts." }),
+	head: pageHead({ description: m.settings_prompts_add_edit_or_remove_tracked_prompts }),
 	pendingComponent: PromptsSettingsSkeleton,
 	component: PromptsSettingsPage,
 });
@@ -81,8 +82,8 @@ function PromptsSettingsPage() {
 		<PromptsEditor
 			initialPrompts={brandPrompts}
 			brandId={brandId}
-			pageTitle="Prompts"
-			pageDescription="Add, edit, or remove your brand tracking keywords and prompts"
+			pageTitle={m.common_prompts_2()}
+			pageDescription={m.settings_prompts_add_edit_or_remove_your_brand()}
 			premium={premium}
 		/>
 	);
