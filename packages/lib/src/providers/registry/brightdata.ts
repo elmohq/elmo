@@ -176,7 +176,7 @@ export const brightdata: Provider = {
 	},
 
 	sendsLanguage(config: ModelConfig) {
-		return BD_LANGUAGE_MODELS.has(config.model);
+		return BD_LANGUAGE_MODELS.has(config.model) && takesCountry(config.model, config.version, DEFAULT_MARKET.country);
 	},
 
 	async run(model: string, prompt: string, options?: ProviderOptions): Promise<ScrapeResult> {

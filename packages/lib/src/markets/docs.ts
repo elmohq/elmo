@@ -20,7 +20,7 @@ const SCRAPERS = [
 	["dataforseo", "DataForSEO"],
 ] as const;
 
-const SURFACES = ["chatgpt", "google-ai-mode", "google-ai-overview", "gemini", "bing-ai-mode", "perplexity"];
+const SURFACES = ["chatgpt", "google-ai-mode", "google-ai-overview", "gemini", "bing-ai-mode", "perplexity", "meta"];
 
 const APIS = [
 	["openai-api", "OpenAI API"],
@@ -82,11 +82,11 @@ function marketSupportMarkdown(): string {
 		SURFACES.map((model) => [getModelMeta(model).label, ...SCRAPERS.map(([id]) => scraperCell(model, id))]),
 	);
 	const apis = table(
-		["API", "With web search", "Without web search"],
+		["API", "With Web Search", "Without Web Search"],
 		APIS.map(([id, name]) => [name, apiCell(id, true), apiCell(id, false)]),
 	);
 	const countries = table(
-		["Country", "Code", "Languages offered"],
+		["Country", "Code", "Languages Offered"],
 		COUNTRIES.map((country) => [
 			country.name,
 			`\`${country.code}\``,

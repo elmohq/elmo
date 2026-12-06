@@ -97,7 +97,7 @@ function countryHandling(provider: Provider, config: ModelConfig, country: strin
 	return !config.webSearch && resolveProviderAccess(config) === "api" ? "location-free" : "provider-default";
 }
 
-/** What to ask a target with: a country its provider can't take falls back to the default it has always been sent. */
+/** What to ask a target with: a country its provider can't take falls back to the default market's. */
 export function marketToSend(config: ModelConfig, market: Market): Market {
 	return describeMarketHandling(config, market).country === "localized"
 		? market

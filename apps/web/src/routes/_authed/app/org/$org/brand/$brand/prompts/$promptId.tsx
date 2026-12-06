@@ -1,5 +1,4 @@
 import { IconInfoCircle } from "@tabler/icons-react";
-import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { Market } from "@workspace/config/markets";
 import { Badge } from "@workspace/ui/components/badge";

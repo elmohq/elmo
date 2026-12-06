@@ -139,9 +139,8 @@ export const promptRuns = pgTable(
 		version: text("version").notNull(),
 		webSearchEnabled: boolean("web_search_enabled").notNull(),
 		/**
-		 * What the provider was asked to answer as: null where it was sent nothing,
-		 * so a run never claims a market it wasn't asked from. Runs older than
-		 * markets are null and were asked as the United States in English.
+		 * The prompt's country and language as the provider was told them: null
+		 * where it wasn't, so a run never claims a market it wasn't asked from.
 		 */
 		country: text("country"),
 		language: text("language"),

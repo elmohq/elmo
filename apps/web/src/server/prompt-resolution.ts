@@ -25,10 +25,9 @@ export interface ResolvedPrompt {
 
 /**
  * Resolve the in-scope prompts for a brand from filter criteria, entirely
- * server-side. Mirrors the filtering the visibility page applies to build its
- * prompt list — the tag, country and language filters from `getPromptsSummaryFn` plus the
- * search box — so the chart and visibility aggregates cover the same prompts the
- * list shows.
+ * server-side. Mirrors the filtering the visibility page applies in the browser
+ * to its prompt list — tags, countries, languages and the search box — so every
+ * aggregate covers the same prompts the list shows.
  *
  * Resolving here (instead of having the client serialize the full prompt-id
  * list into the GET request URL) keeps the request bounded regardless of how

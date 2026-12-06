@@ -1,5 +1,5 @@
 import { IconInfoCircle } from "@tabler/icons-react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { brandSegment, brandSlugPrefix, normalizeSlug } from "@workspace/lib/app-urls";
 import { cleanAndValidateDomain, validateAdditionalDomain } from "@workspace/lib/citations/domain-categories";
@@ -110,7 +110,6 @@ function BrandSettingsPage() {
 			// Domain/alias changes affect citation categorization and mention detection
 			queryClient.invalidateQueries({ queryKey: citationKeys.all });
 			queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
-			queryClient.invalidateQueries({ queryKey: ["market-support", brand.id] });
 
 			setSuccess("Brand details updated successfully!");
 			await refetchBrand();

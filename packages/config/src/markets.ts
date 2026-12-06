@@ -13,7 +13,7 @@ export interface Market {
 	language: string;
 }
 
-/** What every prompt ran as before markets, and what a new brand starts with. */
+/** What a new brand starts with, and what a run that records no market was asked as. */
 export const DEFAULT_MARKET: Market = { country: "US", language: "en" };
 
 interface Country {
