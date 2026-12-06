@@ -1,14 +1,14 @@
 ---
 title: Countries and Languages
 description: Track prompts from the countries and in the languages your customers search in.
-updated: 2026-11-17
+updated: 2026-12-06
 ---
 
 AI answers change with where a question is asked from and the language it is asked in. Every prompt has a **country** it is asked from and a **language** it is written in. Both start out sensible, so you only touch them when you track more than one.
 
 ## Countries
 
-Every brand has a **Default Country** under **Settings → Brand**, which starts as **United States**. Prompts are asked from it unless they choose their own.
+Every brand has a **Default Country**, which you choose when you create the brand and can change under **Settings → Brand**. It starts as **United States**. Prompts are asked from it unless they choose their own.
 
 In **Settings → Prompts**, the **Country** column sets a prompt's own country. Until you choose one, a prompt shows and follows the brand's.
 
@@ -63,8 +63,9 @@ In the first table, **Country** means the provider is asked from the prompt's co
 | Gemini | Country | Country, except 30 countries | Not offered | Country | Country, except 6 countries | Country + language, except Hong Kong (Provider default with a pinned model) |
 | Bing AI Mode | Country, except South Korea | Not offered | Not offered | Provider default | Not offered | Not offered |
 | Perplexity | Not offered | Not offered | Not offered | Not offered | Not offered | Country |
+| Meta | Country | Not offered | Not offered | Not offered | Not offered | Not offered |
 
-| API | With web search | Without web search |
+| API | With Web Search | Without Web Search |
 | --- | --- | --- |
 | OpenAI API | Country | No location |
 | Anthropic API | Country | No location |
@@ -73,7 +74,7 @@ In the first table, **Country** means the provider is asked from the prompt's co
 
 ### Countries
 
-| Country | Code | Languages offered |
+| Country | Code | Languages Offered |
 | --- | --- | --- |
 | United States | `US` | Spanish, English |
 | United Kingdom | `GB` | English |

@@ -5,7 +5,7 @@ import { detectLanguage } from "@workspace/lib/markets/detect-language";
 import { type TranslatedPrompt, translatePrompts } from "@workspace/lib/markets/translate";
 import { eq } from "drizzle-orm";
 
-type PromptLanguageDetector = (text: string, stored?: string | null) => Promise<string | null>;
+export type PromptLanguageDetector = (text: string, stored?: string | null) => Promise<string | null>;
 
 async function brandWording(brandId: string): Promise<{ language: string; names: string[] } | null> {
 	const [[brand], rivals] = await Promise.all([
@@ -23,7 +23,7 @@ async function brandWording(brandId: string): Promise<{ language: string; names:
 	return { language: brand.language, names };
 }
 
-function detectorFor(wording: { language: string; names: string[] }): PromptLanguageDetector {
+export function detectorFor(wording: { language: string; names: string[] }): PromptLanguageDetector {
 	return async (text, stored = null) => {
 		const language = await detectLanguage(text, wording.names);
 		if (language === null) return stored;

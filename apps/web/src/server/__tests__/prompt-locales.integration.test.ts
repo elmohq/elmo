@@ -2,12 +2,14 @@ import { db } from "@workspace/lib/db/db";
 import { brands, prompts } from "@workspace/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { saveWizardOnboarding } from "@/server/onboarding-core";
 import { resolveFilteredPrompts } from "@/server/prompt-resolution";
 import { createPrompts, listPrompts, updatePrompt } from "@/server/prompts-core";
 import { createBrand, deleteBrand } from "@/test/integration/stats-fixtures";
 
 vi.mock("@/lib/job-scheduler", () => ({
 	createPromptJobScheduler: vi.fn(),
+	createMultiplePromptJobSchedulers: vi.fn(),
 	removePromptJobScheduler: vi.fn(),
 }));
 
@@ -121,6 +123,19 @@ describe("detecting a prompt's language on save", () => {
 		});
 		expect(german.language).toBe("de");
 		expect(plain.language).toBeNull();
+	});
+
+	it("detects the language of prompts saved by the onboarding wizard", async () => {
+		await saveWizardOnboarding({
+			brandId: englishBrandId,
+			prompts: [{ value: "beste Buchhaltungssoftware für Freiberufler" }, { value: "best accounting software" }],
+		});
+		const saved = await db
+			.select({ value: prompts.value, language: prompts.language })
+			.from(prompts)
+			.where(eq(prompts.brandId, englishBrandId));
+		expect(saved.find((prompt) => prompt.value.startsWith("beste"))?.language).toBe("de");
+		expect(saved.find((prompt) => prompt.value.startsWith("best "))?.language).toBeNull();
 	});
 
 	it("takes a language the caller names, or an explicit null, over what it would detect", async () => {

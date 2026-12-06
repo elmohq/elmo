@@ -1,8 +1,10 @@
 import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
+import { DEFAULT_MARKET } from "@workspace/config/markets";
 import { Button, buttonVariants } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
 import { Label } from "@workspace/ui/components/label";
 import { useState } from "react";
+import { CountrySelect } from "@/components/country-picker";
 import FullPageCard from "@/components/full-page-card";
 import { PlatformSelectionStep } from "@/components/platform-selection-step";
 import { WriteErrorMessage } from "@/components/write-error-message";
@@ -37,6 +39,7 @@ function NewBrandPage() {
 	const organizationParams = useOrganizationParams();
 	const [step, setStep] = useState<"details" | "platforms">("details");
 	const [details, setDetails] = useState({ brandName: "", website: "" });
+	const [country, setCountry] = useState(DEFAULT_MARKET.country);
 	const [platformState, setPlatformState] = useState<NonNullable<OnboardingPlatformState> | null>(null);
 	const [selected, setSelected] = useState<Set<string>>(new Set());
 	const [isLoading, setIsLoading] = useState(false);
@@ -55,6 +58,7 @@ function NewBrandPage() {
 					brandName,
 					website,
 					organizationId,
+					country,
 					...(enabledModels && enabledModels.length > 0 && { enabledModels }),
 				},
 			});
@@ -163,6 +167,19 @@ function NewBrandPage() {
 						disabled={isLoading}
 						defaultValue={details.website}
 					/>
+				</div>
+
+				<div className="space-y-2">
+					<Label htmlFor="country">Country</Label>
+					<CountrySelect
+						id="country"
+						value={country}
+						onChange={(next) => next && setCountry(next)}
+						disabled={isLoading}
+					/>
+					<p className="text-xs text-muted-foreground">
+						Where prompts are asked from. A prompt can be given its own country later.
+					</p>
 				</div>
 
 				{error && (

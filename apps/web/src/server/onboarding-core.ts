@@ -1,7 +1,7 @@
 /** Split from onboarding.ts so a client component importing a server function
  * does not transitively pull in drizzle and pg. */
 
-import { countrySchema, languageSchema } from "@workspace/config/markets";
+import { countrySchema, DEFAULT_MARKET, languageSchema } from "@workspace/config/markets";
 import { slugify } from "@workspace/lib/app-urls";
 import { dedupeAliases, dedupeDomains } from "@workspace/lib/citations/domain-categories";
 import { db } from "@workspace/lib/db/db";
@@ -20,6 +20,7 @@ import { count, desc, eq, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { aliasesInputSchema } from "@/lib/api/schemas/aliases";
 import { createMultiplePromptJobSchedulers } from "@/lib/job-scheduler";
+import { detectorFor, type PromptLanguageDetector } from "@/server/prompt-language";
 
 export class BrandConflictError extends Error {
 	constructor(public readonly brandId: string) {
@@ -256,6 +257,7 @@ async function insertPrompts(args: {
 	website: string;
 	source: { value: string; tags: string[]; enabled: boolean }[];
 	dedupeAgainstExisting: boolean;
+	detectLanguage: PromptLanguageDetector;
 	conn?: DbConnection;
 	/** The brand row may still be uncommitted, so a lookup would find nothing. */
 	organizationId?: string;
@@ -277,6 +279,7 @@ async function insertPrompts(args: {
 		enabled: boolean;
 		tags: string[];
 		systemTags: string[];
+		language: string | null;
 	}> = [];
 	for (const p of args.source) {
 		const value = p.value.trim();
@@ -290,6 +293,7 @@ async function insertPrompts(args: {
 			enabled: p.enabled,
 			tags: p.tags,
 			systemTags: computeSystemTags(value, args.brandName, args.website),
+			language: await args.detectLanguage(value),
 		});
 	}
 	if (rows.length === 0) return [];
@@ -357,6 +361,10 @@ export async function createBrand(input: CreateBrandInput): Promise<BrandResult>
 				enabled: p.enabled ?? true,
 			})),
 			dedupeAgainstExisting: false,
+			detectLanguage: detectorFor({
+				language: input.language ?? DEFAULT_MARKET.language,
+				names: [input.name, ...aliases, ...(input.competitors ?? []).flatMap((c) => [c.name, ...(c.aliases ?? [])])],
+			}),
 			conn: tx,
 			organizationId,
 		});
@@ -436,6 +444,14 @@ export async function saveWizardOnboarding(input: WizardOnboardingInput): Promis
 				enabled: p.enabled ?? true,
 			})),
 			dedupeAgainstExisting: true,
+			detectLanguage: detectorFor({
+				language: existing.language,
+				names: [
+					existing.name,
+					...existing.aliases,
+					...(input.competitors ?? []).flatMap((c) => [c.name, ...(c.aliases ?? [])]),
+				],
+			}),
 			conn: tx,
 			organizationId: existing.organizationId,
 		});
