@@ -55,7 +55,7 @@ function useCitationSections(citationData: CitationData) {
 	// Match the last point of the Citation Categories chart exactly (smoothed
 	// daily brand share), falling back to the window aggregate when there is no
 	// time series.
-	const lastTrendPoint = citationData.citationTimeSeries?.[citationData.citationTimeSeries.length - 1];
+	const lastTrendPoint = citationData.citationTimeSeries?.at(-1);
 	const windowShare =
 		citationData.totalCitations > 0
 			? Math.round((citationData.categoryCounts.brand / citationData.totalCitations) * 100)

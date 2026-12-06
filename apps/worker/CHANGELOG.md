@@ -1,5 +1,18 @@
 # @workspace/worker
 
+## 0.7.13
+
+### Patch Changes
+
+- 556b213: Set `DATABASE_POOL_MAX` to cap how many database connections the web app and worker each keep open; serverless hosts default to 5.
+- Updated dependencies [2dc9af2]
+- Updated dependencies [a6b5d1a]
+- Updated dependencies [1f69943]
+- Updated dependencies [b307dc1]
+  - @workspace/lib@0.7.13
+  - @workspace/deployment@0.7.13
+  - @workspace/config@0.7.13
+
 ## 0.7.12
 
 ### Patch Changes

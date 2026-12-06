@@ -1,5 +1,11 @@
 # @workspace/api-spec
 
+## 0.7.13
+
+### Patch Changes
+
+- 61b902b: The API now returns a 400 for an out-of-range or non-numeric page, limit, kMentions, or kCitations instead of clamping it into range.
+
 ## 0.7.12
 
 No changes in this release.
