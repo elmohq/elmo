@@ -38,7 +38,6 @@ function planEntitlements(plan: string): Entitlements {
 
 const PRO = planEntitlements("pro");
 
-
 describe("unlimited entitlements short-circuit every guard", () => {
 	it("allows everything", () => {
 		expect(decideBrandCreate(UNLIMITED_ENTITLEMENTS, 10_000).allowed).toBe(true);

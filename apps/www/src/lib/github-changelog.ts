@@ -1,12 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
+import { fetchGitHubJson, GITHUB_API_BASE } from "./github-api";
 import { getRedis } from "./redis";
 
 const CACHE_KEY = "gh:changelog:elmohq/elmo";
 const TTL_SECONDS = 60 * 60;
 const ERROR_TTL_SECONDS = 60;
-
-const REPO = "elmohq/elmo";
-const API_BASE = `https://api.github.com/repos/${REPO}`;
 
 export interface ChangelogIssue {
 	number: number;
@@ -31,22 +29,6 @@ interface RawIssue {
 	created_at: string;
 	state_reason?: string | null;
 	labels: { name: string; color: string }[];
-}
-
-const headers: Record<string, string> = {
-	Accept: "application/vnd.github+json",
-	"User-Agent": "elmo-www",
-};
-if (process.env.GITHUB_TOKEN) {
-	headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
-}
-
-async function fetchJson<T>(url: string): Promise<T> {
-	const res = await fetch(url, { headers });
-	if (!res.ok) {
-		throw new Error(`GitHub API ${res.status}: ${url}`);
-	}
-	return (await res.json()) as T;
 }
 
 function groupByMonth(issues: ChangelogIssue[]): ChangelogMonth[] {
@@ -82,8 +64,12 @@ export const getGitHubChangelog = createServerFn({ method: "GET" }).handler(asyn
 		if (Array.isArray(cached)) return cached;
 
 		const pages = await Promise.all([
-			fetchJson<RawIssue[]>(`${API_BASE}/issues?state=closed&sort=updated&direction=desc&per_page=100&page=1`),
-			fetchJson<RawIssue[]>(`${API_BASE}/issues?state=closed&sort=updated&direction=desc&per_page=100&page=2`),
+			fetchGitHubJson<RawIssue[]>(
+				`${GITHUB_API_BASE}/issues?state=closed&sort=updated&direction=desc&per_page=100&page=1`,
+			),
+			fetchGitHubJson<RawIssue[]>(
+				`${GITHUB_API_BASE}/issues?state=closed&sort=updated&direction=desc&per_page=100&page=2`,
+			),
 		]);
 
 		const issues: ChangelogIssue[] = pages
