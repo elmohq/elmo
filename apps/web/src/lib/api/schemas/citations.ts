@@ -47,3 +47,17 @@ export const citationUrlListSchema = z.object({
 	),
 	pagination: paginationSchema,
 });
+
+export const citationGapListSchema = z.object({
+	brandId: z.string(),
+	range: dateRangeSchema,
+	data: z.array(
+		z.object({
+			promptId: z.uuid(),
+			value: z.string(),
+			competitorCitationCount: z.int(),
+			uniqueCompetitors: z.int(),
+		}),
+	),
+	pagination: paginationSchema,
+});

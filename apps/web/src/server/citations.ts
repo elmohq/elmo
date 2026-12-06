@@ -27,6 +27,7 @@ import { requireBrandSession } from "@/lib/auth/helpers";
 import { applyPerPromptKeyedLVCF, citationDateWindow } from "@/lib/chart-utils";
 import { buildChannelMix, type ChannelMix } from "@/lib/citation-channels";
 import type { CitationFlowRow } from "@/lib/citation-flow";
+import { buildCompetitorOnlyPrompts, type CompetitorOnlyPrompt } from "@/lib/citation-gaps";
 import {
 	type CitationClassTotalRow,
 	type CitationDomainStatsRow,
@@ -51,7 +52,6 @@ import {
 	getPerPromptCitationDomains,
 	getPerPromptDailyCitationClasses,
 	getPerPromptGooglePages,
-	type PerPromptCitationDomainRow,
 	type PerPromptDailyCitationClassRow,
 } from "@/lib/rollup-read";
 import { isRedditDomain, type Subreddit, summarizeSubreddits } from "@/lib/subreddits";
@@ -84,7 +84,7 @@ interface CitationsResult {
 	citationTimeSeries: ({ date: string } & Record<CitationCategory, number>)[];
 	pageTypeTimeSeries: ({ date: string } & Record<CitationPageType, number>)[];
 	competitors: { id: string; name: string; domains: string[] }[];
-	competitorOnlyPrompts: { id: string; value: string; competitorCitationCount: number; uniqueCompetitors: number }[];
+	competitorOnlyPrompts: CompetitorOnlyPrompt[];
 	whatsChanged: WhatsChanged;
 	/** How many days the window spans, which "all" only settles on the server. */
 	days: number;
@@ -205,54 +205,6 @@ function tallyClasses(rows: CitationClassTotalRow[]) {
 			(entry) => entry.count > 0,
 		),
 	};
-}
-
-/**
- * Prompts whose answers cite competitors but never the brand — the clearest
- * "you are missing from this conversation" signal the citation data carries.
- */
-function buildCompetitorOnlyPrompts(args: {
-	pages: PerPromptCitationDomainRow[];
-	competitorsList: { id: string; domains: string[] }[];
-	promptValue: (promptId: string) => string | undefined;
-	categorizeDomain: (domain: string) => CitationCategory;
-}): CitationsResult["competitorOnlyPrompts"] {
-	const competitorByDomain = args.competitorsList
-		.flatMap((competitor) => competitor.domains.map((domain) => ({ domain: extractDomain(domain), id: competitor.id })))
-		.filter((entry) => entry.domain);
-
-	const competitorFor = (citationDomain: string): string | undefined => {
-		const normalized = extractDomain(citationDomain);
-		return competitorByDomain.find((entry) => normalized === entry.domain || normalized.endsWith(`.${entry.domain}`))
-			?.id;
-	};
-
-	const byPrompt = new Map<string, { hasBrand: boolean; hasCompetitor: boolean; count: number; ids: Set<string> }>();
-	for (const row of args.pages) {
-		const category = args.categorizeDomain(row.domain);
-		let entry = byPrompt.get(row.prompt_id);
-		if (!entry) {
-			entry = { hasBrand: false, hasCompetitor: false, count: 0, ids: new Set() };
-			byPrompt.set(row.prompt_id, entry);
-		}
-		if (category === "brand") entry.hasBrand = true;
-		if (category !== "competitor") continue;
-		entry.hasCompetitor = true;
-		entry.count += Number(row.count);
-		const competitorId = competitorFor(row.domain);
-		if (competitorId) entry.ids.add(competitorId);
-	}
-
-	return [...byPrompt.entries()]
-		.filter(([, entry]) => entry.hasCompetitor && !entry.hasBrand)
-		.map(([promptId, entry]) => ({
-			id: promptId,
-			value: args.promptValue(promptId),
-			competitorCitationCount: entry.count,
-			uniqueCompetitors: entry.ids.size,
-		}))
-		.filter((prompt): prompt is CitationsResult["competitorOnlyPrompts"][number] => prompt.value !== undefined)
-		.sort((a, b) => b.competitorCitationCount - a.competitorCitationCount);
 }
 
 const citationFiltersSchema = z.object({
