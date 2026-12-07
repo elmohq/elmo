@@ -20,4 +20,18 @@ describe("parseHomepage", () => {
 		const html = `<meta property="og:title" content="Acme"><meta property="og:description" content="Planner">`;
 		expect(parseHomepage(html)).toMatchObject({ title: "Acme", description: "Planner", structuredDataTypes: [] });
 	});
+
+	it("finishes quickly on markup built to backtrack", () => {
+		const inputs = [
+			'<meta property="og:title" '.repeat(50_000),
+			"<meta ".repeat(50_000),
+			"<title>".repeat(50_000),
+			'<script type="application/ld+json">'.repeat(50_000),
+		];
+		for (const html of inputs) {
+			const started = performance.now();
+			expect(parseHomepage(html)).toEqual({ title: "", description: "", structuredDataTypes: [] });
+			expect(performance.now() - started).toBeLessThan(200);
+		}
+	});
 });

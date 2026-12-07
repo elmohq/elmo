@@ -1,3 +1,4 @@
+import { scanElements, scanTags } from "@/lib/html-scan";
 import { fetchRemoteText } from "@/lib/tools/fetch-remote";
 import { aiCrawlerAccess } from "./robots";
 import type { SiteSignals } from "./types";
@@ -15,14 +16,18 @@ function decodeEntities(text: string): string {
 		.trim();
 }
 
-function metaContent(html: string, key: string): string {
-	for (const tag of html.match(/<meta\b[^>]*>/gi) ?? []) {
-		const name = tag.match(/\b(?:name|property)\s*=\s*["']([^"']+)["']/i)?.[1]?.toLowerCase();
-		if (name !== key) continue;
-		const content = tag.match(/\bcontent\s*=\s*"([^"]*)"|\bcontent\s*=\s*'([^']*)'/i);
-		if (content) return decodeEntities(content[1] ?? content[2] ?? "");
+/** Meta tag content by `name` or `property` value, lowercased; the first occurrence wins. */
+function metaContents(html: string): Map<string, string> {
+	const contents = new Map<string, string>();
+	for (const { attributes } of scanTags(html, "meta")) {
+		const content = attributes.get("content");
+		if (content === undefined) continue;
+		for (const key of [attributes.get("name"), attributes.get("property")]) {
+			const normalized = key?.toLowerCase();
+			if (normalized && !contents.has(normalized)) contents.set(normalized, decodeEntities(content));
+		}
 	}
-	return "";
+	return contents;
 }
 
 function collectTypes(node: unknown, into: Set<string>): void {
@@ -40,15 +45,15 @@ function collectTypes(node: unknown, into: Set<string>): void {
 }
 
 export function parseHomepage(html: string): Pick<SiteSignals, "title" | "description" | "structuredDataTypes"> {
-	const title =
-		decodeEntities(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? "") || metaContent(html, "og:title");
-	const description = metaContent(html, "description") || metaContent(html, "og:description");
+	const meta = metaContents(html);
+	const firstTitle = scanElements(html, "title").next();
+	const title = decodeEntities(firstTitle.done ? "" : firstTitle.value.text) || (meta.get("og:title") ?? "");
+	const description = meta.get("description") || (meta.get("og:description") ?? "");
 	const types = new Set<string>();
-	for (const match of html.matchAll(
-		/<script[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,
-	)) {
+	for (const script of scanElements(html, "script")) {
+		if (script.attributes.get("type")?.trim().toLowerCase() !== "application/ld+json") continue;
 		try {
-			collectTypes(JSON.parse(match[1]), types);
+			collectTypes(JSON.parse(script.text), types);
 		} catch {}
 	}
 	return {
