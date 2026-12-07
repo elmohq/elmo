@@ -9,7 +9,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/componen
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { type CitationData, CitationsDisplay } from "@/components/citations-display";
-import { CountryLabel } from "@/components/country-picker";
 import {
 	InfoTip,
 	QueryWordsSection,
@@ -26,6 +25,7 @@ import { SentimentFilterCard } from "@/components/sentiment-filter";
 import { SiteIcon } from "@/components/site-icon";
 import { useBrandId } from "@/hooks/use-brand-id";
 import { useBrand } from "@/hooks/use-brands";
+import { joinTags, splitTags } from "@/hooks/use-list-filters";
 import { usePromptRunsOnly } from "@/hooks/use-prompt-runs-only";
 import { usePromptStats } from "@/hooks/use-prompt-stats";
 import { useQueryFanout } from "@/hooks/use-query-fanout";
@@ -72,13 +72,15 @@ export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/prompts
 	staticData: { crumb: "Prompt History" },
 	// `tab` is part of the route's search schema so links can target a specific
 	// tab (e.g. View Details → web-queries). Absent means the default tab.
-	validateSearch: (search: Record<string, unknown>): { tab?: PromptDetailTab } & SentimentSearch => ({
+	validateSearch: (
+		search: Record<string, unknown>,
+	): { tab?: PromptDetailTab; variants?: string } & SentimentSearch => ({
 		tab: PROMPT_DETAIL_TABS.includes(search.tab as PromptDetailTab) ? (search.tab as PromptDetailTab) : undefined,
+		// Absent means every variant.
+		variants: typeof search.variants === "string" && search.variants ? search.variants : undefined,
 		...validateSentimentSearch(search),
 	}),
 	head: pageHead({ title: "Prompt Details", description: "Detailed analysis of a tracked prompt's performance." }),
-	// Switching variants keeps the route, so page state such as the Responses page would otherwise carry over.
-	remountDeps: ({ params }) => params.promptId,
 	component: PromptHistoryPage,
 });
 
@@ -103,10 +105,16 @@ function usePromptMetadata(brandId: string, promptId: string) {
 function PromptHeader({
 	promptMeta,
 	isMetaLoading,
+	title,
+	selectedVariants,
+	onVariantsChange,
 	onLookbackChange,
 }: {
 	promptMeta: PromptMetadata | null;
 	isMetaLoading: boolean;
+	title: string;
+	selectedVariants: readonly string[];
+	onVariantsChange: (selected: string[]) => void;
 	onLookbackChange: () => void;
 }) {
 	const brandParams = useBrandParams();
@@ -121,12 +129,17 @@ function PromptHeader({
 					{isMetaLoading ? (
 						<Skeleton className="h-8 w-[28rem] max-w-full" />
 					) : (
-						<h1 className="text-2xl font-semibold tracking-tight leading-tight break-words">{promptMeta?.value}</h1>
+						<h1 className="text-2xl font-semibold tracking-tight leading-tight break-words">{title}</h1>
 					)}
 				</div>
 				<div className="flex shrink-0 flex-wrap items-center gap-1.5">
-					{promptMeta && <CountryLabel country={promptMeta.market.country} className="mr-1.5 text-sm" />}
-					{promptMeta && <PromptVariantsMenu promptId={promptMeta.id} variants={promptMeta.variants} />}
+					{promptMeta && (
+						<PromptVariantsMenu
+							variants={promptMeta.variants}
+							selected={selectedVariants}
+							onChange={onVariantsChange}
+						/>
+					)}
 					<LookbackSelector onLookbackChange={onLookbackChange} />
 				</div>
 			</div>
@@ -200,6 +213,40 @@ function PromptHeader({
 	);
 }
 
+/** Which of the prompt's variants the page covers: the ones named in the URL, or all of them. */
+function useVariantSelection(promptMeta: PromptMetadata | null, onChange: () => void) {
+	const navigate = Route.useNavigate();
+	const variantsParam = Route.useSearch({ select: (s) => s.variants });
+	const group = promptMeta?.variants;
+	const selectedVariants = useMemo(() => {
+		const all = (group ?? []).map((variant) => variant.id);
+		const picked = splitTags(variantsParam);
+		const chosen = all.filter((id) => picked.includes(id));
+		return chosen.length > 0 ? chosen : all;
+	}, [group, variantsParam]);
+	const isSubset = group !== undefined && selectedVariants.length < group.length;
+	const only = selectedVariants.length === 1 ? group?.find((variant) => variant.id === selectedVariants[0]) : undefined;
+
+	const setSelectedVariants = (next: string[]) => {
+		onChange();
+		navigate({
+			search: (prev) => ({ ...prev, variants: next.length === group?.length ? undefined : joinTags(next) }),
+			replace: true,
+			resetScroll: false,
+		});
+	};
+	const promptOf = (id: string) => group?.find((variant) => variant.id === id)?.value;
+
+	return {
+		selectedVariants,
+		variantsFilter: isSubset ? selectedVariants : undefined,
+		title: (only ?? group?.[0] ?? promptMeta)?.value ?? "",
+		setSelectedVariants,
+		/** The wording a run answered, when the page mixes more than one. */
+		promptOf: selectedVariants.length > 1 ? promptOf : undefined,
+	};
+}
+
 function PromptHistoryPage() {
 	const { promptId } = Route.useParams();
 	const brandId = useBrandId();
@@ -225,13 +272,18 @@ function PromptHistoryPage() {
 	const { data: brand } = useBrand(brandId);
 	const { domainFor } = useSiteIcons(brandId);
 
+	const { selectedVariants, variantsFilter, title, setSelectedVariants, promptOf } = useVariantSelection(
+		promptMeta,
+		() => setCurrentPage(1),
+	);
+
 	// Web Queries fetches its own data (useQueryFanout) — stats only back Mentions/Citations.
 	const shouldFetchStats = visitedTabs.has("mentions") || visitedTabs.has("citations");
 	const {
 		data: promptStats,
 		isLoading: isStatsLoading,
 		error: statsError,
-	} = usePromptStats(shouldFetchStats ? promptId : "", { lookback });
+	} = usePromptStats(shouldFetchStats ? promptId : "", { lookback, variants: variantsFilter });
 	const aggregations = promptStats?.aggregations;
 
 	const shouldFetchRuns = visitedTabs.has("responses");
@@ -245,6 +297,7 @@ function PromptHistoryPage() {
 		lookback,
 		sentiment: sentimentSearch.sentiment,
 		sort: sentimentSearch.sort,
+		variants: variantsFilter,
 	});
 
 	const { runs, total: totalRunCount, totalPages } = runsPage(runsData);
@@ -306,7 +359,14 @@ function PromptHistoryPage() {
 
 	return (
 		<div className="space-y-0">
-			<PromptHeader promptMeta={promptMeta} isMetaLoading={isMetaLoading} onLookbackChange={handleLookbackChange} />
+			<PromptHeader
+				promptMeta={promptMeta}
+				isMetaLoading={isMetaLoading}
+				title={title}
+				selectedVariants={selectedVariants}
+				onVariantsChange={setSelectedVariants}
+				onLookbackChange={handleLookbackChange}
+			/>
 
 			<div className="border-b border-border">
 				<div className="flex items-end justify-between">
@@ -345,14 +405,12 @@ function PromptHistoryPage() {
 					/>
 				)}
 
-				{activeTab === "web-queries" && (
-					<WebQueriesTab
-						brandId={brandId}
-						promptId={promptId}
-						promptValue={promptMeta?.value ?? ""}
-						lookback={lookback}
-					/>
-				)}
+				{activeTab === "web-queries" &&
+					(promptMeta ? (
+						<WebQueriesTab brandId={brandId} promptIds={selectedVariants} promptValue={title} lookback={lookback} />
+					) : (
+						<TabLoadingSkeleton lines={6} />
+					))}
 
 				{activeTab === "citations" && (
 					<CitationsTab
@@ -374,6 +432,7 @@ function PromptHistoryPage() {
 						onPageChange={handlePageChange}
 						brandName={brand?.name}
 						domainFor={domainFor}
+						promptOf={promptOf}
 					/>
 				)}
 			</div>
@@ -470,19 +529,19 @@ function MentionsTab({
 
 function WebQueriesTab({
 	brandId,
-	promptId,
+	promptIds,
 	promptValue,
 	lookback,
 }: {
 	brandId: string;
-	promptId: string;
+	promptIds: string[];
 	promptValue: string;
 	lookback: ReturnType<typeof useLookbackPeriod>;
 }) {
-	// Same pipeline as the Query Fan-Out page, scoped to this prompt — echo and
+	// Same pipeline as the Query Fan-Out page, scoped to these prompts — echo and
 	// "unavailable" sentinels filtered, and (unlike the brand-wide page) every
 	// variation returned.
-	const { data, isLoading, error } = useQueryFanout(brandId, { lookback, promptId });
+	const { data, isLoading, error } = useQueryFanout(brandId, { lookback, promptIds });
 
 	// query → per-model counts, for the inline "2× ChatGPT" breakdown. byModel
 	// lists are uncapped in single-prompt mode, so every variation resolves.
@@ -597,6 +656,7 @@ function ResponsesTab({
 	onPageChange,
 	brandName,
 	domainFor,
+	promptOf,
 }: {
 	runs: PromptRun[];
 	totalRuns: number;
@@ -607,6 +667,8 @@ function ResponsesTab({
 	onPageChange: (page: number) => void;
 	brandName?: string;
 	domainFor: (name: string) => string | undefined;
+	/** The wording a run answered, given when the list mixes variants. */
+	promptOf?: (promptId: string) => string | undefined;
 }) {
 	if (isLoading && runs.length === 0 && !sentimentFilterCounts) return <ResponseCardSkeletons count={3} />;
 
@@ -633,7 +695,14 @@ function ResponsesTab({
 			)}
 
 			{runs.map((run) => (
-				<ResponseCard key={run.id} run={run} text={run.textContent} brandName={brandName} domainFor={domainFor} />
+				<ResponseCard
+					key={run.id}
+					run={run}
+					text={run.textContent}
+					prompt={promptOf?.(run.promptId)}
+					brandName={brandName}
+					domainFor={domainFor}
+				/>
 			))}
 
 			<ListPagination

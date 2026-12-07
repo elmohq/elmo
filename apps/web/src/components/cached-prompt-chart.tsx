@@ -86,6 +86,7 @@ function VariantsHint({ variants }: { variants: PromptCardVariant[] }) {
 							<Link
 								to="/app/org/$org/brand/$brand/prompts/$promptId"
 								params={{ ...params, promptId: variant.id }}
+								search={{ variants: variant.id }}
 								className="flex items-baseline justify-between gap-3 px-3 py-2 outline-none hover:bg-accent focus-visible:bg-accent"
 							>
 								<span className="min-w-0 text-left">{variant.value}</span>

@@ -51,8 +51,8 @@ export const getQueryFanoutFn = createServerFn({ method: "GET" })
 			model: z.string().optional(),
 			...promptScopeFields,
 			search: z.string().optional(),
-			/** Scope to a single prompt (prompt-details Web Queries tab) — lists come back uncapped. */
-			promptId: z.string().optional(),
+			/** Scope to these prompts (prompt-details Web Queries tab) — lists come back uncapped. */
+			promptIds: z.array(z.string()).max(500).optional(),
 			timezone: z.string().default("UTC"),
 		}),
 	)
@@ -64,7 +64,7 @@ export const getQueryFanoutFn = createServerFn({ method: "GET" })
 			data.brandId,
 			{ from: fromDateStr, to: toDateStr, timezone },
 			{ model: data.model, ...promptScopeOf(data), search: data.search },
-			{ promptId: data.promptId },
+			{ promptIds: data.promptIds },
 		);
 
 		return { ...analysis, model: data.model ?? null };

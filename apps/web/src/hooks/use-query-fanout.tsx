@@ -9,8 +9,8 @@ export interface QueryFanoutFilters {
 	tags?: string[];
 	countries?: string[];
 	languages?: string[];
-	/** Scope to one prompt (prompt-details Web Queries tab) — lists come back uncapped. */
-	promptId?: string;
+	/** Scope to these prompts (prompt-details Web Queries tab) — lists come back uncapped. */
+	promptIds?: string[];
 }
 
 const queryFanoutKeys = {
@@ -32,7 +32,7 @@ export function useQueryFanout(brandId?: string, filters?: QueryFanoutFilters) {
 					tags: filters?.tags?.join(","),
 					countries: filters?.countries?.join(","),
 					languages: filters?.languages?.join(","),
-					promptId: filters?.promptId,
+					promptIds: filters?.promptIds,
 					timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
 				},
 			}),

@@ -267,6 +267,33 @@ export const getPromptsSummaryFn = createServerFn({ method: "GET" })
 		};
 	});
 
+const variantSelectionSchema = z.array(z.string()).max(500).optional();
+
+/**
+ * The prompts a details page reads: the ones picked out of the prompt's variant
+ * group, or the whole group when none are picked.
+ */
+async function selectedVariants(promptId: string, picked: string[] | undefined) {
+	const session = await requireAuthSession();
+	const [prompt] = await db
+		.select({ id: prompts.id, brandId: prompts.brandId, parentId: prompts.parentId, value: prompts.value })
+		.from(prompts)
+		.where(eq(prompts.id, promptId))
+		.limit(1);
+	if (!prompt) throw new Error("Prompt not found");
+	await requireBrandAccess(session.user.id, prompt.brandId);
+
+	const groupId = variantGroupOf(prompt);
+	const group = await db
+		.select({ id: prompts.id, value: prompts.value })
+		.from(prompts)
+		.where(and(eq(prompts.brandId, prompt.brandId), or(eq(prompts.id, groupId), eq(prompts.parentId, groupId))))
+		.orderBy(sql`${prompts.parentId} IS NOT NULL`, prompts.createdAt, prompts.id);
+	const wanted = new Set(picked);
+	const chosen = group.filter((variant) => wanted.has(variant.id));
+	return { brandId: prompt.brandId, selected: chosen.length > 0 ? chosen : group };
+}
+
 /** The brand-wide citations view (server/citations.ts), for one prompt. */
 function computePromptCitationStats(input: {
 	urlStats: CitationUrlStats[];
@@ -330,38 +357,30 @@ export const getPromptStatsFn = createServerFn({ method: "GET" })
 	.validator(
 		z.object({
 			promptId: z.string(),
+			variants: variantSelectionSchema,
 			lookback: lookbackSchema.default("1w"),
 		}),
 	)
 	.handler(async ({ data }) => {
-		const session = await requireAuthSession();
-
-		const prompt = await db
-			.select({ id: prompts.id, brandId: prompts.brandId, value: prompts.value })
-			.from(prompts)
-			.where(eq(prompts.id, data.promptId))
-			.limit(1);
-
-		if (prompt.length === 0) throw new Error("Prompt not found");
-		await requireBrandAccess(session.user.id, prompt[0].brandId);
+		const { brandId, selected } = await selectedVariants(data.promptId, data.variants);
 
 		const { fromDate, toDate } = promptRunWindow(
-			await resolveBrandLookbackDays(prompt[0].brandId, data.lookback),
+			await resolveBrandLookbackDays(brandId, data.lookback),
 			customRangeEnd(data.lookback),
 		);
 		// A rolling window, like the runs list beside it; the rollups answer it to the quarter hour.
 		const scope = {
-			brandId: prompt[0].brandId,
+			brandId: brandId,
 			from: bucketStart(fromDate).toISOString(),
 			to: toDate.toISOString(),
 			timezone: "UTC",
-			promptIds: [data.promptId],
+			promptIds: selected.map((variant) => variant.id),
 		};
 		const [mentionTotals, competitorMentions, brandResult, allCompetitors] = await Promise.all([
 			getMentionTotals(scope),
 			getCompetitorTotals(scope),
-			db.select({ name: brands.name }).from(brands).where(eq(brands.id, prompt[0].brandId)).limit(1),
-			db.select({ name: competitors.name }).from(competitors).where(eq(competitors.brandId, prompt[0].brandId)),
+			db.select({ name: brands.name }).from(brands).where(eq(brands.id, brandId)).limit(1),
+			db.select({ name: competitors.name }).from(competitors).where(eq(competitors.brandId, brandId)),
 		]);
 
 		const mentionStats: { name: string; count: number }[] = [];
@@ -388,12 +407,12 @@ export const getPromptStatsFn = createServerFn({ method: "GET" })
 			db
 				.select({ name: brands.name, website: brands.website, additionalDomains: brands.additionalDomains })
 				.from(brands)
-				.where(eq(brands.id, prompt[0].brandId))
+				.where(eq(brands.id, brandId))
 				.limit(1),
 			db
 				.select({ id: competitors.id, name: competitors.name, domains: competitors.domains })
 				.from(competitors)
-				.where(eq(competitors.brandId, prompt[0].brandId)),
+				.where(eq(competitors.brandId, brandId)),
 		]);
 
 		const primaryBrandDomain = brandInfo[0] ? extractDomain(brandInfo[0].website) : "";
@@ -405,8 +424,8 @@ export const getPromptStatsFn = createServerFn({ method: "GET" })
 
 		const citationStats = computePromptCitationStats({
 			urlStats,
-			promptId: data.promptId,
-			promptValue: prompt[0].value,
+			promptId: selected[0].id,
+			promptValue: selected[0].value,
 			brandName: brandInfo[0]?.name ?? "",
 			brandDomains,
 			competitors: competitorsList.map((c) => ({ id: c.id, name: c.name })),
@@ -414,7 +433,6 @@ export const getPromptStatsFn = createServerFn({ method: "GET" })
 		});
 
 		return {
-			prompt: prompt[0],
 			aggregations: {
 				mentionStats,
 				citationStats,
@@ -427,6 +445,7 @@ export const getPromptRunsFn = createServerFn({ method: "GET" })
 	.validator(
 		z.object({
 			promptId: z.string(),
+			variants: variantSelectionSchema,
 			page: z.number().optional().default(1),
 			limit: z.number().optional().default(10),
 			lookback: lookbackSchema.default("1w"),
@@ -435,26 +454,19 @@ export const getPromptRunsFn = createServerFn({ method: "GET" })
 		}),
 	)
 	.handler(async ({ data }) => {
-		const session = await requireAuthSession();
-
-		const prompt = await db.query.prompts.findFirst({
-			where: eq(prompts.id, data.promptId),
-		});
-		if (!prompt) throw new Error("Prompt not found");
-
-		await requireBrandAccess(session.user.id, prompt.brandId);
+		const { brandId, selected } = await selectedVariants(data.promptId, data.variants);
 
 		const { fromDate, toDate } = promptRunWindow(
-			await resolveBrandLookbackDays(prompt.brandId, data.lookback),
+			await resolveBrandLookbackDays(brandId, data.lookback),
 			customRangeEnd(data.lookback),
 		);
 		// The same read as the Responses page, over this prompt and the rolling window beside it.
 		const scope: ResponseSearchScope = {
-			brandId: prompt.brandId,
+			brandId,
 			from: fromDate.toISOString(),
 			to: toDate.toISOString(),
 			timezone: "UTC",
-			promptIds: [data.promptId],
+			promptIds: selected.map((variant) => variant.id),
 		};
 		const offset = (data.page - 1) * data.limit;
 		const [rows, sentimentFilterCounts] = await Promise.all([
