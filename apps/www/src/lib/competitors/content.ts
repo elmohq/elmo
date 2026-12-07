@@ -26,11 +26,6 @@ export function tracksCopilot(competitor: Competitor): boolean {
 	return competitor.features.copilot === true;
 }
 
-/**
- * Microsoft Copilot only answers signed-in users, and Microsoft's Services
- * Agreement (section 14.s.iii) bars scraping or extracting data from its AI
- * services unless explicitly permitted (https://www.microsoft.com/en-us/servicesagreement).
- */
 export function getCopilotRisk(tools: Competitor[]): { heading: string; body: string } | undefined {
 	const names = tools.filter(tracksCopilot).map((t) => t.name);
 	if (names.length === 0) return undefined;

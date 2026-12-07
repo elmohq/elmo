@@ -402,10 +402,6 @@ export const ELMO_FEATURES: Record<FeatureKey, boolean> = {
 	contentGeneration: false,
 };
 
-/**
- * Features Elmo leaves out on purpose. Their rows read as a deliberate choice,
- * not a gap, and a tool that has one doesn't count it as a win over Elmo.
- */
 export const ELMO_DECLINED_FEATURES: ReadonlySet<FeatureKey> = new Set(["copilot"]);
 
 export function elmoDeclines(key: FeatureKey): boolean {
