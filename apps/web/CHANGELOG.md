@@ -1,5 +1,17 @@
 # @workspace/web
 
+## 0.8.1
+
+### Patch Changes
+
+- ac4d3a2: Press Cmd+K (Ctrl+K on Windows and Linux) to jump to any page, brand, or prompt.
+- @workspace/api-spec@0.8.1
+  - @workspace/config@0.8.1
+  - @workspace/deployment@0.8.1
+  - @workspace/lib@0.8.1
+  - @workspace/og@0.8.1
+  - @workspace/ui@0.8.1
+
 ## 0.8.0
 
 ### Minor Changes
