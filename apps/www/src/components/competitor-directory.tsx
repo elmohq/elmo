@@ -153,24 +153,26 @@ function FeatureMatrix({ competitors: items }: { competitors: Competitor[] }) {
 							</td>
 							<td colSpan={1 + items.length} className="bg-zinc-50 px-0 py-2" />
 						</tr>,
-						...Object.keys(cat.features).map((featureKey) => (
-							<tr key={featureKey} className="border-b border-dashed border-zinc-200 last:border-solid">
-								<td className={`${stickyCell} py-2 pr-4 text-xs text-zinc-600`}>
-									{getFeatureLabel(featureKey as FeatureKey)}
-								</td>
-								<td className="border-x border-zinc-200 bg-blue-50 px-2 py-2">
-									<FeatureMark
-										has={ELMO_FEATURES[featureKey as FeatureKey] ?? false}
-										declined={elmoDeclines(featureKey as FeatureKey)}
-									/>
-								</td>
-								{items.map((c) => (
-									<td key={c.slug} className="px-2 py-2">
-										<FeatureMark has={c.features[featureKey as FeatureKey] ?? false} />
+						...Object.keys(cat.features)
+							.filter((featureKey) => featureKey !== "copilot")
+							.map((featureKey) => (
+								<tr key={featureKey} className="border-b border-dashed border-zinc-200 last:border-solid">
+									<td className={`${stickyCell} py-2 pr-4 text-xs text-zinc-600`}>
+										{getFeatureLabel(featureKey as FeatureKey)}
 									</td>
-								))}
-							</tr>
-						)),
+									<td className="border-x border-zinc-200 bg-blue-50 px-2 py-2">
+										<FeatureMark
+											has={ELMO_FEATURES[featureKey as FeatureKey] ?? false}
+											declined={elmoDeclines(featureKey as FeatureKey)}
+										/>
+									</td>
+									{items.map((c) => (
+										<td key={c.slug} className="px-2 py-2">
+											<FeatureMark has={c.features[featureKey as FeatureKey] ?? false} />
+										</td>
+									))}
+								</tr>
+							)),
 					])}
 					<tr className="border-t-2 border-zinc-200">
 						<td className={`${stickyCell} py-2 pr-4 text-xs font-semibold text-zinc-950`}>Popularity</td>
