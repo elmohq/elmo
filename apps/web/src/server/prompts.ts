@@ -200,8 +200,11 @@ export const getPromptsSummaryFn = createServerFn({ method: "GET" })
 		const allUserTags = new Set<string>();
 
 		const groups = new Map<string, typeof allPrompts>();
-		for (const p of orderByGroup(allPrompts))
-			groups.set(variantGroupOf(p), [...(groups.get(variantGroupOf(p)) ?? []), p]);
+		for (const p of orderByGroup(allPrompts)) {
+			const group = groups.get(variantGroupOf(p));
+			if (group) group.push(p);
+			else groups.set(variantGroupOf(p), [p]);
+		}
 
 		const promptSummaries = allPrompts.map((p) => {
 			for (const tag of p.tags || []) allUserTags.add(tag);

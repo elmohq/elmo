@@ -60,7 +60,9 @@ export function settleParents(rows: readonly StoredRow[], removing?: string): Ma
 	const groups = new Map<string, StoredRow[]>();
 	for (const row of rows) {
 		const top = topOf(row, byId).id;
-		groups.set(top, [...(groups.get(top) ?? []), row]);
+		const group = groups.get(top);
+		if (group) group.push(row);
+		else groups.set(top, [row]);
 	}
 
 	const changes = new Map<string, string | null>();
