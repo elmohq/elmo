@@ -139,7 +139,6 @@ export interface ListPromptsFilters {
 	brandId?: string;
 	enabled?: boolean;
 	tags?: string[];
-	/** Only the variants of this prompt. */
 	parentId?: string;
 	q?: string;
 	limit: number;

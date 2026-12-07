@@ -333,7 +333,6 @@ function PromptTextField({
 	className,
 }: {
 	prompt: EditablePrompt;
-	/** The prompt this row is a variant of. */
 	lead?: EditablePrompt;
 	onValueChange: (value: string) => void;
 	onRemove: () => void;
