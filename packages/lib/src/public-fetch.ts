@@ -7,7 +7,6 @@ const MAX_REDIRECTS = 5;
 
 export function isPublicAddress(address: string): boolean {
 	if (!ipaddr.isValid(address)) return false;
-	// process() unwraps IPv4-mapped IPv6 addresses, so they're judged by the IPv4 address they carry.
 	return ipaddr.process(address).range() === "unicast";
 }
 
@@ -46,7 +45,6 @@ function assertPublicUrl(url: URL): void {
 	}
 }
 
-/** `fetch` for user-supplied URLs: only connects to public IPs, including across redirects. */
 export async function fetchPublic(input: string, init: Omit<RequestInit, "redirect"> = {}): Promise<Response> {
 	let url = new URL(input);
 	for (let redirects = 0; ; redirects++) {
