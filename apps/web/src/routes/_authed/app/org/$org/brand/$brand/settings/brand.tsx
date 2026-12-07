@@ -239,7 +239,7 @@ function BrandSettingsPage() {
 								value={country}
 								onChange={(next) => next && setCountry(next)}
 								disabled={isSubmitting}
-								className="max-w-sm"
+								className="w-60"
 							/>
 						</div>
 					)}
