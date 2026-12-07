@@ -3283,14 +3283,14 @@ export const competitors: Competitor[] = [
 		name: "Topify",
 		domain: "topify.ai",
 		url: "https://topify.ai/",
-		tagline: "GEO platform with AI crawler analytics",
+		tagline: "Five-engine tracker with an AI agent that drafts and publishes content",
 		description:
-			"Topify tracks AI visibility across ChatGPT, Gemini, Perplexity, and Google AI Overview, with prompt volume discovery, sentiment analysis, an AI Robots Checker for crawler analytics, and GEO score by region. Used by 200+ brands including Zoom, TCL, Midea, and Fish Audio.",
+			"Topify tracks visibility, sentiment, and position across ChatGPT, Perplexity, Gemini, and Google AI Overviews, with Claude on the Enterprise plan, plus an AI Volume estimate of prompt demand per topic and per-country prompt targeting. Its AI agent turns gaps into queued tasks (articles, page rewrites, and Reddit reply drafts) and publishes approved content to WordPress, Shopify, or Framer. A public API with webhooks is documented, with API access listed on the Enterprise plan.",
 		category: "tracking",
 		ahrefsDR: 29,
 		ahrefsTraffic: 4926,
 		status: "active",
-		checkedAt: "2026-10-20",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -3305,18 +3305,21 @@ export const competitors: Competitor[] = [
 			brandMentionTracking: true,
 			promptVolumeEstimates: true,
 			sentimentAnalysis: true,
-			crawlerAnalytics: true,
 			geographicTracking: true,
+			socialMediaTracking: true,
+			multiLanguage: true,
 			actionRecommendations: true,
 			contentGapAnalysis: true,
+			siteAudits: true,
+			keywordResearch: true,
 			dataExportApi: true,
 			contentGeneration: true,
 		},
 		pricing: { hasFree: false, startingPrice: "$99/mo", hasEnterprise: true },
 		highlights: [
-			"Customer list includes Zoom, TCL, Midea, and Fish Audio",
-			"AI Robots Checker for crawler analytics",
-			"One-click execution for content optimization tasks",
+			"AI agent publishes approved content to WordPress, Shopify, or Framer",
+			"AI Volume estimate of prompt demand alongside visibility, sentiment, and position",
+			"Unused research and article credits roll over and don't expire",
 		],
 	},
 	{
@@ -4679,7 +4682,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 18,
 		status: "active",
-		checkedAt: "2026-10-20",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -6240,13 +6243,13 @@ export const competitors: Competitor[] = [
 		name: "Geostar",
 		domain: "geostar.ai",
 		url: "https://www.geostar.ai/",
-		tagline: "Managed GEO agency for Shopify and DTC brands",
+		tagline: "Managed GEO service for Shopify brands, built on its own visibility tracker",
 		description:
-			"Geostar is a managed service rather than software: it runs catalog optimization, content, schema, citations, and monthly reporting for Shopify and DTC brands, with playbooks split by vertical — apparel, beauty, health and supplements, home, pet, food and beverage. It runs Geostar University and a certified agency directory, and publishes research on AI writing patterns and their detection.",
+			"Geostar sells a managed GEO engagement aimed mainly at Shopify and DTC brands: PDP and catalog rewrites, schema and llms.txt, content, off-site citation placement, and monthly reporting that reconciles GA4 sessions with Shopify orders to estimate AI-attributed revenue. The tracking platform underneath is also sold on its own from $299/month, covering Google AI Overviews, ChatGPT, and Perplexity on the entry plan (Claude and custom platforms on Enterprise) with citation, competitor, sentiment, and AI bot-activity reporting. It also runs Geostar University and publishes research on AI writing patterns and their detection.",
 		category: "ecommerce",
 		ahrefsDR: 31,
 		status: "active",
-		checkedAt: "2026-10-20",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -6258,18 +6261,22 @@ export const competitors: Competitor[] = [
 			citationAnalytics: true,
 			competitorBenchmarking: true,
 			brandMentionTracking: true,
+			sentimentAnalysis: true,
+			crawlerAnalytics: true,
+			geographicTracking: true,
 			shoppingTracking: true,
 			actionRecommendations: true,
 			contentGapAnalysis: true,
 			siteAudits: true,
+			dataExportApi: true,
 			whiteLabelAgency: true,
 			contentGeneration: true,
 		},
-		pricing: { hasFree: false, hasEnterprise: true },
+		pricing: { hasFree: false, startingPrice: "$299/mo", hasEnterprise: true },
 		highlights: [
-			"Delivered as a managed retainer, not a self-serve dashboard",
-			"Vertical playbooks for apparel, beauty, supplements, pet, and food brands",
-			"Runs a certification program and directory for partner agencies",
+			"Managed engagement ships PDP rewrites, content, and off-site citations, not only a dashboard",
+			"Estimates AI-attributed revenue by reconciling GA4 sessions with Shopify orders",
+			"Agency partners can white-label the service or the reports",
 		],
 	},
 	{
@@ -9180,7 +9187,7 @@ const aeoPopularityRanking: string[] = [
 	"mentions", // Eight models incl. Llama, crawler analytics, DR 34
 	"sellm", // Five engines with paired SEO/AI SEO scores; thin public detail
 	"topify", // 200+ brands incl. Zoom/TCL/Midea, full GEO feature set
-	"geostar", // Managed Shopify/DTC GEO agency with certification program, not software
+	"geostar", // Managed Shopify/DTC GEO service plus a standalone tracker from $299/mo
 	"getmentioned", // Claims 150+ brands, seven-module product, topic-level aggregation
 	"friction-ai", // A/B prompt experiments and entity-recognition diagnosis; customer quotes are small agencies only
 	"omniseo", // WebFX-backed, enterprise customers (Darktrace, Fujifilm, Caterpillar)
