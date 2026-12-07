@@ -3648,12 +3648,12 @@ export const competitors: Competitor[] = [
 		url: "https://omniseo.com/",
 		tagline: "AI search visibility platform backed by WebFX",
 		description:
-			"OmniSEO tracks brand visibility across ChatGPT, Perplexity, Gemini, Claude, Copilot, Grok, Meta AI, and AI Overviews, with citation tracking, prompt volume analysis, competitor benchmarking, and content strategy recommendations. Built by SEOs from SEO.com and backed by WebFX, with enterprise customers including Darktrace, Fujifilm, Tealium, and Caterpillar.",
+			"OmniSEO tracks brand visibility across ten engines on every plan (ChatGPT, Perplexity, Gemini, Claude, Copilot, Grok, DeepSeek, Meta AI, Google AI Overviews, and AI Mode) with citation tracking, sentiment, competitor share of voice, and placement recommendations. Prompt Research shows prompt query volume and flags content gaps where competitors are cited and the brand is not, and AI Bot Analytics reads server logs for crawler activity. It is built by the agency WebFX, which also sells done-for-you GEO services on top of the platform.",
 		category: "tracking",
 		ahrefsDR: 37,
 		ahrefsTraffic: 0,
 		status: "active",
-		checkedAt: "2026-10-20",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -3671,17 +3671,20 @@ export const competitors: Competitor[] = [
 			competitorBenchmarking: true,
 			brandMentionTracking: true,
 			promptVolumeEstimates: true,
+			sentimentAnalysis: true,
 			queryFanOut: true,
 			crawlerAnalytics: true,
+			geographicTracking: true,
 			actionRecommendations: true,
 			contentGapAnalysis: true,
+			keywordResearch: true,
 			emailAlerts: true,
 			dataExportApi: true,
 		},
-		pricing: { hasFree: true, startingPrice: "$89/mo", hasEnterprise: true },
+		pricing: { hasFree: false, startingPrice: "$45/mo", hasEnterprise: true },
 		highlights: [
-			"Backed by WebFX (650+ experts) and built by SEOs from SEO.com",
-			"Enterprise customers include Darktrace, Fujifilm, Tealium, Caterpillar",
+			"All ten engines on every plan, including Meta AI, DeepSeek, and Google AI Mode",
+			"Built by the agency WebFX, which sells managed GEO services alongside the platform",
 			"Free standalone tools available without signup",
 		],
 	},
@@ -3690,14 +3693,14 @@ export const competitors: Competitor[] = [
 		name: "Trakkr",
 		domain: "trakkr.ai",
 		url: "https://trakkr.ai/",
-		tagline: "AI search analytics across 8 models with prioritized actions",
+		tagline: "Eight-model AI search tracking that ships approved fixes to your site",
 		description:
-			"Trakkr tracks brand visibility, citations, and rankings across ChatGPT, Claude, Perplexity, Gemini, Grok, Meta AI, DeepSeek, and Google AI Overviews. Surfaces weekly prioritized actions with ROI scoring rather than raw dashboards, and integrates with Google Analytics for AI-sourced revenue attribution.",
+			"Trakkr tracks brand visibility, citations, and rankings across ChatGPT, Claude, Perplexity, Gemini, Grok, Meta AI, DeepSeek, and Google AI Overviews on every plan, and states that it does not track Google AI Mode answers. Beyond reporting, it drafts content and schema fixes and, once approved, ships them to WordPress, Shopify, Webflow, or GitHub, and connects Google Analytics to attribute AI-referred visits and revenue. A Perception view reports how each model describes a brand, ChatGPT shopping tracking is a $49/month add-on, and REST API access and white-label client portals start on the $500/month Scale plan.",
 		category: "tracking",
 		ahrefsDR: 50,
 		ahrefsTraffic: 333,
 		status: "active",
-		checkedAt: "2026-10-20",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -3713,21 +3716,28 @@ export const competitors: Competitor[] = [
 			competitorBenchmarking: true,
 			brandMentionTracking: true,
 			promptVolumeEstimates: true,
+			sentimentAnalysis: true,
+			queryFanOut: true,
 			crawlerAnalytics: true,
+			geographicTracking: true,
+			socialMediaTracking: true,
 			shoppingTracking: true,
+			multiLanguage: true,
 			actionRecommendations: true,
 			contentGapAnalysis: true,
 			siteAudits: true,
+			keywordResearch: true,
 			emailAlerts: true,
 			dataExportApi: true,
 			mcpServer: true,
+			biConnectors: true,
 			whiteLabelAgency: true,
 			contentGeneration: true,
 		},
 		pricing: { hasFree: false, startingPrice: "$100/mo", hasEnterprise: true },
 		highlights: [
-			"Tracks 8 AI models simultaneously including Meta AI and DeepSeek",
-			"Weekly prioritized actions with ROI scoring rather than raw dashboards",
+			"Drafts content and schema fixes and ships them to WordPress, Shopify, Webflow, or GitHub on approval",
+			"Tracks 8 AI models on every plan, including Meta AI and DeepSeek",
 			"Google Analytics integration for AI-sourced revenue attribution",
 		],
 	},
@@ -4635,13 +4645,13 @@ export const competitors: Competitor[] = [
 		name: "friction AI",
 		domain: "frictionai.co",
 		url: "https://www.frictionai.co/",
-		tagline: "Recommendation tracking on purchase-intent prompts, with A/B experiments",
+		tagline: "Recommendation tracking with buyer Personas and A/B prompt experiments",
 		description:
-			"friction AI runs prompts daily against ChatGPT, Claude, Gemini, Perplexity, and Google AI Overviews and reports visibility, sentiment, share of voice, purchase intent, and recognition, distinguishing being mentioned from being recommended. An Entity Recognition layer attributes a visibility gap to foundation knowledge, training data, or web search, which determines the fix. It also runs controlled A/B prompt experiments with reported statistical significance, and tracks ChatGPT shopping prompts on the higher tiers.",
+			"friction AI runs prompts daily against ChatGPT, Claude, Gemini, Perplexity, and Google AI Overviews and reports visibility, recommendation rate, share of voice, sentiment, and average position, separating being mentioned from being recommended. Personas run the same prompts through provider web-app accounts prepared with a customer profile's history, to show how answers differ by buyer. A Brand Identity score splits recognition into foundation, training-data, and web-search components, and the top tier adds controlled A/B prompt experiments reported with statistical evidence. The entry plan covers only ChatGPT and Gemini, and Claude is limited to the top self-serve tier.",
 		category: "tracking",
 		ahrefsDR: 13,
 		status: "active",
-		checkedAt: "2026-10-20",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -4649,11 +4659,13 @@ export const competitors: Competitor[] = [
 			gemini: true,
 			perplexity: true,
 			claude: true,
+			uiCapture: true,
 			visibilityScore: true,
 			citationAnalytics: true,
 			competitorBenchmarking: true,
 			brandMentionTracking: true,
 			sentimentAnalysis: true,
+			queryFanOut: true,
 			geographicTracking: true,
 			shoppingTracking: true,
 			multiLanguage: true,
@@ -4666,9 +4678,9 @@ export const competitors: Competitor[] = [
 		},
 		pricing: { hasFree: false, startingPrice: "$69/mo", hasEnterprise: true },
 		highlights: [
-			"Controlled A/B prompt experiments reported with statistical significance",
-			"Entity Recognition layer attributes a gap to foundation, training data, or web search",
-			"Separates being recommended from being mentioned, scored on purchase-intent prompts",
+			"Personas run tracked prompts through prepared web-app accounts with different buyer histories",
+			"Controlled A/B prompt experiments reported with uncertainty and statistical evidence",
+			"Brand Identity score splits recognition into foundation, training data, and web search",
 		],
 	},
 	{
@@ -9189,9 +9201,9 @@ const aeoPopularityRanking: string[] = [
 	"topify", // 200+ brands incl. Zoom/TCL/Midea, full GEO feature set
 	"geostar", // Managed Shopify/DTC GEO service plus a standalone tracker from $299/mo
 	"getmentioned", // Claims 150+ brands, seven-module product, topic-level aggregation
-	"friction-ai", // A/B prompt experiments and entity-recognition diagnosis; customer quotes are small agencies only
-	"omniseo", // WebFX-backed, enterprise customers (Darktrace, Fujifilm, Caterpillar)
-	"trakkr", // 8-model tracker, weekly ROI-scored actions + GA revenue attribution
+	"friction-ai", // A/B prompt experiments, Personas, and Brand Identity diagnosis; customer quotes are small agencies only
+	"omniseo", // WebFX-backed, ten engines on every plan
+	"trakkr", // 8-model tracker that ships approved fixes + GA revenue attribution
 	"rivalsee", // Persona-generated prompts + API-first sister product for coding agents
 	"trackerly", // Competes on prompt limits and language coverage; no disclosed customers
 	"open-forge", // Bootstrapped, named customers with attributed traffic numbers, 10k newsletter
