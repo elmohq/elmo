@@ -77,7 +77,8 @@ export const competitorProfiles: Record<string, CompetitorProfile> = {
 				{
 					name: "Starter",
 					price: "$95/mo",
-					includes: "50 prompts, 3 models, daily runs, 4,500 AI answers a month, 1 country, 1 project, unlimited users.",
+					includes:
+						"50 prompts, 3 models, daily runs, 4,500 AI answers a month, 1 country, 1 project, unlimited users.",
 				},
 				{
 					name: "Pro",
@@ -213,8 +214,7 @@ export const competitorProfiles: Record<string, CompetitorProfile> = {
 	airops: {
 		pricing: {
 			verified: VERIFIED,
-			summary:
-				"AirOps prices by task volume and does not publish plan prices.",
+			summary: "AirOps prices by task volume and does not publish plan prices.",
 			plans: [
 				{
 					name: "Pro",
@@ -280,7 +280,8 @@ export const competitorProfiles: Record<string, CompetitorProfile> = {
 				{
 					name: "LLM Responses",
 					price: "$0.0002 (queued) or $0.0006 (live) per task",
-					includes: "Direct model calls to ChatGPT, Claude, Gemini, and Perplexity, plus the model provider's own charges.",
+					includes:
+						"Direct model calls to ChatGPT, Claude, Gemini, and Perplexity, plus the model provider's own charges.",
 				},
 				{
 					name: "LLM Mentions",
@@ -313,10 +314,20 @@ export const competitorProfiles: Record<string, CompetitorProfile> = {
 						rows: [
 							["Cloro", "ChatGPT, AI Mode, AI Overview, Gemini, Bing AI Mode", "~$1.30", "$30/mo plan"],
 							["SearchApi", "ChatGPT, AI Mode, AI Overview, Gemini, Bing AI Mode", "~$1.20", "$40/mo plan"],
-							["BrightData", "ChatGPT, AI Mode, AI Overview, Gemini", "~$0.45", "Pay as you go, 5,000 free records a month"],
+							[
+								"BrightData",
+								"ChatGPT, AI Mode, AI Overview, Gemini",
+								"~$0.45",
+								"Pay as you go, 5,000 free records a month",
+							],
 							["Oxylabs", "ChatGPT, AI Mode, AI Overview", "~$0.45", "$30/mo plan"],
 							["Olostep", "ChatGPT, AI Mode, AI Overview, Gemini", "~$2.15", "$9/mo plan"],
-							["DataForSEO", "ChatGPT, AI Mode, AI Overview, Gemini", "~$1.20 (~$0.36 in the standard queue)", "$50 top-up"],
+							[
+								"DataForSEO",
+								"ChatGPT, AI Mode, AI Overview, Gemini",
+								"~$1.20 (~$0.36 in the standard queue)",
+								"$50 top-up",
+							],
 						],
 						caption:
 							"Cost per prompt assumes five runs a day across ChatGPT and Google AI Mode on each provider's entry plan. Perplexity and the Copilot app now require a sign-in, so no provider scrapes them.",
@@ -364,7 +375,8 @@ export const competitorProfiles: Record<string, CompetitorProfile> = {
 				{
 					name: "Business",
 					price: "$579/mo",
-					includes: "5 projects, 350 prompts, 42,000 responses, up to hourly tracking, state and city tracking, Shopping Insights.",
+					includes:
+						"5 projects, 350 prompts, 42,000 responses, up to hourly tracking, state and city tracking, Shopping Insights.",
 				},
 				{ name: "Enterprise", price: "Custom", includes: "Custom tracking frequency, SSO, white label." },
 			],
@@ -419,7 +431,11 @@ export const competitorProfiles: Record<string, CompetitorProfile> = {
 					price: "€399/mo, billed yearly",
 					includes: "500 AI prompts, 15,000 AI answers a month, 7,500 keywords.",
 				},
-				{ name: "Enterprise", price: "Custom", includes: "Custom AI prompt volume, 20,000+ keywords, Claude tracking, SSO." },
+				{
+					name: "Enterprise",
+					price: "Custom",
+					includes: "Custom AI prompt volume, 20,000+ keywords, Claude tracking, SSO.",
+				},
 			],
 			extraCosts: ["Every plan includes unlimited seats and no add-ons; there is a 14-day trial with no card."],
 			costPerAnswer: "About €0.053 per AI answer on Starter (€79 for 1,500), with keyword tracking included.",
