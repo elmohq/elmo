@@ -78,7 +78,7 @@ function VariantsHint({ variants }: { variants: PromptCardVariant[] }) {
 				<List className="size-3.5" />
 				<span className="text-xs tabular-nums">{variants.length}</span>
 			</PopoverTrigger>
-			<PopoverContent align="start" initialFocus={false} className="w-80 p-0">
+			<PopoverContent align="start" initialFocus={false} className="w-[32rem] max-w-[calc(100vw-2rem)] p-0">
 				<p className="border-b px-3 py-2 text-xs font-medium text-muted-foreground">Variants</p>
 				<ul className="divide-y text-left text-sm">
 					{variants.map((variant) => (
