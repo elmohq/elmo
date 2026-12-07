@@ -43,7 +43,7 @@ Then copy it into the web app, since Vite reads `.env` from `apps/web` and the w
 cp .env apps/web/.env
 ```
 
-To track real answer engines, replace the stub values: point `SCRAPE_TARGETS` at the engines you want and add each provider's keys, add one direct LLM key (`OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, or `MISTRAL_API_KEY`) and remove `ONBOARDING_LLM_TARGET` so onboarding and the Opportunities report use it, and set `TYPESAFE_API_KEY` or `OPENROUTER_API_KEY` for the [mention judge](#mention-judge). [Configuration](/docs/developer-guide/configuration#environment-variables) lists every variable.
+To track real answer engines, replace the stub values: point `SCRAPE_TARGETS` at the engines you want and add each provider's keys, add one direct LLM key (`OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, `MISTRAL_API_KEY`, or `ZAI_API_KEY`) and remove `ONBOARDING_LLM_TARGET` so onboarding and the Opportunities report use it, and set `TYPESAFE_API_KEY` or `OPENROUTER_API_KEY` for the [mention judge](#mention-judge). [Configuration](/docs/developer-guide/configuration#environment-variables) lists every variable.
 
 ## Database Setup
 

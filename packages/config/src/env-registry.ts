@@ -143,6 +143,20 @@ export const ENV_REGISTRY: EnvVarSpec[] = [
 		description: "Mistral API key.",
 	},
 	{
+		name: "ZAI_API_KEY",
+		scope: "server",
+		requiredBy: "dynamic-scrape-targets",
+		provider: "zai-api",
+		description: "Z.ai (Zhipu GLM) API key.",
+	},
+	{
+		name: "ZAI_BASE_URL",
+		scope: "server",
+		requiredBy: "optional",
+		description:
+			"Z.ai API base URL. Defaults to https://api.z.ai/api/paas/v4; set https://open.bigmodel.cn/api/paas/v4 for a mainland China account or https://api.z.ai/api/coding/paas/v4 for a GLM Coding Plan key.",
+	},
+	{
 		name: "SCRAPE_TARGETS",
 		scope: "server",
 		requiredBy: VALIDATED_MODES,
@@ -471,7 +485,13 @@ export const ENV_REGISTRY: EnvVarSpec[] = [
  * OpenAI first, as the cheapest with the best recall in compare-onboarding runs,
  * then the same model via OpenRouter. Here so startup validation can require one.
  */
-export const RESEARCH_PROVIDER_PREFERENCE = ["openai-api", "openrouter", "anthropic-api", "mistral-api"] as const;
+export const RESEARCH_PROVIDER_PREFERENCE = [
+	"openai-api",
+	"openrouter",
+	"anthropic-api",
+	"mistral-api",
+	"zai-api",
+] as const;
 
 export const CREDENTIAL_ENV_NAMES: ReadonlySet<string> = new Set(
 	ENV_REGISTRY.filter((spec) => spec.requiredBy === "dynamic-scrape-targets" && spec.provider).map((spec) => spec.name),
