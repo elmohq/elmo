@@ -54,6 +54,7 @@ const FANOUT_SUPPORT: Record<string, FanoutSupport> = {
 
 	"mistral:mistral-api": SUPPORTED,
 
+	"gemini:gemini-api": SUPPORTED,
 	"*:zai-api": NEVER,
 
 	"*:openrouter": NEVER,

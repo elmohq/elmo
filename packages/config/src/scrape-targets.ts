@@ -160,6 +160,8 @@ export const STATUS_TARGETS = [
 	"perplexity:openrouter:perplexity/sonar:online",
 	"mistral:mistral-api:mistral-medium-latest",
 	"mistral:mistral-api:mistral-medium-latest:online",
+	"gemini:gemini-api:gemini-3.8-flash",
+	"gemini:gemini-api:gemini-3.8-flash:online",
 	"glm:openrouter:z-ai/glm-5.2",
 	"glm:zai-api:glm-5.2",
 	"glm:zai-api:glm-5.2:online",

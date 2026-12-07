@@ -143,6 +143,13 @@ export const ENV_REGISTRY: EnvVarSpec[] = [
 		description: "Mistral API key.",
 	},
 	{
+		name: "GEMINI_API_KEY",
+		scope: "server",
+		requiredBy: "dynamic-scrape-targets",
+		provider: "gemini-api",
+		description: "Google Gemini API key (from Google AI Studio).",
+	},
+	{
 		name: "ZAI_API_KEY",
 		scope: "server",
 		requiredBy: "dynamic-scrape-targets",
@@ -491,6 +498,7 @@ export const RESEARCH_PROVIDER_PREFERENCE = [
 	"anthropic-api",
 	"mistral-api",
 	"zai-api",
+	"gemini-api",
 ] as const;
 
 export const CREDENTIAL_ENV_NAMES: ReadonlySet<string> = new Set(

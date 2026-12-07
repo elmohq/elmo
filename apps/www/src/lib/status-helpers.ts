@@ -47,6 +47,7 @@ export function formatProvider(provider: string) {
 		"openai-api": "OpenAI API",
 		"anthropic-api": "Anthropic API",
 		"mistral-api": "Mistral API",
+		"gemini-api": "Gemini API",
 		"zai-api": "Z.ai API",
 		openrouter: "OpenRouter",
 	};
@@ -78,7 +79,7 @@ const DATAFORSEO_SCRAPED_MODELS = new Set(["google-ai-mode", "google-ai-overview
 
 // The first-party API providers collapse into one "Direct API" filter.
 export function providerCategory(provider: string, model: string, version?: string) {
-	if (["openai-api", "anthropic-api", "mistral-api", "zai-api"].includes(provider)) return "direct-api";
+	if (["openai-api", "anthropic-api", "mistral-api", "zai-api", "gemini-api"].includes(provider)) return "direct-api";
 	// DataForSEO is one provider spanning two kinds of route, and the target
 	// picks between them the same way the provider does: pinning a model_name
 	// forces the LLM Responses API, otherwise it scrapes wherever it can.
