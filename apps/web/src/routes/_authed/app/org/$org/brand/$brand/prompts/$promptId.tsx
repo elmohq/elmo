@@ -195,7 +195,7 @@ function PromptHeader({
 								<RichMessage
 									message={m.next_run_date}
 									inputs={{
-										date: new Date(promptMeta.nextRunAt).toLocaleString(undefined, {
+										date: new Date(promptMeta.nextRunAt).toLocaleString(getLocale(), {
 											month: "short",
 											day: "numeric",
 											hour: "numeric",

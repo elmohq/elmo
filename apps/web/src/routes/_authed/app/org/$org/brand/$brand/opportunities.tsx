@@ -17,6 +17,7 @@ import { useBrandId } from "@/hooks/use-brand-id";
 import { useOpportunities } from "@/hooks/use-opportunities";
 import { pageHead } from "@/lib/route-head";
 import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/opportunities")({
 	staticData: { crumb: m.opportunities },
@@ -57,7 +58,7 @@ function LastEvaluatedAt({ date }: { date: string }) {
 			<IconClock className="size-4" aria-hidden />
 			{m.last_evaluated()}{" "}
 			<time dateTime={date}>
-				{new Date(date).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}
+				{new Date(date).toLocaleDateString(getLocale(), { month: "long", day: "numeric", year: "numeric" })}
 			</time>
 		</p>
 	);

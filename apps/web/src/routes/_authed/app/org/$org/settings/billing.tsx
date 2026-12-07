@@ -42,7 +42,7 @@ export const Route = createFileRoute("/_authed/app/org/$org/settings/billing")({
 
 function formatDate(iso: string | null): string {
 	if (!iso) return "—";
-	return new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+	return new Date(iso).toLocaleDateString(getLocale(), { year: "numeric", month: "long", day: "numeric" });
 }
 
 function BillingSettingsPage() {
