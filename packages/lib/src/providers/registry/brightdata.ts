@@ -21,50 +21,18 @@ const BD_BASE_URL: Record<string, string> = {
 	gemini: "https://gemini.google.com/",
 };
 
-/** Europe, where BrightData's Gemini collector takes no country. */
-const GEMINI_UNSERVED_COUNTRIES = [
-	"GB",
-	"IE",
-	"DE",
-	"AT",
-	"CH",
-	"FR",
-	"BE",
-	"NL",
-	"LU",
-	"ES",
-	"PT",
-	"IT",
-	"GR",
-	"CY",
-	"MT",
-	"SE",
-	"NO",
-	"DK",
-	"FI",
-	"PL",
-	"CZ",
-	"SK",
-	"HU",
-	"RO",
-	"BG",
-	"HR",
-	"RS",
-	"LT",
-	"UA",
-	"TR",
-];
-
 const BD_UNSERVED_COUNTRIES: Record<string, readonly string[]> = {
 	chatgpt: ["CZ", "HK"],
-	gemini: GEMINI_UNSERVED_COUNTRIES,
 };
+
+/** BrightData's Gemini collector takes no country anywhere in Europe, so it is never told one. */
+const BD_UNLOCALIZED_MODELS = new Set(["gemini"]);
 
 const BD_LANGUAGE_MODELS = new Set([AI_OVERVIEW_MODEL, "google-ai-mode"]);
 
 /** Only the collectors Elmo ships with: one named by a custom dataset id takes inputs nobody has checked. */
 function takesCountry(model: string, datasetId: string | undefined, country: string): boolean {
-	if (BD_UNSERVED_COUNTRIES[model]?.includes(country)) return false;
+	if (BD_UNLOCALIZED_MODELS.has(model) || BD_UNSERVED_COUNTRIES[model]?.includes(country)) return false;
 	if (model === AI_OVERVIEW_MODEL) return true;
 	const shipped = BD_DATASET_IDS[model];
 	return shipped !== undefined && (datasetId ?? shipped) === shipped;

@@ -37,7 +37,6 @@ const OLOSTEP_PARSERS: Record<string, OlostepParser> = {
 		parserId: "@olostep/gemini-results",
 		urlTemplate: (q) => `https://gemini.google.com/?q=${encodeURIComponent(q)}`,
 		credits: 3,
-		unservedCountries: ["LU", "CY", "BG", "QA", "KW", "KE"],
 	},
 };
 
