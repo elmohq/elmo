@@ -37,7 +37,8 @@ export function tracksCopilot(competitor: Competitor): boolean {
 export function getCopilotRisk(tools: Competitor[]): { heading: string; body: string } | undefined {
 	const names = tools.filter(tracksCopilot).map((t) => t.name);
 	if (names.length === 0) return undefined;
-	const subject = names.length > 3 ? "Several of these tools" : joinAnd(names);
+	const subject =
+		names.length <= 3 ? joinAnd(names) : names.length === tools.length ? "These tools" : "Several of these tools";
 	const pronoun = names.length === 1 ? "it collects" : "they collect";
 	const asking = names.length > 3 ? "the vendor" : joinAnd(names);
 	return {
