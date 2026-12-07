@@ -556,7 +556,7 @@ export function FlowChart({
 					{m.domain_citations_summary({
 						totalCitations: flow.totalCitations,
 						domain: flow.domain,
-						length: flow.engines.length,
+						engineCount: flow.engines.length,
 						pageCount: flow.pageCount,
 					})}
 				</title>

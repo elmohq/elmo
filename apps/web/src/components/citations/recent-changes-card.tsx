@@ -140,7 +140,7 @@ export function RecentChangesCard({ whatsChanged, days }: { whatsChanged: WhatsC
 						<TooltipContent className="max-w-xs text-sm font-normal">
 							{m.compares_periods({
 								days: formatPeriodLabel(days),
-								days2: formatPeriodLabel(days),
+								previousDays: formatPeriodLabel(days),
 							})}
 						</TooltipContent>
 					</Tooltip>

@@ -36,7 +36,7 @@ function RateCell({ subject, channel }: { subject: Subject; channel: Channel }) 
 	if (citations === 0) return <td className="px-2 py-1.5 text-center tabular-nums">{ZERO}</td>;
 	const counts = m.citations_of_total({
 		citations: citations.toLocaleString(getLocale()),
-		citations2: channel.citations.toLocaleString(getLocale()),
+		total: channel.citations.toLocaleString(getLocale()),
 	});
 	return (
 		<td

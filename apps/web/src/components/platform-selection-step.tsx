@@ -57,7 +57,9 @@ export function PlatformSelectionStep({
 
 			{!locked && (
 				<p className="text-xs text-muted-foreground">
-					{selected.size === 0 ? m.pick_at_least_one_platform() : m.selected_of_limit({ size: selected.size, limit })}
+					{selected.size === 0
+						? m.pick_at_least_one_platform()
+						: m.selected_of_limit({ selected: selected.size, limit })}
 				</p>
 			)}
 

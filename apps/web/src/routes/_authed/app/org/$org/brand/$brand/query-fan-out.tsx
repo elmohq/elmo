@@ -389,7 +389,7 @@ function Prompts({ prompts }: { prompts: PromptFanoutStat[] }) {
 										{p.uniqueQueries > p.variations.length && (
 											<div className="text-muted-foreground text-xs">
 												{m.top_queries_shown({
-													length: p.variations.length,
+													shown: p.variations.length,
 													uniqueQueries: p.uniqueQueries.toLocaleString(getLocale()),
 												})}
 											</div>

@@ -44,7 +44,7 @@ function LandscapeInfo({ metric }: { metric: LandscapeMetric }) {
 				<p>
 					{m.the_chart_shows_how({
 						short: METRIC_META[metric].short.toLowerCase(),
-						CHARTED_COMPETITORS,
+						competitorCount: CHARTED_COMPETITORS,
 					})}
 				</p>
 			</TooltipContent>

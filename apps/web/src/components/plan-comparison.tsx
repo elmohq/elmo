@@ -93,7 +93,7 @@ export function PlanFeatureTable() {
 				<SectionHeading>
 					{platformTierLabel("premium")}
 					<span className="ml-2 font-mono text-[10px] font-normal text-muted-foreground tabular-nums">
-						{m.premium_runs_per_day({ PREMIUM_RUNS_PER_DAY })}
+						{m.premium_runs_per_day({ runsPerDay: PREMIUM_RUNS_PER_DAY })}
 					</span>
 				</SectionHeading>
 				<Row
@@ -103,7 +103,7 @@ export function PlanFeatureTable() {
 				<Row
 					label={m.buy_more()}
 					cell={(plan) =>
-						plan.premiumAddonAvailable ? m.premium_addon_monthly_usd_mo({ PREMIUM_ADDON_MONTHLY_USD }) : false
+						plan.premiumAddonAvailable ? m.premium_addon_monthly_usd_mo({ price: PREMIUM_ADDON_MONTHLY_USD }) : false
 					}
 				/>
 				{platformTierMembers("premium").map((member) => (

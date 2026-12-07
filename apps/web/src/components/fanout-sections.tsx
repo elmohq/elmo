@@ -134,7 +134,7 @@ export function VariationsList({
 			{totalUnique !== undefined && totalUnique > variations.length && (
 				<div className="text-muted-foreground text-xs">
 					{m.top_variations_shown({
-						length: variations.length,
+						shown: variations.length,
 						totalUnique: totalUnique.toLocaleString(getLocale()),
 					})}
 				</div>

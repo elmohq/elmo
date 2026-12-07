@@ -47,9 +47,6 @@ export interface CitationFlowLimits {
 
 export const DEFAULT_FLOW_LIMITS: CitationFlowLimits = { maxSections: 6, maxPages: 12 };
 
-/** The section for pages directly under the domain (/pricing), which have no folder to name them. */
-const TOP_LEVEL = "Top-Level Pages";
-
 /** The same rule the server read uses: the domain itself or any subdomain of it. */
 export function matchesDomain(host: string, domain: string): boolean {
 	return host === domain || host.endsWith(`.${domain}`);
@@ -90,7 +87,8 @@ function sectionFor(url: string, domain: string): ParsedPage | null {
 	const page = { url: pageUrl(parsed), host, path };
 	if (host !== domain) return { ...page, section: host, sectionLabel: host };
 	const segments = path.split("/").filter(Boolean);
-	if (segments.length < 2) return { ...page, section: host, sectionLabel: TOP_LEVEL };
+	// Pages directly under the domain (/pricing) have no folder to name their section.
+	if (segments.length < 2) return { ...page, section: host, sectionLabel: m.top_level_pages() };
 	return { ...page, section: `${host}/${segments[0]}`, sectionLabel: `/${segments[0]}` };
 }
 
@@ -254,7 +252,7 @@ function writeFold(out: FlowWriter, hidden: PageAgg[], sectionOf: Map<SectionAgg
 	const index = out.node({
 		id: "more",
 		kind: "more",
-		name: m.more_pages({ length: hidden.length }),
+		name: m.more_pages({ count: hidden.length }),
 		value: hidden.reduce((sum, page) => sum + page.count, 0),
 		hiddenCount: hidden.length,
 		byModel: toRecord(sumByModel(hidden)),

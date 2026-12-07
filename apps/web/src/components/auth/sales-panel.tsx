@@ -70,7 +70,7 @@ const CLOUD_PITCH: Pitch = {
 		},
 		{
 			get text() {
-				return m.runs_per_day_profounds({ RUNS_PER_DAY });
+				return m.runs_per_day_profounds({ multiple: RUNS_PER_DAY });
 			},
 		},
 	],

@@ -86,7 +86,7 @@
 	"allow_label": "Allow {label}",
 	"already_added": "Already added",
 	"already_have_account_sign": "Already have an account? {#login}Sign in{/login}",
-	"also_track_this_prompt": "Also track this prompt on a model called directly with its own web search on, for a grounded answer with citations — {PREMIUM_RUNS_PER_DAY}× a day. Each model you pick here spends one of the organization's premium pairings. This is on top of the platforms the brand tracks, which run on every prompt either way.",
+	"also_track_this_prompt": "Also track this prompt on a model called directly with its own web search on, for a grounded answer with citations — {runsPerDay}× a day. Each model you pick here spends one of the organization's premium pairings. This is on top of the platforms the brand tracks, which run on every prompt either way.",
 	"alternative_names_for_this": "Alternative names for this competitor (sub-brands, product names, abbreviations). Used for mention detection in {#future}future{/future} prompt runs only — does not apply retroactively.",
 	"alternative_names_for_your": "Alternative names for your brand (sub-brands, product lines, abbreviations). Used for mention detection in {#future}future{/future} prompt runs only — does not apply retroactively to past results.",
 	"an_active_subscription_is": "An active subscription is required to buy the add-on.",
@@ -216,7 +216,7 @@
 			}
 		}
 	],
-	"citations_of_total": "{citations} of {citations2}",
+	"citations_of_total": "{citations} of {total}",
 	"citations_share_of_domain": "citations · {share} of {domain}",
 	"citations_share_of_section": "{#count}{count}{/count} citations · {share} of this section",
 	"classify_domain_as_brand": "Applies {#strong}retroactively{/strong} — all existing and future citations from this domain will be classified as your brand.",
@@ -238,7 +238,7 @@
 	"company": "Company",
 	"compare_all_features": "Compare all features",
 	"compare_plans": "Compare plans",
-	"compares_periods": "Compares this {days} with the {days2} before it. Shows new and dropped pages and domains.",
+	"compares_periods": "Compares this {days} with the {previousDays} before it. Shows new and dropped pages and domains.",
 	"competitive_advantage": "Competitive Advantage",
 	"competitive_landscape": "Competitive Landscape",
 	"competitor_citations": "Competitor citations",
@@ -454,7 +454,7 @@
 	"distinct_searches": "{uniqueQueries} distinct searches.",
 	"docs": "Docs",
 	"doesnt_mention_you": "Doesn't mention you",
-	"domain_citations_summary": "{totalCitations} citations to {domain} from {length} engines across {pageCount} pages",
+	"domain_citations_summary": "{totalCitations} citations to {domain} from {engineCount} engines across {pageCount} pages",
 	"domain_to_analyze": "Domain to analyze",
 	"domains": "Domains",
 	"dont_have_account_create": "Don't have an account? {#register}Create one{/register}",
@@ -637,8 +637,8 @@
 	"manage_your_plan_usage": "Manage your plan, usage, and billing.",
 	"manage_your_tracked_competitors": "Manage your tracked competitors.",
 	"marketplaces_retail": "Marketplaces & Retail",
-	"maximum_of_max_competitors": "Maximum of {MAX_COMPETITORS} competitors allowed. Remove a competitor to add a new one.",
-	"maximum_of_max_prompts": "Maximum of {MAX_PROMPTS} prompts allowed. Remove a prompt to add a new one.",
+	"maximum_of_max_competitors": "Maximum of {max} competitors allowed. Remove a competitor to add a new one.",
+	"maximum_of_max_prompts": "Maximum of {max} prompts allowed. Remove a prompt to add a new one.",
 	"mcp": "MCP",
 	"mcp_access_is_disabled": "MCP access is disabled in demo mode.",
 	"measure": "Measure",
@@ -656,7 +656,16 @@
 	"monthly": "Monthly",
 	"monthly_cost": "≈{saved}/mo",
 	"more_brands_any_other": "More brands, any other models, higher numbers of samples, SSO, white label, or custom limits.",
-	"more_pages": "{length} more pages",
+	"more_pages": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} more page",
+				"countPlural=other": "{count} more pages"
+			}
+		}
+	],
 	"most_negative_first": "Most negative first",
 	"most_positive_first": "Most positive first",
 	"my_brand": "My brand",
@@ -800,11 +809,11 @@
 	"passwords_do_not_match": "Passwords do not match",
 	"paste_over_capacity": [
 		{
-			"declarations": ["input overCapacity", "input MAX_PROMPTS", "local overCapacityPlural = overCapacity: plural"],
+			"declarations": ["input overCapacity", "input max", "local overCapacityPlural = overCapacity: plural"],
 			"selectors": ["overCapacityPlural"],
 			"match": {
-				"overCapacityPlural=one": "This paste is {overCapacity} prompt over the {MAX_PROMPTS} limit. Remove a line to continue.",
-				"overCapacityPlural=other": "This paste is {overCapacity} prompts over the {MAX_PROMPTS} limit. Remove some lines to continue."
+				"overCapacityPlural=one": "This paste is {overCapacity} prompt over the {max} limit. Remove a line to continue.",
+				"overCapacityPlural=other": "This paste is {overCapacity} prompts over the {max} limit. Remove some lines to continue."
 			}
 		}
 	],
@@ -816,7 +825,7 @@
 	"pick_at_least_one_platform_brand": "Pick at least one platform — a brand with none is not tracked.",
 	"pick_plan_to_start": "Pick a plan to start tracking how AI answer engines talk about your brand.",
 	"pick_which_ai_tracking": "Pick which AI tracking prompts to start with. Untick any you don't want, edit tags, or add your own at the bottom.",
-	"picks_used": "{size} / {limit} picks",
+	"picks_used": "{selected} / {limit} picks",
 	"plan_limits": [
 		{
 			"declarations": ["input maxBrands", "input maxPrompts", "local maxBrandsPlural = maxBrands: plural"],
@@ -864,7 +873,7 @@
 		}
 	],
 	"plans": "Plans",
-	"plans_start_at_cloud": "Plans start at ${CLOUD_ENTRY_PRICE_USD}/mo. Cancel any time.",
+	"plans_start_at_cloud": "Plans start at ${price}/mo. Cancel any time.",
 	"platform": "Platform",
 	"platform_cost_down": "{platforms} · ≈{next}/mo, down from {saved}",
 	"platform_cost_unchanged": "{platforms} · ≈{next}/mo, unchanged from {saved}",
@@ -880,14 +889,14 @@
 	"positive_across_answers": "{#summary}{positive} positive{/summary}{#rest} across {all} answers{/rest}",
 	"pr_wires": "PR Wires",
 	"premium": "Premium",
-	"premium_addon_monthly_usd_mo": "${PREMIUM_ADDON_MONTHLY_USD}/mo each",
-	"premium_addon_monthly_usd_per": "${PREMIUM_ADDON_MONTHLY_USD} per pairing per month, beyond what your plan includes.",
+	"premium_addon_monthly_usd_mo": "${price}/mo each",
+	"premium_addon_monthly_usd_per": "${price} per pairing per month, beyond what your plan includes.",
 	"premium_llm_apis": "Premium LLM APIs",
 	"premium_models_summary": "Premium models: {summary}",
 	"premium_none": "Premium: none",
 	"premium_pairings": "Premium pairings",
 	"premium_pairings_purchased": "Premium pairings ({premiumAddonQuantity} purchased)",
-	"premium_runs_per_day": "{PREMIUM_RUNS_PER_DAY}×/day",
+	"premium_runs_per_day": "{runsPerDay}×/day",
 	"premium_used_of_total": "Premium: {#count}{used} of {total}{/count} pairings in use across this organization — one for each model a prompt is tracked on.",
 	"preserved": "Preserved",
 	"previous": "Previous",
@@ -1063,7 +1072,7 @@
 		}
 	],
 	"runs_of_this_prompt": "Runs of this prompt that issued the search",
-	"runs_per_day_profounds": "{RUNS_PER_DAY}× Profound's daily runs, same price",
+	"runs_per_day_profounds": "{multiple}× Profound's daily runs, same price",
 	"sampling": "Sampling",
 	"save": "Save",
 	"save_changes": "Save Changes",
@@ -1099,7 +1108,7 @@
 	"select_all": "Select All",
 	"select_all_prompts": "Select all prompts",
 	"select_prompt": "Select prompt",
-	"selected_of_limit": "{size} of {limit} selected",
+	"selected_of_limit": "{selected} of {limit} selected",
 	"self_host_your_aeo": "Self-host your AEO.",
 	"send_reset_link": "Send reset link",
 	"sending": "Sending...",
@@ -1236,7 +1245,7 @@
 	"that_url_slug_is": "That URL Slug is already taken.",
 	"the_authorization_server_refused": "The authorization server refused the request.",
 	"the_brands_this_organization": "The brands this organization tracks.",
-	"the_chart_shows_how": "The chart shows how {short} has changed over time for your brand and the top {CHARTED_COMPETITORS} competitors on it.",
+	"the_chart_shows_how": "The chart shows how {short} has changed over time for your brand and the top {competitorCount} competitors on it.",
 	"the_citation_flow_couldnt": "The Citation Flow couldn't load. Try again in a moment.",
 	"the_country_this_prompt": "The country this prompt is asked from. A model that can't be asked from a specific country answers from its usual location.",
 	"the_country_your_prompts": "The country your prompts are asked from by default. You can choose a different one for any prompt. A model that can't be asked from a specific country answers from its usual location.",
@@ -1287,9 +1296,10 @@
 	"top_cited_subreddits_which": "Top cited subreddits — which Reddit communities AI models reference when answering your prompts",
 	"top_cited_urls": "Top Cited URLs",
 	"top_competitor_sov": "Top Competitor SoV",
+	"top_level_pages": "Top-Level Pages",
 	"top_queries": "Top Queries",
-	"top_queries_shown": "Top {length} of {uniqueQueries} variations shown",
-	"top_variations_shown": "Top {length} of {totalUnique} variations shown",
+	"top_queries_shown": "Top {shown} of {uniqueQueries} variations shown",
+	"top_variations_shown": "Top {shown} of {totalUnique} variations shown",
 	"total_citations": "Total Citations",
 	"total_number_of_times": "Total number of times we have evaluated prompts against LLMs in the selected period. Each prompt is evaluated multiple times across different AI models.",
 	"total_prompts_tested": "Total Prompts Tested",

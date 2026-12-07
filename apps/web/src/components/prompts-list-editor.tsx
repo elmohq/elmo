@@ -160,7 +160,7 @@ function PremiumModelsField({
 							<ModelIcon iconId={getModelMeta(model).iconId} className="size-4" />
 							<span className="flex-1">{premiumModelLabel(model)}</span>
 							<span className="font-mono text-[10px] text-muted-foreground tabular-nums">
-								{m.premium_runs_per_day({ PREMIUM_RUNS_PER_DAY })}
+								{m.premium_runs_per_day({ runsPerDay: PREMIUM_RUNS_PER_DAY })}
 							</span>
 						</button>
 					);
@@ -238,7 +238,7 @@ function useBulkPaste(filledValues: string[], onAdd: (values: string[]) => void)
 		setBulkText,
 		bulkPreview,
 		bulkNotice: bulkText.trim().length > 0 ? describeSkipped(bulkPreview.skipped) : null,
-		bulkError: overCapacity > 0 ? m.paste_over_capacity({ overCapacity, MAX_PROMPTS }) : null,
+		bulkError: overCapacity > 0 ? m.paste_over_capacity({ overCapacity, max: MAX_PROMPTS }) : null,
 		closeBulk,
 		addBulk: () => {
 			if (bulkPreview.added.length === 0 || overCapacity > 0) return;
@@ -333,7 +333,7 @@ function ColumnHeader({
 					<Tooltip>
 						<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 						<TooltipContent>
-							<p className="max-w-xs">{m.also_track_this_prompt({ PREMIUM_RUNS_PER_DAY })}</p>
+							<p className="max-w-xs">{m.also_track_this_prompt({ runsPerDay: PREMIUM_RUNS_PER_DAY })}</p>
 						</TooltipContent>
 					</Tooltip>
 				</div>
@@ -743,7 +743,7 @@ function AddControls({
 	bulk: ReturnType<typeof useBulkPaste>;
 }) {
 	if (atCapacity) {
-		return <p className="text-xs text-muted-foreground">{m.maximum_of_max_prompts({ MAX_PROMPTS })}</p>;
+		return <p className="text-xs text-muted-foreground">{m.maximum_of_max_prompts({ max: MAX_PROMPTS })}</p>;
 	}
 	return (
 		<>

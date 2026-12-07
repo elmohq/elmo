@@ -222,7 +222,7 @@ function PlatformGroups({ picker }: { picker: ModelPickerState }) {
 				<div className="flex items-center justify-between gap-3 rounded-md border bg-muted/30 px-4 py-3">
 					<p className="text-sm text-muted-foreground">{m.plan_platform_limit_any_combination({ limit })}</p>
 					<Badge variant={overLimit ? "destructive" : "secondary"}>
-						{m.picks_used({ size: selected.size, limit })}
+						{m.picks_used({ selected: selected.size, limit })}
 					</Badge>
 				</div>
 			)}
@@ -348,7 +348,7 @@ function PremiumApiPool({ premium }: { premium: PremiumPool }) {
 							<ModelIcon iconId={getModelMeta(model).iconId} className="size-5" />
 							<span className="flex-1 text-sm font-medium">{premiumModelLabel(model)}</span>
 							<span className="font-mono text-[10px] text-muted-foreground tabular-nums">
-								{m.premium_runs_per_day({ PREMIUM_RUNS_PER_DAY })}
+								{m.premium_runs_per_day({ runsPerDay: PREMIUM_RUNS_PER_DAY })}
 							</span>
 						</div>
 					))}

@@ -393,7 +393,7 @@ function PremiumAddonSection({
 					<h2 className="font-semibold">{m.extra_premium_pairings()}</h2>
 					<p className="text-sm text-muted-foreground">
 						{hasSubscription
-							? m.premium_addon_monthly_usd_per({ PREMIUM_ADDON_MONTHLY_USD })
+							? m.premium_addon_monthly_usd_per({ price: PREMIUM_ADDON_MONTHLY_USD })
 							: m.an_active_subscription_is()}
 					</p>
 				</div>

@@ -130,7 +130,7 @@ export function RegisterForm({
 	return (
 		<AuthSplitLayout
 			title={isCloud ? m.start_tracking_your_ai() : m.create_your_admin_account()}
-			subtitle={isCloud ? m.plans_start_at_cloud({ CLOUD_ENTRY_PRICE_USD }) : m.this_is_owner_account()}
+			subtitle={isCloud ? m.plans_start_at_cloud({ price: CLOUD_ENTRY_PRICE_USD }) : m.this_is_owner_account()}
 			pitch={<SalesPanel variant={isCloud ? "cloud" : "self-hosted"} source={source} />}
 			footer={<SalesFooterLinks source={source} />}
 		>

@@ -191,7 +191,7 @@ export function CompetitorsEditor({ competitors, onChange, disabled }: Competito
 			)}
 
 			{competitors.length >= MAX_COMPETITORS && (
-				<p className="text-xs text-muted-foreground">{m.maximum_of_max_competitors({ MAX_COMPETITORS })}</p>
+				<p className="text-xs text-muted-foreground">{m.maximum_of_max_competitors({ max: MAX_COMPETITORS })}</p>
 			)}
 
 			<p className="text-xs text-muted-foreground">
