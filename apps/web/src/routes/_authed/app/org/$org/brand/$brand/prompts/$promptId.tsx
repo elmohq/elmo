@@ -18,6 +18,7 @@ import {
 import { ListPagination } from "@/components/list-pagination";
 import { LookbackSelector, useLookbackPeriod } from "@/components/lookback-selector";
 import { ProgressBarChart } from "@/components/progress-bar-chart";
+import { type PromptVariant, PromptVariantsMenu } from "@/components/prompt-variants";
 import { ResponseCard, ResponseCardSkeletons } from "@/components/response-card";
 import { SentimentFilterCard } from "@/components/sentiment-filter";
 import { SiteIcon } from "@/components/site-icon";
@@ -44,6 +45,7 @@ type PromptMetadata = {
 	tags: string[];
 	systemTags: string[];
 	nextRunAt?: string | null;
+	variants: PromptVariant[];
 };
 
 type PromptRunsData = ReturnType<typeof usePromptRunsOnly>["data"];
@@ -72,6 +74,8 @@ export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/prompts
 		...validateSentimentSearch(search),
 	}),
 	head: pageHead({ title: "Prompt Details", description: "Detailed analysis of a tracked prompt's performance." }),
+	// Switching variants keeps the route, so page state such as the Responses page would otherwise carry over.
+	remountDeps: ({ params }) => params.promptId,
 	component: PromptHistoryPage,
 });
 
@@ -117,7 +121,8 @@ function PromptHeader({
 						<h1 className="text-2xl font-semibold tracking-tight leading-tight break-words">{promptMeta?.value}</h1>
 					)}
 				</div>
-				<div className="shrink-0">
+				<div className="flex shrink-0 flex-wrap items-center gap-1.5">
+					{promptMeta && <PromptVariantsMenu promptId={promptMeta.id} variants={promptMeta.variants} />}
 					<LookbackSelector onLookbackChange={onLookbackChange} />
 				</div>
 			</div>

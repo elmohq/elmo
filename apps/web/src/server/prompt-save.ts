@@ -1,4 +1,6 @@
+import { randomUUID } from "node:crypto";
 import { selectPremiumModels } from "@workspace/config/plans";
+import { variantGroupOf } from "@/lib/prompt-variants";
 
 export interface SubmittedPrompt {
 	id?: string;
@@ -6,6 +8,7 @@ export interface SubmittedPrompt {
 	enabled: boolean;
 	tags?: string[];
 	premiumModels?: string[];
+	variantOf?: string;
 }
 
 export interface StoredPrompt {
@@ -67,4 +70,21 @@ export function planPromptSave(
 	}
 
 	return { updates, inserts };
+}
+
+export function parentsForInserts(
+	keys: readonly (string | undefined)[],
+	saved: ReadonlyMap<string, { id: string; parentId: string | null }>,
+): { id: string; parentId: string | null }[] {
+	const firstWithKey = new Map<string, string>();
+	return keys.map((key) => {
+		const id = randomUUID();
+		if (!key) return { id, parentId: null };
+		const parent = saved.get(key);
+		if (parent) return { id, parentId: variantGroupOf(parent) };
+		const first = firstWithKey.get(key);
+		if (first) return { id, parentId: first };
+		firstWithKey.set(key, id);
+		return { id, parentId: null };
+	});
 }

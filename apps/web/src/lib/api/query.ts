@@ -46,7 +46,6 @@ export const instant = z.iso.datetime({
 	},
 });
 
-/** What every analytics endpoint reads: the window and the two filters. */
 export const analyticsQuery = z.object({
 	start: instant,
 	end: instant,

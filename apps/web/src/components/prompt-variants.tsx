@@ -1,0 +1,60 @@
+import { useNavigate } from "@tanstack/react-router";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuGroup,
+	DropdownMenuLabel,
+	DropdownMenuRadioGroup,
+	DropdownMenuRadioItem,
+	DropdownMenuTrigger,
+} from "@workspace/ui/components/dropdown-menu";
+import { cn } from "@workspace/ui/lib/utils";
+import { List } from "lucide-react";
+import { FilterTriggerButton } from "@/components/filter-bar";
+import { useBrandParams } from "@/hooks/use-route-params";
+
+export interface PromptVariant {
+	id: string;
+	value: string;
+	enabled: boolean;
+}
+
+export function PromptVariantsMenu({ promptId, variants }: { promptId: string; variants: PromptVariant[] }) {
+	const params = useBrandParams();
+	const navigate = useNavigate();
+	if (variants.length <= 1) return null;
+
+	const open = (id: string) =>
+		navigate({
+			to: "/app/org/$org/brand/$brand/prompts/$promptId",
+			params: { ...params, promptId: id },
+			search: true,
+		});
+
+	return (
+		<DropdownMenu>
+			<DropdownMenuTrigger
+				render={
+					<FilterTriggerButton icon={<List className="size-3.5" />} label="Variants" badgeCount={variants.length} />
+				}
+			/>
+			<DropdownMenuContent align="end" className="w-96 max-w-[calc(100vw-2rem)]">
+				<DropdownMenuRadioGroup value={promptId} onValueChange={open}>
+					<DropdownMenuGroup>
+						<DropdownMenuLabel className="text-muted-foreground text-xs font-medium">Variants</DropdownMenuLabel>
+						{variants.map((variant) => (
+							<DropdownMenuRadioItem
+								key={variant.id}
+								value={variant.id}
+								className={cn("cursor-pointer gap-2", !variant.enabled && "opacity-50")}
+							>
+								<span className="min-w-0 flex-1 truncate">{variant.value}</span>
+								{!variant.enabled && <span className="sr-only">Disabled</span>}
+							</DropdownMenuRadioItem>
+						))}
+					</DropdownMenuGroup>
+				</DropdownMenuRadioGroup>
+			</DropdownMenuContent>
+		</DropdownMenu>
+	);
+}
