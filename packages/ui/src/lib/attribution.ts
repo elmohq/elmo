@@ -13,6 +13,8 @@ type StorageKind = "localStorage" | "sessionStorage";
 const landing: SignupAttribution =
 	typeof window === "undefined" ? {} : attributionFromLanding(window.location.href, document.referrer);
 
+const consented: Record<StorageKind, boolean> = { localStorage: false, sessionStorage: false };
+
 function storage(kind: StorageKind): Storage | null {
 	try {
 		return window[kind];
@@ -33,6 +35,7 @@ function readStored(kind: StorageKind): SignupAttribution | null {
 
 export function rememberAttribution(kind: StorageKind, consentRequired: boolean): () => void {
 	return onAnalyticsConsent(consentRequired, (allowed) => {
+		consented[kind] = allowed;
 		const store = storage(kind);
 		if (!store) return;
 		try {
@@ -44,7 +47,7 @@ export function rememberAttribution(kind: StorageKind, consentRequired: boolean)
 }
 
 export function currentAttribution(kind: StorageKind): SignupAttribution {
-	return firstTouch(readStored(kind), landing);
+	return consented[kind] ? firstTouch(readStored(kind), landing) : {};
 }
 
 export function storedAttribution(kind: StorageKind): SignupAttribution | null {
