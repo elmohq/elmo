@@ -8,7 +8,6 @@ export interface SubmittedPrompt {
 	enabled: boolean;
 	tags?: string[];
 	premiumModels?: string[];
-	/** Only read on an insert: the saved prompt, or the new prompts saved alongside, it is a variant of. */
 	variantOf?: string;
 }
 
@@ -73,10 +72,6 @@ export function planPromptSave(
 	return { updates, inserts };
 }
 
-/**
- * Ids and parents for prompts about to be inserted together. A key naming a saved prompt makes
- * the new one its variant; among new prompts sharing any other key, the first is the parent.
- */
 export function parentsForInserts(
 	keys: readonly (string | undefined)[],
 	saved: ReadonlyMap<string, { id: string; parentId: string | null }>,

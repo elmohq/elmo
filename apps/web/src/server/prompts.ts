@@ -92,7 +92,6 @@ export const getPromptMetadataFn = createServerFn({ method: "GET" })
 			tags: prompt.tags || [],
 			systemTags: prompt.systemTags || [],
 			nextRunAt,
-			/** Every wording of this question, this one included: the parent, then its variants oldest first. */
 			variants,
 		};
 	});
@@ -131,7 +130,6 @@ function summarizePrompt(
 		lastRunAt: stats?.last_run_date ? new Date(stats.last_run_date) : null,
 		firstEvaluatedAt: firstEvaluatedAt ? new Date(firstEvaluatedAt) : null,
 		tags: effectiveTags(prompt),
-		/** The other tracked wordings of this question, oldest first. */
 		variants,
 	};
 }
@@ -447,10 +445,6 @@ export const updatePromptsFn = createServerFn({ method: "POST" })
 					 * premium slots each.
 					 */
 					premiumModels: z.array(z.string()).optional(),
-					/**
-					 * On a new prompt: the id of the saved prompt it is a variant of, or a key shared by new
-					 * prompts saved together, the first of which becomes the parent of the rest.
-					 */
 					variantOf: z.uuid().optional(),
 				}),
 			),

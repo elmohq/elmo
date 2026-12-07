@@ -24,7 +24,6 @@ export function PromptVariantsMenu({
 	variants,
 }: {
 	promptId: string;
-	/** Every prompt in the group, the one being viewed included. */
 	variants: PromptVariant[];
 }) {
 	const params = useBrandParams();

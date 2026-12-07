@@ -36,7 +36,6 @@ import { countVariants, groupLeads, insertIntoGroup } from "@/lib/prompt-variant
 export interface EditablePrompt {
 	id?: string;
 	_key: string;
-	/** Shared by a prompt and its variants. */
 	groupId: string;
 	value: string;
 	enabled: boolean;
@@ -175,7 +174,6 @@ interface PromptsListEditorProps {
 	changedKeys?: ReadonlySet<string>;
 	/** Omit to hide the premium column — self-hosted, or a plan with no pool. */
 	premium?: PremiumAllowance;
-	/** Lets a prompt gain variants. Off where prompts are only being drafted, like onboarding. */
 	variants?: boolean;
 	leading?: ReactNode;
 	pendingRows?: number;
@@ -665,7 +663,6 @@ export function PromptsListEditor({
 		const lead = leads.get(row.groupId) ?? row;
 		onChange(insertIntoGroup(prompts, newPromptEntry({ groupId: lead.groupId, tags: lead.tags })));
 	};
-	/** Only a prompt that isn't itself a variant gains them. A blank one has nothing to reword yet, and a full list has no room. */
 	const canAddVariant = (prompt: EditablePrompt) =>
 		variants && !atCapacity && leads.get(prompt.groupId) === prompt && prompt.value.trim().length > 0;
 

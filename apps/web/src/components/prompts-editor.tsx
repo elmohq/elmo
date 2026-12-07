@@ -137,7 +137,6 @@ export function PromptsEditor({ initialPrompts, brandId, pageTitle, pageDescript
 
 			const allPrompts = [
 				...validPrompts.map((p) => ({
-					// A saved prompt keeps its parent; only a new one needs telling whose variant it is.
 					...(p.id ? { id: p.id } : { variantOf: p.groupId }),
 					value: p.value.trim(),
 					enabled: p.enabled,

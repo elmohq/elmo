@@ -179,7 +179,6 @@ export async function requirePrompt(promptId: string): Promise<Prompt> {
 	return prompt;
 }
 
-/** The parent a new variant of `parentId` gets: that prompt, or its own parent when it is a variant itself. */
 async function parentInBrand(conn: DbConnection, brandId: string, parentId: string): Promise<string> {
 	const [parent] = await conn
 		.select({ id: prompts.id, parentId: prompts.parentId })
@@ -257,7 +256,6 @@ function promptUpdateData(
 	return update;
 }
 
-/** The parent to store for a requested one. Naming one of the prompt's own variants hands the group to that variant first. */
 async function parentChange(
 	tx: DbConnection,
 	brand: PromptBrand,

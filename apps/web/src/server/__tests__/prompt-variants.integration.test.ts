@@ -16,7 +16,6 @@ let brandId: string;
 let otherBrandId: string;
 
 beforeAll(async () => {
-	// Self-hosted, so no plan limit stands between these tests and the group rules.
 	vi.stubEnv("DEPLOYMENT_MODE", "local");
 	brandId = await createBrand();
 	otherBrandId = await createBrand();
