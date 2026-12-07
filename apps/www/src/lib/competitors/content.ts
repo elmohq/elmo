@@ -38,7 +38,7 @@ export function getCopilotRisk(tools: Competitor[]): { heading: string; body: st
 		names.length <= 3 ? joinAnd(names) : names.length === tools.length ? "these tools" : "several of these tools";
 	return {
 		heading: `Copilot tracking from ${subject} may break Microsoft's terms.`,
-		body: "Copilot requires users to log in, and Microsoft's terms prohibit scraping its AI services. Doing so violates their terms and puts you at risk of legal liability.",
+		body: "Copilot requires users to log in, and Microsoft's terms prohibit scraping its AI services. Tools that do it anyway risk legal action and account bans, which can cut off your data without warning.",
 	};
 }
 
