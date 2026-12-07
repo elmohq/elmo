@@ -38,12 +38,10 @@ export function getCopilotRisk(tools: Competitor[]): { heading: string; body: st
 	const names = tools.filter(tracksCopilot).map((t) => t.name);
 	if (names.length === 0) return undefined;
 	const subject =
-		names.length <= 3 ? joinAnd(names) : names.length === tools.length ? "These tools" : "Several of these tools";
-	const pronoun = names.length === 1 ? "it collects" : "they collect";
-	const asking = names.length > 3 ? "the vendor" : joinAnd(names);
+		names.length <= 3 ? joinAnd(names) : names.length === tools.length ? "these tools" : "several of these tools";
 	return {
-		heading: `${subject} ${names.length === 1 ? "lists" : "list"} Microsoft Copilot tracking. That carries legal risk.`,
-		body: `Copilot only answers signed-in users, so tracking it at scale means automating Microsoft accounts. Microsoft's Services Agreement prohibits web scraping and data extraction from its AI services unless Microsoft explicitly permits it. Data gathered against a platform's terms can be cut off without notice, and the business relying on it shares the exposure. Before you put Copilot numbers in a report, ask ${asking} how ${pronoun} Copilot answers and whether Microsoft has authorized it. Elmo doesn't track Copilot for this reason; it tracks Bing AI Mode, which answers signed-out visitors.`,
+		heading: `Copilot tracking from ${subject} may break Microsoft's terms.`,
+		body: "Copilot only answers signed-in users, and Microsoft prohibits scraping its AI services. Data collected that way can be cut off at any time.",
 	};
 }
 
