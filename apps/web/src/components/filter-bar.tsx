@@ -252,7 +252,9 @@ function LocaleDropdown({ kind }: { kind: LocaleKind }) {
 	const inUse = brand?.locales?.[kind] ?? [];
 	if (inUse.length <= 1 && selected.length === 0) return null;
 	const unused = selected.filter((code) => !inUse.some((entry) => entry.code === code));
-	const available = [...inUse, ...unused.map((code) => ({ code, prompts: 0 }))];
+	const available = [...inUse, ...unused.map((code) => ({ code, prompts: 0 }))].sort((a, b) =>
+		name(a.code).localeCompare(name(b.code)),
+	);
 
 	const commit = (next: string[]) => setFilters({ [kind]: joinTags(next) });
 	const toggle = (code: string) =>
