@@ -12,13 +12,13 @@ vi.mock("@/lib/auth/server", () => ({ auth: { api: { verifyApiKey } } }));
 
 const API_KEY = "test-api-key";
 
-function makeRequest(options?: { method?: string; body?: string; apiKey?: string | null }) {
+function makeRequest(options?: { method?: string; body?: string; apiKey?: string | null; search?: string }) {
 	const headers = new Headers();
 	const apiKey = options?.apiKey === undefined ? API_KEY : options.apiKey;
 	if (apiKey !== null) {
 		headers.set("Authorization", `Bearer ${apiKey}`);
 	}
-	return new Request("http://localhost/api/v1/test", {
+	return new Request(`http://localhost/api/v1/test${options?.search ?? ""}`, {
 		method: options?.method ?? "GET",
 		headers,
 		body: options?.body,
@@ -81,7 +81,7 @@ describe("createApiHandler", () => {
 
 	it("returns 400 when params fail validation", async () => {
 		const handler = createApiHandler({
-			params: z.object({ promptId: z.guid("Invalid prompt ID format") }),
+			params: z.object({ promptId: z.uuid("Invalid prompt ID format") }),
 			handle: async () => ({ ok: true }),
 		});
 		const response = await handler({ request: makeRequest(), params: { promptId: "not-a-uuid" } });
@@ -94,22 +94,34 @@ describe("createApiHandler", () => {
 	it("passes validated params to handle", async () => {
 		const promptId = "123e4567-e89b-12d3-a456-426614174000";
 		const handler = createApiHandler({
-			params: z.object({ promptId: z.guid() }),
+			params: z.object({ promptId: z.uuid() }),
 			handle: async ({ params }) => ({ received: params.promptId }),
 		});
 		const response = await handler({ request: makeRequest(), params: { promptId } });
 		expect(await response.json()).toEqual({ received: promptId });
 	});
 
-	it("accepts IDs without RFC version bits, like the old isValidUUID regex", async () => {
-		const promptId = "00000000-0000-0000-0000-000000000001";
+	it("returns 400 without running the handler when the query fails validation", async () => {
+		const handle = vi.fn();
 		const handler = createApiHandler({
-			params: z.object({ promptId: z.guid() }),
-			handle: async ({ params }) => ({ received: params.promptId }),
+			query: z.object({ page: z.coerce.number().int().min(1) }),
+			handle,
 		});
-		const response = await handler({ request: makeRequest(), params: { promptId } });
-		expect(response.status).toBe(200);
-		expect(await response.json()).toEqual({ received: promptId });
+		const response = await handler({ request: makeRequest({ search: "?page=0" }), params: {} });
+		expect(response.status).toBe(400);
+		const body = await response.json();
+		expect(body.code).toBe("validation_error");
+		expect(body.message).toContain("page");
+		expect(handle).not.toHaveBeenCalled();
+	});
+
+	it("passes the parsed query to handle, reading the first of a repeated key", async () => {
+		const handler = createApiHandler({
+			query: z.object({ page: z.coerce.number(), tags: z.string() }),
+			handle: async ({ query }) => query,
+		});
+		const response = await handler({ request: makeRequest({ search: "?page=2&tags=a&tags=b" }), params: {} });
+		expect(await response.json()).toEqual({ page: 2, tags: "a" });
 	});
 
 	it("returns 400 when the body is not valid JSON", async () => {
@@ -231,7 +243,7 @@ describe("createApiHandler", () => {
 
 	it("checks auth before validating params", async () => {
 		const handler = createApiHandler({
-			params: z.object({ promptId: z.guid() }),
+			params: z.object({ promptId: z.uuid() }),
 			handle: async () => ({ ok: true }),
 		});
 		const response = await handler({

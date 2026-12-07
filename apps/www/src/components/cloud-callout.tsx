@@ -3,12 +3,6 @@ import { CloudSignupCTA, SelfHostCTA } from "./cta-buttons";
 
 type Variant = "docs" | "blog";
 
-/**
- * The cloud offer, placed where a reader is most likely to want it. In the
- * docs that is the point where self-hosting starts to look like work (API
- * keys, scraper accounts); on the blog it is the end of a post that just
- * explained why any of this matters. Available to MDX as <CloudCallout />.
- */
 export function CloudCallout({ variant = "docs" }: { variant?: Variant }) {
 	const source = variant === "blog" ? "marketing-blog" : "marketing-docs";
 	const heading = variant === "blog" ? "Track How AI Answers Talk About Your Brand" : "Don't Want to Self-Host?";

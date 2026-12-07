@@ -148,7 +148,7 @@ export function Navbar() {
 						onClick={() => trackCta("cloud-signup", "marketing-nav")}
 						className="inline-flex h-8 items-center gap-1.5 rounded-md bg-blue-600 px-3 text-sm font-medium leading-none text-white ring-1 ring-blue-600 hover:bg-blue-700"
 					>
-						Get started
+						Get Started
 						<ArrowRight className="size-3.5" />
 					</a>
 				</div>

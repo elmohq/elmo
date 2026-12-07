@@ -1,7 +1,6 @@
 import type { ReferralSource } from "@workspace/config/referrals";
 import { trackEventBeforeNavigation } from "./posthog";
 
-/** Where a call to action sends someone. */
 export type CtaDestination = "cloud-signup" | "cloud-login" | "self-host" | "live-demo" | "book-demo" | "github";
 
 declare global {

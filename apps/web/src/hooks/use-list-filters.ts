@@ -1,9 +1,8 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
+import { parseCountryFilter, parseLanguageFilter } from "@workspace/config/markets";
 import { ALL_MODELS_VALUE } from "@workspace/config/model-filter";
 import { useCallback, useMemo } from "react";
-import { useBrand } from "@/hooks/use-brands";
-import { getDefaultLookbackPeriod } from "@/lib/chart-utils";
-import { type LookbackPeriod, lookbackSchema } from "@/lib/lookback";
+import { DEFAULT_LOOKBACK, type LookbackPeriod, lookbackSchema } from "@/lib/lookback";
 import { BRAND_ROUTE_ID } from "@/lib/route-subject";
 
 /** The shared dashboard filter params. Validated once at the `$brand` layout
@@ -15,6 +14,8 @@ export type BrandFilterSearch = {
 	model?: string;
 	lookback?: string;
 	tags?: string;
+	countries?: string;
+	languages?: string;
 	q?: string;
 };
 
@@ -32,6 +33,8 @@ export function validateBrandFilterSearch(search: Record<string, unknown>): Bran
 		model: asString(search.model),
 		lookback: asString(search.lookback),
 		tags: Array.isArray(search.tags) ? search.tags.map(String).join(",") : asString(search.tags),
+		countries: asString(search.countries),
+		languages: asString(search.languages),
 		q: asString(search.q),
 	};
 }
@@ -76,26 +79,29 @@ export function useFilterNavigate() {
  *  keep their own per-key `useSearch` selectors so a lookback click doesn't
  *  re-render the whole bar. */
 export function useListFilters() {
-	const { data: brand } = useBrand();
-	const defaultLookback = useMemo(() => getDefaultLookbackPeriod(brand?.earliestDataDate), [brand?.earliestDataDate]);
-
 	const urlFilters: BrandFilterSearch = useSearch({ from: BRAND_ROUTE_ID });
 	const setFilters = useFilterNavigate();
 
 	const model = urlFilters.model ?? ALL_MODELS_VALUE;
 	const tags = useMemo(() => splitTags(urlFilters.tags), [urlFilters.tags]);
+	const countries = useMemo(() => parseCountryFilter(urlFilters.countries), [urlFilters.countries]);
+	const languages = useMemo(() => parseLanguageFilter(urlFilters.languages), [urlFilters.languages]);
 	const search = urlFilters.q ?? "";
 
 	return {
 		model,
-		lookback: coerceLookback(urlFilters.lookback, defaultLookback),
+		lookback: coerceLookback(urlFilters.lookback, DEFAULT_LOOKBACK),
 		tags,
+		countries,
+		languages,
 		search,
 		/** True when any narrowing filter is active (lookback never narrows to
 		 *  zero on its own, so it doesn't count). Gates which empty state a
 		 *  page shows: "no data" vs "no matches for your filters". */
-		isFiltered: Boolean(search) || tags.length > 0 || model !== ALL_MODELS_VALUE,
-		clearFilters: () => setFilters({ q: undefined, tags: undefined, model: undefined }),
+		isFiltered:
+			Boolean(search) || tags.length > 0 || countries.length > 0 || languages.length > 0 || model !== ALL_MODELS_VALUE,
+		clearFilters: () =>
+			setFilters({ q: undefined, tags: undefined, countries: undefined, languages: undefined, model: undefined }),
 	};
 }
 

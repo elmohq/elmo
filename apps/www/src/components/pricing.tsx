@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import {
+	CLOUD_ENTRY_PRICE_USD,
 	MONEY_BACK_GUARANTEE_DAYS,
 	PLAN_KEYS,
 	PLANS,
@@ -17,7 +18,7 @@ export function Pricing({ as: Heading = "h2" }: { as?: "h1" | "h2" } = {}) {
 		<section id="pricing" className="border-b border-zinc-200 bg-white">
 			<div className="mx-auto max-w-6xl px-4 py-16 md:px-6 lg:py-24">
 				<Heading className="max-w-[28ch] text-4xl font-semibold leading-[1.05] tracking-tight text-balance text-zinc-950 md:text-5xl">
-					Simple, self-serve pricing.
+					Start at ${CLOUD_ENTRY_PRICE_USD}/mo. Or Self-Host for Free.
 				</Heading>
 				<p className="mt-4 text-pretty text-zinc-600 md:text-lg">
 					Unlimited seats and API/MCP access on every plan. Annual billing saves two months. Every plan comes with a{" "}
@@ -111,10 +112,6 @@ function CloudPlans() {
 	);
 }
 
-/**
- * The one comparison a buyer of this category makes, in the terms the
- * sign-up page already uses, with the head-to-head pages for the detail.
- */
 function Compared() {
 	const plan = PLANS[RECOMMENDED_PLAN];
 	return (
