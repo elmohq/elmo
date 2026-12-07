@@ -24,7 +24,7 @@ import { type ChartSubject, generateDateRange, visibilityOverWindow } from "@/li
 import type { LookbackPeriod } from "@/lib/lookback";
 import { coercePromptOrder, orderPrompts } from "@/lib/prompt-order";
 import { skeletonRows } from "@/lib/skeleton-rows";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 interface PromptsDisplayProps {
 	pageTitle: string;

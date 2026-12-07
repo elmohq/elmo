@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from "react";
-import type { MessageMarkupSchema, MessageMetadata, MessagePart } from "@/paraglide/runtime.js";
+import type { MessageMarkupSchema, MessageMetadata, MessagePart } from "@/paraglide/runtime";
 
 type MarkupMessage<Inputs, Markup extends MessageMarkupSchema> = ((inputs: Inputs) => string) & {
 	parts: (inputs: Inputs) => MessagePart[];

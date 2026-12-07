@@ -2,7 +2,7 @@ import { IconMessageCircle } from "@tabler/icons-react";
 import { Button } from "@workspace/ui/components/button";
 import { useCrispChat } from "@/hooks/use-crisp-chat";
 import { openCrispChat } from "@/lib/crisp";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export function SupportChatButton() {
 	const { launcher, unread } = useCrispChat();

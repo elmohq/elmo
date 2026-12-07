@@ -4,7 +4,7 @@ import { Separator } from "@workspace/ui/components/separator";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { BrandPromptLink } from "@/components/brand-prompt-link";
 import { ListPagination, usePagedList } from "@/components/list-pagination";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 const PAGE_SIZE = 6;
 

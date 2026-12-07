@@ -40,7 +40,7 @@ import { describeSkipped } from "@/lib/bulk-paste-notice";
 import { countryName } from "@/lib/market-names";
 import type { MarketSupport } from "@/lib/market-support";
 import { countVariants, groupLeads, insertIntoGroup } from "@/lib/prompt-variants";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export interface EditablePrompt {
 	id?: string;

@@ -1,6 +1,6 @@
 import { cleanAndValidateDomain } from "@workspace/lib/citations/domain-categories";
 import { validateWebsiteUrl } from "@/lib/brand-website";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 /**
  * Pure normalization/validation for the "edit brand settings" flow, kept out of

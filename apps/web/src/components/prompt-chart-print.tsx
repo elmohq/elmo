@@ -14,7 +14,7 @@ import {
 	visibilityBadgeProps,
 } from "@/lib/chart-utils";
 import type { LookbackPeriod } from "@/lib/lookback";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 import { BaseChartPrint } from "./base-chart-print";
 import { ChartDownloadFooter } from "./chart-footer";
 

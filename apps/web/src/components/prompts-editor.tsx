@@ -19,7 +19,7 @@ import type { MarketSupport } from "@/lib/market-support";
 import { trackEvent } from "@/lib/posthog";
 import { orderByGroup, variantGroupOf } from "@/lib/prompt-variants";
 import { useWriteErrorMessage } from "@/lib/write-errors";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 import { detectPromptLanguageFn, translatePromptsFn } from "@/server/prompt-translation";
 import { updatePromptsFn } from "@/server/prompts";
 

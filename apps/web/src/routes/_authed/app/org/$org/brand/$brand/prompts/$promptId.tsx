@@ -38,8 +38,8 @@ import { PROMPT_DETAIL_TABS, type PromptDetailTab } from "@/lib/prompt-detail-ta
 import { pageHead } from "@/lib/route-head";
 import type { SentimentFilterCounts } from "@/lib/sentiment";
 import { skeletonRows } from "@/lib/skeleton-rows";
-import { m } from "@/paraglide/messages.js";
-import { getLocale } from "@/paraglide/runtime.js";
+import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 import { getPromptMetadataFn } from "@/server/prompts";
 
 type PromptMetadata = {

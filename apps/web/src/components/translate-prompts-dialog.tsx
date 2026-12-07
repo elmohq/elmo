@@ -21,7 +21,7 @@ import { Spinner } from "@workspace/ui/components/spinner";
 import { useState } from "react";
 import { languageName, sortedByName } from "@/lib/market-names";
 import type { MarketSupport } from "@/lib/market-support";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export interface TranslationSource {
 	groupId: string;

@@ -1,4 +1,4 @@
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 /** Ordering options for the prompts list. "Default" keeps the server's
  *  smart order (visibility priority → weighted mentions → A–Z); the rest
  *  re-sort the already-fetched summaries client-side, each with an ascending

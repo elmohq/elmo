@@ -14,7 +14,7 @@ import { DemoModeAlert } from "@/components/demo-mode-alert";
 import { useAppOrigin } from "@/hooks/use-app-origin";
 import { useBranding, useDeploymentMode } from "@/hooks/use-deployment-features";
 import { pageHead } from "@/lib/route-head";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 const OPENAPI_PATH = "/api/v1/openapi.json";
 

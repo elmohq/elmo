@@ -3,7 +3,7 @@ import { legalUrl } from "@workspace/config/legal";
 import type { ClientConfig } from "@workspace/config/types";
 import { cn } from "@workspace/ui/lib/utils";
 import { RichMessage } from "@/components/rich-message";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 /**
  * The "by doing this you agree to…" line under a signup or checkout action.

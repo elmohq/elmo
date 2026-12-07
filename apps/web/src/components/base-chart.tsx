@@ -10,7 +10,7 @@ import {
 	selectCompetitorsToDisplay,
 } from "@/lib/chart-utils";
 import type { LookbackPeriod } from "@/lib/lookback";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 import { LineChart, type LineSeries } from "./line-chart";
 
 /** Legend that doubles as a way to pick a series out of the chart, since colour

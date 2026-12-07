@@ -5,7 +5,7 @@ import { Separator } from "@workspace/ui/components/separator";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/logo";
 import { useAuth } from "@/hooks/use-auth";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 interface FullPageCardProps {
 	logoHref?: string;

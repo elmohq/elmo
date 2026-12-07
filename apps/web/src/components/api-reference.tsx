@@ -9,7 +9,7 @@
  */
 import { ApiReferenceReact } from "@scalar/api-reference-react";
 import "@scalar/api-reference-react/style.css";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export default function ApiReference({ url, darkMode }: { url: string; darkMode: boolean }) {
 	return (

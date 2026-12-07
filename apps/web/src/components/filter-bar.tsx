@@ -23,7 +23,7 @@ import { formatLookbackLabel, LookbackPicker } from "@/components/lookback-picke
 import { SEARCH_DEBOUNCE_MS } from "@/hooks/use-debounced-value";
 import { DEFAULT_LOOKBACK, type LookbackPeriod, parseCustomLookback } from "@/lib/lookback";
 import { BRAND_ROUTE_ID } from "@/lib/route-subject";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export { ALL_MODELS_VALUE } from "@workspace/config/model-filter";
 
@@ -34,7 +34,7 @@ import { useBrand } from "@/hooks/use-brands";
 import { coerceLookback, joinTags, splitTags, useFilterNavigate } from "@/hooks/use-list-filters";
 import { countryName, languageName } from "@/lib/market-names";
 import { getAvailableModels, groupTrackedTargets, type TrackedTarget } from "@/lib/model-filter";
-import { getLocale } from "@/paraglide/runtime.js";
+import { getLocale } from "@/paraglide/runtime";
 
 function iconForModel(model: string, className = "size-3.5") {
 	if (model === ALL_MODELS_VALUE) return <MdSelectAll className={className} />;

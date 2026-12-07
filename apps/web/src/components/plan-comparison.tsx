@@ -21,8 +21,8 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@workspace
 import { cn } from "@workspace/ui/lib/utils";
 import type { ReactNode } from "react";
 import { platformTierLabel } from "@/lib/platform-groups";
-import { m } from "@/paraglide/messages.js";
-import { getLocale } from "@/paraglide/runtime.js";
+import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 
 /** Label column plus one column per plan, shared by the cards and every row. */
 const GRID = "grid min-w-[52rem] grid-cols-[minmax(11rem,1.1fr)_repeat(4,minmax(0,1fr))]";

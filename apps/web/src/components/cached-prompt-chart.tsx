@@ -15,7 +15,7 @@ import { useBrandParams } from "@/hooks/use-route-params";
 import { visibilityBadgeProps } from "@/lib/chart-utils";
 import type { LookbackPeriod } from "@/lib/lookback";
 import { languageName } from "@/lib/market-names";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 import { BaseChart } from "./base-chart";
 import { ChartActionsFooter } from "./chart-footer";
 

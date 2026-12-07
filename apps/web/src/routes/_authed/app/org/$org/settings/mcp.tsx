@@ -17,7 +17,7 @@ import { RichMessage } from "@/components/rich-message";
 import { useAppOrigin } from "@/hooks/use-app-origin";
 import { useBranding } from "@/hooks/use-deployment-features";
 import { pageHead } from "@/lib/route-head";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 import { listMcpToolsFn, type McpPageData } from "@/server/mcp";
 
 export const Route = createFileRoute("/_authed/app/org/$org/settings/mcp")({

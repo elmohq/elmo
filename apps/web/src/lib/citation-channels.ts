@@ -8,7 +8,7 @@
  */
 import { extractDomain, inDomainSet } from "@workspace/lib/citations/domain-categories";
 import type { StaticCategory } from "@workspace/lib/citations/page-classification";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 const BRAND_SUBJECT_ID = "brand";
 export const OWNED_CHANNEL = "owned";

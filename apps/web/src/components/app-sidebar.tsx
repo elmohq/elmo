@@ -20,7 +20,7 @@ import { useLooseRouteContext, useViewer } from "@/hooks/use-route-context";
 import { adminNavItems } from "@/lib/admin-nav";
 import { brandNavGroups, organizationNavGroups } from "@/lib/shell-nav";
 import type { ShellScope } from "@/lib/shell-scope";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export type AppSidebarProps = ShellScope;
 

@@ -1,5 +1,5 @@
 import { countryName as englishCountryName, languageName as englishLanguageName } from "@workspace/config/markets";
-import { baseLocale, getLocale } from "@/paraglide/runtime.js";
+import { baseLocale, getLocale } from "@/paraglide/runtime";
 
 // The English names are curated (e.g. "Turkey", "Hong Kong") and differ from what Intl
 // returns for a few codes, so English keeps them and other locales get Intl's names.

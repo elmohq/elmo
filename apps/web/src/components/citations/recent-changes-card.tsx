@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
 import { formatPeriodLabel, formatUrlForDisplay, UnderlineTabs } from "@/components/citations/shared";
 import type { CitationData } from "@/components/citations/types";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 type WhatsChanged = NonNullable<CitationData["whatsChanged"]>;
 

@@ -5,7 +5,7 @@ import { FilterBar } from "@/components/filter-bar";
 import { FilterSection } from "@/components/page-header";
 import type { ListFilterState } from "@/hooks/use-list-filters";
 import type { TrackedTarget } from "@/lib/model-filter";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 interface FilteredListShellProps {
 	/** The page's `useListFilters()` result. */

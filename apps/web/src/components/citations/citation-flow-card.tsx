@@ -25,8 +25,8 @@ import {
 	type FlowDomainOption,
 } from "@/lib/citation-flow";
 import { OTHERS_COLOR, useChartColors } from "@/lib/company-colors";
-import { m } from "@/paraglide/messages.js";
-import { getLocale } from "@/paraglide/runtime.js";
+import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 
 export const CITATION_FLOW_ID = "citation-flow";
 

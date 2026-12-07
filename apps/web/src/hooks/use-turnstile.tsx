@@ -2,7 +2,7 @@ import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { useRouteContext } from "@tanstack/react-router";
 import type { ClientConfig } from "@workspace/config/types";
 import { useCallback, useMemo, useRef } from "react";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export const captchaFailedMessage = m.turnstile_bot_check_failed_please_try_again;
 

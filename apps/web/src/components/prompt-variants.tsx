@@ -6,7 +6,7 @@ import { cn } from "@workspace/ui/lib/utils";
 import { List } from "lucide-react";
 import { FilterTriggerButton } from "@/components/filter-bar";
 import { languageName } from "@/lib/market-names";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export interface PromptVariant {
 	id: string;

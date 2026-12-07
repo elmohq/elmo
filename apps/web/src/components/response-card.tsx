@@ -12,7 +12,7 @@ import { passageRange } from "@/lib/passage";
 import { isSentiment, SENTIMENT_STYLES, type Sentiment } from "@/lib/sentiment";
 import { skeletonRows } from "@/lib/skeleton-rows";
 import { getModelDisplayName } from "@/lib/utils";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export interface ResponseCardRun {
 	model: string;

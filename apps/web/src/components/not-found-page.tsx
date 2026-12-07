@@ -3,7 +3,7 @@ import { Skeleton } from "@workspace/ui/components/skeleton";
 import FullPageCard from "@/components/full-page-card";
 import { OrganizationDirectory } from "@/components/organization-directory";
 import { organizationsQuery } from "@/lib/organizations/queries";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export function NotFoundPage() {
 	const title = m.common_404_not_found();

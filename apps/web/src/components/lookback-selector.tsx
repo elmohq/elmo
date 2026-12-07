@@ -12,7 +12,7 @@ import {
 	type LookbackPreset,
 	parseCustomLookback,
 } from "@/lib/lookback";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 const LOOKBACK_LABELS: Record<LookbackPreset, string> = {
 	"1w": "1w",

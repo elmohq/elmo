@@ -9,7 +9,7 @@ import { useState } from "react";
 import { RichMessage } from "@/components/rich-message";
 import { SiteIcon } from "@/components/site-icon";
 import { useBrand } from "@/hooks/use-brands";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 import { addDomainToBrandFn, addDomainToCompetitorFn, createCompetitorFromDomainFn } from "@/server/brands";
 
 export function TrackDomainPopover({

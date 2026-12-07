@@ -7,8 +7,8 @@ import { useState } from "react";
 import { formatUrlForDisplay } from "@/components/citations/shared";
 import { ListPagination, usePagedList } from "@/components/list-pagination";
 import type { Subreddit } from "@/lib/subreddits";
-import { m } from "@/paraglide/messages.js";
-import { getLocale } from "@/paraglide/runtime.js";
+import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 
 const SUBREDDITS_PAGE_SIZE = 8;
 

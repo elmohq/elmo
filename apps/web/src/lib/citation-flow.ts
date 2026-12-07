@@ -1,5 +1,5 @@
 import { type CitationCategory, extractDomain } from "@workspace/lib/citations/domain-categories";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export interface CitationFlowRow {
 	model: string;

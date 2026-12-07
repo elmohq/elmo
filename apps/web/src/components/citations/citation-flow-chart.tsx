@@ -9,8 +9,8 @@ import {
 	type PositionedLink,
 	type PositionedNode,
 } from "@/lib/citation-flow-layout";
-import { m } from "@/paraglide/messages.js";
-import { getLocale } from "@/paraglide/runtime.js";
+import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 
 /** Below this width three columns of labels can't share a row, so the flow becomes a ranked list. */
 export const MIN_CHART_WIDTH = 640;

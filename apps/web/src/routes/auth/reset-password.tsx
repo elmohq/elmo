@@ -17,7 +17,7 @@ import { z } from "zod";
 import { AuthSplitLayout } from "@/components/auth/auth-split-layout";
 import { SalesFooterLinks, SalesPanel } from "@/components/auth/sales-panel";
 import { buildTitle, getAppName } from "@/lib/route-head";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export const Route = createFileRoute("/auth/reset-password")({
 	validateSearch: z.object({

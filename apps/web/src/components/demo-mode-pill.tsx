@@ -2,7 +2,7 @@ import { IconInfoCircle } from "@tabler/icons-react";
 import { useRouteContext } from "@tanstack/react-router";
 import type { ClientConfig } from "@workspace/config/types";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export function DemoModePill() {
 	const context = useRouteContext({ strict: false }) as { clientConfig?: ClientConfig };

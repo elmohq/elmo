@@ -9,7 +9,7 @@ import { Label } from "@workspace/ui/components/label";
 import { useState } from "react";
 import FullPageCard from "@/components/full-page-card";
 import { buildTitle, getAppName } from "@/lib/route-head";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export const Route = createFileRoute("/_authed/change-password")({
 	head: ({ match }) => {

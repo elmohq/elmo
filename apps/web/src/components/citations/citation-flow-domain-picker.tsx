@@ -16,8 +16,8 @@ import { cn } from "@workspace/ui/lib/utils";
 import { useMemo } from "react";
 import { SiteIcon } from "@/components/site-icon";
 import { type FlowDomainOption, matchesDomain } from "@/lib/citation-flow";
-import { m } from "@/paraglide/messages.js";
-import { getLocale } from "@/paraglide/runtime.js";
+import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 
 interface DomainGroup {
 	value: string;

@@ -10,7 +10,7 @@ import { PromptsEditor } from "@/components/prompts-editor";
 import { useBrandId } from "@/hooks/use-brand-id";
 import { requireAuthSession, requireBrandAccess } from "@/lib/auth/helpers";
 import { pageHead } from "@/lib/route-head";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 import { getMarketSupportFn } from "@/server/market-support";
 import { getPremiumPoolFn } from "@/server/premium-tracking";
 

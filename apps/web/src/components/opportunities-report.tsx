@@ -6,7 +6,7 @@
  */
 import { useState } from "react";
 import { BrandPromptLink } from "@/components/brand-prompt-link";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 import type { CitedPage, OpportunitiesReport as OpportunitiesReportData, ReportPrompt } from "@/server/opportunities";
 
 const CATEGORY_META = [

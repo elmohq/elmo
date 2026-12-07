@@ -3,7 +3,7 @@ import { cn } from "@workspace/ui/lib/utils";
 import { GoStack } from "react-icons/go";
 import { BrandPromptLink } from "@/components/brand-prompt-link";
 import type { PromptDetailTab } from "@/lib/prompt-detail-tabs";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 interface HistoryButtonProps {
 	promptId?: string;

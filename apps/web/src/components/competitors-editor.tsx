@@ -20,7 +20,7 @@ import { useCallback } from "react";
 import { v4 as uuidv4 } from "uuid";
 import { RichMessage } from "@/components/rich-message";
 import { SiteIcon } from "@/components/site-icon";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export interface CompetitorEntry {
 	_key: string;

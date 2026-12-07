@@ -26,7 +26,7 @@ import { CATEGORY_META, PAGE_TYPE_META } from "@/components/citations/shared";
 import { CitationStatsCards } from "@/components/citations/stats-cards";
 import { TrendAreaChart } from "@/components/citations/trend-area-chart";
 import type { CitationData } from "@/components/citations/types";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export type { CitationData } from "@/components/citations/types";
 

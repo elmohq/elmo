@@ -9,7 +9,7 @@ import { RichMessage } from "@/components/rich-message";
 import { WriteErrorMessage } from "@/components/write-error-message";
 import { usePolledBrandJob } from "@/hooks/use-polled-brand-job";
 import { trackEvent } from "@/lib/posthog";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 import {
 	cancelPromptSuggestionsFn,
 	getPromptSuggestionsStatusFn,

@@ -2,7 +2,7 @@
 import type { Sentiment } from "@workspace/lib/mentions";
 import { z } from "zod";
 import type { sentimentSummarySchema } from "@/lib/api/schemas/sentiment";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export type { Sentiment };
 export const SENTIMENTS = ["positive", "neutral", "mixed", "negative"] as const satisfies readonly Sentiment[];

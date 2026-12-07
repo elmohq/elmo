@@ -21,7 +21,7 @@ import { Spinner } from "@workspace/ui/components/spinner";
 import { Save } from "lucide-react";
 import { useState } from "react";
 import { WriteErrorMessage } from "@/components/write-error-message";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 interface UnsavedChangesBarProps {
 	isDirty: boolean;

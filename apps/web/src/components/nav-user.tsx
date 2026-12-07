@@ -34,7 +34,7 @@ import { resetCrispSession } from "@/lib/crisp";
 import { organizationTree } from "@/lib/organizations/tree";
 import type { OrganizationSummary } from "@/lib/organizations/types";
 import { resetPostHog } from "@/lib/posthog";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 const INLINE_ORGANIZATION_LIMIT = 3;
 

@@ -21,8 +21,8 @@ import {
 	sentimentTotal,
 } from "@/lib/sentiment";
 import { formatPercent } from "@/lib/utils";
-import { m } from "@/paraglide/messages.js";
-import { getLocale } from "@/paraglide/runtime.js";
+import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 
 export function SentimentBar({
 	counts,

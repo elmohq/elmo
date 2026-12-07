@@ -2,7 +2,7 @@ import { IconCheck, IconCopy } from "@tabler/icons-react";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@workspace/ui/components/input-group";
 import { cn } from "@workspace/ui/lib/utils";
 import { useEffect, useState } from "react";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export function CopyButton({ value, label, className }: { value: string; label?: string; className?: string }) {
 	const [copied, setCopied] = useState(false);

@@ -6,8 +6,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/component
 import { SiteIcon } from "@/components/site-icon";
 import { type CitationFilters, useCitationChannels } from "@/hooks/use-citations";
 import { type ChannelMix, OWNED_CHANNEL } from "@/lib/citation-channels";
-import { m } from "@/paraglide/messages.js";
-import { getLocale } from "@/paraglide/runtime.js";
+import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 
 type Channel = ChannelMix["channels"][number];
 type Subject = ChannelMix["subjects"][number];

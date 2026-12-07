@@ -26,7 +26,7 @@ import { buttonVariants } from "@workspace/ui/components/button";
 import { cn } from "@workspace/ui/lib/utils";
 import type { ReactNode } from "react";
 import { RichMessage } from "@/components/rich-message";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 /** Everything Elmo reaches, named — the coverage claim is the product. */
 const ENGINES = [...platformTierMembers("scraped"), ...platformTierMembers("api")];

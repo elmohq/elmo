@@ -11,7 +11,7 @@ import type { FanoutSupport } from "@workspace/config/fanout-support";
 import { ALL_MODELS_VALUE, labelForModelFilter } from "@workspace/config/model-filter";
 import type { PlanPlatformGroupId } from "@workspace/config/plans";
 import { platformTierLabel } from "@/lib/platform-groups";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 /** One thing a brand's results can be filtered down to. */
 export interface TrackedTarget {

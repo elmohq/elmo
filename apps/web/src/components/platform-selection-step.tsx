@@ -2,7 +2,7 @@ import { getModelMeta } from "@workspace/config/models";
 import { Button } from "@workspace/ui/components/button";
 import { PlatformPicker } from "@/components/platform-picker";
 import { WriteErrorMessage } from "@/components/write-error-message";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 import type { OnboardingPlatformState } from "@/server/platform-picks";
 
 interface PlatformSelectionStepProps {

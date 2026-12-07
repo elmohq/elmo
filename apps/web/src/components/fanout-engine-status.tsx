@@ -6,8 +6,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/component
 import { cn } from "@workspace/ui/lib/utils";
 import { InfoTip } from "@/components/fanout-sections";
 import type { TrackedTarget } from "@/lib/model-filter";
-import { m } from "@/paraglide/messages.js";
-import { getLocale } from "@/paraglide/runtime.js";
+import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 
 type Status = FanoutSupport["status"];
 

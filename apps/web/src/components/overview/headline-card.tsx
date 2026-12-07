@@ -9,7 +9,7 @@ import { useBrandParams } from "@/hooks/use-route-params";
 import { formatShortDate } from "@/lib/chart-utils";
 import { type LandscapeMetric, lowerIsBetter } from "@/lib/landscape";
 import { GRADE_STYLES, type Grade, METRIC_META } from "@/lib/overview-metrics";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 import type { OverviewCard } from "@/server/dashboard";
 
 /** Drawn in the card's own color: the grade already says good or bad, and a second verdict would clash with it. */

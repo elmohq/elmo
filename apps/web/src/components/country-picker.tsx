@@ -4,8 +4,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { cn } from "@workspace/ui/lib/utils";
 import { countryName, languageName, sortedByName } from "@/lib/market-names";
 import { type MarketSupport, promptCost } from "@/lib/market-support";
-import { m } from "@/paraglide/messages.js";
-import { getLocale } from "@/paraglide/runtime.js";
+import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 
 export function CountryLabel({
 	country,

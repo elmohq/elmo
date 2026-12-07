@@ -28,8 +28,8 @@ import { Logo } from "@/components/logo";
 import { PromptChartPrint } from "@/components/prompt-chart-print";
 import { RichMessage } from "@/components/rich-message";
 import { hasReportAccess, requireAuthSession } from "@/lib/auth/helpers";
-import { m } from "@/paraglide/messages.js";
-import { getLocale } from "@/paraglide/runtime.js";
+import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 import { getReportByIdFn } from "@/server/reports";
 
 interface ReportData {

@@ -1,5 +1,5 @@
 import { cleanAndValidateDomain } from "@workspace/lib/citations/domain-categories";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export type WebsiteValidationResult = { isValid: true; formattedUrl: string } | { isValid: false; error: string };
 

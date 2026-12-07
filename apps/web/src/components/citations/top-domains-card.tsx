@@ -9,7 +9,7 @@ import type { CitationData, CitationDomainItem, CitationListControls } from "@/c
 import { ListPagination } from "@/components/list-pagination";
 import { DOMAIN_CATEGORY_COLORS, ProgressBarChart } from "@/components/progress-bar-chart";
 import { SiteIcon } from "@/components/site-icon";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export function TopDomainsCard({
 	list,

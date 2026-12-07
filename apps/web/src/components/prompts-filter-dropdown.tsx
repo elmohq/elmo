@@ -4,7 +4,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@workspace/ui/component
 import { ListFilter } from "lucide-react";
 import { useMemo, useState } from "react";
 import { FilterTriggerButton } from "@/components/filter-bar";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export interface PromptOption {
 	id: string;

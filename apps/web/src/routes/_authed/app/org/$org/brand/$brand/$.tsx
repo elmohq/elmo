@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { buttonVariants } from "@workspace/ui/components/button";
 import { useBrandParams } from "@/hooks/use-route-params";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/$")({
 	staticData: { crumb: m.common_not_found },

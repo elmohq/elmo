@@ -24,7 +24,7 @@ import { brandLinkParams, orgLinkParams } from "@workspace/lib/app-urls";
 import type { Brand } from "@workspace/lib/db/schema";
 import type { NavGroup, NavItem } from "@/components/nav-main";
 import type { OrganizationSummary } from "@/lib/organizations/types";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export function organizationNavGroups(
 	organization: OrganizationSummary,

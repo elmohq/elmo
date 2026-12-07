@@ -29,7 +29,7 @@ import { type AttributionParams, attributionParams } from "@/lib/attribution";
 import { safeReturnTo } from "@/lib/return-to";
 import { buildTitle, getAppName } from "@/lib/route-head";
 import { viewerQuery } from "@/lib/viewer/queries";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 /**
  * When the OAuth plugin sent the browser here mid-flow, handing the signed query

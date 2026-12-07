@@ -16,7 +16,7 @@ import { PageHeader } from "@/components/page-header";
 import { useBrandId } from "@/hooks/use-brand-id";
 import { useOpportunities } from "@/hooks/use-opportunities";
 import { pageHead } from "@/lib/route-head";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/opportunities")({
 	staticData: { crumb: m.common_opportunities },

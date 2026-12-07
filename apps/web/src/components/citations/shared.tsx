@@ -5,7 +5,7 @@ import {
 	type CitationCategory,
 	PAGE_TYPE_CONFIG,
 } from "@workspace/lib/citations/domain-categories";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export const getCategoryLabel = (category: string) => CATEGORY_CONFIG[category as CitationCategory]?.label ?? category;
 

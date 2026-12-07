@@ -23,8 +23,8 @@ import { initClarity } from "@/lib/clarity";
 import { rootConfigQuery } from "@/lib/config/queries";
 import { initCrisp } from "@/lib/crisp";
 import { initAnalytics } from "@/lib/posthog";
-import { m } from "@/paraglide/messages.js";
-import { getLocale, type Locale } from "@/paraglide/runtime.js";
+import { m } from "@/paraglide/messages";
+import { getLocale, type Locale } from "@/paraglide/runtime";
 import type { PublicClientConfig } from "@/server/config";
 import appCss from "../styles.css?url";
 

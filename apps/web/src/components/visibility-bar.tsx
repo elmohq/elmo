@@ -5,8 +5,8 @@ import { Area, AreaChart, Tooltip as ChartTooltip, ResponsiveContainer, YAxis } 
 import { RichMessage } from "@/components/rich-message";
 import { formatShortDate, getDaysFromLookback } from "@/lib/chart-utils";
 import type { LookbackPeriod } from "@/lib/lookback";
-import { m } from "@/paraglide/messages.js";
-import { getLocale } from "@/paraglide/runtime.js";
+import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 
 interface VisibilityTimeSeriesPoint {
 	date: string;

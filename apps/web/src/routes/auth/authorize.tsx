@@ -10,7 +10,7 @@ import { Button } from "@workspace/ui/components/button";
 import { useState } from "react";
 import FullPageCard from "@/components/full-page-card";
 import { buildTitle, getAppName } from "@/lib/route-head";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 import { getMcpClientFn } from "@/server/mcp-clients";
 import { getViewerFn } from "@/server/viewer";
 

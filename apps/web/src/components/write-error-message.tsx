@@ -2,7 +2,7 @@ import { cloudSignupUrl } from "@workspace/config/referrals";
 import { RichMessage } from "@/components/rich-message";
 import { useDeploymentFeatures } from "@/hooks/use-deployment-features";
 import { readOnlyRefused } from "@/lib/write-errors";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 const SIGNUP_URL = cloudSignupUrl("demo-read-only");
 

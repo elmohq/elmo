@@ -4,7 +4,7 @@ import { OrganizationRowIcon } from "@/components/organization-row-icon";
 import { useOrganization } from "@/hooks/use-organizations";
 import { organizationTree } from "@/lib/organizations/tree";
 import { pageHead } from "@/lib/route-head";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export const Route = createFileRoute("/_authed/app/org/$org/settings/brands")({
 	staticData: { crumb: m.common_brands },

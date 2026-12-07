@@ -6,7 +6,7 @@ import { Spinner } from "@workspace/ui/components/spinner";
 import { useState } from "react";
 import { RichMessage } from "@/components/rich-message";
 import { viewerQuery } from "@/lib/viewer/queries";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export function ImpersonationBanner() {
 	const { data: viewer } = useQuery({ ...viewerQuery, enabled: false });

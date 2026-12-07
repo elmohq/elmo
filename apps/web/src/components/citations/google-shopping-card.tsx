@@ -8,8 +8,8 @@ import { attributionDotClass } from "@/components/citations/shared";
 import type { GoogleModuleData } from "@/components/citations/types";
 import { ListPagination } from "@/components/list-pagination";
 import { RichMessage } from "@/components/rich-message";
-import { m } from "@/paraglide/messages.js";
-import { getLocale } from "@/paraglide/runtime.js";
+import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 
 export const PRODUCTS_PAGE_SIZE = 10;
 export const QUERIES_PAGE_SIZE = 5;

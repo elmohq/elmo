@@ -15,7 +15,7 @@
  */
 import type { PlanPlatformGroupId } from "@workspace/config/plans";
 import type { PlatformOption } from "@/components/platform-picker";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export interface PlatformGroup {
 	id: PlanPlatformGroupId;

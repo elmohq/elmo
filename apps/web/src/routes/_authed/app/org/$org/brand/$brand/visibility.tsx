@@ -10,7 +10,7 @@ import { DEFAULT_LOOKBACK } from "@/lib/lookback";
 import { coercePromptOrder, DEFAULT_PROMPT_ORDER, type PromptOrder } from "@/lib/prompt-order";
 import { pageHead } from "@/lib/route-head";
 import { viewerTimezone } from "@/lib/viewer-timezone";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/visibility")({
 	staticData: { crumb: m.common_visibility },

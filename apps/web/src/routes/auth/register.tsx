@@ -26,7 +26,7 @@ import { CaptchaError, captchaFailedMessage, isCaptchaRejection, useTurnstile } 
 import { type AttributionParams, attributionParams } from "@/lib/attribution";
 import { safeReturnTo } from "@/lib/return-to";
 import { buildTitle, getAppName } from "@/lib/route-head";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export const Route = createFileRoute("/auth/register")({
 	validateSearch: (search: Record<string, unknown>): { returnTo?: string } & AttributionParams => ({

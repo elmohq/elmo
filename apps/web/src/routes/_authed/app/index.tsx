@@ -5,7 +5,7 @@ import { OrganizationDirectory } from "@/components/organization-directory";
 import { invalidateOrganizations, organizationsQuery } from "@/lib/organizations/queries";
 import type { OrganizationSummary } from "@/lib/organizations/types";
 import { pageHead } from "@/lib/route-head";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 import { syncOrganizationMembershipsFn } from "@/server/organizations";
 
 function OrganizationPickerSkeleton() {

@@ -8,7 +8,7 @@ import { tooltip } from "@tanstack/charts/tooltip";
 import { curveBumpX } from "d3-shape";
 import type { CSSProperties } from "react";
 import { type ChartDataPoint, formatShortDate, isExtendedDataPoint } from "@/lib/chart-utils";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export interface LineSeries {
 	id: string;

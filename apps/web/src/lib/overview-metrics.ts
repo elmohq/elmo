@@ -1,5 +1,5 @@
 import type { LandscapeMetric } from "@/lib/landscape";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export type Grade = "good" | "fair" | "poor";
 

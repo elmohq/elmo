@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import { useDeploymentFeatures } from "@/hooks/use-deployment-features";
 import { READ_ONLY_ERROR, READ_ONLY_MESSAGE } from "@/lib/read-only-errors";
 import { INVALID_SLUG, TAKEN_SLUG } from "@/lib/slug-errors";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export const readOnlyRefused = () => m.write_errors_edits_are_not_allowed_in_demo_mode();
 

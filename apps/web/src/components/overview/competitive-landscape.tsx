@@ -20,7 +20,7 @@ import {
 	sortByMetric,
 } from "@/lib/landscape";
 import { METRIC_META } from "@/lib/overview-metrics";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 /** The headline cards define each measure for the brand alone; here it applies to every company. */
 const MEASURE_INFO: Record<LandscapeMetric, () => string> = {

@@ -1,7 +1,7 @@
 import type { LinkProps } from "@tanstack/react-router";
 import { brandLinkParams, orgLinkParams } from "@workspace/lib/app-urls";
 import type { OrganizationSummary } from "@/lib/organizations/types";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 interface RowBase {
 	key: string;

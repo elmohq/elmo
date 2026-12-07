@@ -4,7 +4,7 @@ import { CodeBlock, InlineCode } from "@/components/code-block";
 import { RichMessage } from "@/components/rich-message";
 import { useOrganization } from "@/hooks/use-organizations";
 import { pageHead } from "@/lib/route-head";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 const INSTALL_COMMAND = "npx skills add elmohq/elmo";
 const SKILL_URL = "https://github.com/elmohq/elmo/tree/main/skills/aeo";

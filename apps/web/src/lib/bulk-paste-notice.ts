@@ -1,5 +1,5 @@
 import type { SkippedLines } from "@workspace/lib/bulk-prompts";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export function describeSkipped(skipped: SkippedLines): string | null {
 	const duplicates = skipped.duplicateOfExisting.length + skipped.duplicateInPaste.length;

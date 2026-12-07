@@ -9,7 +9,7 @@ import {
 import { ArrowUpDown } from "lucide-react";
 import { FilterTriggerButton } from "@/components/filter-bar";
 import { coercePromptOrder, DEFAULT_PROMPT_ORDER, PROMPT_ORDER_OPTIONS, type PromptOrder } from "@/lib/prompt-order";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 /** Sort control for the prompts list. Reads/writes the `order` URL key
  *  the visibility route declares in its `validateSearch`. Like the filter-bar
