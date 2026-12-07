@@ -101,7 +101,7 @@ export function CheckerResults({ result }: { result: CheckResult }) {
 
 			<section className={`${CARD} p-6 md:p-8`}>
 				<SectionTitle lede="Each question was asked once, unbranded, the way a buyer would ask it.">
-					What AI said, prompt by prompt
+					What AI Said, Prompt by Prompt
 				</SectionTitle>
 				<PromptTable prompts={result.prompts} domain={result.domain} />
 			</section>
@@ -109,7 +109,7 @@ export function CheckerResults({ result }: { result: CheckResult }) {
 			<div className="grid gap-6 lg:grid-cols-2">
 				<section className={`${CARD} p-6`}>
 					<SectionTitle lede="Brands named in the same answers, by how many answers named them.">
-						Who AI recommends instead
+						Who AI Recommends Instead
 					</SectionTitle>
 					<RankedBars
 						rows={result.recommendedInstead.map((row) => ({ label: row.name, count: row.count }))}
@@ -119,7 +119,7 @@ export function CheckerResults({ result }: { result: CheckResult }) {
 				</section>
 				<section className={`${CARD} p-6`}>
 					<SectionTitle lede="The sites AI leaned on for these answers. Getting mentioned there is how you get recommended.">
-						Sources AI cited
+						Sources AI Cited
 					</SectionTitle>
 					<RankedBars
 						rows={result.topSources.map((row) => ({
@@ -135,7 +135,7 @@ export function CheckerResults({ result }: { result: CheckResult }) {
 
 			<section className={`${CARD} p-6 md:p-8`}>
 				<SectionTitle lede="Technical basics that decide whether AI can read and cite your site at all.">
-					AI crawler access and site checks
+					AI Crawler Access and Site Checks
 				</SectionTitle>
 				<SiteChecklist site={result.site} domain={result.domain} />
 			</section>
@@ -165,10 +165,10 @@ function PromptTable({ prompts, domain }: { prompts: PromptResult[]; domain: str
 							Position
 						</th>
 						<th scope="col" className="px-3 py-2 font-medium">
-							Brands named instead
+							Brands Named Instead
 						</th>
 						<th scope="col" className="py-2 pr-6 pl-3 font-medium md:pr-0">
-							Sources cited
+							Sources Cited
 						</th>
 					</tr>
 				</thead>
@@ -282,7 +282,7 @@ function SiteChecklist({ site, domain }: { site: SiteSignals; domain: string }) 
 	return (
 		<div className="grid gap-8 lg:grid-cols-5">
 			<div className="lg:col-span-3">
-				<h4 className="text-sm font-semibold text-zinc-900">AI crawlers in robots.txt</h4>
+				<h4 className="text-sm font-semibold text-zinc-900">AI Crawlers in robots.txt</h4>
 				<ul className="mt-3 divide-y divide-zinc-100 rounded-lg ring-1 ring-zinc-200">
 					{site.crawlers.map((crawler) => (
 						<li key={crawler.token} className="flex items-start gap-3 px-3 py-2.5 text-sm">
@@ -332,7 +332,7 @@ function SiteChecklist({ site, domain }: { site: SiteSignals; domain: string }) 
 			<div className="space-y-5 lg:col-span-2">
 				<ChecklistItem
 					state={site.homepageReachable ? "pass" : "unknown"}
-					title="Homepage reachable"
+					title="Homepage Reachable"
 					body={
 						site.homepageReachable
 							? site.title
@@ -343,7 +343,7 @@ function SiteChecklist({ site, domain }: { site: SiteSignals; domain: string }) 
 				/>
 				<ChecklistItem
 					state={site.structuredDataTypes.length > 0 ? "pass" : "fail"}
-					title="Structured data (JSON-LD)"
+					title="Structured Data (JSON-LD)"
 					body={
 						site.structuredDataTypes.length > 0 ? (
 							`Found: ${site.structuredDataTypes.join(", ")}.`

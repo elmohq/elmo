@@ -131,7 +131,7 @@ export function CheckerTool() {
 		<div>
 			<form onSubmit={handleSubmit} noValidate className="w-full max-w-2xl">
 				<label htmlFor={`${id}-domain`} className="sr-only">
-					Your website
+					Your Website
 				</label>
 				<div className="flex flex-col gap-2 sm:flex-row">
 					<input
@@ -163,7 +163,7 @@ export function CheckerTool() {
 							</>
 						) : (
 							<>
-								Check AI visibility
+								Check AI Visibility
 								<ArrowRight className="size-4" aria-hidden="true" />
 							</>
 						)}
@@ -177,14 +177,14 @@ export function CheckerTool() {
 					aria-controls={`${id}-options`}
 					className="mt-3 inline-flex items-center gap-1 text-sm text-zinc-600 hover:text-zinc-950"
 				>
-					Set the brand name or category yourself
+					Set the Brand Name or Category Yourself
 					<ChevronDown className={`size-3.5 transition-transform ${showOptions ? "rotate-180" : ""}`} />
 				</button>
 				{showOptions ? (
 					<div id={`${id}-options`} className="mt-3 grid gap-3 sm:grid-cols-2">
 						<div>
 							<label htmlFor={`${id}-brand`} className="text-sm font-medium text-zinc-800">
-								Brand name <span className="font-normal text-zinc-500">(optional)</span>
+								Brand Name <span className="font-normal text-zinc-500">(optional)</span>
 							</label>
 							<input
 								id={`${id}-brand`}
