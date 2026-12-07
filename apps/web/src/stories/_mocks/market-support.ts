@@ -4,22 +4,18 @@ const target = (value: string, overrides: Partial<MarketTarget> = {}): MarketTar
 	value,
 	runsPerDay: 1,
 	replication: 1,
-	locationFree: false,
-	defaultLocationCountries: [],
-	sendsLanguage: false,
 	costPerRunUsd: 0.01,
 	...overrides,
 });
 
-/** Self-hosted: every target is priced, and one of them can't be told a country. */
+/** Self-hosted: every target is priced. */
 export const selfHostedMarketSupport: MarketSupport = {
 	brandMarket: { country: "US", language: "en" },
-	countriesInUse: ["US", "DE"],
 	targets: [
 		target("chatgpt"),
-		target("google-ai-mode", { costPerRunUsd: 0.005, sendsLanguage: true }),
-		target("claude", { locationFree: true }),
-		target("perplexity", { defaultLocationCountries: ["DE", "FR", "JP"], costPerRunUsd: 0.005 }),
+		target("google-ai-mode", { costPerRunUsd: 0.005 }),
+		target("claude"),
+		target("perplexity", { costPerRunUsd: 0.005 }),
 	],
 	promptAllowance: null,
 };
@@ -27,7 +23,6 @@ export const selfHostedMarketSupport: MarketSupport = {
 /** Cloud: no prices, and prompts come out of the plan's allowance. */
 export const planMarketSupport: MarketSupport = {
 	brandMarket: { country: "US", language: "en" },
-	countriesInUse: ["US", "DE"],
 	targets: selfHostedMarketSupport.targets.map((entry) => ({ ...entry, costPerRunUsd: null })),
 	promptAllowance: { used: 42, max: 100 },
 };

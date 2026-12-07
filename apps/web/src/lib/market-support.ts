@@ -1,7 +1,4 @@
-/**
- * What a brand's tracked models are told about a prompt's country and
- * language, and what one more prompt costs.
- */
+/** What a brand's prompts default to, the models they run on, and what one more prompt costs. */
 import type { Market } from "@workspace/config/markets";
 import { PROJECTION_DAYS_PER_MONTH } from "@workspace/lib/usage";
 
@@ -11,20 +8,12 @@ export interface MarketTarget {
 	runsPerDay: number;
 	/** Provider calls per run. */
 	replication: number;
-	/** A model called without web search: its answer has no location. */
-	locationFree: boolean;
-	/** Countries its provider can't be told, where it answers from the provider's default instead. */
-	defaultLocationCountries: string[];
-	/** Whether the language is sent as a setting, beyond the prompt being written in it. */
-	sendsLanguage: boolean;
 	/** Self-hosted only: the estimated provider bill per call. */
 	costPerRunUsd: number | null;
 }
 
 export interface MarketSupport {
 	brandMarket: Market;
-	/** The countries the brand's enabled prompts are asked from, the brand's own first. */
-	countriesInUse: string[];
 	targets: MarketTarget[];
 	/** Set where prompts come out of a plan's allowance rather than provider bills. */
 	promptAllowance: { used: number; max: number } | null;
