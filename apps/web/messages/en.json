@@ -863,7 +863,7 @@
 	"prompts_list_editor_also_track_this_prompt_on_a": "Also track this prompt on a model called directly with its own web search on, for a grounded answer with citations — {PREMIUM_RUNS_PER_DAY}× a day. Each model you pick here spends one of the organization's premium pairings. This is on top of the platforms the brand tracks, which run on every prompt either way.",
 	"prompts_list_editor_another_wording_of_this_question": "Another wording of this question...",
 	"prompts_list_editor_auto_generated_tags_like_branded_or": "Auto-generated tags like \"branded\" or \"unbranded\" based on prompt content.",
-	"prompts_list_editor_buy_more": "buy more",
+	"prompts_list_editor_count_selected": "{#count}{count}{/count} selected",
 	"prompts_list_editor_custom_labels_to_organize_and_filter": "Custom labels to organize and filter prompts.",
 	"prompts_list_editor_deselect_all_prompts": "Deselect all prompts",
 	"prompts_list_editor_disable": "Disable",
@@ -873,28 +873,26 @@
 	"prompts_list_editor_enabled": "Enabled",
 	"prompts_list_editor_enter_prompt_text": "Enter prompt text...",
 	"prompts_list_editor_has_unsaved_changes": "Has unsaved changes",
-	"prompts_list_editor_including_variants": [
+	"prompts_list_editor_maximum_of_prompts_allowed_remove_a": "Maximum of {MAX_PROMPTS} prompts allowed. Remove a prompt to add a new one.",
+	"prompts_list_editor_new_prompts_are_asked_from": "New prompts are asked from {country} unless you choose another country.",
+	"prompts_list_editor_no_premium_pairings_left": "No premium pairings left. Untick one, or {#billing}buy more{/billing}.",
+	"prompts_list_editor_one_prompt_per_line": "One prompt per line",
+	"prompts_list_editor_premium": "Premium",
+	"prompts_list_editor_premium_models": "Premium models: {summary}",
+	"prompts_list_editor_premium_none": "Premium: none",
+	"prompts_list_editor_premium_pairings_in_use": "Premium: {#count}{used} of {total}{/count} pairings in use across this organization — one for each model a prompt is tracked on.",
+	"prompts_list_editor_prompt_text": "Prompt Text",
+	"prompts_list_editor_prompts_configured": "{#count}{tracked}/{max}{/count} prompts configured",
+	"prompts_list_editor_prompts_configured_with_variants": [
 		{
-			"declarations": ["input count", "local countPlural = count: plural"],
-			"selectors": ["countPlural"],
+			"declarations": ["input tracked", "input max", "input variants", "local variantsPlural = variants: plural"],
+			"selectors": ["variantsPlural"],
 			"match": {
-				"countPlural=one": ", including {count} variant. Each variant is tracked as its own prompt.",
-				"countPlural=other": ", including {count} variants. Each variant is tracked as its own prompt."
+				"variantsPlural=one": "{#count}{tracked}/{max}{/count} prompts configured, including {variants} variant. Each variant is tracked as its own prompt.",
+				"variantsPlural=other": "{#count}{tracked}/{max}{/count} prompts configured, including {variants} variants. Each variant is tracked as its own prompt."
 			}
 		}
 	],
-	"prompts_list_editor_maximum_of_prompts_allowed_remove_a": "Maximum of {MAX_PROMPTS} prompts allowed. Remove a prompt to add a new one.",
-	"prompts_list_editor_new_prompts_are_asked_from": "New prompts are asked from {country} unless you choose another country.",
-	"prompts_list_editor_no_premium_pairings_left_untick_one": "No premium pairings left. Untick one, or",
-	"prompts_list_editor_of": "{premiumUsed} of {total}",
-	"prompts_list_editor_one_prompt_per_line": "One prompt per line",
-	"prompts_list_editor_pairings_in_use_across_this_organization": "pairings in use across this organization — one for each model a prompt is tracked on.",
-	"prompts_list_editor_premium": "Premium",
-	"prompts_list_editor_premium_2": "Premium:",
-	"prompts_list_editor_premium_models": "Premium models: {summary}",
-	"prompts_list_editor_premium_none": "Premium: none",
-	"prompts_list_editor_prompt_text": "Prompt Text",
-	"prompts_list_editor_prompts_configured": "prompts configured",
 	"prompts_list_editor_prompts_to_add_one_per_line": "Prompts to add, one per line",
 	"prompts_list_editor_remove": "Remove \"{prompt}\"",
 	"prompts_list_editor_remove_prompt": "Remove prompt",
@@ -902,7 +900,6 @@
 	"prompts_list_editor_see_what_each_model_supports": "See what each model supports",
 	"prompts_list_editor_select_all_prompts": "Select all prompts",
 	"prompts_list_editor_select_prompt": "Select prompt",
-	"prompts_list_editor_selected": "selected",
 	"prompts_list_editor_skipped_blank_lines": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -957,7 +954,7 @@
 		}
 	],
 	"prompts_list_editor_translate": "Translate",
-	"prompts_list_editor_unassign_one_to_free_it_up": "Unassign one to free it up, or",
+	"prompts_list_editor_unassign_one_to_free_it_up": "Unassign one to free it up, or {#billing}buy more{/billing}.",
 	"prompts_list_editor_variant_of": "Variant of \"{prompt}\"",
 	"query_fan_out_average_fan_out": "Average Fan-Out",
 	"query_fan_out_average_queries_per_run_that_had": "Average queries per run that had at least one web query.",

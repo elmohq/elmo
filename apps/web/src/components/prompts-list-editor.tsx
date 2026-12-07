@@ -33,6 +33,7 @@ import { CornerDownRight, Inbox, ListPlus, MoreHorizontal, Plus, Sparkles, X } f
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 import { CountrySelect, describePromptCost, LanguageSelect } from "@/components/country-picker";
+import { RichMessage } from "@/components/rich-message";
 import { type TranslatedDraft, type TranslateFn, TranslatePromptsDialog } from "@/components/translate-prompts-dialog";
 import { useDeploymentMode } from "@/hooks/use-deployment-features";
 import { useBrandParams, useOrganizationParams } from "@/hooks/use-route-params";
@@ -166,8 +167,10 @@ function PremiumModelsField({
 				})}
 				{atCapacity && (
 					<p className="px-2 pt-1 text-xs text-muted-foreground">
-						{m.prompts_list_editor_no_premium_pairings_left_untick_one()}{" "}
-						<BillingLink>{m.prompts_list_editor_buy_more()}</BillingLink>.
+						<RichMessage
+							message={m.prompts_list_editor_no_premium_pairings_left}
+							tags={{ billing: (children) => <BillingLink>{children}</BillingLink> }}
+						/>
 					</p>
 				)}
 			</PopoverContent>
@@ -802,7 +805,11 @@ function SelectionBar({
 	return (
 		<div className="hidden md:flex flex-wrap items-center justify-between gap-x-2 gap-y-2 rounded-md border bg-muted/40 px-3 py-2 text-sm">
 			<span className="text-muted-foreground">
-				<strong className="text-foreground">{count}</strong> {m.prompts_list_editor_selected()}
+				<RichMessage
+					message={m.prompts_list_editor_count_selected}
+					inputs={{ count }}
+					tags={{ count: (children) => <strong className="text-foreground">{children}</strong> }}
+				/>
 			</span>
 			<div className="flex items-center gap-2">
 				<Button type="button" size="sm" variant="outline" onClick={() => onSetEnabled(true)} className="cursor-pointer">
@@ -830,11 +837,19 @@ function PromptCount({ prompts }: { prompts: EditablePrompt[] }) {
 	const variantCount = countVariants(tracked);
 	return (
 		<p className="text-xs text-muted-foreground">
-			<strong>
-				{tracked.length}/{MAX_PROMPTS}
-			</strong>{" "}
-			{m.prompts_list_editor_prompts_configured()}
-			{variantCount > 0 && m.prompts_list_editor_including_variants({ count: variantCount })}
+			{variantCount > 0 ? (
+				<RichMessage
+					message={m.prompts_list_editor_prompts_configured_with_variants}
+					inputs={{ tracked: tracked.length, max: MAX_PROMPTS, variants: variantCount }}
+					tags={{ count: (children) => <strong>{children}</strong> }}
+				/>
+			) : (
+				<RichMessage
+					message={m.prompts_list_editor_prompts_configured}
+					inputs={{ tracked: tracked.length, max: MAX_PROMPTS }}
+					tags={{ count: (children) => <strong>{children}</strong> }}
+				/>
+			)}
 		</p>
 	);
 }
@@ -945,16 +960,18 @@ export function PromptsListEditor({
 
 			{premium && (
 				<p className="text-sm text-muted-foreground">
-					{m.prompts_list_editor_premium_2()}{" "}
-					<span className="font-medium text-foreground">
-						{m.prompts_list_editor_of({ premiumUsed, total: premium.total })}
-					</span>{" "}
-					{m.prompts_list_editor_pairings_in_use_across_this_organization()}
+					<RichMessage
+						message={m.prompts_list_editor_premium_pairings_in_use}
+						inputs={{ used: premiumUsed, total: premium.total }}
+						tags={{ count: (children) => <span className="font-medium text-foreground">{children}</span> }}
+					/>
 					{premiumAtCapacity && (
 						<>
 							{" "}
-							{m.prompts_list_editor_unassign_one_to_free_it_up()}{" "}
-							<BillingLink>{m.prompts_list_editor_buy_more()}</BillingLink>.
+							<RichMessage
+								message={m.prompts_list_editor_unassign_one_to_free_it_up}
+								tags={{ billing: (children) => <BillingLink>{children}</BillingLink> }}
+							/>
 						</>
 					)}
 				</p>
