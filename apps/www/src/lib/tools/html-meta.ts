@@ -1,10 +1,11 @@
 /**
  * The few facts the llms.txt generator needs from a page: what it is called and
- * what it is about. Regex rather than a parser because we only ever read a
- * truncated `<head>` and never render the result as HTML.
+ * what it is about. We only ever read a truncated `<head>` and never render the
+ * result as HTML.
  *
  * Pure — no network, no Node built-ins.
  */
+import { scanElements, scanTags } from "@/lib/html-scan";
 
 export interface PageMeta {
 	title: string | null;
@@ -43,19 +44,26 @@ function clean(value: string | undefined): string | null {
 	return text || null;
 }
 
-function findMetaContent(html: string, attribute: "name" | "property", value: string): string | null {
-	const pattern = new RegExp(`<meta\\b[^>]*\\b${attribute}\\s*=\\s*["']${value}["'][^>]*>`, "i");
-	const tag = html.match(pattern)?.[0];
-	if (!tag) return null;
-	return clean(tag.match(/\bcontent\s*=\s*["']([^"']*)["']/i)?.[1]);
+/** Meta tag content keyed by `name:<value>` or `property:<value>`; the first occurrence wins. */
+function metaContents(html: string): Map<string, string> {
+	const contents = new Map<string, string>();
+	for (const { attributes } of scanTags(html, "meta")) {
+		const content = attributes.get("content");
+		if (content === undefined) continue;
+		for (const attribute of ["name", "property"]) {
+			const key = attributes.get(attribute)?.toLowerCase();
+			if (key && !contents.has(`${attribute}:${key}`)) contents.set(`${attribute}:${key}`, content);
+		}
+	}
+	return contents;
 }
 
 export function extractPageMeta(html: string): PageMeta {
 	const head = html.slice(0, 200_000);
-	const title =
-		clean(head.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]) ?? findMetaContent(head, "property", "og:title");
-	const description =
-		findMetaContent(head, "name", "description") ?? findMetaContent(head, "property", "og:description");
+	const meta = metaContents(head);
+	const firstTitle = scanElements(head, "title").next();
+	const title = clean(firstTitle.done ? undefined : firstTitle.value.text) ?? clean(meta.get("property:og:title"));
+	const description = clean(meta.get("name:description")) ?? clean(meta.get("property:og:description"));
 
 	return { title, description };
 }
