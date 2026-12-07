@@ -1,5 +1,6 @@
 import { IconInfoCircle } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
+import { COUNTRIES_DOCS_URL } from "@workspace/config/constants";
 import { countryName } from "@workspace/config/markets";
 import { getModelMeta } from "@workspace/config/models";
 import {
@@ -446,7 +447,6 @@ function PromptTextField({
 }
 
 function LocaleHeaders() {
-	const params = useBrandParams();
 	return (
 		<>
 			<div className="flex items-center gap-1">
@@ -455,10 +455,11 @@ function LocaleHeaders() {
 					<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 					<TooltipContent>
 						<p className="max-w-xs">
-							Where the prompt is asked from. Each model uses it where its provider can.{" "}
-							<Link to="/app/org/$org/brand/$brand/settings/llms" params={params} className="underline">
-								See what each model does
-							</Link>
+							The country this prompt is asked from. A model that can't be asked from a specific country answers from
+							its usual location.{" "}
+							<a href={COUNTRIES_DOCS_URL} target="_blank" rel="noopener noreferrer" className="underline">
+								See what each model supports
+							</a>
 						</p>
 					</TooltipContent>
 				</Tooltip>

@@ -229,8 +229,8 @@ function BrandSettingsPage() {
 										render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />}
 									/>
 									<TooltipContent className="max-w-xs text-xs font-normal">
-										Where prompts are asked from, unless a prompt sets its own. Each model uses it where its provider
-										can.
+										The country your prompts are asked from by default. You can choose a different one for any prompt. A
+										model that can't be asked from a specific country answers from its usual location.
 									</TooltipContent>
 								</Tooltip>
 							</Label>
