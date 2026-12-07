@@ -59,7 +59,7 @@ describe("adminNavItems", () => {
 
 		it.each(nonAdminFlags)("never shows an /admin link (%o)", (flags) => {
 			for (const item of adminNavItems(flags)) {
-				expect(item.link.to.startsWith("/admin")).toBe(false);
+				expect(item.link.to ?? "").not.toMatch(/^\/admin/);
 			}
 		});
 	});

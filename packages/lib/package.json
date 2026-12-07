@@ -81,10 +81,12 @@
 		"dataforseo-client": "catalog:",
 		"drizzle-orm": "catalog:",
 		"eld": "^2.1.1",
+		"ipaddr.js": "^2.5.0",
 		"jose": "6.2.18",
 		"linkedom": "catalog:",
 		"olostep": "catalog:",
 		"pg": "catalog:",
+		"undici": "^7.30.1",
 		"zod": "catalog:"
 	},
 	"devDependencies": {
