@@ -26,6 +26,8 @@ const APIS = [
 
 const monitored = parseScrapeTargets(STATUS_TARGETS.join(","));
 
+const MAX_LISTED_EXCEPTIONS = 6;
+
 const handlingIn = (target: ModelConfig, country: string) =>
 	describeMarketHandling(target, { ...DEFAULT_MARKET, country });
 
@@ -37,7 +39,10 @@ function describeTarget(target: ModelConfig): string {
 
 	const language = handlingIn(target, DEFAULT_MARKET.country).sendsLanguage ? " + language" : "";
 	if (unsupported.length === 0) return `Country${language}`;
-	const exceptions = unsupported.map((country) => country.code).join(", ");
+	const exceptions =
+		unsupported.length <= MAX_LISTED_EXCEPTIONS
+			? unsupported.map((country) => country.code).join(", ")
+			: `${unsupported.length} countries`;
 	return `Country${language}, except ${exceptions}`;
 }
 
