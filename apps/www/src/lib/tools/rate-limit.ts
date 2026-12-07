@@ -1,5 +1,6 @@
 import { getRequest } from "@tanstack/react-start/server";
-import { Redis } from "@upstash/redis";
+import { clientIp } from "@/lib/client-ip";
+import { getRedis, redisConfigured } from "@/lib/redis";
 import { ToolError } from "./site-url";
 
 /**
@@ -13,29 +14,10 @@ import { ToolError } from "./site-url";
 
 const WINDOW_SECONDS = 60;
 
-let client: Redis | null | undefined;
-
-function redis(): Redis | null {
-	if (client !== undefined) return client;
-
-	const url = process.env.UPSTASH_REDIS_REST_URL;
-	const token = process.env.UPSTASH_REDIS_REST_TOKEN;
-	client = url && token ? new Redis({ url, token }) : null;
-	return client;
-}
-
-function clientIp(): string {
-	const headers = getRequest().headers;
-	// The left-most entry is the original client; the rest are proxies.
-	const forwarded = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-	return forwarded || headers.get("x-real-ip") || "unknown";
-}
-
 export async function enforceRateLimit(bucket: string, limit: number): Promise<void> {
-	const store = redis();
-	if (!store) return;
-
-	const key = `tools:rate:${bucket}:${clientIp()}`;
+	if (!redisConfigured()) return;
+	const store = getRedis();
+	const key = `tools:rate:${bucket}:${clientIp(getRequest().headers)}`;
 
 	try {
 		const used = await store.incr(key);

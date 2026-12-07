@@ -1,16 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { parseDomainInput } from "@/lib/checker/domain";
-import {
-	cachedResult,
-	cacheResult,
-	clientIp,
-	consumeCheckQuota,
-	resultCacheKey,
-	verifyTurnstile,
-} from "@/lib/checker/guard";
+import { cachedResult, cacheResult, consumeCheckQuota, resultCacheKey, verifyTurnstile } from "@/lib/checker/guard";
 import { checkerConfigured, runCheck } from "@/lib/checker/run";
 import type { CheckEvent } from "@/lib/checker/types";
+import { clientIp } from "@/lib/client-ip";
 
 const bodySchema = z.object({
 	domain: z.string().max(300),
@@ -33,7 +27,7 @@ async function handle(request: Request): Promise<Response> {
 	const domain = parseDomainInput(body.domain);
 	if (!domain.ok) return jsonError(domain.error, 400);
 
-	const ip = clientIp(request);
+	const ip = clientIp(request.headers);
 	if (!(await verifyTurnstile(body.turnstileToken, ip))) {
 		return jsonError("We couldn't verify you're human. Refresh the page and try again.", 403);
 	}

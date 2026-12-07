@@ -1,13 +1,9 @@
-import { getRedis } from "@/lib/redis";
+import { getRedis, redisConfigured } from "@/lib/redis";
 import type { CheckResult } from "./types";
 
 const RESULT_TTL_SECONDS = 24 * 60 * 60;
 const PER_IP_DAILY_LIMIT = 5;
 const DEFAULT_GLOBAL_DAILY_LIMIT = 300;
-
-function redisConfigured(): boolean {
-	return Boolean(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN);
-}
 
 function today(): string {
 	return new Date().toISOString().slice(0, 10);
@@ -82,12 +78,4 @@ export async function verifyTurnstile(token: string | undefined, ip: string): Pr
 		console.error("[ai-visibility-checker] turnstile verification failed", error);
 		return false;
 	}
-}
-
-export function clientIp(request: Request): string {
-	const forwarded =
-		request.headers.get("x-vercel-forwarded-for") ??
-		request.headers.get("x-real-ip") ??
-		request.headers.get("x-forwarded-for");
-	return forwarded?.split(",")[0]?.trim() || "unknown";
 }
