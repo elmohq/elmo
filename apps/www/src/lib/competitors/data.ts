@@ -2083,8 +2083,12 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 17,
 		ahrefsTraffic: 0,
-		status: "active",
-		checkedAt: "2026-10-20",
+		status: "defunct",
+		checkedAt: "2026-12-07",
+		fate: {
+			date: "2026",
+			summary: "Shut down; flipaeo.com now serves a web host's placeholder page.",
+		},
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -2278,8 +2282,13 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 6,
 		ahrefsTraffic: 0,
-		status: "active",
-		checkedAt: "2026-10-20",
+		status: "pivoted",
+		checkedAt: "2026-12-07",
+		fate: {
+			date: "2026",
+			summary: "Pivoted away from AI visibility; datagum.ai now redirects to DataToRAG, a Google Workspace MCP server.",
+			source: "https://datatorag.com/",
+		},
 		features: {
 			chatgpt: true,
 			visibilityScore: true,
