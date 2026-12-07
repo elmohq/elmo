@@ -59,6 +59,40 @@ export function canonicalizeUrl(candidate: string): string {
 
 const SITEMAP_TIMEOUT_MS = 6_000;
 
+async function fetchSitemapXml(url: URL, timeoutMs: number): Promise<string | null> {
+	try {
+		const response = await fetchRemoteText(url, {
+			accept: "application/xml,text/xml;q=0.9,*/*;q=0.8",
+			timeoutMs,
+		});
+		return response.ok ? response.body : null;
+	} catch {
+		return null;
+	}
+}
+
+function sameOriginSitemaps(children: string[], origin: string, seen: Set<string>): URL[] {
+	const queued: URL[] = [];
+	for (const child of children) {
+		if (seen.has(child)) continue;
+		seen.add(child);
+		if (!URL.canParse(child)) continue;
+		const childUrl = new URL(child);
+		if (childUrl.origin === origin) queued.push(childUrl);
+	}
+	return queued;
+}
+
+/** Adds content URLs until the cap; returns false once the cap cut the list short. */
+function addContentUrls(candidates: string[], origin: string, urls: Set<string>, maxUrls: number): boolean {
+	for (const candidate of candidates) {
+		if (!isContentUrl(candidate, origin)) continue;
+		if (urls.size >= maxUrls) return false;
+		urls.add(canonicalizeUrl(candidate));
+	}
+	return true;
+}
+
 /**
  * Reads a sitemap, descending into an index up to `maxSitemaps` children, and
  * returns same-origin content URLs. Bounded three ways — request count, URL
@@ -75,57 +109,22 @@ export async function collectSitemapUrls(
 	const seenSitemaps = new Set<string>([entry.toString()]);
 	const urls = new Set<string>();
 	let fetched = 0;
-	let truncated = false;
 
 	while (queue.length > 0 && fetched < limits.maxSitemaps) {
 		const remaining = limits.deadline - Date.now();
-		if (remaining < 1_000) {
-			truncated = true;
-			break;
-		}
+		if (remaining < 1_000) return { urls: [...urls], truncated: true };
 
 		const next = queue.shift();
 		if (!next) break;
 		fetched++;
 
-		let xml: string;
-		try {
-			const response = await fetchRemoteText(next, {
-				accept: "application/xml,text/xml;q=0.9,*/*;q=0.8",
-				timeoutMs: Math.min(SITEMAP_TIMEOUT_MS, remaining),
-			});
-			if (!response.ok) continue;
-			xml = response.body;
-		} catch {
-			continue;
-		}
+		const xml = await fetchSitemapXml(next, Math.min(SITEMAP_TIMEOUT_MS, remaining));
+		if (xml === null) continue;
 
 		const parsed = parseSitemap(xml);
-
-		for (const child of parsed.sitemaps) {
-			if (seenSitemaps.has(child)) continue;
-			seenSitemaps.add(child);
-			try {
-				const childUrl = new URL(child);
-				if (childUrl.origin === origin) queue.push(childUrl);
-			} catch {
-				// A malformed <loc> in someone else's sitemap is not our problem.
-			}
-		}
-
-		for (const candidate of parsed.urls) {
-			if (!isContentUrl(candidate, origin)) continue;
-			if (urls.size >= limits.maxUrls) {
-				truncated = true;
-				break;
-			}
-			urls.add(canonicalizeUrl(candidate));
-		}
-
-		if (truncated) break;
+		queue.push(...sameOriginSitemaps(parsed.sitemaps, origin, seenSitemaps));
+		if (!addContentUrls(parsed.urls, origin, urls, limits.maxUrls)) return { urls: [...urls], truncated: true };
 	}
 
-	if (queue.length > 0) truncated = true;
-
-	return { urls: [...urls], truncated };
+	return { urls: [...urls], truncated: queue.length > 0 };
 }

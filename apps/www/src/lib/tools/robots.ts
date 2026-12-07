@@ -39,60 +39,53 @@ export interface AgentVerdict {
 	crawlDelay?: number;
 }
 
-export function parseRobotsTxt(text: string): ParsedRobots {
-	const groups: RobotsGroup[] = [];
-	const sitemaps: string[] = [];
+function splitDirective(rawLine: string): { field: string; value: string } | null {
+	const line = rawLine.split("#")[0].trim();
+	const separator = line.indexOf(":");
+	if (separator === -1) return null;
+	return { field: line.slice(0, separator).trim().toLowerCase(), value: line.slice(separator + 1).trim() };
+}
 
-	let current: RobotsGroup | null = null;
+function applyGroupDirective(group: RobotsGroup, field: string, value: string): void {
+	if (field === "crawl-delay") {
+		const delay = Number.parseFloat(value);
+		if (Number.isFinite(delay)) group.crawlDelay = delay;
+		return;
+	}
+	// An empty value is a no-op: "Disallow:" disallows nothing.
+	if (value && (field === "allow" || field === "disallow")) group.rules.push({ type: field, pattern: value });
+}
+
+const GROUP_DIRECTIVES = new Set(["allow", "disallow", "crawl-delay"]);
+
+interface ParseState extends ParsedRobots {
 	// Consecutive User-agent lines share one group; the first rule line closes
 	// the header, so a later User-agent starts a new group.
-	let headerOpen = false;
+	headerOpen: boolean;
+}
 
-	for (const rawLine of text.split(/\r?\n/)) {
-		const line = rawLine.split("#")[0].trim();
-		if (!line) continue;
-
-		const separator = line.indexOf(":");
-		if (separator === -1) continue;
-
-		const field = line.slice(0, separator).trim().toLowerCase();
-		const value = line.slice(separator + 1).trim();
-
-		switch (field) {
-			case "user-agent": {
-				if (!value) break;
-				if (!current || !headerOpen) {
-					current = { agents: [], rules: [] };
-					groups.push(current);
-					headerOpen = true;
-				}
-				current.agents.push(value.toLowerCase());
-				break;
-			}
-			case "allow":
-			case "disallow": {
-				if (!current) break;
-				headerOpen = false;
-				// An empty value is a no-op: "Disallow:" disallows nothing.
-				if (!value) break;
-				current.rules.push({ type: field, pattern: value });
-				break;
-			}
-			case "crawl-delay": {
-				if (!current) break;
-				headerOpen = false;
-				const delay = Number.parseFloat(value);
-				if (Number.isFinite(delay)) current.crawlDelay = delay;
-				break;
-			}
-			case "sitemap": {
-				if (value) sitemaps.push(value);
-				break;
-			}
-		}
+function applyDirective(state: ParseState, field: string, value: string): void {
+	const current = state.groups.at(-1);
+	if (field === "user-agent") {
+		if (!value) return;
+		if (current && state.headerOpen) current.agents.push(value.toLowerCase());
+		else state.groups.push({ agents: [value.toLowerCase()], rules: [] });
+		state.headerOpen = true;
+	} else if (field === "sitemap") {
+		if (value) state.sitemaps.push(value);
+	} else if (current && GROUP_DIRECTIVES.has(field)) {
+		state.headerOpen = false;
+		applyGroupDirective(current, field, value);
 	}
+}
 
-	return { groups, sitemaps };
+export function parseRobotsTxt(text: string): ParsedRobots {
+	const state: ParseState = { groups: [], sitemaps: [], headerOpen: false };
+	for (const rawLine of text.split(/\r?\n/)) {
+		const directive = splitDirective(rawLine);
+		if (directive) applyDirective(state, directive.field, directive.value);
+	}
+	return { groups: state.groups, sitemaps: state.sitemaps };
 }
 
 /**

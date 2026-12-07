@@ -15,6 +15,31 @@ interface GeneratorState {
 	described: number;
 }
 
+/**
+ * Shows the file straight away with slug-derived titles, then upgrades each
+ * entry as its real title arrives. Returns an error message if a batch failed.
+ */
+async function describeInBatches(
+	discovery: SiteDiscovery,
+	isCurrent: () => boolean,
+	onProgress: (state: GeneratorState) => void,
+): Promise<string | null> {
+	let pages: LlmsTxtPage[] = discovery.urls.map((url) => ({ url, title: null, description: null }));
+	onProgress({ discovery, pages, described: 0 });
+
+	for (let start = 0; start < discovery.urls.length; start += SUMMARY_BATCH_SIZE) {
+		const batch = discovery.urls.slice(start, start + SUMMARY_BATCH_SIZE);
+		const described = await describePagesFn({ data: { urls: batch } });
+		if (!isCurrent()) return null;
+		if (!described.ok) return described.error;
+
+		const bySummaryUrl = new Map(described.data.map((summary) => [summary.url, summary]));
+		pages = pages.map((page) => bySummaryUrl.get(page.url) ?? page);
+		onProgress({ discovery, pages, described: Math.min(start + batch.length, discovery.urls.length) });
+	}
+	return null;
+}
+
 export function LlmsTxtGenerator() {
 	const [input, setInput] = useState("");
 	const [pending, setPending] = useState(false);
@@ -38,25 +63,8 @@ export function LlmsTxtGenerator() {
 				return;
 			}
 
-			const discovery = discovered.data;
-			// Show the file straight away with slug-derived titles, then upgrade
-			// each entry as its real title arrives.
-			let pages: LlmsTxtPage[] = discovery.urls.map((url) => ({ url, title: null, description: null }));
-			setState({ discovery, pages, described: 0 });
-
-			for (let start = 0; start < discovery.urls.length; start += SUMMARY_BATCH_SIZE) {
-				const batch = discovery.urls.slice(start, start + SUMMARY_BATCH_SIZE);
-				const described = await describePagesFn({ data: { urls: batch } });
-				if (run !== runId.current) return;
-				if (!described.ok) {
-					setError(described.error);
-					break;
-				}
-
-				const bySummaryUrl = new Map(described.data.map((summary) => [summary.url, summary]));
-				pages = pages.map((page) => bySummaryUrl.get(page.url) ?? page);
-				setState({ discovery, pages, described: Math.min(start + batch.length, discovery.urls.length) });
-			}
+			const failure = await describeInBatches(discovered.data, () => run === runId.current, setState);
+			if (failure && run === runId.current) setError(failure);
 		} catch {
 			if (run === runId.current) setError("Could not reach the generator. Try again in a moment.");
 		} finally {
@@ -71,7 +79,7 @@ export function LlmsTxtGenerator() {
 				onChange={setInput}
 				onSubmit={generate}
 				pending={pending}
-				label="Site to read"
+				label="Site to Read"
 				placeholder="example.com"
 				submitLabel="Generate llms.txt"
 				pendingLabel="Generating"
