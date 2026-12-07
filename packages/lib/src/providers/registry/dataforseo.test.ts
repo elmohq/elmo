@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { extractRun } from "../../text-extraction";
 
 const dataforseoClient = vi.hoisted(() => ({
 	chatgptLlmResponsesLive: vi.fn(),
@@ -59,8 +60,11 @@ vi.mock("dataforseo-client", () => ({
 	},
 }));
 
-import { dataforseo } from "./dataforseo";
 import { extractCitations, extractTextContent } from "../../text-extraction";
+import { dataforseo } from "./dataforseo";
+
+/** What a run stores: extraction reads the payload, so a provider is right only if its payload yields this. */
+const stored = (result: { rawOutput: unknown }) => extractRun(result.rawOutput, "dataforseo");
 
 afterEach(() => {
 	vi.clearAllMocks();
@@ -124,10 +128,10 @@ describe("dataforseo provider", () => {
 			const [payload] = dataforseoClient.chatGptLlmScraperLiveAdvanced.mock.calls[0];
 			expect(payload[0]).toMatchObject({ location_code: 2840, force_web_search: true });
 
-			expect(result.textContent).toContain("JBL Xtreme 5");
+			expect(stored(result).textContent).toContain("JBL Xtreme 5");
 			expect(result.webQueries).toEqual(["best speakers released July 2026"]);
-			expect(result.citations).toHaveLength(1);
-			expect(result.citations[0].domain).toBe("techradar.com");
+			expect(stored(result).citations).toHaveLength(1);
+			expect(stored(result).citations[0].domain).toBe("techradar.com");
 			expect(result.modelVersion).toBe("gpt-5-5");
 		});
 
@@ -137,7 +141,9 @@ describe("dataforseo provider", () => {
 					{
 						status_code: 20000,
 						status_message: "Ok.",
-						result: [{ model_name: "gpt-4.1", items: [{ type: "message", sections: [{ type: "text", text: "Hi." }] }] }],
+						result: [
+							{ model_name: "gpt-4.1", items: [{ type: "message", sections: [{ type: "text", text: "Hi." }] }] },
+						],
 					},
 				],
 			});
@@ -192,8 +198,8 @@ describe("dataforseo provider", () => {
 
 			const result = await dataforseo.run("gemini", "What speaker reviews well?", { webSearch: true });
 
-			expect(result.citations).toHaveLength(1);
-			expect(result.citations[0].domain).toBe("whathifi.com");
+			expect(stored(result).citations).toHaveLength(1);
+			expect(stored(result).citations[0].domain).toBe("whathifi.com");
 			// Gemini's scraper reports no fan-out queries.
 			expect(result.webQueries).toEqual(["unavailable"]);
 		});
@@ -214,48 +220,51 @@ describe("dataforseo provider", () => {
 		});
 	});
 
-	it("does not send country localization for DataForSEO LLM Responses targets", async () => {
-		dataforseoClient.chatgptLlmResponsesLive.mockResolvedValueOnce({
+	describe("markets", () => {
+		const LLM_OK = {
 			tasks: [
 				{
 					status_code: 20000,
 					status_message: "Ok.",
 					result: [
 						{
-							model_name: "gpt-4o",
-							fan_out_queries: ["current laptop reviews"],
-							items: [
-								{
-									type: "message",
-									sections: [
-										{
-											type: "text",
-											text: "A current well-reviewed laptop is the Framework Laptop 13, based on recent reviews.",
-											annotations: [{ url: "https://example.com/review", title: "Example review" }],
-										},
-									],
-								},
-							],
+							model_name: "gpt-5.5",
+							items: [{ type: "message", sections: [{ type: "text", text: "Framework Laptop 13." }] }],
 						},
 					],
 				},
 			],
+		};
+		const germany = "DE";
+
+		it("asks the scraped surfaces from the prompt's country", async () => {
+			dataforseoClient.googleOrganicLiveAdvanced.mockResolvedValueOnce(AI_OVERVIEW_OK);
+
+			await dataforseo.run("google-ai-overview", "bester Lautsprecher", { webSearch: true, country: germany });
+
+			const [payload] = dataforseoClient.googleOrganicLiveAdvanced.mock.calls[0];
+			expect(payload[0]).toMatchObject({ location_code: 2276, language_code: "en" });
 		});
 
-		// country isn't a ProviderOptions field (intentionally not exposed); force it
-		// through to prove DataForSEO never forwards it as web_search_country_iso_code.
-		// The version pin is what selects the LLM Responses route.
-		const options = { webSearch: true, version: "gpt-5.5", country: "GB" } as unknown as Parameters<
-			typeof dataforseo.run
-		>[2];
-		await dataforseo.run("chatgpt", "What is a well-reviewed laptop this month?", options);
+		it("searches from the market's country on an LLM Responses model that takes one", async () => {
+			dataforseoClient.chatgptLlmResponsesLive.mockResolvedValueOnce(LLM_OK);
 
-		const [payload] = dataforseoClient.chatgptLlmResponsesLive.mock.calls[0];
-		expect(payload[0]).not.toHaveProperty("web_search_country_iso_code");
-		expect(payload[0]).toMatchObject({
-			user_prompt: "What is a well-reviewed laptop this month?",
-			model_name: "gpt-5.5",
-			web_search: true,
+			await dataforseo.run("chatgpt", "bester Laptop", { webSearch: true, version: "gpt-5.5", country: germany });
+
+			const [payload] = dataforseoClient.chatgptLlmResponsesLive.mock.calls[0];
+			expect(payload[0]).toMatchObject({ web_search: true, web_search_country_iso_code: "DE" });
+		});
+
+		it("sends no country to an LLM Responses model that would ignore it", async () => {
+			dataforseoClient.chatgptLlmResponsesLive.mockResolvedValueOnce(LLM_OK);
+
+			await dataforseo.run("chatgpt", "bester Laptop", { webSearch: true, version: "o3-mini", country: germany });
+
+			const [payload] = dataforseoClient.chatgptLlmResponsesLive.mock.calls[0];
+			expect(payload[0]).not.toHaveProperty("web_search_country_iso_code");
+			expect(
+				dataforseo.localizes?.({ model: "chatgpt", provider: "dataforseo", version: "o3-mini", webSearch: true }, "DE"),
+			).toBe(false);
 		});
 	});
 
@@ -273,9 +282,9 @@ describe("dataforseo provider", () => {
 			load_async_ai_overview: true,
 		});
 
-		expect(result.textContent).toContain("Sonos Era 300");
-		expect(result.citations).toHaveLength(1);
-		expect(result.citations[0].domain).toBe("whathifi.com");
+		expect(stored(result).textContent).toContain("Sonos Era 300");
+		expect(stored(result).citations).toHaveLength(1);
+		expect(stored(result).citations[0].domain).toBe("whathifi.com");
 		expect(result.webQueries).toEqual(["unavailable"]);
 	});
 
@@ -294,8 +303,8 @@ describe("dataforseo provider", () => {
 		const result = await promise;
 
 		expect(dataforseoClient.googleOrganicLiveAdvanced).toHaveBeenCalledTimes(2);
-		expect(result.textContent).toContain("Sonos Era 300");
-		expect(result.citations).toHaveLength(1);
+		expect(stored(result).textContent).toContain("Sonos Era 300");
+		expect(stored(result).citations).toHaveLength(1);
 	});
 
 	it("throws after exhausting retries when every AI Overview attempt fails", async () => {
@@ -358,9 +367,9 @@ describe("dataforseo provider", () => {
 		});
 
 		expect(fetchMock).toHaveBeenCalledWith(redirectUrl, expect.objectContaining({ redirect: "manual" }));
-		expect(result.citations).toHaveLength(1);
-		expect(result.citations[0].url).toBe(realUrl);
-		expect(result.citations[0].domain).toBe("whathifi.com");
+		expect(stored(result).citations).toHaveLength(1);
+		expect(stored(result).citations[0].url).toBe(realUrl);
+		expect(stored(result).citations[0].domain).toBe("whathifi.com");
 		// The raw output is rewritten in place, so re-extraction stays consistent.
 		const raw = result.rawOutput as {
 			tasks: { result: { items: { sections: { annotations: { url: string }[] }[] }[] }[] }[];

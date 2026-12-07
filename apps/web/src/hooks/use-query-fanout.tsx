@@ -1,25 +1,25 @@
 import { useQuery } from "@tanstack/react-query";
-import { useParams } from "@tanstack/react-router";
+import { useResolvedBrandId } from "@/hooks/use-brand-id";
+import type { LookbackPeriod } from "@/lib/lookback";
 import { getQueryFanoutFn } from "@/server/query-fanout";
-import type { LookbackPeriod } from "@/lib/chart-utils";
 
 export interface QueryFanoutFilters {
 	lookback?: LookbackPeriod;
 	model?: string;
-	/** Tag filter (resolved to prompt IDs server-side, like Share of Voice). */
 	tags?: string[];
-	/** Scope to one prompt (prompt-details Web Queries tab) — lists come back uncapped. */
-	promptId?: string;
+	countries?: string[];
+	languages?: string[];
+	/** Scope to these prompts (prompt-details Web Queries tab) — lists come back uncapped. */
+	promptIds?: string[];
 }
 
-export const queryFanoutKeys = {
+const queryFanoutKeys = {
 	all: ["query-fanout"] as const,
 	list: (brandId: string, filters?: QueryFanoutFilters) => [...queryFanoutKeys.all, brandId, filters] as const,
 };
 
 export function useQueryFanout(brandId?: string, filters?: QueryFanoutFilters) {
-	const params = useParams({ strict: false }) as { brand?: string };
-	const resolvedBrandId = brandId || params.brand;
+	const resolvedBrandId = useResolvedBrandId(brandId);
 
 	const query = useQuery({
 		queryKey: queryFanoutKeys.list(resolvedBrandId || "", filters),
@@ -30,7 +30,9 @@ export function useQueryFanout(brandId?: string, filters?: QueryFanoutFilters) {
 					lookback: filters?.lookback ?? "1m",
 					model: filters?.model,
 					tags: filters?.tags?.join(","),
-					promptId: filters?.promptId,
+					countries: filters?.countries?.join(","),
+					languages: filters?.languages?.join(","),
+					promptIds: filters?.promptIds,
 					timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
 				},
 			}),
@@ -42,8 +44,7 @@ export function useQueryFanout(brandId?: string, filters?: QueryFanoutFilters) {
 	return {
 		data: query.data,
 		isLoading: query.isLoading,
-		isFetching: query.isFetching,
-		isError: !!query.error,
-		revalidate: query.refetch,
+		error: query.error,
+		refetch: query.refetch,
 	};
 }

@@ -9,12 +9,12 @@
  * imported elsewhere, the bundler must keep it, which dragged `db` → pg →
  * `Buffer` into the visibility page's client bundle ("Buffer is not defined").
  * Keeping it here, imported only inside server-fn handlers, stays strippable.
- * See issue #68.
  */
 import { db } from "@workspace/lib/db/db";
-import { prompts, SYSTEM_TAGS } from "@workspace/lib/db/schema";
-import { eq, and } from "drizzle-orm";
-import { getEffectiveBrandedStatus } from "@workspace/lib/tag-utils";
+import { brands, prompts } from "@workspace/lib/db/schema";
+import { effectiveTags, matchesTagFilter } from "@workspace/lib/tag-utils";
+import { and, eq } from "drizzle-orm";
+import { localeFilter, type PromptScope } from "@/lib/prompt-scope";
 
 export interface ResolvedPrompt {
 	id: string;
@@ -25,22 +25,19 @@ export interface ResolvedPrompt {
 
 /**
  * Resolve the in-scope prompts for a brand from filter criteria, entirely
- * server-side. Mirrors the filtering the visibility page applies to build its
- * prompt list — the tag filter from `getPromptsSummaryFn` plus the search box —
- * so the chart and visibility aggregates cover the same prompts the list shows.
+ * server-side. Mirrors the filtering the visibility page applies in the browser
+ * to its prompt list — tags, countries, languages and the search box — so every
+ * aggregate covers the same prompts the list shows.
  *
  * Resolving here (instead of having the client serialize the full prompt-id
  * list into the GET request URL) keeps the request bounded regardless of how
  * many prompts a brand has. Shipping the id list overflowed the request URL for
  * brands with a few hundred prompts — 414 URI Too Long on Vercel, 431 Request
- * Header Fields Too Large in dev. See issue #68.
- *
- * NOTE: the tag-filter logic here must stay in sync with `getPromptsSummaryFn`
- * (apps/web/src/server/prompts.ts), which produces the displayed list.
+ * Header Fields Too Large in dev.
  */
 export async function resolveFilteredPrompts(
 	brandId: string,
-	opts: { tags?: string; search?: string },
+	opts: PromptScope & { search?: string },
 ): Promise<ResolvedPrompt[]> {
 	const allPrompts = await db
 		.select({
@@ -48,35 +45,37 @@ export async function resolveFilteredPrompts(
 			value: prompts.value,
 			systemTags: prompts.systemTags,
 			tags: prompts.tags,
+			country: prompts.country,
+			language: prompts.language,
+			brandCountry: brands.country,
+			brandLanguage: brands.language,
 		})
 		.from(prompts)
+		.innerJoin(brands, eq(prompts.brandId, brands.id))
 		.where(and(eq(prompts.brandId, brandId), eq(prompts.enabled, true)));
 
-	const tagFilter = opts.tags?.split(",").filter(Boolean) || [];
-	const search = opts.search;
+	const tagFilter = parseTagFilter(opts.tags);
+	const search = opts.search?.toLowerCase();
+	const [first] = allPrompts;
+	const inLocale = first
+		? localeFilter(opts, { country: first.brandCountry, language: first.brandLanguage })
+		: () => true;
 
 	return allPrompts
-		.filter((p) => {
-			const userTags = p.tags || [];
-
-			// Tag filter — match getPromptsSummaryFn: a prompt's effective tags
-			// are its user tags plus exactly one system tag reflecting its
-			// effective branded status.
-			if (tagFilter.length > 0) {
-				const { isBranded } = getEffectiveBrandedStatus(p.systemTags || [], userTags);
-				const systemTag = isBranded ? SYSTEM_TAGS.BRANDED : SYSTEM_TAGS.UNBRANDED;
-				const effectiveTags = userTags.includes(systemTag) ? userTags : [...userTags, systemTag];
-				if (!tagFilter.some((t) => effectiveTags.includes(t))) return false;
-			}
-
-			if (search && !p.value.toLowerCase().includes(search.toLowerCase())) return false;
-
-			return true;
-		})
+		.filter(
+			(p) =>
+				inLocale(p) &&
+				matchesTagFilter(effectiveTags(p), tagFilter) &&
+				(!search || p.value.toLowerCase().includes(search)),
+		)
 		.map((p) => ({
 			id: p.id,
 			value: p.value,
 			systemTags: p.systemTags || [],
 			tags: p.tags || [],
 		}));
+}
+
+export function parseTagFilter(tags: string | undefined): string[] {
+	return tags?.split(",").filter(Boolean) || [];
 }

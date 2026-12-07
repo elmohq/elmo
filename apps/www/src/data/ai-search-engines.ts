@@ -1,5 +1,7 @@
 export interface AiSearchEngine {
 	slug: string;
+	/** YYYY-MM-DD of the last substantive edit; the page\'s sitemap lastmod and dateModified. */
+	updated: string;
 	name: string;
 	vendor: string;
 	/** One-sentence summary, used on the index, in meta, and in JSON-LD. */
@@ -16,12 +18,14 @@ export interface AiSearchEngine {
 export const aiSearchEngines: AiSearchEngine[] = [
 	{
 		slug: "chatgpt",
+		updated: "2026-10-17",
 		name: "ChatGPT",
 		vendor: "OpenAI",
-		short: "Get your brand mentioned and cited in ChatGPT, across both its base model and its live web search.",
+		short:
+			"Get your brand mentioned and cited in OpenAI's ChatGPT, across both its base model and its live web search.",
 		intro: [
 			"ChatGPT answers from two places: what it learned during training, and what it fetches from the web when it browses. The base model reflects how your brand was described across the internet up to its training cutoff. ChatGPT Search, the browsing path, pulls in current pages and cites them.",
-			"That split is the key to working with it. A brand can be missing from the base model yet show up once ChatGPT searches, and the fixes for each are different. Earning durable mentions on trusted sources shapes the trained view, while clear, current, well-structured pages help you get retrieved and cited live.",
+			"The split matters because each path needs a different fix. A brand can be missing from the base model yet show up once ChatGPT searches. Earning durable mentions on trusted sources shapes the trained view, while clear, current, well-structured pages help you get retrieved and cited live.",
 		],
 		steps: [
 			{
@@ -51,12 +55,13 @@ export const aiSearchEngines: AiSearchEngine[] = [
 	},
 	{
 		slug: "perplexity",
+		updated: "2026-09-11",
 		name: "Perplexity",
 		vendor: "Perplexity AI",
 		short: "Become a cited source in Perplexity, the AI search engine that shows its citations on every answer.",
 		intro: [
 			"Perplexity is a retrieval-augmented engine: it searches the web for each query, then writes an answer grounded in what it found and links the sources. Because it shows its citations openly, it is the clearest testbed for measuring whether your AEO work is paying off.",
-			"It selects sources on a few factors: relevance to the exact question, how easy the answer is to extract from your page, how trustworthy the domain looks, and how current the content is. Win on those and you become one of the cited links.",
+			"It selects sources on a few factors: relevance to the exact question, how easy the answer is to extract from your page, how trustworthy the domain looks, and how current the content is. Do well on those and you get cited.",
 		],
 		steps: [
 			{
@@ -77,7 +82,7 @@ export const aiSearchEngines: AiSearchEngine[] = [
 			},
 			{
 				name: "Measure which prompts cite you",
-				text: "Track a consistent prompt set and watch which queries cite you and which cite a competitor. The gaps are your roadmap.",
+				text: "Track a consistent prompt set and watch which queries cite you and which cite a competitor. The queries where a competitor wins are where to focus.",
 			},
 		],
 		tracking:
@@ -86,12 +91,13 @@ export const aiSearchEngines: AiSearchEngine[] = [
 	},
 	{
 		slug: "google-ai-overviews",
+		updated: "2026-09-11",
 		name: "Google AI Overviews",
 		vendor: "Google",
 		short: "Appear in the AI-generated summaries Google shows above its search results for many queries.",
 		intro: [
-			"AI Overviews are Google's AI summaries, built on its Gemini models, shown at the top of the results page for a growing share of queries. They answer directly and link to a few sources. Their reach is the story: they sit on the surface most people search first.",
-			"They affect traffic in two directions. They lift zero-click answers, but a citation in an Overview can still send qualified visitors. The way in is the same set of fundamentals that drive the rest of AI search, applied to the page Google already crawls.",
+			"AI Overviews are Google's AI summaries, built on its Gemini models, shown at the top of the results page for a growing share of queries. They answer directly and link to a few sources. Because they sit on the surface most people search first, their reach is enormous.",
+			"They affect traffic in two directions: they lift zero-click answers, but a citation in an Overview can still send qualified visitors. Getting into one takes the same fundamentals as the rest of AI search, applied to a page Google already crawls.",
 		],
 		steps: [
 			{
@@ -108,7 +114,7 @@ export const aiSearchEngines: AiSearchEngine[] = [
 			},
 			{
 				name: "Keep technical SEO sound",
-				text: "If Google cannot crawl, render, or index a page well, it cannot summarize it. The basics still gate everything.",
+				text: "If Google cannot crawl, render, or index a page well, it cannot summarize it, so the basics still come first.",
 			},
 			{
 				name: "Refresh on a cadence",
@@ -121,6 +127,7 @@ export const aiSearchEngines: AiSearchEngine[] = [
 	},
 	{
 		slug: "gemini",
+		updated: "2026-07-24",
 		name: "Google Gemini",
 		vendor: "Google",
 		short: "Show up in Google's Gemini app and AI Mode, the conversational surfaces powered by its Gemini models.",
@@ -156,6 +163,7 @@ export const aiSearchEngines: AiSearchEngine[] = [
 	},
 	{
 		slug: "claude",
+		updated: "2026-07-24",
 		name: "Claude",
 		vendor: "Anthropic",
 		short: "Track how Claude describes and cites your brand, including when it searches the web for an answer.",
@@ -191,6 +199,7 @@ export const aiSearchEngines: AiSearchEngine[] = [
 	},
 	{
 		slug: "copilot",
+		updated: "2026-07-24",
 		name: "Microsoft Copilot",
 		vendor: "Microsoft",
 		short: "Appear in Microsoft Copilot, which pairs OpenAI models with Bing's web index to answer and cite.",
@@ -221,11 +230,12 @@ export const aiSearchEngines: AiSearchEngine[] = [
 			},
 		],
 		tracking:
-			"Elmo tracks how Microsoft Copilot mentions and cites your brand across your prompts, so you can see the payoff from Bing-side improvements over time.",
+			"The Copilot app now sits behind a Microsoft sign-in, but Bing's AI Mode still answers signed-out visitors. Elmo tracks how Bing AI Mode mentions and cites your brand across your prompts, so you can see the payoff from Bing-side improvements over time.",
 		related: ["chatgpt", "google-ai-overviews"],
 	},
 	{
 		slug: "grok",
+		updated: "2026-07-24",
 		name: "Grok",
 		vendor: "xAI",
 		short: "Track your brand in Grok, xAI's assistant integrated with X and tuned for real-time information.",

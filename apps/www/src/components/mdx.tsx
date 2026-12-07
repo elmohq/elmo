@@ -1,7 +1,7 @@
-import defaultMdxComponents from "fumadocs-ui/mdx";
-import type { MDXComponents } from "mdx/types";
 import { FeedbackBlock } from "@workspace/docs/components/feedback/client";
 import type { ActionResponse, BlockFeedback } from "@workspace/docs/components/feedback/schema";
+import defaultMdxComponents from "fumadocs-ui/mdx";
+import type { MDXComponents } from "mdx/types";
 import { ProviderCTA } from "@/components/provider-cta";
 import { YouTubeEmbed } from "@/components/youtube-embed";
 
@@ -16,12 +16,14 @@ async function onBlockFeedback(feedback: BlockFeedback): Promise<ActionResponse>
 	return { success: true };
 }
 
+function TrackedFeedbackBlock(props: { id: string; body?: string; children: React.ReactNode }) {
+	return <FeedbackBlock {...props} onSendAction={onBlockFeedback} />;
+}
+
 export function getMDXComponents(components?: MDXComponents) {
 	return {
 		...defaultMdxComponents,
-		FeedbackBlock: (props: { id: string; body?: string; children: React.ReactNode }) => (
-			<FeedbackBlock {...props} onSendAction={onBlockFeedback} />
-		),
+		FeedbackBlock: TrackedFeedbackBlock,
 		YouTube: YouTubeEmbed,
 		ProviderCTA,
 		...components,

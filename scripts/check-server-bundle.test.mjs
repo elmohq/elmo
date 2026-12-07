@@ -51,9 +51,9 @@ test("passes a require of a traced dependency, which does ship", () => {
   const { status } = check(
     {
       ".output/server/index.mjs":
-        'var resvg = __require("@resvg/resvg-js");\nvar pg = __require("pg/lib/native");\n',
+        'var takumi = __require("@takumi-rs/core");\nvar pg = __require("pg/lib/native");\n',
     },
-    { traced: ["@resvg/resvg-js", "pg"] },
+    { traced: ["@takumi-rs/core", "pg"] },
   );
   assert.equal(status, 0);
 });
@@ -66,8 +66,14 @@ test("ignores the traced dependencies' own sources", () => {
   assert.equal(status, 0);
 });
 
-// The Vercel preset writes function directories and no .output at all, which is
-// the layout that actually shipped the broken bundle.
+test("passes a require of a package that is only probed optionally", () => {
+  const { status } = check({
+    ".output/server/_ssr/onboarding.mjs": 'try { var cssstyle = __require("cssstyle"); } catch {}\n',
+  });
+  assert.equal(status, 0);
+});
+
+// The Vercel preset writes function directories and no .output at all.
 test("checks the vercel preset's function directories", () => {
   const { status, stderr } = check({
     ".vercel/output/functions/__server.func/_ssr/footer.mjs": 'var React = __require("react");\n',
@@ -81,9 +87,9 @@ test("passes a clean vercel preset build", () => {
   const { status } = check(
     {
       ".vercel/output/functions/__server.func/index.mjs":
-        'var fs = __require("node:fs");\nvar resvg = __require("@resvg/resvg-js");\n',
+        'var fs = __require("node:fs");\nvar takumi = __require("@takumi-rs/core");\n',
     },
-    { traced: ["@resvg/resvg-js"], tracedIn: ".vercel/output/functions/__server.func" },
+    { traced: ["@takumi-rs/core"], tracedIn: ".vercel/output/functions/__server.func" },
   );
   assert.equal(status, 0);
 });

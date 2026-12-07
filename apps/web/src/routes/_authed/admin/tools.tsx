@@ -2,15 +2,12 @@
  * /admin/tools — Admin utility for running the onboarding analysis against an
  * arbitrary website without going through the wizard.
  */
-import { useState } from "react";
+
 import { createFileRoute } from "@tanstack/react-router";
-import { getAppName } from "@/lib/route-head";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@workspace/ui/components/card";
-import { Button } from "@workspace/ui/components/button";
-import { Input } from "@workspace/ui/components/input";
-import { Label } from "@workspace/ui/components/label";
+import type { OnboardingSuggestion } from "@workspace/lib/onboarding";
 import { Badge } from "@workspace/ui/components/badge";
-import { Spinner } from "@workspace/ui/components/spinner";
+import { Button } from "@workspace/ui/components/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@workspace/ui/components/card";
 import {
 	Dialog,
 	DialogContent,
@@ -19,9 +16,14 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "@workspace/ui/components/dialog";
-import { Sparkles, Copy, Check } from "lucide-react";
+import { Input } from "@workspace/ui/components/input";
+import { Label } from "@workspace/ui/components/label";
+import { Spinner } from "@workspace/ui/components/spinner";
+import { Check, Copy, Sparkles } from "lucide-react";
+import { useState } from "react";
+import { pageHead } from "@/lib/route-head";
+import { useWriteErrorMessage } from "@/lib/write-errors";
 import { adminAnalyzeBrandFn } from "@/server/admin";
-import type { OnboardingSuggestion } from "@workspace/lib/onboarding";
 
 function AnalyzeBrandDialog() {
 	const [open, setOpen] = useState(false);
@@ -30,7 +32,8 @@ function AnalyzeBrandDialog() {
 	const [isLoading, setIsLoading] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [result, setResult] = useState<OnboardingSuggestion | null>(null);
-	const [copied, setCopied] = useState(false);
+	const [copied, setCopied] = useState<"json" | "prompts" | null>(null);
+	const writeError = useWriteErrorMessage();
 
 	const handleAnalyze = async () => {
 		if (!website.trim()) {
@@ -49,7 +52,7 @@ function AnalyzeBrandDialog() {
 			});
 			setResult(data);
 		} catch (err) {
-			setError(err instanceof Error ? err.message : "An error occurred");
+			setError(writeError(err, "An error occurred"));
 		} finally {
 			setIsLoading(false);
 		}
@@ -58,15 +61,15 @@ function AnalyzeBrandDialog() {
 	const handleCopy = async () => {
 		if (!result) return;
 		await navigator.clipboard.writeText(JSON.stringify(result, null, 2));
-		setCopied(true);
-		setTimeout(() => setCopied(false), 2000);
+		setCopied("json");
+		setTimeout(() => setCopied(null), 2000);
 	};
 
 	const handleCopyPrompts = async () => {
 		if (!result) return;
 		await navigator.clipboard.writeText(result.suggestedPrompts.map((p) => p.prompt).join("\n"));
-		setCopied(true);
-		setTimeout(() => setCopied(false), 2000);
+		setCopied("prompts");
+		setTimeout(() => setCopied(null), 2000);
 	};
 
 	const handleClose = () => {
@@ -132,7 +135,7 @@ function AnalyzeBrandDialog() {
 								<h4 className="font-semibold">{result.brandName}</h4>
 								<div className="flex gap-2">
 									<Button variant="ghost" size="sm" onClick={handleCopyPrompts} className="cursor-pointer">
-										{copied ? (
+										{copied === "prompts" ? (
 											<>
 												<Check className="h-4 w-4 mr-1" /> Copied
 											</>
@@ -143,7 +146,15 @@ function AnalyzeBrandDialog() {
 										)}
 									</Button>
 									<Button variant="ghost" size="sm" onClick={handleCopy} className="cursor-pointer">
-										<Copy className="h-4 w-4 mr-1" /> Copy JSON
+										{copied === "json" ? (
+											<>
+												<Check className="h-4 w-4 mr-1" /> Copied
+											</>
+										) : (
+											<>
+												<Copy className="h-4 w-4 mr-1" /> Copy JSON
+											</>
+										)}
 									</Button>
 								</div>
 							</div>
@@ -225,12 +236,8 @@ function TagSection({ title, items }: { title: string; items: string[] }) {
 }
 
 export const Route = createFileRoute("/_authed/admin/tools")({
-	head: ({ match }) => {
-		const appName = getAppName(match);
-		return {
-			meta: [{ title: `Tools · ${appName}` }, { name: "description", content: "Brand onboarding analysis." }],
-		};
-	},
+	staticData: { crumb: "Tools" },
+	head: pageHead({ description: "Brand onboarding analysis." }),
 	component: ToolsPage,
 });
 

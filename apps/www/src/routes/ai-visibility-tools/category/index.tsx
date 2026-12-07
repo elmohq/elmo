@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Navbar } from "@/components/navbar";
-import { Footer } from "@/components/footer";
 import { DirectoryBackLink, DirectoryHero, DirectorySection, ElmoCta } from "@/components/directory-shell";
-import { ogMeta, canonicalUrl, breadcrumbJsonLd, itemListJsonLd } from "@/lib/seo";
-import { indexableCategories, toolsInCategory, CATEGORY_SLUGS, CATEGORY_HEADINGS } from "@/lib/competitors";
+import { Footer } from "@/components/footer";
+import { Navbar } from "@/components/navbar";
+import { CATEGORY_HEADINGS, CATEGORY_SLUGS, indexableCategories, toolsInCategory } from "@/lib/competitors";
+import { breadcrumbJsonLd, canonicalUrl, itemListJsonLd, ogMeta } from "@/lib/seo";
 
 const title = "AI Visibility Tools by Category · Elmo";
 const description =
@@ -15,7 +15,8 @@ const items = indexableCategories.map((category) => ({
 }));
 
 export const Route = createFileRoute("/ai-visibility-tools/category/")({
-	head: () => ({
+	loader: () => ({ items }),
+	head: ({ loaderData }) => ({
 		meta: [
 			{ title },
 			{ name: "description", content: description },
@@ -28,7 +29,7 @@ export const Route = createFileRoute("/ai-visibility-tools/category/")({
 				{ name: "AI Visibility Tool Directory", path: "/ai-visibility-tools" },
 				{ name: "Categories", path: "/ai-visibility-tools/category" },
 			]),
-			itemListJsonLd(items),
+			itemListJsonLd(loaderData?.items ?? []),
 		],
 	}),
 	component: CategoryHub,
@@ -41,7 +42,6 @@ function CategoryHub() {
 			<main>
 				<DirectoryBackLink />
 				<DirectoryHero
-					eyebrow="By category"
 					title="Browse AI visibility tools by category"
 					lead="The market splits into a few distinct groups. Pick the type of tool you're after to compare the options in that category side by side."
 				/>

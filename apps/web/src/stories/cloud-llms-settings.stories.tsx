@@ -1,22 +1,12 @@
-/**
- * Stories for /app/$brand/settings/llms — where a customer chooses which AI
- * platforms a brand is tracked against.
- *
- * The same page serves self-hosted and cloud, and the difference is the point:
- * self-hosted offers every configured target with no cap, while cloud offers
- * only the plan menu, stops at the plan's pick count, and says what an upgrade
- * would add. The Scraped/API pill is why a customer can tell what a platform's
- * numbers mean; grounded Claude is reported here but assigned per prompt.
- */
 import type { Meta, StoryObj } from "@storybook/react";
 import { PROVIDERS_DOCS_URL } from "@workspace/config/constants";
 import { PLATFORM_TIER_LABELS, STANDARD_PLATFORM_MENU } from "@workspace/config/plans";
-import { parseScrapeTargets } from "@workspace/config/scrape-targets";
+import { parseScrapeTargets, retiredScrapeTargets } from "@workspace/config/scrape-targets";
 import { TooltipProvider } from "@workspace/ui/components/tooltip";
 import type { ComponentType, ReactNode } from "react";
 import { expect, userEvent, within } from "storybook/test";
 import { platformGroupCopy } from "@/lib/platform-groups";
-import { Route } from "@/routes/_authed/app/$brand/settings/llms";
+import { Route } from "@/routes/_authed/app/org/$org/brand/$brand/settings/llms";
 import type { ModelPickerState, PlatformOption } from "@/server/platform-picks";
 import type { PremiumPool } from "@/server/premium-tracking";
 import { setMockLoaderData } from "./_mocks/tanstack-router";
@@ -33,12 +23,10 @@ const CLOUD_TARGETS = parseScrapeTargets(
 		"chatgpt:brightdata:online",
 		"google-ai-mode:brightdata:online",
 		"google-ai-overview:dataforseo:online",
-		"copilot:brightdata:online",
-		"perplexity:brightdata:online",
 		"gemini:brightdata:online",
-		"qwen:openrouter:qwen/qwen3-235b-a22b",
+		"qwen:openrouter:qwen/qwen3-235b-a22b-2507",
 		"deepseek:openrouter:deepseek/deepseek-v3.2",
-		"grok:openrouter:x-ai/grok-4.5",
+		"grok:openrouter:x-ai/grok-4.7",
 		"mistral:openrouter:mistralai/mistral-medium-3.1",
 		"claude:anthropic-api:claude-sonnet-5",
 		"claude:anthropic-api:claude-sonnet-5:online",
@@ -46,7 +34,7 @@ const CLOUD_TARGETS = parseScrapeTargets(
 );
 
 /** Mirrors the server's classification without importing the provider registry. */
-const SCRAPERS = new Set(["brightdata", "olostep", "oxylabs", "cloro", "dataforseo"]);
+const SCRAPERS = new Set(["brightdata", "searchapi", "olostep", "oxylabs", "cloro", "dataforseo"]);
 
 /** The display names describeProvider() returns for these ids. */
 const PROVIDER_NAMES: Record<string, string> = {
@@ -123,11 +111,28 @@ function loader(picker: ModelPickerState, premium: PremiumPool = NO_PREMIUM_POOL
 function standardPicker(overrides: Partial<ModelPickerState> = {}): ModelPickerState {
 	return {
 		available: menuOptions(STANDARD_PLATFORM_MENU),
-		enabledModels: ["chatgpt", "google-ai-mode", "perplexity", "claude"],
+		editable: true,
+		enabledModels: ["chatgpt", "google-ai-mode", "gemini", "claude"],
 		planLimits: { platformPicks: 4, platformMenu: [...STANDARD_PLATFORM_MENU] },
 		upgradeOptions: [],
 		costBasis: null,
 		unconfiguredPlatforms: [],
+		retiredTargets: [],
+		...overrides,
+	};
+}
+
+/** No plan menu, no pick count, and every configured target tracked. */
+function unmeteredPicker(available: PlatformOption[], overrides: Partial<ModelPickerState> = {}): ModelPickerState {
+	return {
+		available,
+		editable: true,
+		enabledModels: available.map((option) => option.model),
+		planLimits: null,
+		upgradeOptions: [],
+		costBasis: null,
+		unconfiguredPlatforms: [],
+		retiredTargets: [],
 		...overrides,
 	};
 }
@@ -226,11 +231,14 @@ export const StarterSinglePlatform: Story = {
 	render: () => {
 		loader({
 			available: menuOptions(["chatgpt"]),
+			// One pick, one platform: the server reports nothing to change.
+			editable: false,
 			enabledModels: ["chatgpt"],
 			planLimits: { platformPicks: 1, platformMenu: ["chatgpt"] },
 			upgradeOptions: PICKABLE.filter((option) => option.model !== "chatgpt"),
 			costBasis: null,
 			unconfiguredPlatforms: [],
+			retiredTargets: [],
 		});
 		return <LlmsSettingsPage />;
 	},
@@ -238,7 +246,7 @@ export const StarterSinglePlatform: Story = {
 		const canvas = within(canvasElement);
 		// The tier names the card and also groups the upgrade options below it.
 		await expect((await canvas.findAllByText(CARD_TITLES.scraped)).length).toBeGreaterThan(0);
-		await expect(await canvas.findByText(/your plan tracks one platform/i)).toBeVisible();
+		await expect(await canvas.findByText("ChatGPT")).toBeVisible();
 		await expect(canvas.queryByRole("checkbox")).toBeNull();
 		await expect(await canvas.findByText(/upgrade to track more platforms/i)).toBeVisible();
 		await expect(await canvas.findByRole("button", { name: /compare plans/i })).toBeVisible();
@@ -248,14 +256,16 @@ export const StarterSinglePlatform: Story = {
 /** A mid-tier plan keeps the picker but still names what a higher plan adds. */
 export const UpgradeableMidPlan: Story = {
 	render: () => {
-		const menu = ["chatgpt", "google-ai-mode", "perplexity", "claude"];
+		const menu = ["chatgpt", "google-ai-mode", "gemini", "claude"];
 		loader({
 			available: menuOptions(menu),
+			editable: true,
 			enabledModels: ["chatgpt", "claude"],
 			planLimits: { platformPicks: 4, platformMenu: menu },
 			upgradeOptions: PICKABLE.filter((option) => !menu.includes(option.model)),
 			costBasis: null,
 			unconfiguredPlatforms: [],
+			retiredTargets: [],
 		});
 		return <LlmsSettingsPage />;
 	},
@@ -275,14 +285,7 @@ export const UpgradeableMidPlan: Story = {
  */
 export const UnlimitedPicks: Story = {
 	render: () => {
-		loader({
-			available: optionsByModel(false, { excludePremium: false }),
-			enabledModels: null,
-			planLimits: null,
-			upgradeOptions: [],
-			costBasis: null,
-			unconfiguredPlatforms: [],
-		});
+		loader(unmeteredPicker(optionsByModel(false, { excludePremium: false })));
 		return <LlmsSettingsPage />;
 	},
 	play: async ({ canvasElement }) => {
@@ -299,19 +302,13 @@ export const UnlimitedPicks: Story = {
 /** No targets configured at all: the page says so instead of an empty grid. */
 export const NoTargetsConfigured: Story = {
 	render: () => {
-		loader({
-			available: [],
-			enabledModels: null,
-			planLimits: null,
-			upgradeOptions: [],
-			costBasis: null,
-			unconfiguredPlatforms: [],
-		});
+		loader(unmeteredPicker([], { editable: false }));
 		return <LlmsSettingsPage />;
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(await canvas.findByText(/no models are configured on this deployment/i)).toBeVisible();
+		await expect(await canvas.findByText(/not tracked on any platform yet/i)).toBeVisible();
+		await expect(canvas.queryByText(/SCRAPE_TARGETS/)).toBeNull();
 	},
 };
 
@@ -368,14 +365,11 @@ export const NoClaudeAllowance: Story = {
  */
 export const SelfHostedShowsCostEstimates: Story = {
 	render: () => {
-		loader({
-			available: optionsByModel(true, { excludePremium: false }),
-			enabledModels: null,
-			planLimits: null,
-			upgradeOptions: [],
-			costBasis: { enabledPrompts: 40, runsPerDay: 1, replication: 5 },
-			unconfiguredPlatforms: [],
-		});
+		loader(
+			unmeteredPicker(optionsByModel(true, { excludePremium: false }), {
+				costBasis: { enabledPrompts: 40, runsPerDay: 1, replication: 5 },
+			}),
+		);
 		return <LlmsSettingsPage />;
 	},
 	play: async ({ canvasElement }) => {
@@ -394,26 +388,43 @@ export const SelfHostedShowsCostEstimates: Story = {
 /** Unticking a platform quotes the bill it would leave behind, before saving. */
 export const SelfHostedTotalFollowsTheSelection: Story = {
 	render: () => {
-		loader({
-			available: optionsByModel(true, { excludePremium: false }),
-			enabledModels: null,
-			planLimits: null,
-			upgradeOptions: [],
-			costBasis: { enabledPrompts: 40, runsPerDay: 1, replication: 5 },
-			unconfiguredPlatforms: [],
-		});
+		loader(
+			unmeteredPicker(optionsByModel(true, { excludePremium: false }), {
+				costBasis: { enabledPrompts: 40, runsPerDay: 1, replication: 5 },
+			}),
+		);
 		return <LlmsSettingsPage />;
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		// BrightData at $0.01/run over 40 prompts x 1/day x 5 calls x 30 days is $60,
-		// so dropping Copilot should quote a smaller bill than the page total.
-		await userEvent.click(await canvas.findByRole("checkbox", { name: /copilot/i }));
+		// so dropping Gemini should quote a smaller bill than the page total.
+		await userEvent.click(await canvas.findByRole("checkbox", { name: /gemini/i }));
 		const bar = await canvas.findByText(/platforms selected · ≈\$[\d,.]+\/mo, down from \$[\d,.]+/);
 		await expect(bar).toBeVisible();
 
 		const [next, saved] = (bar.textContent ?? "").match(/\$([\d,.]+)/g) ?? [];
 		await expect(Number(next?.replace(/[$,]/g, ""))).toBeLessThan(Number(saved?.replace(/[$,]/g, "")));
+	},
+};
+
+/** An upgraded instance still listing a login-walled scrape target is told so here, not only in the server log. */
+export const SelfHostedFlagsRetiredTargets: Story = {
+	render: () => {
+		loader(
+			unmeteredPicker(optionsByModel(true, { excludePremium: false }), {
+				costBasis: { enabledPrompts: 12, runsPerDay: 1, replication: 5 },
+				retiredTargets: retiredScrapeTargets("chatgpt:cloro:online,perplexity:cloro:online,copilot:cloro:online"),
+			}),
+		);
+		return <LlmsSettingsPage />;
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByText("perplexity:cloro:online")).toBeVisible();
+		await expect(await canvas.findByText("perplexity:openrouter:perplexity/sonar:online")).toBeVisible();
+		await expect(await canvas.findByText("copilot:cloro:online")).toBeVisible();
+		await expect(await canvas.findByText("bing-ai-mode:cloro:online")).toBeVisible();
 	},
 };
 
@@ -441,46 +452,57 @@ export const SelfHostedSuggestsMorePlatforms: Story = {
 	render: () => {
 		// A minimal instance: only ChatGPT via BrightData.
 		const configured = CLOUD_TARGETS.filter((t) => t.model === "chatgpt");
-		loader({
-			available: configured.map((config) => toOption(config, true)),
-			enabledModels: null,
-			planLimits: null,
-			upgradeOptions: [],
-			costBasis: { enabledPrompts: 12, runsPerDay: 1, replication: 5 },
-			unconfiguredPlatforms: [
+		loader(
+			unmeteredPicker(
+				configured.map((config) => toOption(config, true)),
 				{
-					// Reachable either way, and the two are not equivalent.
-					model: "perplexity",
-					providers: [
-						{ id: "brightdata", name: "BrightData", access: "scraped", docsUrl: `${PROVIDERS_DOCS_URL}#brightdata` },
-						{ id: "oxylabs", name: "Oxylabs", access: "scraped", docsUrl: `${PROVIDERS_DOCS_URL}#oxylabs` },
+					costBasis: { enabledPrompts: 12, runsPerDay: 1, replication: 5 },
+					unconfiguredPlatforms: [
 						{
-							id: "openrouter",
-							name: "OpenRouter",
-							access: "api",
-							docsUrl: `${PROVIDERS_DOCS_URL}#direct-model-apis`,
+							// Reachable either way, and the two are not equivalent.
+							model: "gemini",
+							providers: [
+								{
+									id: "brightdata",
+									name: "BrightData",
+									access: "scraped",
+									docsUrl: `${PROVIDERS_DOCS_URL}#brightdata`,
+								},
+								{
+									id: "openrouter",
+									name: "OpenRouter",
+									access: "api",
+									docsUrl: `${PROVIDERS_DOCS_URL}#direct-model-apis`,
+								},
+							],
+						},
+						{
+							model: "claude",
+							providers: [
+								{
+									id: "anthropic-api",
+									name: "Anthropic",
+									access: "api",
+									docsUrl: `${PROVIDERS_DOCS_URL}#direct-model-apis`,
+								},
+							],
+						},
+						{
+							// Behind a login, so only its model API is left.
+							model: "perplexity",
+							providers: [
+								{
+									id: "openrouter",
+									name: "OpenRouter",
+									access: "api",
+									docsUrl: `${PROVIDERS_DOCS_URL}#direct-model-apis`,
+								},
+							],
 						},
 					],
 				},
-				{
-					model: "claude",
-					providers: [
-						{
-							id: "anthropic-api",
-							name: "Anthropic",
-							access: "api",
-							docsUrl: `${PROVIDERS_DOCS_URL}#direct-model-apis`,
-						},
-					],
-				},
-				{
-					model: "copilot",
-					providers: [
-						{ id: "brightdata", name: "BrightData", access: "scraped", docsUrl: `${PROVIDERS_DOCS_URL}#brightdata` },
-					],
-				},
-			],
-		});
+			),
+		);
 		return <LlmsSettingsPage />;
 	},
 	play: async ({ canvasElement }) => {
@@ -489,7 +511,7 @@ export const SelfHostedSuggestsMorePlatforms: Story = {
 		// Scrapers and APIs are separate columns, since they return different data.
 		await expect(await canvas.findByText("Scrapers")).toBeVisible();
 		await expect(await canvas.findByText("Direct APIs")).toBeVisible();
-		// Claude has no scraper and Copilot has no API, so each shows a gap.
+		// Neither Claude nor Perplexity has a scraper, so each shows a gap.
 		await expect((await canvas.findAllByText("—")).length).toBe(2);
 
 		// Provider names link into their own section of the setup guide.
@@ -519,34 +541,33 @@ export const CloudHidesPlatformSuggestions: Story = {
 
 /**
  * Whitelabel is the case the mode gates exist for. It resolves the same
- * unlimited entitlements as local, so the picker is uncapped and grounded Claude
- * is offerable — but the person looking is the agency's *customer*, not the
- * operator. So the provider cost estimates (the agency's margin) and the
- * unconfigured-platform suggestions (the agency's SCRAPE_TARGETS) both stay
- * hidden, exactly as they are in cloud.
+ * unlimited entitlements as local — but the person looking is the agency's
+ * *customer*, not the operator. So the cost estimates, the platform suggestions
+ * and the picks themselves all stay the agency's.
  *
- * This pins the rendering half of that: given a payload with no cost basis and
- * no suggestions, the page must not invent either — it can't catch the server
- * gate itself widening from `mode === "local"`, since the server function is
- * mocked here.
+ * This pins the rendering half of that — it can't catch the server gates
+ * themselves widening, since the server function is mocked here.
  */
 export const Whitelabel: Story = {
 	render: () => {
 		loader({
 			available: optionsByModel(false, { excludePremium: false }),
-			enabledModels: ["chatgpt", "perplexity", "claude"],
+			editable: false,
+			enabledModels: ["chatgpt", "gemini", "claude"],
 			planLimits: null,
 			upgradeOptions: [],
 			costBasis: null,
 			unconfiguredPlatforms: [],
+			retiredTargets: [],
 		});
 		return <LlmsSettingsPage />;
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		// Uncapped, like local.
-		await expect(canvas.queryByText(/picks$/)).toBeNull();
-		await expect(await canvas.findByRole("checkbox", { name: /grok/i })).not.toHaveAttribute("aria-disabled", "true");
+		await expect(canvas.queryByRole("checkbox")).toBeNull();
+		await expect(canvas.queryByRole("button", { name: /save changes/i })).toBeNull();
+		await expect(await canvas.findByText(CARD_TITLES.scraped)).toBeVisible();
+		await expect(await canvas.findByText("ChatGPT")).toBeVisible();
 
 		// Operator detail withheld, like cloud.
 		await expect(canvas.queryByText("Track more platforms")).toBeNull();
@@ -555,5 +576,30 @@ export const Whitelabel: Story = {
 
 		// No plan means no grounded Claude pool to report.
 		await expect(canvas.queryByText(CARD_TITLES.premium)).toBeNull();
+	},
+};
+
+/** Demo refuses every write, so the page reports the same way whitelabel does. */
+export const DemoIsNotEditable: Story = {
+	render: () => {
+		loader({
+			available: optionsByModel(false, { excludePremium: false }),
+			editable: false,
+			enabledModels: ["chatgpt", "gemini"],
+			planLimits: null,
+			upgradeOptions: [],
+			costBasis: null,
+			unconfiguredPlatforms: [],
+			retiredTargets: [],
+		});
+		return <LlmsSettingsPage />;
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.queryByRole("checkbox")).toBeNull();
+		await expect(await canvas.findByText("ChatGPT")).toBeVisible();
+		await expect(await canvas.findByText("Gemini")).toBeVisible();
+		// Configured but not tracked — listing it would imply it could be turned on.
+		await expect(canvas.queryByText("Grok")).toBeNull();
 	},
 };

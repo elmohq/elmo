@@ -1,11 +1,87 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
 	formatScrapeTarget,
 	type ModelConfig,
 	parseScrapeTargets,
 	providersByModel,
+	retiredScrapeTargets,
 	STATUS_TARGETS,
 } from "./scrape-targets";
+
+describe("parseScrapeTargets", () => {
+	describe("basic parsing", () => {
+		it("parses model:provider", () => {
+			const result = parseScrapeTargets("chatgpt:olostep");
+			expect(result).toEqual([{ model: "chatgpt", provider: "olostep", version: undefined, webSearch: false }]);
+		});
+
+		it("parses model:provider:online", () => {
+			const result = parseScrapeTargets("chatgpt:olostep:online");
+			expect(result).toEqual([{ model: "chatgpt", provider: "olostep", version: undefined, webSearch: true }]);
+		});
+
+		it("parses model:provider:version", () => {
+			const result = parseScrapeTargets("chatgpt:openai-api:gpt-5-mini");
+			expect(result).toEqual([{ model: "chatgpt", provider: "openai-api", version: "gpt-5-mini", webSearch: false }]);
+		});
+
+		it("parses model:provider:version:online", () => {
+			const result = parseScrapeTargets("chatgpt:openai-api:gpt-5-mini:online");
+			expect(result).toEqual([{ model: "chatgpt", provider: "openai-api", version: "gpt-5-mini", webSearch: true }]);
+		});
+	});
+
+	it("parses multiple entries with mixed providers", () => {
+		const result = parseScrapeTargets(
+			"chatgpt:olostep:online,claude:openrouter:anthropic/claude-sonnet-4,google-ai-mode:dataforseo:online",
+		);
+		expect(result).toHaveLength(3);
+		expect(result[0]).toEqual({ model: "chatgpt", provider: "olostep", version: undefined, webSearch: true });
+		expect(result[1]).toEqual({
+			model: "claude",
+			provider: "openrouter",
+			version: "anthropic/claude-sonnet-4",
+			webSearch: false,
+		});
+		expect(result[2]).toEqual({ model: "google-ai-mode", provider: "dataforseo", version: undefined, webSearch: true });
+	});
+
+	it("handles OpenRouter version slugs with colons", () => {
+		const result = parseScrapeTargets("chatgpt:openrouter:openai/gpt-5-mini:free:online");
+		expect(result).toEqual([
+			{ model: "chatgpt", provider: "openrouter", version: "openai/gpt-5-mini:free", webSearch: true },
+		]);
+	});
+
+	describe("whitespace handling", () => {
+		it("trims whitespace around entries", () => {
+			const result = parseScrapeTargets(" chatgpt:olostep:online , google-ai-mode:olostep:online ");
+			expect(result).toHaveLength(2);
+			expect(result[0].model).toBe("chatgpt");
+			expect(result[1].model).toBe("google-ai-mode");
+		});
+	});
+
+	describe("error cases", () => {
+		it("throws on empty string entries (trailing comma)", () => {
+			expect(() => parseScrapeTargets("chatgpt:olostep,")).toThrow("empty entry");
+		});
+
+		it("throws on single-segment entries", () => {
+			expect(() => parseScrapeTargets("chatgpt")).toThrow("need at least model:provider");
+		});
+	});
+
+	describe("missing SCRAPE_TARGETS", () => {
+		it("throws when SCRAPE_TARGETS is undefined", () => {
+			expect(() => parseScrapeTargets(undefined)).toThrow("SCRAPE_TARGETS environment variable is required");
+		});
+
+		it("throws when SCRAPE_TARGETS is empty string", () => {
+			expect(() => parseScrapeTargets("")).toThrow("SCRAPE_TARGETS environment variable is required");
+		});
+	});
+});
 
 describe("formatScrapeTarget", () => {
 	it("formats model:provider", () => {
@@ -73,5 +149,30 @@ describe("providersByModel", () => {
 	it("covers every model STATUS_TARGETS names, and nothing else", () => {
 		const fromTargets = new Set(parseScrapeTargets(STATUS_TARGETS.join(",")).map((t) => t.model));
 		expect(new Set(providersByModel().keys())).toEqual(fromTargets);
+	});
+});
+
+describe("login-walled scrape targets", () => {
+	it("skips scraped Perplexity and the Copilot app with a warning, so the rest keep running", () => {
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+		const result = parseScrapeTargets(
+			"chatgpt:cloro:online,perplexity:cloro:online,copilot:brightdata:online,gemini:olostep:online",
+		);
+		expect(result.map(formatScrapeTarget)).toEqual(["chatgpt:cloro:online", "gemini:olostep:online"]);
+		expect(warn.mock.calls.map(([message]) => message).join("\n")).toMatch(/perplexity:cloro:online.*login/);
+		warn.mockRestore();
+	});
+
+	it("keeps Perplexity on its model APIs", () => {
+		const result = parseScrapeTargets("perplexity:openrouter:perplexity/sonar:online,perplexity:dataforseo:online");
+		expect(result).toHaveLength(2);
+	});
+
+	it("names a working replacement for every skipped target", () => {
+		const retired = retiredScrapeTargets("chatgpt:cloro:online,perplexity:oxylabs:online,copilot:cloro:online");
+		expect(retired.map((entry) => entry.target)).toEqual(["perplexity:oxylabs:online", "copilot:cloro:online"]);
+		for (const { replacements } of retired) {
+			expect(parseScrapeTargets(replacements.join(",")).map(formatScrapeTarget)).toEqual(replacements);
+		}
 	});
 });

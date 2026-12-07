@@ -1,30 +1,138 @@
-import { memo, useMemo, useCallback } from "react";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@workspace/ui/components/card";
-import { Separator } from "@workspace/ui/components/separator";
+import { Link } from "@tanstack/react-router";
+import { languageName, type Market } from "@workspace/config/markets";
+import { CountryFlag } from "@workspace/ui/brand/country-flag";
 import { Badge } from "@workspace/ui/components/badge";
+import { Button } from "@workspace/ui/components/button";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@workspace/ui/components/card";
+import { Popover, PopoverContent, PopoverTrigger } from "@workspace/ui/components/popover";
+import { Separator } from "@workspace/ui/components/separator";
 import { Skeleton } from "@workspace/ui/components/skeleton";
-import { BaseChart } from "./base-chart";
-import { ChartActionsFooter } from "./chart-actions-footer";
-import { TextHighlighter } from "./text-highlighter";
-import { useChartExport } from "@/hooks/use-chart-export";
+import { List } from "lucide-react";
+import { Fragment, memo, useCallback, useMemo } from "react";
 import { useOptionalChartDataContext } from "@/contexts/chart-data-context";
-import type { LookbackPeriod } from "@/hooks/use-prompt-chart-data";
-import { getBadgeVariant, getBadgeClassName } from "@/lib/chart-utils";
+import { useChartExport } from "@/hooks/use-chart-export";
+import { useBrandParams } from "@/hooks/use-route-params";
+import { visibilityBadgeProps } from "@/lib/chart-utils";
+import type { LookbackPeriod } from "@/lib/lookback";
+import { BaseChart } from "./base-chart";
+import { ChartActionsFooter } from "./chart-footer";
 
-const PLACEHOLDER_BARS_NO_DATA = [20, 35, 15, 45, 25, 40, 30, 50, 20, 35, 45, 28].map((h, i) => ({
-	key: String(i),
-	h,
-}));
-const PLACEHOLDER_BARS_NO_VISIBILITY = [10, 15, 8, 12, 10, 14, 8, 12, 10, 15, 12, 9].map((h, i) => ({
-	key: String(i),
-	h,
-}));
+function PlaceholderBars({ heights }: { heights: readonly number[] }) {
+	const bars = heights.map((height, index) => ({ key: `bar-${index}`, height }));
+	return (
+		<div className="h-16 w-full mb-3 flex items-end justify-center gap-[3px]">
+			{bars.map((bar) => (
+				<div key={bar.key} className="w-1.5 rounded-sm bg-muted-foreground/10" style={{ height: `${bar.height}%` }} />
+			))}
+		</div>
+	);
+}
 
 function PromptTitle({ name, highlight }: { name: string; highlight: string }) {
+	const term = highlight.trim();
+	if (!term) return <CardTitle className="text-sm">{name}</CardTitle>;
+
+	const pattern = new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi");
+	const segments = name.split(pattern).map((part, index) => ({
+		key: `${index}-${part.slice(0, 8)}`,
+		part,
+		isMatch: part.toLowerCase() === term.toLowerCase(),
+	}));
+
 	return (
 		<CardTitle className="text-sm">
-			<TextHighlighter text={name} highlight={highlight} />
+			{segments.map((segment) =>
+				segment.isMatch ? (
+					<mark key={segment.key} className="bg-yellow-200 rounded-sm">
+						{segment.part}
+					</mark>
+				) : (
+					<Fragment key={segment.key}>{segment.part}</Fragment>
+				),
+			)}
 		</CardTitle>
+	);
+}
+
+export interface PromptCardVariant {
+	id: string;
+	value: string;
+	market?: Market | null;
+}
+
+const NO_VARIANTS: PromptCardVariant[] = [];
+
+function VariantsHint({ variants }: { variants: PromptCardVariant[] }) {
+	const params = useBrandParams();
+	if (variants.length === 0) return null;
+	const label = variants.length === 1 ? "1 variant" : `${variants.length} variants`;
+	return (
+		<Popover>
+			<PopoverTrigger
+				openOnHover
+				render={
+					<Button type="button" variant="ghost" size="sm" aria-label={label} className="h-6 shrink-0 gap-1 px-1.5" />
+				}
+			>
+				<List className="size-3.5" />
+				<span className="text-xs tabular-nums">{variants.length}</span>
+			</PopoverTrigger>
+			<PopoverContent align="start" initialFocus={false} className="w-[32rem] max-w-[calc(100vw-2rem)] p-0">
+				<p className="border-b px-3 py-2 text-xs font-medium text-muted-foreground">Variants</p>
+				<ul className="divide-y text-left text-sm">
+					{variants.map((variant) => (
+						<li key={variant.id}>
+							<Link
+								to="/app/org/$org/brand/$brand/prompts/$promptId"
+								params={{ ...params, promptId: variant.id }}
+								search={{ variants: variant.id }}
+								className="flex items-baseline justify-between gap-3 px-3 py-2 outline-none hover:bg-accent focus-visible:bg-accent"
+							>
+								<span className="min-w-0 text-left">{variant.value}</span>
+								{variant.market && (
+									<span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
+										<CountryFlag country={variant.market.country} />
+										{languageName(variant.market.language)}
+									</span>
+								)}
+							</Link>
+						</li>
+					))}
+				</ul>
+			</PopoverContent>
+		</Popover>
+	);
+}
+
+export function PromptChartSkeleton() {
+	return (
+		<Card className="py-3 gap-3">
+			<CardHeader className="flex justify-between items-center px-3">
+				<Skeleton className="h-4 w-48" />
+				<Skeleton className="h-5 w-24 rounded-full" />
+			</CardHeader>
+			<Separator className="py-0 my-0" />
+			<CardContent className="pl-0 pr-6">
+				<div className="h-[250px] flex items-center justify-center">
+					<div className="space-y-2">
+						<Skeleton className="h-4 w-32 mx-auto" />
+						<div className="flex justify-center space-x-2">
+							<div className="h-2 w-2 bg-primary/20 rounded-full animate-pulse" />
+							<div className="h-2 w-2 bg-primary/20 rounded-full animate-pulse [animation-delay:0.2s]" />
+							<div className="h-2 w-2 bg-primary/20 rounded-full animate-pulse [animation-delay:0.4s]" />
+						</div>
+					</div>
+				</div>
+			</CardContent>
+			<Separator className="py-0 my-0" />
+			<CardFooter className="flex items-center justify-between px-3 pt-3 pb-0">
+				<div className="flex items-center gap-2">
+					<Skeleton className="h-6 w-16 rounded" />
+					<Skeleton className="h-6 w-24 rounded" />
+				</div>
+				<Skeleton className="h-6 w-20 rounded" />
+			</CardFooter>
+		</Card>
 	);
 }
 
@@ -35,12 +143,13 @@ export interface CachedPromptChartProps {
 	lookback: LookbackPeriod;
 	/** Current model filter from the URL. "all" = no filter. */
 	selectedModel?: string;
-	/** Concrete model ids this brand runs — passed down so the export / optimize
-	 *  button can offer them; don't include the "all" sentinel here. */
-	availableModels?: string[];
+	/** The targets this brand runs, as filter values — passed down so the export /
+	 *  optimize button can offer them; don't include the "all" sentinel here. */
+	availableModels: string[];
 	searchHighlight?: string;
 	/** Distinguishes first evaluation from an empty selected time window. */
 	hasEverBeenEvaluated?: boolean;
+	variants?: PromptCardVariant[];
 }
 
 // Memoized: when a sibling filter / react-query state change re-renders
@@ -52,9 +161,10 @@ export const CachedPromptChart = memo(function CachedPromptChart({
 	brandId,
 	lookback = "1m",
 	selectedModel = "all",
-	availableModels = [],
+	availableModels,
 	searchHighlight = "",
 	hasEverBeenEvaluated = false,
+	variants = NO_VARIANTS,
 }: CachedPromptChartProps) {
 	const chartContext = useOptionalChartDataContext();
 
@@ -63,7 +173,6 @@ export const CachedPromptChart = memo(function CachedPromptChart({
 		return chartContext.getChartDataForPrompt(promptId);
 	}, [chartContext, promptId]);
 
-	// Setup export functionality
 	const fileName = chartContext?.brand
 		? `${chartContext.brand.name}-${promptName.replace(/[^a-zA-Z0-9]/g, "_").substring(0, 50)}`
 		: `chart-${promptName.replace(/[^a-zA-Z0-9]/g, "_").substring(0, 50)}`;
@@ -88,38 +197,15 @@ export const CachedPromptChart = memo(function CachedPromptChart({
 		});
 	}, [handleExport, promptName, lastBrandVisibility, data, lookback, brand, competitors]);
 
-	// Loading state — structure matches the success state card exactly:
-	// CardHeader (title + badge), Separator, CardContent (pl-0 pr-6, h-[250px]), footer
+	const heading = (
+		<div className="flex min-w-0 items-center gap-2">
+			<PromptTitle name={promptName} highlight={searchHighlight} />
+			<VariantsHint variants={variants} />
+		</div>
+	);
+
 	if (!chartContext || chartContext.isLoading || !chartData) {
-		return (
-			<Card className="py-3 gap-3">
-				<CardHeader className="flex justify-between items-center px-3">
-					<Skeleton className="h-4 w-48" />
-					<Skeleton className="h-5 w-24 rounded-full" />
-				</CardHeader>
-				<Separator className="py-0 my-0" />
-				<CardContent className="pl-0 pr-6">
-					<div className="h-[250px] flex items-center justify-center">
-						<div className="space-y-2">
-							<Skeleton className="h-4 w-32 mx-auto" />
-							<div className="flex justify-center space-x-2">
-								<div className="h-2 w-2 bg-primary/20 rounded-full animate-pulse" />
-								<div className="h-2 w-2 bg-primary/20 rounded-full animate-pulse [animation-delay:0.2s]" />
-								<div className="h-2 w-2 bg-primary/20 rounded-full animate-pulse [animation-delay:0.4s]" />
-							</div>
-						</div>
-					</div>
-				</CardContent>
-				<Separator className="py-0 my-0" />
-				<CardFooter className="flex items-center justify-between px-3 pt-3 pb-0">
-					<div className="flex items-center gap-2">
-						<Skeleton className="h-6 w-16 rounded" />
-						<Skeleton className="h-6 w-24 rounded" />
-					</div>
-					<Skeleton className="h-6 w-20 rounded" />
-				</CardFooter>
-			</Card>
-		);
+		return <PromptChartSkeleton />;
 	}
 
 	// No runs state - distinguish between "never evaluated" vs "no data in selected window"
@@ -128,9 +214,7 @@ export const CachedPromptChart = memo(function CachedPromptChart({
 
 		return (
 			<Card className="py-3 gap-3">
-				<CardHeader className="flex justify-between items-center px-3">
-					<PromptTitle name={promptName} highlight={searchHighlight} />
-				</CardHeader>
+				<CardHeader className="flex justify-between items-center px-3">{heading}</CardHeader>
 				<Separator className="py-0 my-0" />
 				{/* h-[300px] instead of h-[250px] to compensate for the missing footer section,
 				   keeping overall card height consistent with data-filled cards for virtualization */}
@@ -149,15 +233,7 @@ export const CachedPromptChart = memo(function CachedPromptChart({
 								</>
 							) : (
 								<>
-									<div className="h-16 w-full mb-3 flex items-end justify-center gap-[3px]">
-										{PLACEHOLDER_BARS_NO_DATA.map((bar) => (
-											<div
-												key={bar.key}
-												className="w-1.5 rounded-sm bg-muted-foreground/10"
-												style={{ height: `${bar.h}%` }}
-											/>
-										))}
-									</div>
+									<PlaceholderBars heights={[20, 35, 15, 45, 25, 40, 30, 50, 20, 35, 45, 28]} />
 									<p className="text-sm font-medium text-muted-foreground">No data in selected time range</p>
 									<p className="text-xs text-muted-foreground/70 mt-1">
 										Try selecting a longer time period to see historical data.
@@ -171,28 +247,17 @@ export const CachedPromptChart = memo(function CachedPromptChart({
 		);
 	}
 
-	// No visibility data state
 	if (!hasVisibilityData) {
 		return (
 			<>
 				{exportPortal}
 				<Card className="py-3 gap-3">
-					<CardHeader className="flex justify-between items-center px-3">
-						<PromptTitle name={promptName} highlight={searchHighlight} />
-					</CardHeader>
+					<CardHeader className="flex justify-between items-center px-3">{heading}</CardHeader>
 					<Separator className="py-0 my-0" />
 					<CardContent className="px-3">
 						<div className="h-[250px] flex items-center justify-center">
 							<div className="flex flex-col items-center text-center max-w-xs">
-								<div className="h-16 w-full mb-3 flex items-end justify-center gap-[3px]">
-									{PLACEHOLDER_BARS_NO_VISIBILITY.map((bar) => (
-										<div
-											key={bar.key}
-											className="w-1.5 rounded-sm bg-muted-foreground/10"
-											style={{ height: `${bar.h}%` }}
-										/>
-									))}
-								</div>
+								<PlaceholderBars heights={[10, 15, 8, 12, 10, 14, 8, 12, 10, 15, 12, 9]} />
 								<p className="text-sm font-medium text-muted-foreground">No brands found in responses</p>
 								<p className="text-xs text-muted-foreground/70 mt-1">
 									Your brand and competitors weren't mentioned in the evaluated responses for this prompt.
@@ -217,15 +282,17 @@ export const CachedPromptChart = memo(function CachedPromptChart({
 		);
 	}
 
-	// Success state with chart
 	return (
 		<>
 			{exportPortal}
 			<Card className="py-3 gap-3">
 				<CardHeader className="flex justify-between items-center px-3">
-					<PromptTitle name={promptName} highlight={searchHighlight} />
+					{heading}
 					{lastBrandVisibility !== null && (
-						<Badge variant={getBadgeVariant(lastBrandVisibility)} className={getBadgeClassName(lastBrandVisibility)}>
+						<Badge
+							variant={visibilityBadgeProps(lastBrandVisibility).variant}
+							className={visibilityBadgeProps(lastBrandVisibility).className}
+						>
 							{lastBrandVisibility}% Visibility
 						</Badge>
 					)}
@@ -233,14 +300,7 @@ export const CachedPromptChart = memo(function CachedPromptChart({
 				<Separator className="py-0 my-0" />
 				<CardContent className="pl-0 pr-6">
 					{brand && data && competitors && (
-						<BaseChart
-							data={data}
-							lookback={lookback}
-							brand={brand}
-							competitors={competitors}
-							isAnimationActive={false}
-							chartType="line"
-						/>
+						<BaseChart data={data} lookback={lookback} brand={brand} competitors={competitors} />
 					)}
 				</CardContent>
 				<div className="print:hidden">

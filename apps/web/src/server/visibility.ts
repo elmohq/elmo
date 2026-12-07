@@ -1,23 +1,23 @@
 /** Server functions for visibility and chart data. */
+
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
-import { requireAuthSession, requireBrandAccess } from "@/lib/auth/helpers";
 import { db } from "@workspace/lib/db/db";
 import { brands, competitors } from "@workspace/lib/db/schema";
 import { eq } from "drizzle-orm";
-import { type LookbackPeriod } from "@/lib/chart-utils";
-import { getTimezoneLookbackRange, resolveTimezone } from "@/lib/timezone-utils";
+import { z } from "zod";
+import { requireBrandSession } from "@/lib/auth/helpers";
+import { toBatchChartColumns, toBatchChartData } from "@/lib/chart-utils";
+import { lookbackSchema } from "@/lib/lookback";
+import { getPerPromptDailyCompetitors, getPerPromptDailyRuns } from "@/lib/rollup-read";
+import { resolveBrandWindow } from "@/server/brand-window";
 import { resolveFilteredPrompts } from "@/server/prompt-resolution";
-import {
-	getBatchChartData,
-	getVisibilityDailyAggregate,
-	getCitationsTotalCount,
-	type ProcessedBatchChartDataPoint,
-} from "@/lib/postgres-read";
-import { getEffectiveBrandedStatus } from "@workspace/lib/tag-utils";
 
 export interface BatchChartDataResponse {
-	chartData: ProcessedBatchChartDataPoint[];
+	/**
+	 * `BatchChartColumns` as JSON text. The server-function encoding wraps every
+	 * number in an object of its own, which made this response several megabytes.
+	 */
+	chartData: string;
 	brand: {
 		id: string;
 		name: string;
@@ -32,50 +32,21 @@ export interface BatchChartDataResponse {
 	};
 }
 
-export interface VisibilityTimeSeriesPoint {
-	date: string;
-	visibility: number | null;
-}
-
-export interface FilteredVisibilityResponse {
-	currentVisibility: number;
-	totalRuns: number;
-	totalPrompts: number;
-	totalCitations: number;
-	visibilityTimeSeries: VisibilityTimeSeriesPoint[];
-	lookback: LookbackPeriod;
-}
-
 export const getBatchChartDataFn = createServerFn({ method: "GET" })
 	.validator(
 		z.object({
 			brandId: z.string(),
-			lookback: z.enum(["1w", "1m", "3m", "6m", "1y", "all"]).default("1m"),
+			lookback: lookbackSchema.default("1m"),
 			model: z.string().optional(),
-			tags: z.string().optional(),
-			search: z.string().optional(),
 			timezone: z.string().default("UTC"),
 		}),
 	)
 	.handler(async ({ data }): Promise<BatchChartDataResponse> => {
-		const session = await requireAuthSession();
-		await requireBrandAccess(session.user.id, data.brandId);
+		await requireBrandSession(data.brandId);
 
-		const timezone = resolveTimezone(data.timezone);
-		const lookbackParam = data.lookback as LookbackPeriod;
+		const { timezone, fromDateStr, toDateStr } = await resolveBrandWindow(data.brandId, data.lookback, data.timezone);
 
-		// `allStrategy: "1y"` guarantees concrete bounds for every lookback
-		// (including "all"), so the dates are never null here.
-		const { fromDateStr, toDateStr } = getTimezoneLookbackRange(lookbackParam, timezone, {
-			allStrategy: "1y",
-		}) as { fromDateStr: string; toDateStr: string };
-
-		// Resolve the in-scope prompts server-side from the filter criteria so
-		// the client never ships the full prompt-id list (issue #68).
-		const resolvedPrompts = await resolveFilteredPrompts(data.brandId, {
-			tags: data.tags,
-			search: data.search,
-		});
+		const resolvedPrompts = await resolveFilteredPrompts(data.brandId, {});
 		const promptIds = resolvedPrompts.map((p) => p.id);
 
 		const [brandResult, competitorsResult] = await Promise.all([
@@ -92,126 +63,30 @@ export const getBatchChartDataFn = createServerFn({ method: "GET" })
 
 		const brand = brandResult[0];
 
-		// No prompts match the current filters — return an empty-but-valid
-		// payload rather than erroring (the page renders an empty state).
+		// A brand with no enabled prompts gets an empty-but-valid payload rather
+		// than an error (the page renders an empty state).
 		if (promptIds.length === 0) {
 			return {
-				chartData: [],
+				chartData: JSON.stringify(toBatchChartColumns([])),
 				brand: { id: brand.id, name: brand.name },
 				competitors: competitorsResult,
 				dateRange: { fromDate: fromDateStr, toDate: toDateStr },
 			};
 		}
 
-		const chartData = await getBatchChartData(
-			data.brandId,
-			promptIds,
-			fromDateStr,
-			toDateStr,
-			timezone,
-			undefined,
-			data.model,
-		);
+		const scope = { brandId: data.brandId, from: fromDateStr, to: toDateStr, timezone, promptIds, model: data.model };
+		const [runs, competitorRuns] = await Promise.all([
+			getPerPromptDailyRuns(scope),
+			getPerPromptDailyCompetitors(scope),
+		]);
 
 		return {
-			chartData,
+			chartData: JSON.stringify(toBatchChartColumns(toBatchChartData(runs, competitorRuns))),
 			brand: { id: brand.id, name: brand.name },
 			competitors: competitorsResult,
 			dateRange: {
 				fromDate: fromDateStr,
 				toDate: toDateStr,
 			},
-		};
-	});
-
-export const getFilteredVisibilityFn = createServerFn({ method: "GET" })
-	.validator(
-		z.object({
-			brandId: z.string(),
-			lookback: z.enum(["1w", "1m", "3m", "6m", "1y", "all"]).default("1m"),
-			model: z.string().optional(),
-			tags: z.string().optional(),
-			search: z.string().optional(),
-			timezone: z.string().default("UTC"),
-		}),
-	)
-	.handler(async ({ data }): Promise<FilteredVisibilityResponse> => {
-		const session = await requireAuthSession();
-		const lookbackParam = data.lookback as LookbackPeriod;
-
-		await requireBrandAccess(session.user.id, data.brandId);
-
-		// Resolve the in-scope prompts server-side from the filter criteria so
-		// the client never ships the full prompt-id list (issue #68).
-		const resolvedPrompts = await resolveFilteredPrompts(data.brandId, {
-			tags: data.tags,
-			search: data.search,
-		});
-		const promptIds = resolvedPrompts.map((p) => p.id);
-		const totalPrompts = promptIds.length;
-
-		if (totalPrompts === 0) {
-			return {
-				currentVisibility: 0,
-				totalRuns: 0,
-				totalPrompts: 0,
-				totalCitations: 0,
-				visibilityTimeSeries: [],
-				lookback: lookbackParam,
-			};
-		}
-
-		const timezone = resolveTimezone(data.timezone);
-
-		const brandedPromptIds = resolvedPrompts
-			.filter((p) => getEffectiveBrandedStatus(p.systemTags, p.tags).isBranded)
-			.map((p) => p.id);
-
-		// `allStrategy: "1y"` caps the "all" lookback at a one-year window so
-		// the visibility bar matches the chart section. Every other lookback
-		// already returns concrete bounds, so we can destructure without
-		// null-checking.
-		const { fromDateStr: fromDate, toDateStr: toDate } = getTimezoneLookbackRange(lookbackParam, timezone, {
-			allStrategy: "1y",
-		}) as { fromDateStr: string; toDateStr: string };
-
-		const [daily, totalCitations] = await Promise.all([
-			getVisibilityDailyAggregate(data.brandId, fromDate, toDate, timezone, promptIds, brandedPromptIds, data.model),
-			getCitationsTotalCount(data.brandId, fromDate, toDate, timezone, promptIds, data.model),
-		]);
-
-		// Roll the period run totals from the raw observation sums (actual_*);
-		// the visibility time-series uses the per-day LVCF sums so gaps in
-		// individual prompt schedules do not create artificial dips in the line.
-		let totalBrandedRuns = 0;
-		let totalNonBrandedRuns = 0;
-		const visibilityTimeSeries: VisibilityTimeSeriesPoint[] = daily.map((row) => {
-			totalBrandedRuns += row.actual_branded_runs;
-			totalNonBrandedRuns += row.actual_nonbranded_runs;
-			const t = row.lvcf_branded_runs + row.lvcf_nonbranded_runs;
-			const m = row.lvcf_branded_mentioned + row.lvcf_nonbranded_mentioned;
-			return { date: row.date, visibility: t === 0 ? null : Math.round((m / t) * 100) };
-		});
-
-		const totalRuns = totalBrandedRuns + totalNonBrandedRuns;
-		// "Current" = the latest plotted point (last non-null LVCF day), so the headline
-		// number matches the right end of the trend/sparkline beside it — and the
-		// overview's current-visibility hero — rather than the whole-window average.
-		let currentVisibility = 0;
-		for (let i = visibilityTimeSeries.length - 1; i >= 0; i--) {
-			const v = visibilityTimeSeries[i].visibility;
-			if (v != null) {
-				currentVisibility = v;
-				break;
-			}
-		}
-
-		return {
-			currentVisibility,
-			totalRuns,
-			totalPrompts,
-			totalCitations,
-			visibilityTimeSeries,
-			lookback: lookbackParam,
 		};
 	});

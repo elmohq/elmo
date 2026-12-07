@@ -3,13 +3,17 @@
 	"pages": [
 		"index",
 		"providers",
+		"cli-lab",
 		"registration",
 		"brand-setup",
 		"prompt-wizard",
+		"countries-and-languages",
 		"dashboard",
 		"visibility",
+		"sentiment",
 		"citations",
 		"settings",
-		"reports"
+		"reports",
+		"agent-readiness-audit"
 	]
 }

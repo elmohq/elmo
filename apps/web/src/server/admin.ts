@@ -1,17 +1,22 @@
-/**
- * Server functions for admin operations.
- * Replaces apps/web/src/app/api/admin/* API routes.
- */
 import { createServerFn } from "@tanstack/react-start";
 import type { Entitlements } from "@workspace/config/entitlements";
 import { getModelMeta } from "@workspace/config/models";
-import type { DeploymentMode } from "@workspace/config/types";
+import { parseScrapeTargets } from "@workspace/config/scrape-targets";
 import { getDefaultDelayHours } from "@workspace/lib/constants";
 import { db } from "@workspace/lib/db/db";
-import { type Brand, brands, type Prompt, promptRuns, prompts } from "@workspace/lib/db/schema";
+import {
+	type Brand,
+	brands,
+	member,
+	organization,
+	type Prompt,
+	prompts,
+	rollupPromptRuns,
+	user,
+} from "@workspace/lib/db/schema";
 import { assertCadenceAllowed, getBrandOrganizationId, getOrgEntitlementsMap } from "@workspace/lib/entitlements";
 import { analyzeBrand } from "@workspace/lib/onboarding";
-import { type ModelConfig, parseScrapeTargets } from "@workspace/lib/providers";
+import type { ModelConfig } from "@workspace/lib/providers";
 import {
 	type PromptRunPlan,
 	resolveBrandPromptRunPlans,
@@ -19,17 +24,11 @@ import {
 	targetKey,
 	targetOverdueStatus,
 } from "@workspace/lib/run-policy";
-import { desc, eq, sql } from "drizzle-orm";
+import { count, desc, eq, ilike, inArray, or, type SQL, sql } from "drizzle-orm";
 import { Client } from "pg";
 import { z } from "zod";
 import { isAdmin, requireAuthSession } from "@/lib/auth/helpers";
-import { getDeployment } from "@/lib/config/server";
 import { sendImmediatePromptJob } from "@/lib/job-scheduler";
-import { getAdminActiveBrandsOverTime, getAdminBrandRunStats, getAdminRunsOverTime } from "@/lib/postgres-read";
-
-// ============================================================================
-// Admin guard helper
-// ============================================================================
 
 async function requireAdmin() {
 	const session = await requireAuthSession();
@@ -37,9 +36,87 @@ async function requireAdmin() {
 	return session;
 }
 
-// ============================================================================
-// Postgres client helper for pg-boss queries
-// ============================================================================
+async function organizationSlugs(organizationIds: string[]): Promise<Map<string, string>> {
+	if (organizationIds.length === 0) return new Map();
+	const rows = await db
+		.select({ id: organization.id, slug: organization.slug })
+		.from(organization)
+		.where(inArray(organization.id, [...new Set(organizationIds)]));
+	return new Map(rows.map((row) => [row.id, row.slug]));
+}
+
+function organizationSegment(slugs: Map<string, string>, organizationId: string): string {
+	return slugs.get(organizationId) ?? organizationId;
+}
+
+interface AdminRunsOverTime {
+	date: string;
+	count: number;
+}
+
+interface AdminBrandRunStats {
+	brand_id: string;
+	runs_7d: number;
+	runs_30d: number;
+	last_run_at: string | null;
+}
+
+interface AdminActiveBrandsOverTime {
+	date: string;
+	count: number;
+}
+
+async function adminRows<T>(query: SQL): Promise<T[]> {
+	const result = await db.execute(query);
+	return result.rows as T[];
+}
+
+async function getAdminRunsOverTime(): Promise<AdminRunsOverTime[]> {
+	const rows = await adminRows<AdminRunsOverTime>(sql`
+		SELECT
+			(bucket AT TIME ZONE 'UTC')::date AS date,
+			sum(runs)::int AS count
+		FROM rollup_prompt_runs
+		WHERE bucket >= now() - interval '30 days'
+		GROUP BY date
+		ORDER BY date
+	`);
+	return rows;
+}
+
+async function getAdminBrandRunStats(): Promise<AdminBrandRunStats[]> {
+	const rows = await adminRows<AdminBrandRunStats>(sql`
+		SELECT
+			brand_id,
+			coalesce(sum(runs) FILTER (WHERE bucket >= now() - interval '7 days'), 0)::int AS runs_7d,
+			coalesce(sum(runs) FILTER (WHERE bucket >= now() - interval '30 days'), 0)::int AS runs_30d,
+			to_char(max(last_run_at) AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS') || '.000Z' AS last_run_at
+		FROM rollup_prompt_runs
+		GROUP BY brand_id
+	`);
+	return rows;
+}
+
+async function getAdminActiveBrandsOverTime(): Promise<AdminActiveBrandsOverTime[]> {
+	const rows = await adminRows<AdminActiveBrandsOverTime>(sql`
+		SELECT
+			target_date AS date,
+			count(DISTINCT brand_id)::int AS count
+		FROM (
+			SELECT
+				brand_id,
+				(bucket AT TIME ZONE 'UTC')::date + d AS target_date
+			FROM rollup_prompt_runs,
+				generate_series(0, 29) AS d
+			WHERE bucket >= now() - interval '60 days'
+		) expanded
+		WHERE target_date >= current_date - 30
+			AND target_date <= current_date
+		GROUP BY target_date
+		ORDER BY target_date
+	`);
+	return rows;
+}
 
 async function withPgClient<T>(fn: (client: Client) => Promise<T>): Promise<T> {
 	const connectionString = process.env.DATABASE_URL;
@@ -55,13 +132,6 @@ async function withPgClient<T>(fn: (client: Client) => Promise<T>): Promise<T> {
 	}
 }
 
-// ============================================================================
-// Admin Dashboard - Brand Stats
-// ============================================================================
-
-/**
- * Get admin dashboard statistics (all brands, run counts, time series charts).
- */
 export const getAdminStatsFn = createServerFn({ method: "GET" }).handler(async () => {
 	await requireAdmin();
 
@@ -74,7 +144,6 @@ export const getAdminStatsFn = createServerFn({ method: "GET" }).handler(async (
 		await Promise.all([
 			db.query.brands.findMany({ orderBy: desc(brands.createdAt) }),
 
-			// Cumulative brand count over time (last 30 days)
 			db
 				.select({
 					date: sql<string>`date_series::date`,
@@ -91,7 +160,6 @@ export const getAdminStatsFn = createServerFn({ method: "GET" }).handler(async (
 				.groupBy(sql`date_series`)
 				.orderBy(sql`date_series`),
 
-			// Cumulative prompts count over time (enabled vs disabled)
 			db
 				.select({
 					date: sql<string>`date_series::date`,
@@ -115,6 +183,7 @@ export const getAdminStatsFn = createServerFn({ method: "GET" }).handler(async (
 		]);
 
 	const brandRunStatsMap = new Map(brandRunStats.map((stat) => [stat.brand_id, stat]));
+	const orgSlugs = await organizationSlugs(allBrands.map((brand) => brand.organizationId));
 
 	const brandStats = await Promise.all(
 		allBrands.map(async (brand) => {
@@ -140,6 +209,7 @@ export const getAdminStatsFn = createServerFn({ method: "GET" }).handler(async (
 
 			return {
 				...brand,
+				organizationSlug: organizationSegment(orgSlugs, brand.organizationId),
 				totalPrompts: promptCounts[0]?.total || 0,
 				activePrompts: promptCounts[0]?.active || 0,
 				promptRuns7Days: runStats?.runs_7d || 0,
@@ -168,13 +238,6 @@ export const getAdminStatsFn = createServerFn({ method: "GET" }).handler(async (
 	};
 });
 
-// ============================================================================
-// Admin Dashboard - Delay Override
-// ============================================================================
-
-/**
- * Update delay override for a brand.
- */
 export const updateDelayOverrideFn = createServerFn({ method: "POST" })
 	.validator(
 		z.object({
@@ -194,15 +257,74 @@ export const updateDelayOverrideFn = createServerFn({ method: "POST" })
 		return result[0];
 	});
 
-// ============================================================================
-// Admin Tools - Analyze Brand
-// ============================================================================
+const ADMIN_USERS_PAGE_SIZE = 25;
 
-/**
- * Provider-agnostic brand analysis. Returns brand info, competitors, and
- * suggested prompts in a single LLM round-trip — same pipeline that the
- * onboarding wizard and `POST /api/v1/tools/analyze` use.
- */
+export interface AdminUser {
+	id: string;
+	name: string;
+	email: string;
+	role: string;
+	banned: boolean;
+	createdAt: string;
+	organizations: { id: string; name: string }[];
+}
+
+export const listAdminUsersFn = createServerFn({ method: "GET" })
+	.validator(z.object({ search: z.string().max(200).default(""), page: z.number().int().min(0).default(0) }))
+	.handler(async ({ data }): Promise<{ users: AdminUser[]; total: number; pageSize: number }> => {
+		await requireAdmin();
+		const term = data.search.trim().replace(/[\\%_]/g, "\\$&");
+		const where = term ? or(ilike(user.email, `%${term}%`), ilike(user.name, `%${term}%`)) : undefined;
+
+		const [rows, [totals]] = await Promise.all([
+			db
+				.select({
+					id: user.id,
+					name: user.name,
+					email: user.email,
+					role: user.role,
+					banned: user.banned,
+					createdAt: user.createdAt,
+				})
+				.from(user)
+				.where(where)
+				.orderBy(desc(user.createdAt), user.id)
+				.limit(ADMIN_USERS_PAGE_SIZE)
+				.offset(data.page * ADMIN_USERS_PAGE_SIZE),
+			db.select({ total: count() }).from(user).where(where),
+		]);
+
+		const memberships =
+			rows.length === 0
+				? []
+				: await db
+						.select({ userId: member.userId, id: organization.id, name: organization.name })
+						.from(member)
+						.innerJoin(organization, eq(member.organizationId, organization.id))
+						.where(
+							inArray(
+								member.userId,
+								rows.map((row) => row.id),
+							),
+						)
+						.orderBy(organization.name);
+
+		return {
+			total: totals?.total ?? 0,
+			pageSize: ADMIN_USERS_PAGE_SIZE,
+			users: rows.map((row) => ({
+				id: row.id,
+				name: row.name,
+				email: row.email,
+				role: row.role ?? "user",
+				banned: row.banned === true,
+				createdAt: row.createdAt.toISOString(),
+				organizations: memberships.filter((m) => m.userId === row.id).map(({ id, name }) => ({ id, name })),
+			})),
+		};
+	});
+
+/** The same pipeline as onboarding and `POST /api/v1/tools/analyze`. */
 export const adminAnalyzeBrandFn = createServerFn({ method: "POST" })
 	.validator(
 		z.object({
@@ -221,10 +343,6 @@ export const adminAnalyzeBrandFn = createServerFn({ method: "POST" })
 			maxPrompts: data.maxPrompts,
 		});
 	});
-
-// ============================================================================
-// Admin Workflows - Data Fetching
-// ============================================================================
 
 function parseJobData(data: unknown): { promptId?: string } {
 	if (!data) return {};
@@ -305,6 +423,16 @@ async function getQueueStats() {
 	});
 }
 
+function failureReason(state: string, output: unknown): string | null {
+	if (state !== "failed" || !output) return null;
+	try {
+		const parsed = typeof output === "string" ? JSON.parse(output) : (output as Record<string, unknown>);
+		return (parsed?.message as string) || (parsed?.error as string) || "Unknown error";
+	} catch {
+		return "Unknown error";
+	}
+}
+
 async function getRecentJobs(limit = 50) {
 	const jobs = await withPgClient(async (client) => {
 		const [jobCheck, archiveCheck] = await Promise.all([
@@ -360,24 +488,12 @@ async function getRecentJobs(limit = 50) {
 	});
 
 	return sorted.slice(0, limit).map((row) => {
-		const data = parseJobData(row.data);
-		let failedReason: string | null = null;
-
-		if (row.state === "failed" && row.output) {
-			try {
-				const output = typeof row.output === "string" ? JSON.parse(row.output) : row.output;
-				failedReason = output?.message || output?.error || "Unknown error";
-			} catch {
-				failedReason = "Unknown error";
-			}
-		}
-
 		return {
 			id: row.id,
 			name: row.name,
-			data,
+			data: parseJobData(row.data),
 			status: row.state === "completed" ? ("completed" as const) : ("failed" as const),
-			failedReason,
+			failedReason: failureReason(row.state, row.output),
 			attemptsMade: row.retry_count || 0,
 			timestamp: row.created_on ? new Date(row.created_on).getTime() : 0,
 			processedOn: row.started_on ? new Date(row.started_on).getTime() : null,
@@ -386,66 +502,57 @@ async function getRecentJobs(limit = 50) {
 	});
 }
 
-function getNextRunFromCron(cron: string, now: Date): number | null {
-	const hourlyMatch = cron.match(/^0 \*\/(\d+) \* \* \*$/);
-	if (hourlyMatch) {
-		const interval = Number(hourlyMatch[1]);
-		if (!Number.isFinite(interval) || interval <= 0) return null;
+/**
+ * pg-boss schedules this job with one of two cron shapes; nothing here needs a
+ * general cron parser, and reading them in one place keeps the cadence the
+ * dashboard reports and the next-run it computes derived from the same match.
+ */
+type CronSchedule = { unit: "hours" | "days"; interval: number };
 
-		const nowMs = now.getTime();
-		const nowUtc = new Date(nowMs);
-		const year = nowUtc.getUTCFullYear();
-		const month = nowUtc.getUTCMonth();
-		const day = nowUtc.getUTCDate();
-		const hour = nowUtc.getUTCHours();
-		const minute = nowUtc.getUTCMinutes();
-		const second = nowUtc.getUTCSeconds();
-		const ms = nowUtc.getUTCMilliseconds();
-
-		let nextHour = hour;
-		if (minute > 0 || second > 0 || ms > 0) {
-			nextHour += 1;
-		}
-
-		for (let i = 0; i <= 48; i += 1) {
-			const h = nextHour + i;
-			if (h % interval === 0) {
-				const dayOffset = Math.floor(h / 24);
-				const hourOfDay = h % 24;
-				const baseMidnight = Date.UTC(year, month, day, 0, 0, 0, 0);
-				const candidateMs = baseMidnight + dayOffset * 24 * 60 * 60 * 1000 + hourOfDay * 60 * 60 * 1000;
-				if (candidateMs > nowMs) {
-					return candidateMs;
-				}
-			}
-		}
-
-		return null;
+function parseCron(cron: string): CronSchedule | null {
+	const hourly = cron.match(/^0 \*\/(\d+) \* \* \*$/);
+	if (hourly) {
+		const interval = Number(hourly[1]);
+		return Number.isFinite(interval) && interval > 0 ? { unit: "hours", interval } : null;
 	}
-
-	const dailyMatch = cron.match(/^0 0 (?:\*\/(\d+)|\*) \* \*$/);
-	if (dailyMatch) {
-		const dayInterval = dailyMatch[1] ? Number(dailyMatch[1]) : 1;
-		if (!Number.isFinite(dayInterval) || dayInterval <= 0) return null;
-
-		const nowMs = now.getTime();
-		const nowUtc = new Date(nowMs);
-
-		for (let i = 0; i <= 31; i += 1) {
-			const candidate = new Date(
-				Date.UTC(nowUtc.getUTCFullYear(), nowUtc.getUTCMonth(), nowUtc.getUTCDate() + i, 0, 0, 0, 0),
-			);
-			const dayOfMonth = candidate.getUTCDate();
-			const matches = dayInterval === 1 || (dayOfMonth - 1) % dayInterval === 0;
-			if (matches && candidate.getTime() > nowMs) {
-				return candidate.getTime();
-			}
-		}
-
-		return null;
+	const daily = cron.match(/^0 0 (?:\*\/(\d+)|\*) \* \*$/);
+	if (daily) {
+		const interval = daily[1] ? Number(daily[1]) : 1;
+		return Number.isFinite(interval) && interval > 0 ? { unit: "days", interval } : null;
 	}
-
 	return null;
+}
+
+function nextHourlyRun(interval: number, now: Date): number | null {
+	const nowMs = now.getTime();
+	const midnight = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 0, 0, 0, 0);
+	// Part-way through an hour means that hour has already passed.
+	const startHour =
+		now.getUTCHours() + (now.getUTCMinutes() > 0 || now.getUTCSeconds() > 0 || now.getUTCMilliseconds() > 0 ? 1 : 0);
+
+	for (let hour = startHour; hour <= startHour + 48; hour += 1) {
+		if (hour % interval !== 0) continue;
+		const candidate = midnight + hour * 60 * 60 * 1000;
+		if (candidate > nowMs) return candidate;
+	}
+	return null;
+}
+
+function nextDailyRun(interval: number, now: Date): number | null {
+	const nowMs = now.getTime();
+	for (let offset = 0; offset <= 31; offset += 1) {
+		const candidate = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + offset, 0, 0, 0, 0);
+		const dayOfMonth = new Date(candidate).getUTCDate();
+		const onInterval = interval === 1 || (dayOfMonth - 1) % interval === 0;
+		if (onInterval && candidate > nowMs) return candidate;
+	}
+	return null;
+}
+
+function getNextRunFromCron(cron: string, now: Date): number | null {
+	const schedule = parseCron(cron);
+	if (!schedule) return null;
+	return schedule.unit === "hours" ? nextHourlyRun(schedule.interval, now) : nextDailyRun(schedule.interval, now);
 }
 
 async function getScheduleMap() {
@@ -469,23 +576,13 @@ async function getScheduleMap() {
 
 	for (const row of schedules) {
 		const promptId = row.key;
-		if (promptId) {
-			let cadenceHours: number | null = null;
-			let nextRunAt: number | null = null;
-			if (row.cron) {
-				const hourlyMatch = row.cron.match(/^0 \*\/(\d+) \* \* \*$/);
-				if (hourlyMatch) {
-					cadenceHours = Number(hourlyMatch[1]);
-				} else {
-					const dailyMatch = row.cron.match(/^0 0 (?:\*\/(\d+)|\*) \* \*$/);
-					if (dailyMatch) {
-						cadenceHours = dailyMatch[1] ? Number(dailyMatch[1]) * 24 : 24;
-					}
-				}
-				nextRunAt = getNextRunFromCron(row.cron, now);
-			}
-			map.set(promptId, { promptId, cadenceHours, nextRunAt });
-		}
+		if (!promptId) continue;
+		const schedule = row.cron ? parseCron(row.cron) : null;
+		map.set(promptId, {
+			promptId,
+			cadenceHours: schedule ? schedule.interval * (schedule.unit === "days" ? 24 : 1) : null,
+			nextRunAt: row.cron ? getNextRunFromCron(row.cron, now) : null,
+		});
 	}
 
 	return map;
@@ -571,7 +668,7 @@ function resolveRunPlansForBrands(input: {
 				defaultDelayHours: input.defaultDelayHours,
 				entitlements,
 				orgPrompts: enabledByOrg.get(brand.organizationId) ?? [],
-				brand: { enabledModels: brand.enabledModels, delayOverrideHours: brand.delayOverrideHours },
+				brand,
 				prompts: brandPrompts,
 			})) {
 				plans.set(promptId, plan);
@@ -608,9 +705,98 @@ function targetColumnsFor(plans: (PromptRunPlan | undefined)[]): { key: string; 
 	return [...columns.values()];
 }
 
-/**
- * Get full workflow data: queue stats, recent jobs, brand schedule summaries.
- */
+interface WorkflowContext {
+	orgSlugs: Map<string, string>;
+	runPlans: Map<string, PromptRunPlan>;
+	lastRunsByPrompt: Map<string, Map<string, Date>>;
+	scheduleMap: Awaited<ReturnType<typeof getScheduleMap>>;
+	activeJobMap: Awaited<ReturnType<typeof getActiveJobMap>>;
+	failuresByPrompt: Map<string, number>;
+	now: number;
+}
+
+const NO_SCHEDULER = { exists: false, nextRunAt: null as number | null, cadenceHours: null as number | null };
+
+function targetFreshness(
+	prompt: { enabled: boolean; createdAt: Date },
+	targets: TargetPlan[],
+	lastRuns: Map<string, Date>,
+	now: number,
+): Record<string, TargetRunStatus> {
+	const byTarget: Record<string, TargetRunStatus> = {};
+	for (const target of targets) {
+		const key = targetKey(target.config);
+		const lastRunAt = lastRuns.get(key) ?? null;
+		// A disabled prompt is parked on purpose, so it is never overdue.
+		const { isOverdue, overdueByMs } = prompt.enabled
+			? targetOverdueStatus({ intervalHours: target.intervalHours, lastRunAt, promptCreatedAt: prompt.createdAt, now })
+			: { isOverdue: false, overdueByMs: null };
+		byTarget[key] = { lastRunAt, isOverdue, overdueByMs };
+	}
+	return byTarget;
+}
+
+function promptWorkflowStatus(
+	prompt: { id: string; value: string; enabled: boolean; createdAt: Date },
+	brand: { id: string; name: string },
+	context: WorkflowContext,
+) {
+	const targets = context.runPlans.get(prompt.id)?.targets ?? [];
+	const lastRunsByTarget = targetFreshness(
+		prompt,
+		targets,
+		context.lastRunsByPrompt.get(prompt.id) ?? new Map<string, Date>(),
+		context.now,
+	);
+	const scheduleInfo = context.scheduleMap.get(prompt.id);
+	const activeJob = context.activeJobMap.get(prompt.id);
+
+	return {
+		overdue: Object.values(lastRunsByTarget).some((target) => target.isOverdue),
+		scheduled: activeJob !== undefined,
+		row: {
+			promptId: prompt.id,
+			promptValue: prompt.value,
+			brandId: brand.id,
+			brandName: brand.name,
+			enabled: prompt.enabled,
+			runFrequencyMs: intervalMsOf(targets),
+			lastRunsByTarget,
+			schedulerInfo: scheduleInfo
+				? { exists: true, nextRunAt: scheduleInfo.nextRunAt, cadenceHours: scheduleInfo.cadenceHours }
+				: NO_SCHEDULER,
+			recentFailures: context.failuresByPrompt.get(prompt.id) || 0,
+			jobStatus: (activeJob?.state ?? "none") as "active" | "created" | "retry" | "none",
+		},
+	};
+}
+
+function brandWorkflowSummary(
+	brand: { id: string; slug: string | null; organizationId: string; name: string; website: string; enabled: boolean },
+	brandPrompts: { id: string; value: string; enabled: boolean; createdAt: Date }[],
+	context: WorkflowContext,
+) {
+	const statuses = brandPrompts.map((prompt) => promptWorkflowStatus(prompt, brand, context));
+	const enabled = statuses.filter((status) => status.row.enabled);
+
+	return {
+		brandId: brand.id,
+		brandSlug: brand.slug,
+		organizationSlug: organizationSegment(context.orgSlugs, brand.organizationId),
+		brandName: brand.name,
+		website: brand.website,
+		enabled: brand.enabled,
+		totalPrompts: brandPrompts.length,
+		enabledPrompts: enabled.length,
+		targetColumns: targetColumnsFor(brandPrompts.map((p) => context.runPlans.get(p.id))),
+		runFrequencyMs: fastestCadenceMs(statuses.map((status) => status.row.runFrequencyMs)),
+		overduePrompts: enabled.filter((status) => status.overdue).length,
+		onSchedulePrompts: enabled.filter((status) => !status.overdue).length,
+		schedulerCoverage: { scheduled: enabled.filter((status) => status.scheduled).length, total: enabled.length },
+		prompts: statuses.map((status) => status.row),
+	};
+}
+
 export const getWorkflowDataFn = createServerFn({ method: "GET" }).handler(async () => {
 	await requireAdmin();
 
@@ -627,14 +813,19 @@ export const getWorkflowDataFn = createServerFn({ method: "GET" }).handler(async
 
 	const lastRunsQuery = await db
 		.select({
-			promptId: promptRuns.promptId,
-			model: promptRuns.model,
-			provider: promptRuns.provider,
-			webSearchEnabled: promptRuns.webSearchEnabled,
-			lastRunAt: sql<Date>`MAX(${promptRuns.createdAt})`.as("last_run_at"),
+			promptId: rollupPromptRuns.promptId,
+			model: rollupPromptRuns.model,
+			provider: rollupPromptRuns.provider,
+			webSearchEnabled: rollupPromptRuns.webSearchEnabled,
+			lastRunAt: sql<string>`max(${rollupPromptRuns.lastRunAt})`.as("last_run_at"),
 		})
-		.from(promptRuns)
-		.groupBy(promptRuns.promptId, promptRuns.model, promptRuns.provider, promptRuns.webSearchEnabled);
+		.from(rollupPromptRuns)
+		.groupBy(
+			rollupPromptRuns.promptId,
+			rollupPromptRuns.model,
+			rollupPromptRuns.provider,
+			rollupPromptRuns.webSearchEnabled,
+		);
 
 	const lastRunsByPrompt = new Map<string, Map<string, Date>>();
 	for (const run of lastRunsQuery) {
@@ -643,8 +834,8 @@ export const getWorkflowDataFn = createServerFn({ method: "GET" }).handler(async
 			byKey = new Map();
 			lastRunsByPrompt.set(run.promptId, byKey);
 		}
-		// provider is nullable on the column; a row without one predates target
-		// keying and can't be matched to a target anyway.
+		// A run without a provider ('' in the rollups) predates target keying and
+		// can't be matched to a target anyway.
 		if (!run.provider) continue;
 		byKey.set(
 			targetKey({ model: run.model, provider: run.provider, webSearch: run.webSearchEnabled }),
@@ -652,17 +843,15 @@ export const getWorkflowDataFn = createServerFn({ method: "GET" }).handler(async
 		);
 	}
 
-	const [recentJobs, scheduleMap, activeJobMap, queueStats] = await Promise.all([
+	const [orgSlugs, recentJobs, scheduleMap, activeJobMap, queueStats] = await Promise.all([
+		organizationSlugs(allBrands.map((brand) => brand.organizationId)),
 		getRecentJobs(5000),
 		getScheduleMap(),
 		getActiveJobMap(),
 		getQueueStats(),
 	]);
 
-	// The dashboard reports against what each prompt is actually supposed to run,
-	// so it resolves the same plans the worker does. Reading every configured
-	// SCRAPE_TARGETS model at the brand cadence instead would mark every platform
-	// a plan doesn't sell as permanently overdue.
+	// The worker's own plans, or every platform a plan doesn't sell would read as overdue.
 	const entitlementsByOrg = await getOrgEntitlementsMap([...new Set(allBrands.map((b) => b.organizationId))]);
 	const runPlans = resolveRunPlansForBrands({
 		brands: allBrands,
@@ -679,92 +868,16 @@ export const getWorkflowDataFn = createServerFn({ method: "GET" }).handler(async
 		}
 	}
 
-	const now = Date.now();
-	const defaultSchedulerInfo = { exists: false, nextRunAt: null as number | null, cadenceHours: null as number | null };
-
-	const brandSummaries = allBrands.map((brand) => {
-		const brandPrompts = promptsByBrand[brand.id] || [];
-
-		let overduePrompts = 0;
-		let onSchedulePrompts = 0;
-		let scheduledCount = 0;
-
-		const promptStatuses = brandPrompts.map((prompt) => {
-			const lastRuns = lastRunsByPrompt.get(prompt.id) ?? new Map<string, Date>();
-			const targets = runPlans.get(prompt.id)?.targets ?? [];
-			const lastRunsByTarget: Record<string, TargetRunStatus> = {};
-
-			let anyOverdue = false;
-			for (const target of targets) {
-				const key = targetKey(target.config);
-				const lastRunAt = lastRuns.get(key) ?? null;
-				// A disabled prompt is parked on purpose, so it is never overdue.
-				const { isOverdue, overdueByMs } = prompt.enabled
-					? targetOverdueStatus({
-							intervalHours: target.intervalHours,
-							lastRunAt,
-							promptCreatedAt: prompt.createdAt,
-							now,
-						})
-					: { isOverdue: false, overdueByMs: null };
-				if (isOverdue) anyOverdue = true;
-				lastRunsByTarget[key] = { lastRunAt, isOverdue, overdueByMs };
-			}
-
-			const scheduleInfo = scheduleMap.get(prompt.id);
-			const schedulerInfo = scheduleInfo
-				? { exists: true, nextRunAt: scheduleInfo.nextRunAt, cadenceHours: scheduleInfo.cadenceHours }
-				: defaultSchedulerInfo;
-
-			const activeJob = activeJobMap.get(prompt.id);
-			if (prompt.enabled && activeJob) scheduledCount++;
-
-			if (prompt.enabled) {
-				if (anyOverdue) {
-					overduePrompts++;
-				} else {
-					onSchedulePrompts++;
-				}
-			}
-
-			const jobStatus: "active" | "created" | "retry" | "none" = activeJob?.state ?? "none";
-
-			return {
-				promptId: prompt.id,
-				promptValue: prompt.value,
-				brandId: brand.id,
-				brandName: brand.name,
-				enabled: prompt.enabled,
-				// The chain's own cadence: its fastest target, which is what the
-				// scheduler reschedules on. Zero when the plan parks the prompt.
-				runFrequencyMs: intervalMsOf(targets),
-				lastRunsByTarget,
-				schedulerInfo,
-				recentFailures: failuresByPrompt.get(prompt.id) || 0,
-				jobStatus,
-			};
-		});
-
-		const enabledPrompts = brandPrompts.filter((p) => p.enabled).length;
-
-		return {
-			brandId: brand.id,
-			brandName: brand.name,
-			website: brand.website,
-			enabled: brand.enabled,
-			totalPrompts: brandPrompts.length,
-			enabledPrompts,
-			// Prompts of one brand can run different targets (premium is per
-			// prompt), so the table's columns are the union rather than whatever
-			// the first row happens to have.
-			targetColumns: targetColumnsFor(brandPrompts.map((p) => runPlans.get(p.id))),
-			runFrequencyMs: fastestCadenceMs(promptStatuses.map((p) => p.runFrequencyMs)),
-			overduePrompts,
-			onSchedulePrompts,
-			schedulerCoverage: { scheduled: scheduledCount, total: enabledPrompts },
-			prompts: promptStatuses,
-		};
-	});
+	const context: WorkflowContext = {
+		orgSlugs,
+		runPlans,
+		lastRunsByPrompt,
+		scheduleMap,
+		activeJobMap,
+		failuresByPrompt,
+		now: Date.now(),
+	};
+	const brandSummaries = allBrands.map((brand) => brandWorkflowSummary(brand, promptsByBrand[brand.id] || [], context));
 
 	const totalOverdue = brandSummaries.reduce((sum, b) => sum + b.overduePrompts, 0);
 	const totalOnSchedule = brandSummaries.reduce((sum, b) => sum + b.onSchedulePrompts, 0);
@@ -786,13 +899,6 @@ export const getWorkflowDataFn = createServerFn({ method: "GET" }).handler(async
 	};
 });
 
-// ============================================================================
-// Admin Workflows - Retry Job
-// ============================================================================
-
-/**
- * Retry a prompt job (send immediate job for a prompt).
- */
 export const retryJobFn = createServerFn({ method: "POST" })
 	.validator(
 		z.object({
@@ -821,13 +927,32 @@ export const retryJobFn = createServerFn({ method: "POST" })
 		return { success: true, message: `Triggered immediate job for prompt ${targetPromptId}` };
 	});
 
-// ============================================================================
-// Admin Workflows - Job Logs
-// ============================================================================
+function formatJobLogs(job: Record<string, any>): string[] {
+	/** JSON columns arrive as text or as parsed objects depending on the driver. */
+	const pretty = (value: unknown) => {
+		try {
+			return JSON.stringify(typeof value === "string" ? JSON.parse(value) : value, null, 2);
+		} catch {
+			return String(value);
+		}
+	};
+	const timestamps: [string, unknown][] = [
+		["Created", job.created_on],
+		["Started", job.started_on],
+		["Completed", job.completed_on],
+	];
 
-/**
- * Get logs for a specific job.
- */
+	return [
+		`Job ID: ${job.id}`,
+		`Name: ${job.name}`,
+		`State: ${job.state}`,
+		`Retry count: ${job.retry_count || 0}`,
+		...timestamps.filter(([, at]) => at).map(([label, at]) => `${label}: ${new Date(at as string).toISOString()}`),
+		...(job.data ? [`Data: ${pretty(job.data)}`] : []),
+		...(job.output ? [`${job.state === "failed" ? "Error" : "Output"}: ${pretty(job.output)}`] : []),
+	];
+}
+
 export const getJobLogsFn = createServerFn({ method: "GET" })
 	.validator(z.object({ jobId: z.string() }))
 	.handler(async ({ data }) => {
@@ -861,37 +986,6 @@ export const getJobLogsFn = createServerFn({ method: "GET" })
 
 		if (!job) throw new Error("Job not found");
 
-		const logs: string[] = [];
-		logs.push(`Job ID: ${job.id}`);
-		logs.push(`Name: ${job.name}`);
-		logs.push(`State: ${job.state}`);
-		logs.push(`Retry count: ${job.retry_count || 0}`);
-
-		if (job.created_on) logs.push(`Created: ${new Date(job.created_on).toISOString()}`);
-		if (job.started_on) logs.push(`Started: ${new Date(job.started_on).toISOString()}`);
-		if (job.completed_on) logs.push(`Completed: ${new Date(job.completed_on).toISOString()}`);
-
-		if (job.data) {
-			try {
-				const d = typeof job.data === "string" ? JSON.parse(job.data) : job.data;
-				logs.push(`Data: ${JSON.stringify(d, null, 2)}`);
-			} catch {
-				logs.push(`Data: ${String(job.data)}`);
-			}
-		}
-
-		if (job.output) {
-			try {
-				const output = typeof job.output === "string" ? JSON.parse(job.output) : job.output;
-				logs.push(
-					job.state === "failed"
-						? `Error: ${JSON.stringify(output, null, 2)}`
-						: `Output: ${JSON.stringify(output, null, 2)}`,
-				);
-			} catch {
-				logs.push(`Output: ${String(job.output)}`);
-			}
-		}
-
+		const logs = formatJobLogs(job);
 		return { jobId: data.jobId, logs, count: logs.length };
 	});

@@ -1,44 +1,51 @@
-/** Server functions for prompt operations. */
 import { createServerFn } from "@tanstack/react-start";
-import { premiumSlotsUsed, selectPremiumModels } from "@workspace/config/plans";
-import { MAX_PROMPTS } from "@workspace/lib/constants";
+import { countrySchema, languageSchema, type Market, resolveMarket, sameMarket } from "@workspace/config/markets";
+import { extractDomain } from "@workspace/lib/citations/domain-categories";
+import { rollUpCitationDomains, rollUpCitationUrls, tallyCitations } from "@workspace/lib/citations/rollup";
 import { db } from "@workspace/lib/db/db";
-import { brands, competitors, promptRuns, prompts, SYSTEM_TAGS } from "@workspace/lib/db/schema";
-import { assertPromptSaveAllowed, type PromptSaveDelta } from "@workspace/lib/entitlements";
-import { computeSystemTags, getEffectiveBrandedStatus } from "@workspace/lib/tag-utils";
-import { and, count, desc, eq, gte, sql } from "drizzle-orm";
+import { brands, competitors, prompts, SYSTEM_TAGS } from "@workspace/lib/db/schema";
+import { assertAllowed, assertPromptSaveAllowed, decidePromptCap, promptSaveDelta } from "@workspace/lib/entitlements";
+import { bucketStart, markPromptRunsDirty } from "@workspace/lib/rollups";
+import { computeSystemTags, effectiveTags } from "@workspace/lib/tag-utils";
+import { and, desc, eq, or, sql } from "drizzle-orm";
 import { z } from "zod";
-import { requireAuthSession, requireBrandAccess } from "@/lib/auth/helpers";
-import type { LookbackPeriod } from "@/lib/chart-utils";
-import { generateDateRange } from "@/lib/chart-utils";
-import { rollUpCitationDomains, rollUpCitationUrls, tallyCitations } from "@/lib/citation-rollup";
-import { extractDomain } from "@/lib/domain-categories";
-import { classifyUrl } from "@/lib/domain-categories.server";
+
+import { requireAuthSession, requireBrandAccess, requireBrandSession } from "@/lib/auth/helpers";
 import { expeditePromptRuns } from "@/lib/expedite-prompts";
 import { buildGoogleModule } from "@/lib/google-module";
 import { createMultiplePromptJobSchedulers } from "@/lib/job-scheduler";
+import { customRangeEnd, lookbackSchema } from "@/lib/lookback";
+import {
+	getPromptWebQueryCounts,
+	getResponseMatches,
+	getResponseSentimentCounts,
+	type ResponseSearchScope,
+} from "@/lib/postgres-read";
+import { groupBy, orderByGroup, variantGroupOf } from "@/lib/prompt-variants";
 import {
 	type CitationUrlStats,
-	getPromptCitationUrlStats,
-	getPromptCompetitorDailyStats,
-	getPromptDailyStats,
+	getCitationUrlStats,
+	getCompetitorTotals,
+	getMentionTotals,
+	getPerPromptCitationTotals,
+	getPerPromptRunStats,
 	getPromptsFirstEvaluatedAt,
-	getPromptsSummary,
-	getPromptWebQueriesForMapping,
-	getPromptWebQueryCounts,
-} from "@/lib/postgres-read";
+	type PerPromptRunStats,
+} from "@/lib/rollup-read";
 import { promptsGainingPremium } from "@/lib/run-config-changes";
-// Server Functions
-// ============================================================================
+import { responseSortSchema, sentimentFilterSchema } from "@/lib/sentiment";
+import { isRedditDomain, summarizeSubreddits } from "@/lib/subreddits";
+import { getTimezoneLookbackRange, resolveTimezone } from "@/lib/timezone-utils";
+import { resolveBrandLookbackDays } from "@/server/brand-window";
+import { promptLanguageDetector } from "@/server/prompt-language";
+import { settleVariantParents } from "@/server/prompt-parents";
+import { parentsForInserts, planPromptSave } from "@/server/prompt-save";
+import { toResponse } from "@/server/responses";
 
-/**
- * Get metadata for a single prompt
- */
 export const getPromptMetadataFn = createServerFn({ method: "GET" })
 	.validator(z.object({ brandId: z.string(), promptId: z.string() }))
 	.handler(async ({ data }) => {
-		const session = await requireAuthSession();
-		await requireBrandAccess(session.user.id, data.brandId);
+		await requireBrandSession(data.brandId);
 
 		const prompt = await db.query.prompts.findFirst({
 			where: and(eq(prompts.id, data.promptId), eq(prompts.brandId, data.brandId)),
@@ -68,6 +75,29 @@ export const getPromptMetadataFn = createServerFn({ method: "GET" })
 			// pgboss schema may not exist yet — that's fine
 		}
 
+		const [brand] = await db
+			.select({ country: brands.country, language: brands.language })
+			.from(brands)
+			.where(eq(brands.id, data.brandId));
+		if (!brand) return null;
+
+		const variants = await db
+			.select({
+				id: prompts.id,
+				value: prompts.value,
+				enabled: prompts.enabled,
+				country: prompts.country,
+				language: prompts.language,
+			})
+			.from(prompts)
+			.where(
+				and(
+					eq(prompts.brandId, data.brandId),
+					or(eq(prompts.id, variantGroupOf(prompt)), eq(prompts.parentId, variantGroupOf(prompt))),
+				),
+			)
+			.orderBy(sql`${prompts.parentId} IS NOT NULL`, prompts.createdAt, prompts.id);
+
 		return {
 			id: prompt.id,
 			brandId: prompt.brandId,
@@ -76,25 +106,99 @@ export const getPromptMetadataFn = createServerFn({ method: "GET" })
 			tags: prompt.tags || [],
 			systemTags: prompt.systemTags || [],
 			nextRunAt,
+			market: resolveMarket(prompt, brand),
+			variants: variants.map(({ country, language, ...variant }) => ({
+				...variant,
+				market: resolveMarket({ country, language }, brand),
+			})),
 		};
 	});
 
-/**
- * Get prompts summary for a brand (visibility scores, tags, etc.)
- */
+export const listPromptNamesFn = createServerFn({ method: "GET" })
+	.validator(z.object({ brandId: z.string() }))
+	.handler(async ({ data }) => {
+		await requireBrandSession(data.brandId);
+
+		const rows = await db
+			.select({ id: prompts.id, value: prompts.value, tags: prompts.tags, systemTags: prompts.systemTags })
+			.from(prompts)
+			.where(and(eq(prompts.brandId, data.brandId), eq(prompts.enabled, true)))
+			.orderBy(prompts.value);
+
+		return rows.map((row) => ({ id: row.id, value: row.value, tags: effectiveTags(row) }));
+	});
+
+function summarizePrompt(
+	prompt: {
+		id: string;
+		value: string;
+		enabled: boolean;
+		createdAt: Date;
+		tags: string[] | null;
+		systemTags: string[] | null;
+	},
+	stats: PerPromptRunStats | undefined,
+	firstEvaluatedAt: string | Date | null | undefined,
+	citations: number,
+	market: Market,
+	variants: { id: string; value: string; market: Market | null }[],
+) {
+	const totalRuns = stats?.runs ?? 0;
+	const ratio = (count: number | undefined) => (totalRuns > 0 ? (count ?? 0) / totalRuns : 0);
+	const brandMentionPct = Math.round(ratio(stats?.brand_mentioned_runs) * 100);
+	const competitorMentionPct = Math.round(ratio(stats?.competitor_runs) * 100);
+	const weightedMentions = (stats?.brand_mentioned_runs ?? 0) * 2 + (stats?.competitor_mentions ?? 0);
+
+	return {
+		id: prompt.id,
+		value: prompt.value,
+		enabled: prompt.enabled,
+		createdAt: prompt.createdAt,
+		totalRuns,
+		citations,
+		brandMentionPct,
+		competitorMentionPct,
+		averageWeightedMentions: totalRuns > 0 ? weightedMentions / totalRuns : 0,
+		hasVisibilityData: totalRuns > 0 && (brandMentionPct > 0 || competitorMentionPct > 0),
+		lastRunAt: stats?.last_run_date ? new Date(stats.last_run_date) : null,
+		firstEvaluatedAt: firstEvaluatedAt ? new Date(firstEvaluatedAt) : null,
+		tags: effectiveTags(prompt),
+		country: market.country,
+		language: market.language,
+		variants,
+	};
+}
+
+type PromptSummary = ReturnType<typeof summarizePrompt>;
+
+function byVisibilityThenName(a: PromptSummary, b: PromptSummary): number {
+	const rank = (prompt: PromptSummary) => (prompt.hasVisibilityData ? 1 : prompt.totalRuns === 0 ? 2 : 3);
+	const rankA = rank(a);
+	if (rankA !== rank(b)) return rankA - rank(b);
+	if (rankA === 1 && a.averageWeightedMentions !== b.averageWeightedMentions) {
+		return b.averageWeightedMentions - a.averageWeightedMentions;
+	}
+	return a.value.localeCompare(b.value);
+}
+
 export const getPromptsSummaryFn = createServerFn({ method: "GET" })
 	.validator(
 		z.object({
 			brandId: z.string(),
-			lookback: z.string().optional().default("1m"),
+			lookback: lookbackSchema.default("1m"),
 			webSearchEnabled: z.string().optional(),
 			model: z.string().optional(),
-			tags: z.string().optional(),
+			timezone: z.string().optional(),
 		}),
 	)
 	.handler(async ({ data }) => {
-		const session = await requireAuthSession();
-		await requireBrandAccess(session.user.id, data.brandId);
+		await requireBrandSession(data.brandId);
+
+		const [brand] = await db
+			.select({ country: brands.country, language: brands.language })
+			.from(brands)
+			.where(eq(brands.id, data.brandId));
+		if (!brand) throw new Error("Brand not found");
 
 		const allPrompts = await db
 			.select()
@@ -108,105 +212,58 @@ export const getPromptsSummaryFn = createServerFn({ method: "GET" })
 			return { prompts: [], totalPrompts: 0, availableTags: [] };
 		}
 
-		const timezone = "UTC";
-		let fromDateStr: string | null = null;
-		let toDateStr: string | null = null;
-
-		const lookbackParam = data.lookback || "1m";
-		if (lookbackParam && lookbackParam !== "all") {
-			const toDate = new Date();
-			const fromDate = new Date();
-			switch (lookbackParam) {
-				case "1w":
-					fromDate.setDate(fromDate.getDate() - 7);
-					break;
-				case "1m":
-					fromDate.setMonth(fromDate.getMonth() - 1);
-					break;
-				case "3m":
-					fromDate.setMonth(fromDate.getMonth() - 3);
-					break;
-				case "6m":
-					fromDate.setMonth(fromDate.getMonth() - 6);
-					break;
-				case "1y":
-					fromDate.setFullYear(fromDate.getFullYear() - 1);
-					break;
-			}
-			fromDateStr = fromDate.toISOString().split("T")[0];
-			toDateStr = toDate.toISOString().split("T")[0];
-		}
+		const timezone = resolveTimezone(data.timezone, "UTC");
+		const { fromDateStr, toDateStr } = getTimezoneLookbackRange(data.lookback, timezone);
 
 		const webSearchEnabled = data.webSearchEnabled != null ? data.webSearchEnabled === "true" : undefined;
 
-		const [summaryData, firstEvaluatedData] = await Promise.all([
-			getPromptsSummary(data.brandId, fromDateStr, toDateStr, timezone, webSearchEnabled, data.model, promptIds),
+		const scope = {
+			brandId: data.brandId,
+			from: fromDateStr,
+			to: toDateStr,
+			timezone,
+			promptIds,
+			model: data.model,
+			webSearchEnabled,
+		};
+		const [summaryData, firstEvaluatedData, citationData] = await Promise.all([
+			getPerPromptRunStats(scope),
 			getPromptsFirstEvaluatedAt(data.brandId, promptIds),
+			getPerPromptCitationTotals(scope),
 		]);
 
 		const summaryMap = new Map(summaryData.map((s) => [s.prompt_id, s]));
 		const firstEvalMap = new Map(firstEvaluatedData.map((f) => [f.prompt_id, f.first_evaluated_at]));
+		const citationsMap = new Map(citationData.map((c) => [c.prompt_id, c.citations]));
 
-		// Collect all user tags (system tags are added separately)
 		const allUserTags = new Set<string>();
-		const tagFilter = data.tags?.split(",").filter(Boolean) || [];
+
+		const groups = groupBy(orderByGroup(allPrompts), variantGroupOf);
 
 		const promptSummaries = allPrompts.map((p) => {
-			const stats = summaryMap.get(p.id);
-			const userTags = p.tags || [];
-			const effectiveStatus = getEffectiveBrandedStatus(p.systemTags || [], userTags);
-			const systemTag = effectiveStatus.isBranded ? SYSTEM_TAGS.BRANDED : SYSTEM_TAGS.UNBRANDED;
-			// Include exactly one effective system tag so both branded and
-			// unbranded filters use the same status shown in the UI.
-			const effectiveTags = userTags.includes(systemTag) ? [...userTags] : [...userTags, systemTag];
-
-			for (const tag of userTags) allUserTags.add(tag);
-
-			const totalRuns = stats ? Number(stats.total_runs) : 0;
-			const totalWeightedMentions = stats ? Number(stats.total_weighted_mentions) : 0;
-			const averageWeightedMentions = totalRuns > 0 ? totalWeightedMentions / totalRuns : 0;
-
-			return {
-				id: p.id,
-				value: p.value,
-				enabled: p.enabled,
-				createdAt: p.createdAt,
-				totalRuns,
-				brandMentionRate: stats ? Number(stats.brand_mention_rate) : 0,
-				competitorMentionRate: stats ? Number(stats.competitor_mention_rate) : 0,
-				averageWeightedMentions,
-				hasVisibilityData:
-					totalRuns > 0 &&
-					(Number(stats?.brand_mention_rate || 0) > 0 || Number(stats?.competitor_mention_rate || 0) > 0),
-				lastRunAt: stats?.last_run_date ? new Date(stats.last_run_date) : null,
-				firstEvaluatedAt: firstEvalMap.get(p.id) ? new Date(firstEvalMap.get(p.id)!) : null,
-				tags: effectiveTags,
-			};
+			for (const tag of p.tags || []) allUserTags.add(tag);
+			const market = resolveMarket(p, brand);
+			const variants = (groups.get(variantGroupOf(p)) ?? [])
+				.filter((other) => other.id !== p.id)
+				.map((other) => {
+					const elsewhere = resolveMarket(other, brand);
+					return {
+						id: other.id,
+						value: other.value,
+						market: sameMarket(elsewhere, market) ? null : elsewhere,
+					};
+				});
+			return summarizePrompt(
+				p,
+				summaryMap.get(p.id),
+				firstEvalMap.get(p.id),
+				citationsMap.get(p.id) ?? 0,
+				market,
+				variants,
+			);
 		});
 
-		const filteredPrompts =
-			tagFilter.length > 0 ? promptSummaries.filter((p) => tagFilter.some((t) => p.tags.includes(t))) : promptSummaries;
-
-		const sortedPrompts = filteredPrompts.sort((a, b) => {
-			const getPriority = (prompt: typeof a): number => {
-				if (prompt.hasVisibilityData) return 1;
-				if (prompt.totalRuns === 0) return 2;
-				return 3;
-			};
-
-			const priorityA = getPriority(a);
-			const priorityB = getPriority(b);
-
-			if (priorityA !== priorityB) {
-				return priorityA - priorityB;
-			}
-
-			if (priorityA === 1 && a.averageWeightedMentions !== b.averageWeightedMentions) {
-				return b.averageWeightedMentions - a.averageWeightedMentions;
-			}
-
-			return a.value.localeCompare(b.value);
-		});
+		const sortedPrompts = promptSummaries.sort(byVisibilityThenName);
 
 		return {
 			prompts: sortedPrompts,
@@ -221,13 +278,30 @@ export const getPromptsSummaryFn = createServerFn({ method: "GET" })
 		};
 	});
 
-/**
- * Mirrors the brand-wide citations view (server/citations.ts) at the single-
- * prompt level: classify each citation at the URL level, pull Google AI Mode
- * search/shopping surfaces OUT of the source mix into a dedicated Google
- * Shopping module, and rebuild the domain distribution from the URL data.
- * Undefined when the prompt has nothing citable.
- */
+const variantSelectionSchema = z.array(z.string()).max(500).optional();
+
+async function selectedVariants(promptId: string, picked: string[] | undefined) {
+	const session = await requireAuthSession();
+	const [prompt] = await db
+		.select({ id: prompts.id, brandId: prompts.brandId, parentId: prompts.parentId, value: prompts.value })
+		.from(prompts)
+		.where(eq(prompts.id, promptId))
+		.limit(1);
+	if (!prompt) throw new Error("Prompt not found");
+	await requireBrandAccess(session.user.id, prompt.brandId);
+
+	const groupId = variantGroupOf(prompt);
+	const group = await db
+		.select({ id: prompts.id, value: prompts.value })
+		.from(prompts)
+		.where(and(eq(prompts.brandId, prompt.brandId), or(eq(prompts.id, groupId), eq(prompts.parentId, groupId))))
+		.orderBy(sql`${prompts.parentId} IS NOT NULL`, prompts.createdAt, prompts.id);
+	const wanted = new Set(picked);
+	const chosen = group.filter((variant) => wanted.has(variant.id));
+	return { brandId: prompt.brandId, selected: chosen.length > 0 ? chosen : group };
+}
+
+/** The brand-wide citations view (server/citations.ts), for one prompt. */
 function computePromptCitationStats(input: {
 	urlStats: CitationUrlStats[];
 	promptId: string;
@@ -240,9 +314,7 @@ function computePromptCitationStats(input: {
 	const { urlStats } = input;
 	if (urlStats.length === 0) return undefined;
 
-	// Google AI Mode module: Shopping products (brand vs competitor) + search
-	// queries. Built from the raw URL rows (it picks out the Google surfaces);
-	// the rollup below drops those same surfaces from the source mix.
+	// From the raw rows: the rollup below drops these Google surfaces from the source mix.
 	const googleModule = buildGoogleModule(
 		urlStats.map((u) => ({
 			prompt_id: input.promptId,
@@ -256,9 +328,7 @@ function computePromptCitationStats(input: {
 		() => input.promptValue,
 	);
 
-	const specificUrls = rollUpCitationUrls(urlStats, (domain, url, title) =>
-		classifyUrl(domain, url, title, input.brandDomains, input.competitorDomains),
-	);
+	const specificUrls = rollUpCitationUrls(urlStats, input.brandDomains, input.competitorDomains);
 	const domainDistribution = rollUpCitationDomains(specificUrls);
 	const { categoryCounts, totalCitations, pageTypeDistribution } = tallyCitations(specificUrls);
 	if (totalCitations === 0) return undefined;
@@ -269,129 +339,87 @@ function computePromptCitationStats(input: {
 		categoryCounts,
 		domainDistribution,
 		specificUrls,
+		subreddits: summarizeSubreddits(specificUrls.filter((url) => isRedditDomain(url.domain))),
 		pageTypeDistribution,
 		googleModule,
 	};
 }
 
-/**
- * Get stats for a single prompt (mentions, web queries, citations)
- * Replicates: apps/web/src/app/api/prompts/[promptId]/stats/route.ts
- */
+/** The last `days` up to now, or for a custom range the `days` UTC calendar days ending on `endDate`. */
+function promptRunWindow(days: number, endDate?: string): { fromDate: Date; toDate: Date } {
+	if (!endDate) {
+		const toDate = new Date();
+		const fromDate = new Date(toDate);
+		fromDate.setDate(fromDate.getDate() - days);
+		return { fromDate, toDate };
+	}
+	const toDate = new Date(`${endDate}T00:00:00Z`);
+	toDate.setUTCDate(toDate.getUTCDate() + 1);
+	const fromDate = new Date(toDate);
+	fromDate.setUTCDate(fromDate.getUTCDate() - days);
+	return { fromDate, toDate };
+}
+
 export const getPromptStatsFn = createServerFn({ method: "GET" })
 	.validator(
 		z.object({
 			promptId: z.string(),
-			days: z.number().optional().default(7),
+			variants: variantSelectionSchema,
+			lookback: lookbackSchema.default("1w"),
 		}),
 	)
 	.handler(async ({ data }) => {
-		const session = await requireAuthSession();
+		const { brandId, selected } = await selectedVariants(data.promptId, data.variants);
 
-		const prompt = await db
-			.select({ id: prompts.id, brandId: prompts.brandId, value: prompts.value })
-			.from(prompts)
-			.where(eq(prompts.id, data.promptId))
-			.limit(1);
-
-		if (prompt.length === 0) throw new Error("Prompt not found");
-		await requireBrandAccess(session.user.id, prompt[0].brandId);
-
-		const fromDate = new Date();
-		fromDate.setDate(fromDate.getDate() - data.days);
-		const toDate = new Date();
-		const fromDateStr = fromDate.toISOString().split("T")[0];
-		const toDateStr = toDate.toISOString().split("T")[0];
-		const timezone = "UTC";
-		const timeCondition = gte(promptRuns.createdAt, fromDate);
-
-		const [mentionStatsResult, competitorMentionsResult] = await Promise.all([
-			// Total runs + brand mentions
-			db
-				.select({
-					totalRuns: count(),
-					brandMentions: sql<number>`SUM(CASE WHEN ${promptRuns.brandMentioned} THEN 1 ELSE 0 END)`,
-				})
-				.from(promptRuns)
-				.where(and(eq(promptRuns.promptId, data.promptId), timeCondition)),
-
-			// Competitor mentions (separate to avoid unnest issues)
-			db
-				.select({ competitorsMentioned: promptRuns.competitorsMentioned })
-				.from(promptRuns)
-				.where(
-					and(
-						eq(promptRuns.promptId, data.promptId),
-						timeCondition,
-						sql`array_length(${promptRuns.competitorsMentioned}, 1) > 0`,
-					),
-				),
+		const { fromDate, toDate } = promptRunWindow(
+			await resolveBrandLookbackDays(brandId, data.lookback),
+			customRangeEnd(data.lookback),
+		);
+		// A rolling window, like the runs list beside it; the rollups answer it to the quarter hour.
+		const scope = {
+			brandId: brandId,
+			from: bucketStart(fromDate).toISOString(),
+			to: toDate.toISOString(),
+			timezone: "UTC",
+			promptIds: selected.map((variant) => variant.id),
+		};
+		const [mentionTotals, competitorMentions, brandResult, allCompetitors] = await Promise.all([
+			getMentionTotals(scope),
+			getCompetitorTotals(scope),
+			db.select({ name: brands.name }).from(brands).where(eq(brands.id, brandId)).limit(1),
+			db.select({ name: competitors.name }).from(competitors).where(eq(competitors.brandId, brandId)),
 		]);
 
-		// ---- Process mention stats ----
-		const mentionData = mentionStatsResult[0];
 		const mentionStats: { name: string; count: number }[] = [];
 
-		if (mentionData) {
-			const [brandResult, allCompetitors] = await Promise.all([
-				db.select({ name: brands.name }).from(brands).where(eq(brands.id, prompt[0].brandId)).limit(1),
-				db.select({ name: competitors.name }).from(competitors).where(eq(competitors.brandId, prompt[0].brandId)),
-			]);
+		const brandName = brandResult[0]?.name;
+		if (brandName) {
+			mentionStats.push({ name: brandName, count: mentionTotals.brand_mentioned_runs });
+		}
 
-			const brandName = brandResult[0]?.name;
-			if (brandName) {
-				mentionStats.push({ name: brandName, count: Number(mentionData.brandMentions) });
-			}
+		// Only current competitors, each listed once (two rows can share a name) even when no run named it.
+		const mentionsByName = new Map(competitorMentions.map((row) => [row.competitor, row.runs]));
+		for (const name of new Set(allCompetitors.map((c) => c.name))) {
+			mentionStats.push({ name, count: mentionsByName.get(name) ?? 0 });
+		}
 
-			const competitorCounts: Record<string, number> = {};
-			allCompetitors.forEach((c) => {
-				competitorCounts[c.name] = 0;
-			});
-
-			competitorMentionsResult.forEach((row: any) => {
-				(row.competitorsMentioned || []).forEach((name: string) => {
-					if (name?.trim() && Object.hasOwn(competitorCounts, name)) {
-						competitorCounts[name] += 1;
-					}
-				});
-			});
-
-			Object.entries(competitorCounts).forEach(([name, cnt]) => {
-				mentionStats.push({ name, count: cnt });
-			});
-
-			// "no brand mentions" category
-			const noMentionRuns = await db
-				.select({ count: count() })
-				.from(promptRuns)
-				.where(
-					and(
-						eq(promptRuns.promptId, data.promptId),
-						timeCondition,
-						eq(promptRuns.brandMentioned, false),
-						sql`array_length(${promptRuns.competitorsMentioned}, 1) IS NULL OR array_length(${promptRuns.competitorsMentioned}, 1) = 0`,
-					),
-				);
-
-			const noMentionCount = Number(noMentionRuns[0]?.count || 0);
-			if (noMentionCount > 0) {
-				mentionStats.push({ name: "(no brand mentions)", count: noMentionCount });
-			}
+		const noMentionCount = mentionTotals.no_mention_runs;
+		if (noMentionCount > 0) {
+			mentionStats.push({ name: "(no brand mentions)", count: noMentionCount });
 		}
 
 		mentionStats.sort((a, b) => (a.count === b.count ? a.name.localeCompare(b.name) : b.count - a.count));
 
-		// ---- Citation stats ----
 		const [brandInfo, competitorsList] = await Promise.all([
 			db
 				.select({ name: brands.name, website: brands.website, additionalDomains: brands.additionalDomains })
 				.from(brands)
-				.where(eq(brands.id, prompt[0].brandId))
+				.where(eq(brands.id, brandId))
 				.limit(1),
 			db
 				.select({ id: competitors.id, name: competitors.name, domains: competitors.domains })
 				.from(competitors)
-				.where(eq(competitors.brandId, prompt[0].brandId)),
+				.where(eq(competitors.brandId, brandId)),
 		]);
 
 		const primaryBrandDomain = brandInfo[0] ? extractDomain(brandInfo[0].website) : "";
@@ -399,12 +427,12 @@ export const getPromptStatsFn = createServerFn({ method: "GET" })
 		const brandDomains = new Set([primaryBrandDomain, ...additionalBrandDomains].filter(Boolean));
 		const competitorDomains = new Set(competitorsList.flatMap((c) => c.domains.map(extractDomain)).filter(Boolean));
 
-		const urlStats = await getPromptCitationUrlStats(data.promptId, fromDateStr, toDateStr, timezone);
+		const urlStats = await getCitationUrlStats(scope);
 
 		const citationStats = computePromptCitationStats({
 			urlStats,
-			promptId: data.promptId,
-			promptValue: prompt[0].value,
+			promptId: selected[0].id,
+			promptValue: selected[0].value,
 			brandName: brandInfo[0]?.name ?? "",
 			brandDomains,
 			competitors: competitorsList.map((c) => ({ id: c.id, name: c.name })),
@@ -412,90 +440,84 @@ export const getPromptStatsFn = createServerFn({ method: "GET" })
 		});
 
 		return {
-			prompt: prompt[0],
 			aggregations: {
 				mentionStats,
 				citationStats,
-				totalRuns: Number(mentionData?.totalRuns || 0),
+				totalRuns: mentionTotals.runs,
 			},
 		};
 	});
 
-/**
- * Get paginated prompt runs
- */
 export const getPromptRunsFn = createServerFn({ method: "GET" })
 	.validator(
 		z.object({
 			promptId: z.string(),
+			variants: variantSelectionSchema,
 			page: z.number().optional().default(1),
 			limit: z.number().optional().default(10),
-			days: z.number().optional().default(7),
+			lookback: lookbackSchema.default("1w"),
+			sentiment: sentimentFilterSchema.optional(),
+			sort: responseSortSchema.default("newest"),
 		}),
 	)
 	.handler(async ({ data }) => {
-		const prompt = await db.query.prompts.findFirst({
-			where: eq(prompts.id, data.promptId),
-		});
-		if (!prompt) throw new Error("Prompt not found");
+		const { brandId, selected } = await selectedVariants(data.promptId, data.variants);
 
-		const session = await requireAuthSession();
-		await requireBrandAccess(session.user.id, prompt.brandId);
-
-		const fromDate = new Date();
-		fromDate.setDate(fromDate.getDate() - data.days);
-
+		const { fromDate, toDate } = promptRunWindow(
+			await resolveBrandLookbackDays(brandId, data.lookback),
+			customRangeEnd(data.lookback),
+		);
+		// The same read as the Responses page, over this prompt and the rolling window beside it.
+		const scope: ResponseSearchScope = {
+			brandId,
+			from: fromDate.toISOString(),
+			to: toDate.toISOString(),
+			timezone: "UTC",
+			promptIds: selected.map((variant) => variant.id),
+		};
 		const offset = (data.page - 1) * data.limit;
-
-		const [runs, totalResult] = await Promise.all([
-			db.query.promptRuns.findMany({
-				where: and(eq(promptRuns.promptId, data.promptId), gte(promptRuns.createdAt, fromDate)),
-				orderBy: desc(promptRuns.createdAt),
-				limit: data.limit,
-				offset,
-			}),
-			db
-				.select({ count: count() })
-				.from(promptRuns)
-				.where(and(eq(promptRuns.promptId, data.promptId), gte(promptRuns.createdAt, fromDate))),
+		const [rows, sentimentFilterCounts] = await Promise.all([
+			getResponseMatches({ ...scope, sentiment: data.sentiment }, data.limit, offset, data.sort),
+			getResponseSentimentCounts(scope),
 		]);
-
+		const total = data.sentiment ? sentimentFilterCounts[data.sentiment] : sentimentFilterCounts.all;
 		return {
-			runs: runs.map((r) => ({ ...r, rawOutput: r.rawOutput as {} })),
-			total: totalResult[0]?.count || 0,
+			runs: rows.map(toResponse),
+			total,
+			/** Before the sentiment filter narrows them. */
+			sentimentFilterCounts,
 			page: data.page,
 			limit: data.limit,
-			hasMore: offset + runs.length < (totalResult[0]?.count || 0),
+			hasMore: offset + rows.length < total,
 		};
 	});
 
-/**
- * Update prompts for a brand (add/edit/delete)
- */
 export const updatePromptsFn = createServerFn({ method: "POST" })
 	.validator(
 		z.object({
 			brandId: z.string(),
-			prompts: z
-				.array(
-					z.object({
-						id: z.string().optional(),
-						value: z.string(),
-						enabled: z.boolean().optional().default(true),
-						tags: z.array(z.string()).optional(),
-						/**
-						 * Premium models to track this prompt on, grounded — one of the org's
-						 * premium slots each.
-						 */
-						premiumModels: z.array(z.string()).optional(),
-					}),
-				)
-				.max(MAX_PROMPTS, `A brand may have at most ${MAX_PROMPTS} prompts.`),
+			// No .max() here: brands can already be over MAX_PROMPTS. decidePromptCap
+			// checks how many rows the save inserts instead.
+			prompts: z.array(
+				z.object({
+					id: z.string().optional(),
+					value: z.string(),
+					enabled: z.boolean().optional().default(true),
+					tags: z.array(z.string()).optional(),
+					/**
+					 * Premium models to track this prompt on, grounded — one of the org's
+					 * premium slots each.
+					 */
+					premiumModels: z.array(z.string()).optional(),
+					variantOf: z.uuid().optional(),
+					country: countrySchema.nullable().optional(),
+					language: languageSchema.nullable().optional(),
+				}),
+			),
 		}),
 	)
 	.handler(async ({ data }) => {
-		const session = await requireAuthSession();
-		await requireBrandAccess(session.user.id, data.brandId);
+		await requireBrandSession(data.brandId);
 
 		const brand = await db.query.brands.findFirst({
 			where: eq(brands.id, data.brandId),
@@ -503,56 +525,74 @@ export const updatePromptsFn = createServerFn({ method: "POST" })
 		if (!brand) throw new Error("Brand not found");
 
 		const existingRows = await db
-			.select({ id: prompts.id, enabled: prompts.enabled, premiumModels: prompts.premiumModels })
+			.select({
+				id: prompts.id,
+				parentId: prompts.parentId,
+				value: prompts.value,
+				enabled: prompts.enabled,
+				premiumModels: prompts.premiumModels,
+				language: prompts.language,
+			})
 			.from(prompts)
 			.where(eq(prompts.brandId, data.brandId));
 		const existingIds = new Set(existingRows.map((p) => p.id));
 		const existingById = new Map(existingRows.map((p) => [p.id, p]));
 
-		// Plan pool accounting: the net number of prompts this save enables (new
-		// enabled rows + disabled→enabled transitions − enabled→disabled), and the
-		// net premium slots it spends — one per prompt/model pair, so a prompt
-		// gaining a second premium model spends a second slot. Only a net increase
-		// is guarded; going down never needs permission.
-		const delta: PromptSaveDelta = { prompts: 0, premiumPairings: 0 };
-		for (const p of data.prompts) {
-			const before = p.id ? existingById.get(p.id) : undefined;
-			if (p.id && !before) continue;
-			const after = { enabled: p.enabled, premiumModels: selectPremiumModels(p.premiumModels) };
-			delta.prompts += (p.enabled ? 1 : 0) - (before?.enabled ? 1 : 0);
-			delta.premiumPairings += premiumSlotsUsed([after]) - premiumSlotsUsed(before ? [before] : []);
-		}
-		await assertPromptSaveAllowed(brand.organizationId, delta);
+		const { updates, inserts } = planPromptSave(data.prompts, existingRows);
+		assertAllowed(decidePromptCap(existingRows.length, inserts.length));
+		await assertPromptSaveAllowed(brand.organizationId, promptSaveDelta({ updates, inserts }));
+
+		const detectLanguage = await promptLanguageDetector(data.brandId);
+		const undetected = inserts.map(({ prompt }) => prompt).filter((prompt) => (prompt.language ?? null) === null);
+		const detected = new Map(
+			await Promise.all(undetected.map(async (prompt) => [prompt, await detectLanguage(prompt.value)] as const)),
+		);
 
 		const saved = await db.transaction(async (tx) => {
-			const toUpdate = data.prompts.filter((p) => p.id);
-			const toInsert = data.prompts.filter((p) => !p.id);
-
-			for (const p of toUpdate) {
+			for (const { id, prompt, after } of updates) {
 				await tx
 					.update(prompts)
 					.set({
-						value: p.value,
-						enabled: p.enabled,
-						tags: p.tags || [],
-						systemTags: computeSystemTags(p.value, brand.name, brand.website),
-						premiumModels: selectPremiumModels(p.premiumModels),
+						value: prompt.value,
+						enabled: prompt.enabled,
+						tags: prompt.tags || [],
+						systemTags: computeSystemTags(prompt.value, brand.name, brand.website),
+						premiumModels: after.premiumModels,
+						...(prompt.country !== undefined ? { country: prompt.country } : {}),
+						...(prompt.language !== undefined ? { language: prompt.language } : {}),
 					})
-					.where(and(eq(prompts.id, p.id!), eq(prompts.brandId, data.brandId)));
+					.where(and(eq(prompts.id, id), eq(prompts.brandId, data.brandId)));
 			}
+			const retexted = updates.filter(({ id, prompt }) => existingById.get(id)?.value !== prompt.value);
+			await markPromptRunsDirty(
+				tx,
+				data.brandId,
+				retexted.map(({ id }) => id),
+			);
 
-			if (toInsert.length > 0) {
+			if (inserts.length > 0) {
+				// A millisecond apart in the order submitted, so variants saved together keep that order.
+				const savedAt = Date.now();
+				const parents = parentsForInserts(
+					inserts.map(({ prompt }) => prompt.variantOf),
+					existingById,
+				);
 				await tx.insert(prompts).values(
-					toInsert.map((p) => ({
+					inserts.map(({ prompt, after }, index) => ({
+						...parents[index],
 						brandId: data.brandId,
-						value: p.value,
-						enabled: p.enabled,
-						tags: p.tags || [],
-						systemTags: computeSystemTags(p.value, brand.name, brand.website),
-						premiumModels: selectPremiumModels(p.premiumModels),
+						createdAt: new Date(savedAt + index),
+						value: prompt.value,
+						enabled: prompt.enabled,
+						tags: prompt.tags || [],
+						systemTags: computeSystemTags(prompt.value, brand.name, brand.website),
+						premiumModels: after.premiumModels,
+						country: prompt.country ?? null,
+						language: detected.get(prompt) ?? prompt.language ?? null,
 					})),
 				);
 			}
+			await settleVariantParents(tx, data.brandId);
 
 			return tx.query.prompts.findMany({
 				where: eq(prompts.brandId, data.brandId),
@@ -574,249 +614,42 @@ export const updatePromptsFn = createServerFn({ method: "POST" })
 		return saved;
 	});
 
-export const getPromptChartDataFn = createServerFn({ method: "GET" })
-	.validator(
-		z.object({
-			brandId: z.string(),
-			promptId: z.string(),
-			lookback: z.string().optional().default("1m"),
-			webSearchEnabled: z.string().optional(),
-			model: z.string().optional(),
-			timezone: z.string().optional(),
-		}),
-	)
-	.handler(async ({ data }) => {
-		const session = await requireAuthSession();
-		await requireBrandAccess(session.user.id, data.brandId);
-
-		const timezone = data.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
-		const lookbackParam = (data.lookback || "1m") as LookbackPeriod;
-
-		let fromDateStr: string | null = null;
-		let toDateStr: string | null = null;
-		let startDate: Date;
-		let endDate: Date;
-
-		const now = new Date();
-		const todayStr = now.toLocaleDateString("en-CA", { timeZone: timezone });
-
-		if (lookbackParam && lookbackParam !== "all") {
-			toDateStr = todayStr;
-			const fromDate = new Date(now);
-			switch (lookbackParam) {
-				case "1w":
-					fromDate.setDate(fromDate.getDate() - 6);
-					break;
-				case "1m":
-					fromDate.setMonth(fromDate.getMonth() - 1);
-					break;
-				case "3m":
-					fromDate.setMonth(fromDate.getMonth() - 3);
-					break;
-				case "6m":
-					fromDate.setMonth(fromDate.getMonth() - 6);
-					break;
-				case "1y":
-					fromDate.setFullYear(fromDate.getFullYear() - 1);
-					break;
-			}
-			fromDateStr = fromDate.toLocaleDateString("en-CA", { timeZone: timezone });
-			startDate = new Date(fromDateStr);
-			endDate = new Date(toDateStr);
-		} else {
-			toDateStr = todayStr;
-			startDate = new Date();
-			endDate = new Date(todayStr);
-		}
-
-		const [promptData, brandData, competitorsData] = await Promise.all([
-			db
-				.select({ id: prompts.id, value: prompts.value, brandId: prompts.brandId })
-				.from(prompts)
-				.where(eq(prompts.id, data.promptId))
-				.limit(1),
-			db.select().from(brands).where(eq(brands.id, data.brandId)).limit(1),
-			db.select().from(competitors).where(eq(competitors.brandId, data.brandId)),
-		]);
-
-		if (promptData.length === 0) throw new Error("Prompt not found");
-		if (brandData.length === 0) throw new Error("Brand not found");
-		if (promptData[0].brandId !== data.brandId) throw new Error("Access denied");
-
-		const prompt = promptData[0];
-		const brand = brandData[0];
-		const brandCompetitors = competitorsData;
-
-		const webSearchEnabled = data.webSearchEnabled != null ? data.webSearchEnabled === "true" : undefined;
-
-		const [dailyStats, competitorStats, webQueryData] = await Promise.all([
-			getPromptDailyStats(data.promptId, fromDateStr, toDateStr, timezone, webSearchEnabled, data.model),
-			getPromptCompetitorDailyStats(data.promptId, fromDateStr, toDateStr, timezone, webSearchEnabled, data.model),
-			getPromptWebQueriesForMapping(data.promptId, fromDateStr, toDateStr, timezone),
-		]);
-
-		if (lookbackParam === "all" && dailyStats.length > 0) {
-			const sortedDates = dailyStats.map((s) => String(s.date)).sort();
-			startDate = new Date(sortedDates[0]);
-		}
-
-		const dateRange = generateDateRange(startDate, endDate);
-
-		const dailyStatsMap = new Map<string, { total_runs: number; brand_mentioned_count: number }>();
-		for (const stat of dailyStats) {
-			dailyStatsMap.set(String(stat.date), {
-				total_runs: Number(stat.total_runs),
-				brand_mentioned_count: Number(stat.brand_mentioned_count),
-			});
-		}
-
-		const competitorStatsMap = new Map<string, Map<string, number>>();
-		for (const stat of competitorStats) {
-			const dateStr = String(stat.date);
-			if (!competitorStatsMap.has(dateStr)) competitorStatsMap.set(dateStr, new Map());
-			competitorStatsMap.get(dateStr)!.set(stat.competitor_name, Number(stat.mention_count));
-		}
-
-		const sortedCompetitors = [...brandCompetitors].sort((a, b) => a.name.localeCompare(b.name));
-
-		const chartData = dateRange.map((date) => {
-			const dayStat = dailyStatsMap.get(date);
-			const totalRuns = dayStat?.total_runs || 0;
-			const dataPoint: { date: string; [key: string]: number | string | null } = { date };
-
-			if (totalRuns === 0) {
-				dataPoint[brand.id] = null;
-				sortedCompetitors.forEach((c) => {
-					dataPoint[c.id] = null;
-				});
-				return dataPoint;
-			}
-
-			dataPoint[brand.id] = Math.round(((dayStat?.brand_mentioned_count || 0) / totalRuns) * 100);
-
-			const competitorCounts = competitorStatsMap.get(date) || new Map();
-			sortedCompetitors.forEach((c) => {
-				dataPoint[c.id] = Math.round(((competitorCounts.get(c.name) || 0) / totalRuns) * 100);
-			});
-
-			return dataPoint;
-		});
-
-		const totalRuns = dailyStats.reduce((sum, s) => sum + Number(s.total_runs), 0);
-		const hasVisibilityData = chartData.some((dp) => {
-			const allIds = [brand.id, ...sortedCompetitors.map((c) => c.id)];
-			return allIds.some((id) => dp[id] !== null && dp[id] !== undefined && Number(dp[id]) > 0);
-		});
-		const lastDataPoint = chartData.filter((p) => p[brand.id] !== null).pop();
-		const lastBrandVisibility = lastDataPoint ? (lastDataPoint[brand.id] as number) : null;
-
-		// Web query mappings
-		const webQueryMapping: Record<string, string> = {};
-		const modelWebQueryMappings: Record<string, Record<string, string>> = {};
-
-		if (webQueryData.length > 0) {
-			const oldestQuery = webQueryData[0];
-			if (oldestQuery) {
-				const oldestTime = new Date(oldestQuery.created_at_iso).getTime();
-				const oldestQueries = webQueryData
-					.filter((q) => new Date(q.created_at_iso).getTime() === oldestTime)
-					.map((q) => q.web_query)
-					.sort();
-				if (oldestQueries.length > 0) webQueryMapping[data.promptId] = oldestQueries[0];
-			}
-
-			const seenModels = new Set(webQueryData.map((q) => q.model));
-			for (const model of seenModels) {
-				const modelQueries = webQueryData.filter((q) => q.model === model);
-				if (modelQueries.length > 0) {
-					const oldest = modelQueries[0];
-					const oldestTime = new Date(oldest.created_at_iso).getTime();
-					const sorted = modelQueries
-						.filter((q) => new Date(q.created_at_iso).getTime() === oldestTime)
-						.map((q) => q.web_query)
-						.sort();
-					if (sorted.length > 0) {
-						if (!modelWebQueryMappings[model]) modelWebQueryMappings[model] = {};
-						modelWebQueryMappings[model][data.promptId] = sorted[0];
-					}
-				}
-			}
-		}
-
-		return {
-			prompt: { id: prompt.id, value: prompt.value },
-			chartData,
-			brand,
-			competitors: brandCompetitors,
-			totalRuns,
-			hasVisibilityData,
-			lastBrandVisibility,
-			webQueryMapping,
-			modelWebQueryMappings,
-		};
-	});
-
-// ============================================================================
-// Web Query Lookup (for OptimizeButton)
-// ============================================================================
-
 export const getPromptWebQueryFn = createServerFn({ method: "GET" })
 	.validator(
 		z.object({
 			brandId: z.string(),
 			promptId: z.string(),
-			lookback: z.string().optional().default("1m"),
+			lookback: lookbackSchema.default("1m"),
 			model: z.string().optional(),
 			timezone: z.string().optional(),
 		}),
 	)
 	.handler(async ({ data }) => {
-		const session = await requireAuthSession();
-		await requireBrandAccess(session.user.id, data.brandId);
+		await requireBrandSession(data.brandId);
 
-		const timezone = data.timezone || "UTC";
-		const now = new Date();
-		const todayStr = now.toLocaleDateString("en-CA", { timeZone: timezone });
-		const toDateStr = todayStr;
-		let fromDateStr: string | null = null;
+		const timezone = resolveTimezone(data.timezone, "UTC");
+		const range = getTimezoneLookbackRange(data.lookback, timezone);
+		const toDateStr = range.toDateStr ?? new Date().toLocaleDateString("en-CA", { timeZone: timezone });
+		const fromDateStr = range.fromDateStr;
 
-		if (data.lookback && data.lookback !== "all") {
-			const fromDate = new Date(now);
-			switch (data.lookback) {
-				case "1w":
-					fromDate.setDate(fromDate.getDate() - 6);
-					break;
-				case "1m":
-					fromDate.setMonth(fromDate.getMonth() - 1);
-					break;
-				case "3m":
-					fromDate.setMonth(fromDate.getMonth() - 3);
-					break;
-				case "6m":
-					fromDate.setMonth(fromDate.getMonth() - 6);
-					break;
-				case "1y":
-					fromDate.setFullYear(fromDate.getFullYear() - 1);
-					break;
-			}
-			fromDateStr = fromDate.toLocaleDateString("en-CA", { timeZone: timezone });
-		}
-
-		const webQueryData = await getPromptWebQueryCounts(data.promptId, fromDateStr, toDateStr, timezone, data.model);
+		const webQueryData = await getPromptWebQueryCounts(
+			data.brandId,
+			data.promptId,
+			fromDateStr,
+			toDateStr,
+			timezone,
+			data.model,
+		);
 
 		let webQuery: string | null = null;
-		const modelWebQueries: Record<string, string> = {};
 		let maxOverallCount = 0;
 
 		for (const row of webQueryData) {
-			if (!modelWebQueries[row.model]) {
-				modelWebQueries[row.model] = row.web_query;
-			}
 			if (row.query_count > maxOverallCount) {
 				maxOverallCount = row.query_count;
 				webQuery = row.web_query;
 			}
 		}
 
-		return { webQuery, modelWebQueries };
+		return { webQuery };
 	});

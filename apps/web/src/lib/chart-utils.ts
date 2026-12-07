@@ -1,24 +1,27 @@
-import type { PerPromptVisibilityPoint, PerPromptDailyCitationStats } from "@/lib/postgres-read";
 import { getDefaultDelayHours } from "@workspace/lib/constants";
-import { type CitationCategory, CITATION_CATEGORIES } from "@/lib/domain-categories";
+import { daysInRange, type LookbackPeriod, parseCustomLookback } from "@/lib/lookback";
+import type { PerPromptDailyCompetitorRow, PerPromptDailyRuns } from "@/lib/rollup-read";
 
-export type LookbackPeriod = "1w" | "1m" | "3m" | "6m" | "1y" | "all";
+// Shared, because charts format a date per axis tick and `toLocaleDateString` builds a formatter per call.
+const SHORT_DATE = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
-/** Use a stable one-month default while history loads, then shorten it for brands with less than a week of data. */
-export function getDefaultLookbackPeriod(earliestDataDate: string | null | undefined): LookbackPeriod {
-	if (!earliestDataDate) {
-		return "1m";
-	}
+/** A calendar day ("2026-03-04") as a chart labels it ("Mar 4"). */
+export const formatShortDate = (date: string) => SHORT_DATE.format(new Date(`${date}T00:00:00Z`));
 
-	const earliestDate = new Date(earliestDataDate);
-	const now = new Date();
-	const diffInMs = now.getTime() - earliestDate.getTime();
-	const diffInDays = diffInMs / (1000 * 60 * 60 * 24);
+const LONG_DATE = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 
-	return diffInDays > 7 ? "1m" : "1w";
+/** A calendar day ("2026-03-04") as a chart tooltip titles it ("March 4, 2026"). */
+export const formatLongDate = (date: string) => LONG_DATE.format(new Date(`${date}T00:00:00Z`));
+
+/** Charts key a series by id and label it by name; nothing else about a brand is read. */
+export interface ChartSubject {
+	id: string;
+	name: string;
 }
 
 export function getDaysFromLookback(lookback: LookbackPeriod): number {
+	const custom = parseCustomLookback(lookback);
+	if (custom?.from) return daysInRange({ from: custom.from, to: getLookbackEndDate(lookback) });
 	switch (lookback) {
 		case "1w":
 			return 7;
@@ -30,10 +33,28 @@ export function getDaysFromLookback(lookback: LookbackPeriod): number {
 			return 180;
 		case "1y":
 			return 365;
-		case "all":
-			// Bound the nominally unbounded UI option so chart queries remain predictable.
+		default:
+			// Bound the nominally unbounded "all" (and open-start ranges) so chart queries remain predictable.
 			return 365 * 2;
 	}
+}
+
+/** Last calendar day a lookback covers (YYYY-MM-DD): a custom range's end,
+ *  otherwise today in `timezone`. */
+export function getLookbackEndDate(
+	lookback: LookbackPeriod,
+	timezone: string = Intl.DateTimeFormat().resolvedOptions().timeZone,
+): string {
+	return parseCustomLookback(lookback)?.to ?? new Date().toLocaleDateString("en-CA", { timeZone: timezone });
+}
+
+/** The `days`-long window ending on `getLookbackEndDate`, as midnight-UTC dates
+ *  (the convention `generateDateRange` and the chart date keys share). */
+function lookbackChartWindow(lookback: LookbackPeriod, timezone: string): { startDate: Date; endDate: Date } {
+	const endDate = new Date(getLookbackEndDate(lookback, timezone));
+	const startDate = new Date(endDate);
+	startDate.setUTCDate(startDate.getUTCDate() - (getDaysFromLookback(lookback) - 1));
+	return { startDate, endDate };
 }
 
 export function generateDateRange(startDate: Date, endDate: Date): string[] {
@@ -42,19 +63,15 @@ export function generateDateRange(startDate: Date, endDate: Date): string[] {
 
 	while (current <= endDate) {
 		dates.push(current.toISOString().split("T")[0]);
-		current.setDate(current.getDate() + 1);
+		current.setUTCDate(current.getUTCDate() + 1);
 	}
 
 	return dates;
 }
 
 /**
- * Citation comparison window for a lookback of `days` days — computed entirely in
- * UTC so it's independent of server timezone. The current window is `days` calendar
- * days ending on `today` (inclusive): [today-(days-1), today]. The previous window
- * is the contiguous equal-length window ending the day before the current one
- * starts. `dateRange` is the current window as one YYYY-MM-DD per day (what the
- * trend charts iterate) so totals and charts cover exactly the same span.
+ * In UTC so the server's timezone can't shift it. `dateRange` is the current
+ * window day by day, so totals and charts cover exactly the same span.
  */
 export function citationDateWindow(
 	today: Date,
@@ -81,99 +98,138 @@ export function citationDateWindow(
 	};
 }
 
-export interface DailyVisibilityBucket {
-	branded: { total: number; mentioned: number };
-	nonBranded: { total: number; mentioned: number };
+/** One prompt's day on the per-prompt charts. */
+export interface ProcessedBatchChartDataPoint {
+	prompt_id: string;
+	date: string;
+	total_runs: number;
+	brand_mentioned_count: number;
+	/** Runs that day naming each competitor. */
+	competitor_counts: Record<string, number>;
+}
+
+export function toBatchChartData(
+	runs: PerPromptDailyRuns[],
+	competitors: PerPromptDailyCompetitorRow[],
+): ProcessedBatchChartDataPoint[] {
+	const dayKey = (promptId: string, date: string) => `${promptId}|${date}`;
+	const countsByDay = new Map<string, Record<string, number>>();
+	for (const row of competitors) {
+		const key = dayKey(row.prompt_id, row.date);
+		const counts = countsByDay.get(key) ?? {};
+		counts[row.competitor] = row.runs;
+		countsByDay.set(key, counts);
+	}
+	return runs.map((row) => ({
+		prompt_id: row.prompt_id,
+		date: row.date,
+		total_runs: row.runs,
+		brand_mentioned_count: row.brand_mentioned_runs,
+		competitor_counts: countsByDay.get(dayKey(row.prompt_id, row.date)) ?? {},
+	}));
+}
+
+/** One prompt's chart points, a column per field: every array has an entry per day the prompt ran. */
+interface PromptChartColumns {
+	date: string[];
+	total_runs: number[];
+	brand_mentioned_count: number[];
+	competitor_counts: Record<string, number>[];
+}
+
+export type BatchChartColumns = Record<string, PromptChartColumns>;
+
+export function toBatchChartColumns(points: ProcessedBatchChartDataPoint[]): BatchChartColumns {
+	const columns: BatchChartColumns = {};
+	for (const point of points) {
+		columns[point.prompt_id] ??= { date: [], total_runs: [], brand_mentioned_count: [], competitor_counts: [] };
+		const prompt = columns[point.prompt_id];
+		prompt.date.push(point.date);
+		prompt.total_runs.push(point.total_runs);
+		prompt.brand_mentioned_count.push(point.brand_mentioned_count);
+		prompt.competitor_counts.push(point.competitor_counts);
+	}
+	return columns;
+}
+
+export function fromBatchChartColumns(columns: BatchChartColumns): ProcessedBatchChartDataPoint[] {
+	return Object.entries(columns).flatMap(([prompt_id, prompt]) =>
+		prompt.date.map((date, day) => ({
+			prompt_id,
+			date,
+			total_runs: prompt.total_runs[day],
+			brand_mentioned_count: prompt.brand_mentioned_count[day],
+			competitor_counts: prompt.competitor_counts[day],
+		})),
+	);
+}
+
+function pointsByPrompt(points: ProcessedBatchChartDataPoint[], promptIds: ReadonlySet<string>) {
+	const byPrompt = new Map<string, ProcessedBatchChartDataPoint[]>();
+	for (const point of points) {
+		if (!promptIds.has(point.prompt_id)) continue;
+		const days = byPrompt.get(point.prompt_id);
+		if (days) days.push(point);
+		else byPrompt.set(point.prompt_id, [point]);
+	}
+	return byPrompt;
 }
 
 /**
- * Per-prompt Last Value Carried Forward (LVCF) for visibility data.
- *
- * For each prompt, carries forward its last known (total_runs, brand_mentioned_count)
- * to fill gap days when it didn't run. Then aggregates across all prompts per day,
- * split by branded/non-branded status.
- *
- * This eliminates periodic artifacts caused by staggered prompt schedules:
- * every prompt contributes to every day's aggregate via its last observation.
+ * A prompt counts on every day with its latest result so far — or its first,
+ * before it has run — so a gap in a schedule doesn't read as a dip.
  */
-export function applyPerPromptLVCF(
-	perPromptData: PerPromptVisibilityPoint[],
+export function visibilityOverWindow(
+	points: ProcessedBatchChartDataPoint[],
+	promptIds: ReadonlySet<string>,
 	dateRange: string[],
-	brandedPromptIds: string[],
-): {
-	dailyVisibilityMap: Map<string, DailyVisibilityBucket>;
-	totalBrandedRuns: number;
-	totalBrandedMentioned: number;
-	totalNonBrandedRuns: number;
-	totalNonBrandedMentioned: number;
-} {
-	const brandedSet = new Set(brandedPromptIds);
+) {
+	const runs = new Array<number>(dateRange.length).fill(0);
+	const mentioned = new Array<number>(dateRange.length).fill(0);
+	let totalRuns = 0;
 
-	const byPrompt = new Map<string, Map<string, { total: number; mentioned: number }>>();
-	for (const row of perPromptData) {
-		if (!byPrompt.has(row.prompt_id)) byPrompt.set(row.prompt_id, new Map());
-		byPrompt.get(row.prompt_id)!.set(String(row.date), {
-			total: Number(row.total_runs),
-			mentioned: Number(row.brand_mentioned_count),
-		});
+	for (const days of pointsByPrompt(points, promptIds).values()) {
+		let next = 0;
+		let carried = days[0];
+		for (let index = 0; index < dateRange.length; index++) {
+			while (next < days.length && String(days[next].date) <= dateRange[index]) carried = days[next++];
+			runs[index] += carried.total_runs;
+			mentioned[index] += carried.brand_mentioned_count;
+		}
+		for (const day of days) totalRuns += day.total_runs;
 	}
 
-	const dailyVisibilityMap = new Map<string, DailyVisibilityBucket>();
-	let totalBrandedRuns = 0;
-	let totalBrandedMentioned = 0;
-	let totalNonBrandedRuns = 0;
-	let totalNonBrandedMentioned = 0;
+	const visibilityTimeSeries = dateRange.map((date, index) => ({
+		date,
+		visibility: runs[index] === 0 ? null : Math.round((mentioned[index] / runs[index]) * 100),
+	}));
+	const observed = visibilityTimeSeries.filter((point) => point.visibility !== null);
 
-	// Pre-seed carried value with the prompt's earliest observation so that
-	// dates before the first run still get a contribution (avoids ramp-up artifact).
-	for (const [promptId, dateMap] of byPrompt) {
-		const isBranded = brandedSet.has(promptId);
-		const sortedEntries = [...dateMap.entries()].sort(([a], [b]) => a.localeCompare(b));
-		let carried: { total: number; mentioned: number } | null = sortedEntries.length > 0 ? sortedEntries[0][1] : null;
+	return { currentVisibilityPct: observed.at(-1)?.visibility ?? 0, totalRuns, visibilityTimeSeries };
+}
 
+/**
+ * Seeded with each prompt's earliest observation so days before its first run
+ * still count; otherwise a staggered schedule reads as a ramp-up.
+ */
+export function carryForward<V>(
+	byPrompt: Map<string, Map<string, V>>,
+	dateRange: string[],
+	visit: (promptId: string, date: string, carried: V, actual: V | undefined) => void,
+): void {
+	for (const [promptId, byDate] of byPrompt) {
+		const earliest = [...byDate.entries()].sort(([a], [b]) => a.localeCompare(b))[0]?.[1];
+		let carried = earliest;
 		for (const date of dateRange) {
-			const actual = dateMap.get(date);
-			if (actual) {
-				carried = actual;
-			}
-			if (!carried) continue;
-
-			if (!dailyVisibilityMap.has(date)) {
-				dailyVisibilityMap.set(date, {
-					branded: { total: 0, mentioned: 0 },
-					nonBranded: { total: 0, mentioned: 0 },
-				});
-			}
-			const bucket = dailyVisibilityMap.get(date)!;
-			const target = isBranded ? bucket.branded : bucket.nonBranded;
-			target.total += carried.total;
-			target.mentioned += carried.mentioned;
-
-			// Period totals measure observations, not the synthetic daily series.
-			if (actual) {
-				if (isBranded) {
-					totalBrandedRuns += actual.total;
-					totalBrandedMentioned += actual.mentioned;
-				} else {
-					totalNonBrandedRuns += actual.total;
-					totalNonBrandedMentioned += actual.mentioned;
-				}
-			}
+			const actual = byDate.get(date);
+			if (actual !== undefined) carried = actual;
+			if (carried === undefined) continue;
+			visit(promptId, date, carried, actual);
 		}
 	}
-
-	return { dailyVisibilityMap, totalBrandedRuns, totalBrandedMentioned, totalNonBrandedRuns, totalNonBrandedMentioned };
 }
 
-export type CitationCategories = Record<CitationCategory, number>;
-
-/**
- * Generalized per-prompt LVCF with cadence normalization over arbitrary string
- * keys (citation category, page type, …). For each prompt, carries forward its
- * last known per-key counts, normalized by the brand's cadence so daily totals
- * reflect a steady rate rather than spiking on run days. Pre-seeds each prompt
- * with its earliest observation to avoid ramp-up artifacts.
- */
+/** Divided by the brand's cadence so daily totals read as a steady rate, not spikes on run days. */
 export function applyPerPromptKeyedLVCF<K extends string>(
 	rows: { prompt_id: string; date: string | Date; key: K; count: number }[],
 	dateRange: string[],
@@ -185,71 +241,24 @@ export function applyPerPromptKeyedLVCF<K extends string>(
 
 	const byPrompt = new Map<string, Map<string, Record<K, number>>>();
 	for (const row of rows) {
-		if (!byPrompt.has(row.prompt_id)) byPrompt.set(row.prompt_id, new Map());
-		const dateMap = byPrompt.get(row.prompt_id)!;
-		const dateStr = String(row.date);
-		if (!dateMap.has(dateStr)) dateMap.set(dateStr, empty());
-		dateMap.get(dateStr)![row.key] += Number(row.count);
+		const byDate = byPrompt.get(row.prompt_id) ?? new Map<string, Record<K, number>>();
+		const date = String(row.date);
+		const counts = byDate.get(date) ?? empty();
+		counts[row.key] += Number(row.count);
+		byDate.set(date, counts);
+		byPrompt.set(row.prompt_id, byDate);
 	}
 
 	const daily = new Map<string, Record<K, number>>();
-	for (const [, dateMap] of byPrompt) {
-		const sortedEntries = [...dateMap.entries()].sort(([a], [b]) => a.localeCompare(b));
-		let carried: Record<K, number> | null = sortedEntries.length > 0 ? sortedEntries[0][1] : null;
-		for (const date of dateRange) {
-			const actual = dateMap.get(date);
-			if (actual) carried = actual;
-			if (!carried) continue;
-			if (!daily.has(date)) daily.set(date, empty());
-			const day = daily.get(date)!;
-			for (const k of allKeys) day[k] += carried[k] / cadenceDays;
-		}
-	}
+	carryForward(byPrompt, dateRange, (_promptId, date, carried) => {
+		const day = daily.get(date) ?? empty();
+		for (const key of allKeys) day[key] += carried[key] / cadenceDays;
+		daily.set(date, day);
+	});
 
-	// Values are intentionally left fractional: both consumers
-	// convert to percentages via toRoundedPercentages, where the 1/cadenceDays factor
-	// cancels exactly — so cadence can't shift the chart, and a tiny category isn't
-	// rounded to zero before the percentage is taken.
+	// Left fractional: consumers take percentages, where the cadence factor cancels,
+	// and rounding first would zero out a tiny category.
 	return daily;
-}
-
-/** Dashboard wrapper that converts citation domains to category keys before smoothing. */
-export function applyPerPromptCitationLVCF(
-	perPromptData: PerPromptDailyCitationStats[],
-	dateRange: string[],
-	cadenceHours: number | null | undefined,
-	categorizeDomain: (domain: string) => CitationCategory,
-): Map<string, CitationCategories> {
-	return applyPerPromptKeyedLVCF(
-		perPromptData.map((r) => ({
-			prompt_id: r.prompt_id,
-			date: r.date,
-			key: categorizeDomain(r.domain),
-			count: Number(r.count),
-		})),
-		dateRange,
-		cadenceHours,
-		CITATION_CATEGORIES,
-	);
-}
-
-/** Map the 0–500 score range to 20-point percentage bands. */
-export const normalizeToPercentage = (value: number): number => {
-	const percentage = (value / 500) * 100;
-	const roundedPercentage = Math.floor(percentage / 20) * 20;
-	return Math.min(roundedPercentage, 100);
-};
-
-export function getBadgeVariant(value: number): "default" | "secondary" | "destructive" {
-	if (value > 75) return "default";
-	if (value > 45) return "secondary";
-	return "destructive";
-}
-
-export function getBadgeClassName(value: number): string {
-	if (value > 75) return "bg-emerald-600 hover:bg-emerald-600 text-white";
-	if (value > 45) return "bg-amber-500 hover:bg-amber-500 text-white";
-	return "bg-rose-500 hover:bg-rose-500 text-white";
 }
 
 export interface ChartDataPoint {
@@ -257,19 +266,46 @@ export interface ChartDataPoint {
 	[key: string]: number | string | boolean | null;
 }
 
-import type { PromptRun, Brand, Competitor } from "@workspace/lib/db/schema";
+export function visibilityBadgeProps(value: number): {
+	variant: "default" | "secondary" | "destructive";
+	className: string;
+} {
+	if (value > 75) return { variant: "default", className: "bg-emerald-600 hover:bg-emerald-600 text-white" };
+	if (value > 45) return { variant: "secondary", className: "bg-amber-500 hover:bg-amber-500 text-white" };
+	return { variant: "destructive", className: "bg-rose-500 hover:bg-rose-500 text-white" };
+}
+
+export function latestObservedPoint(chartData: ChartDataPoint[], ids: string[]): ChartDataPoint | undefined {
+	return chartData.filter((point) => ids.some((id) => point[id] !== null && point[id] !== undefined)).pop();
+}
+
+export function latestVisibility(chartData: ChartDataPoint[], id: string): number | null {
+	const point = latestObservedPoint(chartData, [id]);
+	return point ? (point[id] as number) : null;
+}
+
+import type { Competitor } from "@workspace/lib/db/schema";
+
+interface VisibilityRun {
+	createdAt: Date | string;
+	brandMentioned: boolean;
+	competitorsMentioned: string[];
+}
 
 export function calculateVisibilityPercentages(
-	promptRuns: PromptRun[],
-	brand: Brand,
+	promptRuns: VisibilityRun[],
+	brand: ChartSubject,
 	competitors: Competitor[],
 	lookback: LookbackPeriod,
 	userTimezone: string = Intl.DateTimeFormat().resolvedOptions().timeZone,
 ): ChartDataPoint[] {
 	let startDate: Date;
 	let endDate: Date;
+	const custom = parseCustomLookback(lookback);
+	// An open-start range spans the runs themselves, the way "all" does.
+	const spansRuns = lookback === "all" || (custom !== null && custom.from === null);
 
-	if (lookback === "all" && promptRuns.length > 0) {
+	if (spansRuns && promptRuns.length > 0) {
 		const sortedRuns = [...promptRuns].sort(
 			(a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
 		);
@@ -283,17 +319,10 @@ export function calculateVisibilityPercentages(
 		const startDateString = startDate.toLocaleDateString("en-CA", { timeZone: userTimezone });
 		const endDateString = endDate.toLocaleDateString("en-CA", { timeZone: userTimezone });
 		startDate = new Date(startDateString);
-		endDate = new Date(endDateString);
+		endDate = new Date(custom?.to ?? endDateString);
 	} else {
-		const daysToSubtract = getDaysFromLookback(lookback);
-
-		// UTC may already be on tomorrow relative to the viewer.
-		const now = new Date();
-		const currentDateInTimezone = now.toLocaleDateString("en-CA", { timeZone: userTimezone });
-		endDate = new Date(currentDateInTimezone);
-
-		startDate = new Date(endDate);
-		startDate.setDate(startDate.getDate() - (daysToSubtract - 1));
+		// Today is resolved in the viewer's timezone: UTC may already be on tomorrow.
+		({ startDate, endDate } = lookbackChartWindow(lookback, userTimezone));
 	}
 
 	const dateRange = generateDateRange(startDate, endDate);
@@ -312,7 +341,7 @@ export function calculateVisibilityPercentages(
 			acc[dateKey].push(run);
 			return acc;
 		},
-		{} as Record<string, PromptRun[]>,
+		{} as Record<string, VisibilityRun[]>,
 	);
 
 	return dateRange.map((date) => {
@@ -334,8 +363,8 @@ export function calculateVisibilityPercentages(
 		dataPoint[brand.id] = brandVisibility;
 
 		sortedCompetitors.forEach((competitor) => {
-			const competitorMentions = runsForDate.filter(
-				(run) => run.competitorsMentioned && run.competitorsMentioned.includes(competitor.name),
+			const competitorMentions = runsForDate.filter((run) =>
+				run.competitorsMentioned?.includes(competitor.name),
 			).length;
 			const competitorVisibility = Math.round((competitorMentions / totalRuns) * 100);
 			dataPoint[competitor.id] = competitorVisibility;
@@ -344,19 +373,6 @@ export function calculateVisibilityPercentages(
 		return dataPoint;
 	});
 }
-export function getCompetitorColor(
-	competitorName: string,
-	competitors: Competitor[],
-	whitelabelColors: string[],
-): string {
-	const sortedCompetitors = [...competitors].sort((a, b) => a.name.localeCompare(b.name));
-	const index = sortedCompetitors.findIndex((c) => c.name === competitorName);
-
-	// Index zero is reserved for the brand.
-	const colorIndex = (index + 1) % whitelabelColors.length;
-	return whitelabelColors[colorIndex] || whitelabelColors[1];
-}
-
 function calculateAverageVisibility(data: ChartDataPoint[], competitorId: string): number {
 	const validValues = data
 		.map((point) => point[competitorId] as number | null)
@@ -393,24 +409,20 @@ export function selectCompetitorsToDisplay(
 	return topCompetitors;
 }
 
-export function getBrandColor(whitelabelColors: string[]): string {
-	return whitelabelColors[0];
-}
-
 export function filterAndCompleteChartData(chartData: ChartDataPoint[], lookback: LookbackPeriod): ChartDataPoint[] {
 	if (lookback === "all") {
 		return chartData;
 	}
+	const custom = parseCustomLookback(lookback);
+	if (custom?.to && !custom.from) {
+		const to = custom.to;
+		return chartData.filter((item) => item.date <= to);
+	}
 
-	const daysToSubtract = getDaysFromLookback(lookback);
-
-	const userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-	const now = new Date();
-	const currentDateInTimezone = now.toLocaleDateString("en-CA", { timeZone: userTimezone });
-	const referenceDate = new Date(currentDateInTimezone);
-
-	const startDate = new Date(referenceDate);
-	startDate.setDate(startDate.getDate() - (daysToSubtract - 1));
+	const { startDate, endDate: referenceDate } = lookbackChartWindow(
+		lookback,
+		Intl.DateTimeFormat().resolvedOptions().timeZone,
+	);
 
 	const dateRange = generateDateRange(startDate, referenceDate);
 
@@ -430,15 +442,9 @@ export function filterAndCompleteChartData(chartData: ChartDataPoint[], lookback
 }
 
 /**
- * Extends line chart data to the edges of the time frame.
- * For each entity (brand/competitor), extends the first non-null value backward
- * to fill the start of the chart, and extends the last non-null value forward
- * to fill the end of the chart. This prevents gaps at the edges of the chart
- * when data collection started mid-period or hasn't been collected yet for recent dates.
- *
- * Extended points are marked with `_extended_{key}: true` so the chart can:
- * - Skip rendering dots for extended points
- * - Skip showing extended values in tooltips
+ * Fills the edges where collection started mid-period or hasn't caught up yet.
+ * Filled points carry `_extended_{key}: true` so the chart draws no dot or
+ * tooltip value for them.
  */
 export function extendLinesToChartEdges(chartData: ChartDataPoint[], dataKeys: string[]): ChartDataPoint[] {
 	if (chartData.length === 0) return chartData;
@@ -447,33 +453,20 @@ export function extendLinesToChartEdges(chartData: ChartDataPoint[], dataKeys: s
 	const extendedData = chartData.map((point) => ({ ...point }));
 
 	for (const key of dataKeys) {
-		let firstValidIndex = -1;
-		let lastValidIndex = -1;
-		let firstValue: number | null = null;
-		let lastValue: number | null = null;
+		const observed = extendedData
+			.map((point, index) => ({ index, value: point[key] }))
+			.filter((entry) => entry.value !== null && entry.value !== undefined);
+		const first = observed[0];
+		const last = observed.at(-1);
+		if (!first || !last) continue;
 
-		for (let i = 0; i < extendedData.length; i++) {
-			const value = extendedData[i][key];
-			if (value !== null && value !== undefined) {
-				if (firstValidIndex === -1) {
-					firstValidIndex = i;
-					firstValue = value as number;
-				}
-				lastValidIndex = i;
-				lastValue = value as number;
-			}
+		for (let i = 0; i < first.index; i++) {
+			extendedData[i][key] = first.value;
+			extendedData[i][`_extended_${key}`] = true;
 		}
-
-		if (firstValidIndex !== -1 && lastValidIndex !== -1) {
-			for (let i = 0; i < firstValidIndex; i++) {
-				extendedData[i][key] = firstValue;
-				extendedData[i][`_extended_${key}`] = true;
-			}
-
-			for (let i = lastValidIndex + 1; i < extendedData.length; i++) {
-				extendedData[i][key] = lastValue;
-				extendedData[i][`_extended_${key}`] = true;
-			}
+		for (let i = last.index + 1; i < extendedData.length; i++) {
+			extendedData[i][key] = last.value;
+			extendedData[i][`_extended_${key}`] = true;
 		}
 	}
 
@@ -482,49 +475,4 @@ export function extendLinesToChartEdges(chartData: ChartDataPoint[], dataKeys: s
 
 export function isExtendedDataPoint(dataPoint: ChartDataPoint, key: string): boolean {
 	return dataPoint[`_extended_${key}`] === true;
-}
-
-/**
- * Create a mapping from prompt IDs to their oldest web query (first alphabetically if multiple from same time)
- */
-export function createPromptToWebQueryMapping(promptRuns: PromptRun[]): Record<string, string> {
-	const promptToWebQuery: Record<string, string> = {};
-
-	const promptRunsByPromptId = promptRuns.reduce(
-		(acc, run) => {
-			if (!acc[run.promptId]) {
-				acc[run.promptId] = [];
-			}
-			acc[run.promptId].push(run);
-			return acc;
-		},
-		{} as Record<string, PromptRun[]>,
-	);
-
-	Object.entries(promptRunsByPromptId).forEach(([promptId, runs]) => {
-		const runsWithWebQueries = runs.filter((run) => run.webQueries && run.webQueries.length > 0);
-
-		if (runsWithWebQueries.length === 0) return;
-
-		runsWithWebQueries.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
-
-		const oldestDate = runsWithWebQueries[0].createdAt;
-		const oldestRuns = runsWithWebQueries.filter(
-			(run) => new Date(run.createdAt).getTime() === new Date(oldestDate).getTime(),
-		);
-
-		const allWebQueries: string[] = [];
-		oldestRuns.forEach((run) => {
-			if (run.webQueries) {
-				allWebQueries.push(...run.webQueries);
-			}
-		});
-
-		if (allWebQueries.length > 0) {
-			allWebQueries.sort();
-			promptToWebQuery[promptId] = allWebQueries[0];
-		}
-	});
-
-	return promptToWebQuery;
 }

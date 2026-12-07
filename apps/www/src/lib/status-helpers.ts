@@ -1,3 +1,6 @@
+import { getModelMeta } from "@workspace/config/models";
+import { RETIRED_STATUS_TARGETS } from "@workspace/config/scrape-targets";
+
 export interface StatusEntry {
 	ts: string;
 	status: "pass" | "fail";
@@ -30,20 +33,7 @@ export function parseTarget(target: string) {
 }
 
 export function formatModel(model: string) {
-	const names: Record<string, string> = {
-		chatgpt: "ChatGPT",
-		claude: "Claude",
-		gemini: "Gemini",
-		grok: "Grok",
-		perplexity: "Perplexity",
-		copilot: "Copilot",
-		deepseek: "DeepSeek",
-		kimi: "Kimi",
-		mistral: "Mistral",
-		"google-ai-mode": "Google AI Mode",
-		"google-ai-overview": "Google AI Overview",
-	};
-	return names[model] || model;
+	return getModelMeta(model).label;
 }
 
 export function formatProvider(provider: string) {
@@ -51,6 +41,7 @@ export function formatProvider(provider: string) {
 		cloro: "Cloro",
 		brightdata: "BrightData",
 		oxylabs: "Oxylabs",
+		searchapi: "SearchApi",
 		olostep: "Olostep",
 		dataforseo: "DataForSEO",
 		"openai-api": "OpenAI API",
@@ -59,6 +50,23 @@ export function formatProvider(provider: string) {
 		openrouter: "OpenRouter",
 	};
 	return names[provider] || provider;
+}
+
+// Affiliate sign-up links for the third-party providers, keyed by provider id
+// or matrix category. `sid` tags the source for the programs that support it.
+const PROVIDER_AFFILIATE_URLS: Record<string, string> = {
+	cloro: "https://cloro.dev?fpr=elmo&fp_sid=status",
+	brightdata: "https://get.brightdata.com/elmo?sid=status",
+	oxylabs: "https://oxylabs.go2cloud.org/aff_c?offer_id=7&aff_id=2263&url_id=32",
+	searchapi: "https://www.searchapi.io/?via=elmo",
+	olostep: "https://olostep.com/?ref=elmo",
+	dataforseo: "https://try.dataforseo.com/elmo",
+	"dataforseo-api": "https://try.dataforseo.com/elmo",
+	"dataforseo-scraper": "https://try.dataforseo.com/elmo",
+};
+
+export function providerAffiliateUrl(provider: string): string | undefined {
+	return PROVIDER_AFFILIATE_URLS[provider];
 }
 
 // Surfaces the one `dataforseo` provider reaches by scraping — the two Google
@@ -81,14 +89,14 @@ export function providerCategory(provider: string, model: string, version?: stri
 
 // The matrix columns split into two kinds of route: Model APIs (Direct API,
 // OpenRouter, DataForSEO API) call an LLM inference endpoint, while AI Search
-// Scrapers (Cloro, BrightData, Oxylabs, Olostep, DataForSEO Scraper) scrape a
-// live web surface.
+// Scrapers (Cloro, BrightData, Oxylabs, SearchApi, Olostep, DataForSEO Scraper)
+// scrape a live web surface.
 export const MODEL_API_CATEGORIES = ["direct-api", "openrouter", "dataforseo-api"];
 
-// Models that only exist as a scraped web surface. Google's AI Mode and AI
-// Overview are Search features and Copilot is a consumer assistant — none expose
-// an inference endpoint, so a Model API can't reach them at all.
-const SCRAPE_ONLY_MODELS = new Set(["google-ai-mode", "google-ai-overview", "copilot"]);
+// Models that only exist as a scraped web surface. Google AI Mode, AI Overview,
+// and Bing AI Mode are search features and Copilot is a consumer assistant —
+// none expose an inference endpoint, so a Model API can't reach them at all.
+const SCRAPE_ONLY_MODELS = new Set(["google-ai-mode", "google-ai-overview", "copilot", "bing-ai-mode"]);
 
 // Which models each provider category has a collector for. A model missing from
 // a category's set can't be reached through it — a hard capability gap, not
@@ -96,10 +104,11 @@ const SCRAPE_ONLY_MODELS = new Set(["google-ai-mode", "google-ai-overview", "cop
 // @workspace/lib. Categories absent here (direct-api, openrouter) reach any
 // model that exposes an inference endpoint.
 const PROVIDER_MODELS: Record<string, Set<string>> = {
-	cloro: new Set(["chatgpt", "google-ai-mode", "google-ai-overview", "gemini", "copilot", "perplexity"]),
-	brightdata: new Set(["chatgpt", "google-ai-mode", "google-ai-overview", "gemini", "copilot", "perplexity"]),
-	oxylabs: new Set(["chatgpt", "google-ai-mode", "google-ai-overview", "perplexity"]),
-	olostep: new Set(["chatgpt", "google-ai-mode", "google-ai-overview", "gemini", "copilot", "perplexity"]),
+	cloro: new Set(["chatgpt", "google-ai-mode", "google-ai-overview", "gemini", "bing-ai-mode", "meta"]),
+	brightdata: new Set(["chatgpt", "google-ai-mode", "google-ai-overview", "gemini"]),
+	oxylabs: new Set(["chatgpt", "google-ai-mode", "google-ai-overview"]),
+	searchapi: new Set(["chatgpt", "google-ai-mode", "google-ai-overview", "gemini", "bing-ai-mode"]),
+	olostep: new Set(["chatgpt", "google-ai-mode", "google-ai-overview", "gemini"]),
 	// Google AI Mode and AI Overview come from the SERP endpoints, ChatGPT and
 	// Gemini from the LLM Scraper API — all four scrape a live surface. There is
 	// no Perplexity scraper on either.
@@ -108,12 +117,54 @@ const PROVIDER_MODELS: Record<string, Set<string>> = {
 	"dataforseo-api": new Set(["chatgpt", "perplexity", "gemini", "claude"]),
 };
 
+// The model APIs that still serve these surfaces keep reporting as usual.
+const RETIRED_SURFACES: Record<string, string> = {
+	copilot:
+		"Microsoft Copilot now requires a sign-in, so scrapers can no longer reach it. Elmo tracks Bing AI Mode, which still answers signed-out visitors, instead.",
+	perplexity:
+		"Perplexity now requires a sign-in, so scrapers can no longer reach it. Elmo tracks Perplexity through its Sonar API instead.",
+};
+
+/** Why a model's scraped surface is no longer tracked, if it isn't. */
+export function retiredSurfaceReason(model: string): string | undefined {
+	return RETIRED_SURFACES[model];
+}
+
+export interface RetiredNoticeText {
+	kind: "walled" | "moved";
+	label: string;
+	reason: string;
+}
+
+// SearchApi's Copilot engine never read the Copilot app, so its row wasn't walled
+// off: it moved to the Bing AI Mode row under that model's name.
+const RETIRED_TARGET_NOTICES: Record<string, RetiredNoticeText> = {
+	"copilot:searchapi:online": {
+		kind: "moved",
+		label: "Moved.",
+		reason:
+			"SearchApi's Copilot engine always returned Bing AI Mode, not the Copilot app. Elmo now tracks it as Bing AI Mode.",
+	},
+};
+
+export function retiredTargetNotice(target: string): RetiredNoticeText | undefined {
+	if (!isRetiredTarget(target)) return undefined;
+	const override = RETIRED_TARGET_NOTICES[target];
+	if (override) return override;
+	const reason = retiredSurfaceReason(parseTarget(target).model);
+	return reason ? { kind: "walled", label: "Login-walled.", reason } : undefined;
+}
+
+export function isRetiredTarget(target: string): boolean {
+	return RETIRED_STATUS_TARGETS.includes(target);
+}
+
 export type CellAvailability = "tracked" | "untracked" | "unavailable";
 
 // Classify a model × provider-category combination independent of run data:
 // "tracked" when Elmo runs it, "unavailable" when the combination can't exist,
 // "untracked" when it could exist but Elmo doesn't currently run it.
-export function cellAvailability(model: string, provider: string, hasTarget: boolean): CellAvailability {
+function cellAvailability(model: string, provider: string, hasTarget: boolean): CellAvailability {
 	if (hasTarget) return "tracked";
 	// Categories with a fixed collector list reach only those surfaces.
 	const reachable = PROVIDER_MODELS[provider];
@@ -133,6 +184,7 @@ export const PROVIDER_FILTER_ORDER = [
 	"cloro",
 	"brightdata",
 	"oxylabs",
+	"searchapi",
 	"olostep",
 	"dataforseo-scraper",
 ];
@@ -144,6 +196,7 @@ export const PROVIDER_FILTER_LABELS: Record<string, string> = {
 	cloro: "Cloro",
 	brightdata: "BrightData",
 	oxylabs: "Oxylabs",
+	searchapi: "SearchApi",
 	olostep: "Olostep",
 	"dataforseo-scraper": "DataForSEO Scraper",
 };
@@ -236,7 +289,7 @@ export function rateTier(rate: number | null): RateTier {
 }
 
 // The most recent deduped run for a target, or null if it has never run.
-export function latestOf(entries: StatusEntry[]): StatusEntry | null {
+function latestOf(entries: StatusEntry[]): StatusEntry | null {
 	const deduped = dedupeEntries(entries);
 	return deduped.length ? deduped[deduped.length - 1] : null;
 }
@@ -332,6 +385,8 @@ export interface StatusMatrix {
 	availability: (model: string, provider: string) => CellAvailability;
 	rowTargets: (model: string) => TargetStatus[];
 	colTargets: (provider: string) => TargetStatus[];
+	/** Every target except the retired ones, for the overall health cell. */
+	liveTargets: TargetStatus[];
 }
 
 // A model (rows) by provider-category (columns) grid of uptime, with a `down`
@@ -339,12 +394,15 @@ export interface StatusMatrix {
 // return null so the grid can render a blank. Each cell carries the targets
 // behind it, and rows and columns expose theirs, so the aggregate health cells
 // and every tooltip re-derive their numbers from one grouping.
-export function buildStatusMatrix(data: TargetStatus[]): StatusMatrix {
-	const models = [...new Set(data.map((d) => parseTarget(d.target).model))].sort((a, b) =>
+// Retired targets keep their rows and columns but stay out of every rate, so a
+// login wall doesn't read as a provider outage.
+export function buildStatusMatrix(allData: TargetStatus[]): StatusMatrix {
+	const data = allData.filter((d) => !isRetiredTarget(d.target));
+	const models = [...new Set(allData.map((d) => parseTarget(d.target).model))].sort((a, b) =>
 		formatModel(a).localeCompare(formatModel(b)),
 	);
 	const providers = PROVIDER_FILTER_ORDER.filter((c) =>
-		data.some((d) => {
+		allData.some((d) => {
 			const { model, provider, version } = parseTarget(d.target);
 			return providerCategory(provider, model, version) === c;
 		}),
@@ -385,5 +443,6 @@ export function buildStatusMatrix(data: TargetStatus[]): StatusMatrix {
 		},
 		rowTargets: (model) => byModel.get(model) ?? [],
 		colTargets: (provider) => byProvider.get(provider) ?? [],
+		liveTargets: data,
 	};
 }

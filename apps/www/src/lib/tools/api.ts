@@ -35,7 +35,7 @@ async function run<T>(bucket: string, limit: number, work: () => Promise<T>): Pr
 }
 
 export const checkAiCrawlersFn = createServerFn({ method: "POST" })
-	.inputValidator((data: unknown) => siteInput.parse(data))
+	.validator(siteInput)
 	.handler(
 		async ({ data }): Promise<ToolResponse<CrawlerCheckResult>> =>
 			run("crawler-check", 20, async () => {
@@ -45,7 +45,7 @@ export const checkAiCrawlersFn = createServerFn({ method: "POST" })
 	);
 
 export const discoverSiteFn = createServerFn({ method: "POST" })
-	.inputValidator((data: unknown) => siteInput.parse(data))
+	.validator(siteInput)
 	.handler(
 		async ({ data }): Promise<ToolResponse<SiteDiscovery>> =>
 			run("discover-site", 10, async () => {
@@ -55,7 +55,7 @@ export const discoverSiteFn = createServerFn({ method: "POST" })
 	);
 
 export const describePagesFn = createServerFn({ method: "POST" })
-	.inputValidator((data: unknown) => pagesInput.parse(data))
+	.validator(pagesInput)
 	.handler(
 		async ({ data }): Promise<ToolResponse<PageSummary[]>> =>
 			run("describe-pages", 20, async () => {

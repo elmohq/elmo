@@ -1,24 +1,47 @@
+import { countryName } from "@workspace/config/markets";
 import { getCredential } from "../../secrets";
-import { type Citation, extractCitationsFromOxylabs, extractTextFromOxylabs } from "../../text-extraction";
+import { type Citation, extractCitationsFromOxylabs } from "../../text-extraction";
+import { configuredWhen, reportedWebQueries } from "../config";
 import type { ModelConfig, Provider, ProviderOptions, ScrapeResult } from "../types";
+import { pollTask, type TaskState } from "./poll-task";
+import {
+	failureDetails,
+	hasWebSearchToggle,
+	isTransientStatus,
+	pollDelay,
+	queriesFromKeys,
+	responseError,
+	searchesWeb,
+	sleep,
+} from "./scrape-shared";
 
 // Oxylabs Web Scraper API sources for AI surfaces.
-// ChatGPT and Perplexity use `prompt`; the Google surfaces use `query` and
+// ChatGPT uses `prompt`; the Google surfaces use `query` and
 // require `render: html` — AI Mode via the `google_ai_mode` source, AI Overview
 // via a `google_search` SERP whose parsed result carries the overview block.
 const OXYLABS_SOURCES: Record<string, { source: string; field: "prompt" | "query"; render?: string }> = {
 	chatgpt: { source: "chatgpt", field: "prompt" },
-	perplexity: { source: "perplexity", field: "prompt" },
 	"google-ai-mode": { source: "google_ai_mode", field: "query", render: "html" },
 	"google-ai-overview": { source: "google_search", field: "query", render: "html" },
 };
 
+/** Where Oxylabs' proxy location list names a country differently from everyone else. */
+const OXYLABS_COUNTRY_NAMES: Record<string, string> = {
+	CZ: "Czechia",
+	KR: "Korea",
+	TW: "Taiwan Province of China",
+};
+
+/** ChatGPT routes through a proxy picked by country name; the Google sources also take the ISO code. */
+function geoLocation(source: string, country: string): string {
+	if (source !== "chatgpt") return country;
+	return OXYLABS_COUNTRY_NAMES[country] ?? countryName(country);
+}
+
 // AI answers can outlive the Realtime API's connection TTL. Use single-job
-// Push-Pull for every source; ChatGPT and Perplexity do not support batch jobs.
+// Push-Pull for every source; ChatGPT does not support batch jobs.
 const OXYLABS_JOBS_URL = "https://data.oxylabs.io/v1/queries";
 const OXYLABS_JOB_TIMEOUT_MS = 10 * 60 * 1000;
-const OXYLABS_POLL_BASE_DELAY_MS = 2000;
-const OXYLABS_POLL_MAX_DELAY_MS = 10_000;
 
 interface OxylabsJob {
 	id?: string;
@@ -40,28 +63,6 @@ function requestHeaders(): Record<string, string> {
 		Authorization: basicAuthHeader(),
 		"Content-Type": "application/json",
 	};
-}
-
-function pollDelay(attempt: number): number {
-	return Math.min(OXYLABS_POLL_BASE_DELAY_MS * 2 ** Math.floor(attempt / 5), OXYLABS_POLL_MAX_DELAY_MS);
-}
-
-function sleep(ms: number): Promise<void> {
-	return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-function isTransientStatus(status: number): boolean {
-	return status === 408 || status === 429 || status >= 500;
-}
-
-async function responseError(res: Response): Promise<string> {
-	return `${res.status}: ${(await res.text()).slice(0, 500)}`.trim();
-}
-
-function faultDetails(job: OxylabsJob): string {
-	if (job.statuses === undefined || job.statuses === null) return "";
-	const serialized = typeof job.statuses === "string" ? job.statuses : JSON.stringify(job.statuses);
-	return serialized ? ` (${serialized.slice(0, 500)})` : "";
 }
 
 async function submitJob(body: Record<string, any>): Promise<OxylabsJob> {
@@ -96,22 +97,11 @@ async function getJob(jobId: string): Promise<OxylabsJob | null> {
 	}
 }
 
-async function waitForJob(initialJob: OxylabsJob, deadline: number): Promise<void> {
-	let job = initialJob;
-	let attempt = 0;
-
-	while (Date.now() < deadline) {
-		const status = job.status?.toLowerCase();
-		if (status === "done") return;
-		if (status === "faulted") {
-			throw new Error(`Oxylabs job ${job.id} faulted${faultDetails(job)}`);
-		}
-
-		await sleep(Math.min(pollDelay(attempt++), deadline - Date.now()));
-		job = (await getJob(job.id!)) ?? job;
-	}
-
-	throw new Error(`Oxylabs job ${initialJob.id} timed out after ${OXYLABS_JOB_TIMEOUT_MS / 1000}s`);
+function oxylabsJobState(job: OxylabsJob): TaskState {
+	const status = job.status?.toLowerCase();
+	if (status === "done") return "ready";
+	if (status === "faulted") return "failed";
+	return "running";
 }
 
 async function fetchResults(jobId: string, deadline: number): Promise<OxylabsPayload> {
@@ -138,24 +128,24 @@ async function fetchResults(jobId: string, deadline: number): Promise<OxylabsPay
 async function runAsyncQuery(body: Record<string, any>): Promise<OxylabsPayload> {
 	const deadline = Date.now() + OXYLABS_JOB_TIMEOUT_MS;
 	const job = await submitJob(body);
-	await waitForJob(job, deadline);
+
+	await pollTask<OxylabsJob>({
+		describe: `Oxylabs job ${job.id}`,
+		initial: job,
+		poll: () => getJob(job.id!),
+		classify: oxylabsJobState,
+		failureVerb: "faulted",
+		describeFailure: (latest) => failureDetails(latest.statuses),
+		totalTimeoutMs: OXYLABS_JOB_TIMEOUT_MS,
+	});
+
+	// Results can lag the job reaching `done`, so they share the job's deadline
+	// rather than getting one of their own.
 	return fetchResults(job.id!, deadline);
 }
 
-function extractWebQueries(content: Record<string, any>): string[] {
-	// Oxylabs exposes search queries under different keys depending on the source.
-	// `related_queries` is not one of them: Oxylabs documents it as the follow-up
-	// questions Perplexity suggests below an answer, so counting it would report
-	// searches that never ran.
-	for (const key of ["search_queries", "web_search_queries"]) {
-		const arr = content[key];
-		if (Array.isArray(arr)) {
-			const queries = arr.filter((q: any) => typeof q === "string" && q.trim());
-			if (queries.length > 0) return queries;
-		}
-	}
-	return [];
-}
+// Oxylabs exposes search queries under different keys depending on the source.
+const OXYLABS_QUERY_KEYS = ["search_queries", "web_search_queries"] as const;
 
 export const oxylabs: Provider = {
 	id: "oxylabs",
@@ -163,19 +153,20 @@ export const oxylabs: Provider = {
 	access: "scraped",
 	docsAnchor: "oxylabs",
 
-	isConfigured() {
-		return !!getCredential("OXYLABS_USERNAME") && !!getCredential("OXYLABS_PASSWORD");
-	},
+	isConfigured: configuredWhen("OXYLABS_USERNAME", "OXYLABS_PASSWORD"),
 
 	validateTarget(config: ModelConfig) {
 		if (!OXYLABS_SOURCES[config.model]) {
 			return `Oxylabs does not support model "${config.model}". Supported: ${Object.keys(OXYLABS_SOURCES).join(", ")}`;
 		}
-		// ChatGPT has a web search toggle; Perplexity and Google AI Mode always search.
-		if (!config.webSearch && config.model !== "chatgpt") {
+		if (!config.webSearch && !hasWebSearchToggle(config.model)) {
 			return `${config.model}:oxylabs requires :online — this chatbot always uses web search`;
 		}
 		return null;
+	},
+
+	localizes() {
+		return true;
 	},
 
 	async run(model: string, prompt: string, options?: ProviderOptions): Promise<ScrapeResult> {
@@ -192,32 +183,21 @@ export const oxylabs: Provider = {
 			parse: true,
 		};
 		if (sourceConfig.render) body.render = sourceConfig.render;
-		// ChatGPT's `search` flag toggles in-product web search. Other sources
-		// always search, so we don't send the flag for them.
-		if (model === "chatgpt") body.search = options?.webSearch ?? false;
+		if (hasWebSearchToggle(model)) body.search = options?.webSearch ?? false;
+		if (options?.country) body.geo_location = geoLocation(sourceConfig.source, options.country);
 
 		const payload = await runAsyncQuery(body);
 		const content = payload.results?.[0]?.content ?? {};
 
-		const textContent = extractTextFromOxylabs(payload);
 		const citations: Citation[] = extractCitationsFromOxylabs(payload);
-		const webQueries = extractWebQueries(content);
+		const webQueries = queriesFromKeys(content, OXYLABS_QUERY_KEYS);
 
 		return {
 			rawOutput: payload,
-			textContent,
-			// When ChatGPT web search is disabled, no queries are expected.
-			// Otherwise expose the queries Oxylabs surfaced, or mark "unavailable"
-			// when citations prove a search happened but no queries were exposed.
-			webQueries:
-				model === "chatgpt" && !options?.webSearch
-					? []
-					: webQueries.length > 0
-						? webQueries
-						: citations.length > 0
-							? ["unavailable"]
-							: [],
-			citations,
+			webQueries: reportedWebQueries(webQueries, {
+				webSearch: searchesWeb(model, options?.webSearch),
+				searchProven: citations.length > 0,
+			}),
 			modelVersion:
 				typeof content.llm_model === "string"
 					? content.llm_model

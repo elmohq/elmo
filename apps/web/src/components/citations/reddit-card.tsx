@@ -1,76 +1,16 @@
-import { useMemo, useState } from "react";
+import { IconChevronDown, IconExternalLink, IconInfoCircle } from "@tabler/icons-react";
+import { Badge } from "@workspace/ui/components/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@workspace/ui/components/card";
 import { Separator } from "@workspace/ui/components/separator";
-import { Badge } from "@workspace/ui/components/badge";
-import { Tooltip, TooltipTrigger, TooltipContent } from "@workspace/ui/components/tooltip";
-import { IconExternalLink, IconInfoCircle, IconChevronDown } from "@tabler/icons-react";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { useState } from "react";
+import { formatUrlForDisplay } from "@/components/citations/shared";
 import { ListPagination, usePagedList } from "@/components/list-pagination";
-import { extractSubreddit, formatUrlForDisplay } from "@/components/citations/shared";
-import type { CitationData } from "@/components/citations/types";
+import type { Subreddit } from "@/lib/subreddits";
 
 const SUBREDDITS_PAGE_SIZE = 8;
 
-/** Exact-host check (citation `domain` is a normalized lowercase hostname).
- *  A substring match would also catch lookalikes such as
- *  "notreddit.com" or "reddit.com.evil.net" (CodeQL js/incomplete-url-substring-sanitization). */
-const isRedditDomain = (domain: string) => domain === "reddit.com" || domain.endsWith(".reddit.com");
-
-export function useSubredditData(
-	specificUrls: CitationData["specificUrls"],
-	whatsChanged: CitationData["whatsChanged"],
-) {
-	return useMemo(() => {
-		const droppedUrlSet = new Set(
-			whatsChanged?.droppedUrls
-				.filter((u) => isRedditDomain(u.domain))
-				.map((u) => extractSubreddit(u.url))
-				.filter(Boolean) ?? [],
-		);
-
-		const map = new Map<
-			string,
-			{
-				count: number;
-				newPages: number;
-				totalPages: number;
-				urls: { url: string; title?: string; count: number; isNew?: boolean }[];
-			}
-		>();
-		for (const u of specificUrls) {
-			if (!isRedditDomain(u.domain)) continue;
-			const sub = extractSubreddit(u.url);
-			if (!sub) continue;
-			const existing = map.get(sub);
-			if (existing) {
-				existing.count += u.count;
-				existing.totalPages += 1;
-				if (u.isNew) existing.newPages += 1;
-				existing.urls.push({ url: u.url, title: u.title, count: u.count, isNew: u.isNew });
-			} else {
-				map.set(sub, {
-					count: u.count,
-					newPages: u.isNew ? 1 : 0,
-					totalPages: 1,
-					urls: [{ url: u.url, title: u.title, count: u.count, isNew: u.isNew }],
-				});
-			}
-		}
-
-		return Array.from(map.entries())
-			.map(([name, data]) => ({
-				name,
-				count: data.count,
-				newPages: data.newPages,
-				totalPages: data.totalPages,
-				allNew: data.newPages === data.totalPages,
-				hasDropped: droppedUrlSet.has(name),
-				urls: data.urls.sort((a, b) => b.count - a.count),
-			}))
-			.sort((a, b) => b.count - a.count);
-	}, [specificUrls, whatsChanged]);
-}
-
-export function RedditCard({ subreddits }: { subreddits: ReturnType<typeof useSubredditData> }) {
+export function RedditCard({ subreddits }: { subreddits: Subreddit[] }) {
 	const [expandedSubreddit, setExpandedSubreddit] = useState<string | null>(null);
 	const { page, setPage, pageItems, totalItems } = usePagedList(subreddits, SUBREDDITS_PAGE_SIZE);
 

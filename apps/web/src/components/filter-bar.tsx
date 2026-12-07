@@ -1,4 +1,6 @@
 import { useSearch } from "@tanstack/react-router";
+import { countryName, languageName, parseCountryFilter, parseLanguageFilter } from "@workspace/config/markets";
+import { CountryFlag } from "@workspace/ui/brand/country-flag";
 import { ModelIcon } from "@workspace/ui/brand/model-icon";
 import { Button } from "@workspace/ui/components/button";
 import { Checkbox } from "@workspace/ui/components/checkbox";
@@ -13,63 +15,28 @@ import {
 } from "@workspace/ui/components/dropdown-menu";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@workspace/ui/components/input-group";
 import { Popover, PopoverContent, PopoverTrigger } from "@workspace/ui/components/popover";
-import { ChevronDown, Clock, Search, Tag as TagIcon, X } from "lucide-react";
+import { Spinner } from "@workspace/ui/components/spinner";
+import { ChevronDown, Clock, Globe, Languages, Search, Tag as TagIcon, X } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { MdSelectAll } from "react-icons/md";
+import { formatLookbackLabel, LookbackPicker } from "@/components/lookback-picker";
+import { SEARCH_DEBOUNCE_MS } from "@/hooks/use-debounced-value";
+import { DEFAULT_LOOKBACK, type LookbackPeriod, parseCustomLookback } from "@/lib/lookback";
+import { BRAND_ROUTE_ID } from "@/lib/route-subject";
+
+export { ALL_MODELS_VALUE } from "@workspace/config/model-filter";
+
+import { ALL_MODELS_VALUE, iconIdForModelFilter, labelForModelFilter } from "@workspace/config/model-filter";
+// Filter state lives only in the URL. Each widget selects just its own search
+// key so one filter's click doesn't re-render the others.
 import { useBrand } from "@/hooks/use-brands";
-import { getDefaultLookbackPeriod, type LookbackPeriod } from "@/lib/chart-utils";
-
-export { ALL_MODELS_VALUE, getAvailableModels } from "@/lib/model-filter";
-
-// Filter state lives in the URL, validated by the `$brand` layout route's
-// search schema (see `validateBrandFilterSearch`). The widgets here keep
-// per-key `useSearch` selectors so one filter's click doesn't re-render the
-// others, and write through `useFilterNavigate` (replace, no scroll reset).
-// The router commits search updates synchronously within the interaction, so
-// the URL itself is the authoritative filter state.
 import { coerceLookback, joinTags, splitTags, useFilterNavigate } from "@/hooks/use-list-filters";
-import {
-	ALL_MODELS_VALUE,
-	getAvailableModels,
-	groupTrackedTargets,
-	iconIdForModelFilter,
-	labelForModelFilter,
-	type TrackedTarget,
-} from "@/lib/model-filter";
+import { getAvailableModels, groupTrackedTargets, type TrackedTarget } from "@/lib/model-filter";
 
-/** "all" is the no-filter sentinel; any other string is a concrete model id
- *  from the deployment's `SCRAPE_TARGETS`. Deployments can configure arbitrary
- *  model ids, so we don't constrain this to a literal union. */
-export type ModelFilterValue = string;
-
-/** The model filter's trigger glyph. `all` is the no-filter sentinel; every
- *  other value names one of the brand's targets, whose logo is decided by
- *  @workspace/config/models. */
-export function iconForModel(model: string, className = "size-3.5") {
+function iconForModel(model: string, className = "size-3.5") {
 	if (model === ALL_MODELS_VALUE) return <MdSelectAll className={className} />;
 	return <ModelIcon iconId={iconIdForModelFilter(model)} className={className} />;
 }
-
-export function labelForModel(model: string): string {
-	return labelForModelFilter(model);
-}
-
-const LOOKBACK_OPTIONS: { value: LookbackPeriod; label: string }[] = [
-	{ value: "1w", label: "Last 7 days" },
-	{ value: "1m", label: "Last 30 days" },
-	{ value: "3m", label: "Last 3 months" },
-	{ value: "6m", label: "Last 6 months" },
-	{ value: "1y", label: "Last 12 months" },
-	{ value: "all", label: "All time" },
-];
-
-function getLookbackLabel(lookback: LookbackPeriod): string {
-	return LOOKBACK_OPTIONS.find((o) => o.value === lookback)?.label ?? lookback;
-}
-
-// ------------------------------------------------------------------
-// Trigger button (used by every dropdown)
-// ------------------------------------------------------------------
 
 type FilterTriggerButtonProps = {
 	icon: ReactNode;
@@ -78,11 +45,8 @@ type FilterTriggerButtonProps = {
 	badgeCount?: number;
 } & React.ComponentProps<"button">;
 
-// Props forward to the underlying Button so a trigger's `render` prop can hand
-// its ref and state straight to the button element (wrapping in a div would
-// leave the trigger targeting the div instead).
-// Exported so page-specific bar controls (e.g. the prompts sort dropdown)
-// share the same trigger look without re-implementing it.
+// Props reach the Button itself so a trigger's `render` prop can hand it the ref;
+// a wrapping div would become the trigger instead.
 export function FilterTriggerButton({
 	icon,
 	label,
@@ -112,20 +76,14 @@ export function FilterTriggerButton({
 	);
 }
 
-// ------------------------------------------------------------------
-// Model dropdown — subscribes to only the "model" URL key.
-// ------------------------------------------------------------------
-
-export function ModelDropdown({ trackedTargets }: { trackedTargets: TrackedTarget[] }) {
+function ModelDropdown({ trackedTargets }: { trackedTargets: TrackedTarget[] }) {
 	const availableModels = getAvailableModels(trackedTargets);
 	const defaultModel = availableModels.includes(ALL_MODELS_VALUE)
 		? ALL_MODELS_VALUE
 		: (availableModels[0] ?? ALL_MODELS_VALUE);
-	const urlModel = useSearch({ strict: false, select: (s) => s.model });
+	const urlModel = useSearch({ from: BRAND_ROUTE_ID, select: (s) => s.model });
 	const setFilters = useFilterNavigate();
-	// If the URL has a model that isn't valid for this brand (e.g. stale deep
-	// link after a deployment change), fall back to the default rather than
-	// showing a trigger with an unknown value.
+	// A stale deep link can name a model this brand no longer tracks.
 	const selected = urlModel && availableModels.includes(urlModel) ? urlModel : defaultModel;
 
 	const handleChange = (next: string) => {
@@ -134,22 +92,24 @@ export function ModelDropdown({ trackedTargets }: { trackedTargets: TrackedTarge
 
 	if (availableModels.length <= 1) return null;
 	const isFiltered = selected !== ALL_MODELS_VALUE;
-	// Grouped the way the LLM settings page groups them: a scraped surface, a
-	// bare API call and a grounded one answer different questions, and the list
-	// is long enough that a flat run of thirteen reads as undifferentiated.
+	// Scraped, API and grounded answer different questions, so they're grouped as on the LLMs page.
 	const groups = groupTrackedTargets(trackedTargets);
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger
 				render={
-					<FilterTriggerButton icon={iconForModel(selected)} label={labelForModel(selected)} active={isFiltered} />
+					<FilterTriggerButton
+						icon={iconForModel(selected)}
+						label={labelForModelFilter(selected)}
+						active={isFiltered}
+					/>
 				}
 			/>
 			<DropdownMenuContent align="start" className="w-56">
 				<DropdownMenuRadioGroup value={selected} onValueChange={handleChange}>
 					<DropdownMenuRadioItem value={ALL_MODELS_VALUE} className="cursor-pointer gap-2">
 						{iconForModel(ALL_MODELS_VALUE)}
-						{labelForModel(ALL_MODELS_VALUE)}
+						{labelForModelFilter(ALL_MODELS_VALUE)}
 					</DropdownMenuRadioItem>
 					{groups.map((group) => (
 						<DropdownMenuGroup key={group.tier}>
@@ -157,7 +117,7 @@ export function ModelDropdown({ trackedTargets }: { trackedTargets: TrackedTarge
 							{group.values.map((value) => (
 								<DropdownMenuRadioItem key={value} value={value} className="cursor-pointer gap-2">
 									{iconForModel(value)}
-									{labelForModel(value)}
+									{labelForModelFilter(value)}
 								</DropdownMenuRadioItem>
 							))}
 						</DropdownMenuGroup>
@@ -168,47 +128,33 @@ export function ModelDropdown({ trackedTargets }: { trackedTargets: TrackedTarge
 	);
 }
 
-// ------------------------------------------------------------------
-// Lookback dropdown — subscribes to only the "lookback" URL key.
-// ------------------------------------------------------------------
-
-export function LookbackDropdown() {
-	const { brand } = useBrand();
-	const defaultLookback = useMemo(() => getDefaultLookbackPeriod(brand?.earliestDataDate), [brand?.earliestDataDate]);
-	const urlLookback = useSearch({ strict: false, select: (s) => s.lookback });
+function LookbackDropdown() {
+	const urlLookback = useSearch({ from: BRAND_ROUTE_ID, select: (s) => s.lookback });
 	const setFilters = useFilterNavigate();
-	const selected = coerceLookback(urlLookback, defaultLookback);
+	const selected = coerceLookback(urlLookback, DEFAULT_LOOKBACK);
 
 	const handleChange = (next: LookbackPeriod) => {
-		setFilters({ lookback: next === defaultLookback ? undefined : next });
+		setFilters({ lookback: next === DEFAULT_LOOKBACK ? undefined : next });
 	};
 
 	return (
-		<DropdownMenu>
-			<DropdownMenuTrigger
-				render={<FilterTriggerButton icon={<Clock className="size-3.5" />} label={getLookbackLabel(selected)} />}
-			/>
-			<DropdownMenuContent align="start" className="w-48">
-				<DropdownMenuRadioGroup value={selected} onValueChange={(v) => handleChange(v as LookbackPeriod)}>
-					{LOOKBACK_OPTIONS.map((opt) => (
-						<DropdownMenuRadioItem key={opt.value} value={opt.value} className="cursor-pointer">
-							{opt.label}
-						</DropdownMenuRadioItem>
-					))}
-				</DropdownMenuRadioGroup>
-			</DropdownMenuContent>
-		</DropdownMenu>
+		<LookbackPicker
+			value={selected}
+			defaultValue={DEFAULT_LOOKBACK}
+			onChange={handleChange}
+			trigger={
+				<FilterTriggerButton
+					icon={<Clock className="size-3.5" />}
+					label={formatLookbackLabel(selected)}
+					active={parseCustomLookback(selected) !== null}
+				/>
+			}
+		/>
 	);
 }
 
-// ------------------------------------------------------------------
-// Tags dropdown — subscribes to only the "tags" URL key.
-// Consumer passes `availableTags` (derived from prompts summary) so the
-// dropdown doesn't need to fetch.
-// ------------------------------------------------------------------
-
-export function TagsDropdown({ availableTags }: { availableTags: readonly string[] }) {
-	const urlTags = useSearch({ strict: false, select: (s) => s.tags });
+function TagsDropdown({ availableTags }: { availableTags: readonly string[] }) {
+	const urlTags = useSearch({ from: BRAND_ROUTE_ID, select: (s) => s.tags });
 	const setFilters = useFilterNavigate();
 	const selected = useMemo(() => splitTags(urlTags), [urlTags]);
 
@@ -253,28 +199,22 @@ export function TagsDropdown({ availableTags }: { availableTags: readonly string
 						{availableTags.map((tag) => {
 							const checked = selected.includes(tag);
 							return (
-								<div
+								<button
 									key={tag}
-									role="button"
-									tabIndex={0}
+									type="button"
 									onClick={(e) => {
+										// Keep the popover open so several tags can be picked at once.
 										e.preventDefault();
 										e.stopPropagation();
 										toggle(tag);
 									}}
-									onKeyDown={(e) => {
-										if (e.key === "Enter" || e.key === " ") {
-											e.preventDefault();
-											toggle(tag);
-										}
-									}}
-									className={`flex items-center gap-2.5 py-1.5 px-3 cursor-pointer text-left text-sm ${
+									className={`flex w-full items-center gap-2.5 py-1.5 px-3 cursor-pointer text-left text-sm ${
 										checked ? "bg-accent" : "hover:bg-muted"
 									}`}
 								>
 									<Checkbox checked={checked} className="pointer-events-none" />
 									<span className="capitalize flex-1">{tag}</span>
-								</div>
+								</button>
 							);
 						})}
 					</div>
@@ -284,14 +224,108 @@ export function TagsDropdown({ availableTags }: { availableTags: readonly string
 	);
 }
 
-// ------------------------------------------------------------------
-// Search input — subscribes to only the "q" URL key.
-// Debounces keystrokes and uses an effect-based sync (no render-time
-// setState) to avoid flashing back when the URL echo races with typing.
-// ------------------------------------------------------------------
+type LocaleKind = "countries" | "languages";
 
-export function SearchInput({ placeholder = "Search prompts..." }: { placeholder?: string }) {
-	const urlValue = useSearch({ strict: false, select: (s) => s.q });
+const LOCALE_FILTERS = {
+	countries: {
+		label: "Countries",
+		icon: <Globe className="size-3.5" />,
+		parse: parseCountryFilter,
+		name: countryName,
+	},
+	languages: {
+		label: "Languages",
+		icon: <Languages className="size-3.5" />,
+		parse: parseLanguageFilter,
+		name: languageName,
+	},
+};
+
+function LocaleDropdown({ kind }: { kind: LocaleKind }) {
+	const { label, icon, parse, name } = LOCALE_FILTERS[kind];
+	const { data: brand } = useBrand();
+	const urlValue = useSearch({ from: BRAND_ROUTE_ID, select: (s) => s[kind] });
+	const setFilters = useFilterNavigate();
+	const selected = useMemo(() => parse(urlValue), [parse, urlValue]);
+	const [open, setOpen] = useState(false);
+
+	const inUse = brand?.locales?.[kind] ?? [];
+	if (inUse.length <= 1 && selected.length === 0) return null;
+	const unused = selected.filter((code) => !inUse.some((entry) => entry.code === code));
+	const available = [...inUse, ...unused.map((code) => ({ code, prompts: 0 }))].sort((a, b) =>
+		name(a.code).localeCompare(name(b.code)),
+	);
+
+	const commit = (next: string[]) => setFilters({ [kind]: joinTags(next) });
+	const toggle = (code: string) =>
+		commit(selected.includes(code) ? selected.filter((entry) => entry !== code) : [...selected, code]);
+
+	return (
+		<Popover open={open} onOpenChange={setOpen} modal={false}>
+			<PopoverTrigger
+				render={
+					<FilterTriggerButton
+						icon={icon}
+						label={label}
+						active={selected.length > 0}
+						badgeCount={selected.length > 0 ? selected.length : undefined}
+					/>
+				}
+			/>
+			<PopoverContent align="start" className="w-64 p-0" initialFocus={false}>
+				<div className="flex items-center justify-between px-3 h-10 border-b">
+					<span className="font-medium text-sm">{label}</span>
+					{selected.length > 0 && (
+						<button
+							type="button"
+							onClick={() => commit([])}
+							className="text-xs text-muted-foreground hover:text-foreground cursor-pointer"
+						>
+							Clear
+						</button>
+					)}
+				</div>
+				<div className="py-1 max-h-64 overflow-y-auto">
+					{available.map(({ code, prompts }) => {
+						const checked = selected.includes(code);
+						return (
+							<button
+								key={code}
+								type="button"
+								onClick={(e) => {
+									e.preventDefault();
+									e.stopPropagation();
+									toggle(code);
+								}}
+								className={`flex w-full items-center gap-2.5 py-1.5 px-3 cursor-pointer text-left text-sm ${
+									checked ? "bg-accent" : "hover:bg-muted"
+								}`}
+							>
+								<Checkbox checked={checked} className="pointer-events-none" />
+								{kind === "countries" && <CountryFlag country={code} />}
+								<span className="flex-1">{name(code)}</span>
+								<span className="text-xs text-muted-foreground tabular-nums">
+									{prompts} {prompts === 1 ? "prompt" : "prompts"}
+								</span>
+							</button>
+						);
+					})}
+				</div>
+			</PopoverContent>
+		</Popover>
+	);
+}
+
+function SearchInput({
+	placeholder = "Search prompts...",
+	searching = false,
+	debounceMs = SEARCH_DEBOUNCE_MS,
+}: {
+	placeholder?: string;
+	searching?: boolean;
+	debounceMs?: number;
+}) {
+	const urlValue = useSearch({ from: BRAND_ROUTE_ID, select: (s) => s.q });
 	const setFilters = useFilterNavigate();
 	const value = urlValue ?? "";
 
@@ -312,8 +346,8 @@ export function SearchInput({ placeholder = "Search prompts..." }: { placeholder
 			setLocal(value);
 			return;
 		}
-		if (value !== local) setLocal(value);
-	}, [value]); // eslint-disable-line react-hooks/exhaustive-deps
+		setLocal(value);
+	}, [value]);
 
 	useEffect(() => {
 		if (local === value) return;
@@ -321,9 +355,9 @@ export function SearchInput({ placeholder = "Search prompts..." }: { placeholder
 		const timer = setTimeout(() => {
 			pendingTargetRef.current = local;
 			setFilters({ q: local.length ? local : undefined });
-		}, 250);
+		}, debounceMs);
 		return () => clearTimeout(timer);
-	}, [local, value, setFilters]);
+	}, [local, value, setFilters, debounceMs]);
 
 	const clear = () => {
 		setLocal("");
@@ -344,7 +378,7 @@ export function SearchInput({ placeholder = "Search prompts..." }: { placeholder
 				className="h-8 text-sm"
 			/>
 			<InputGroupAddon className="pl-2.5">
-				<Search className="size-3.5" />
+				{searching ? <Spinner className="size-3.5" aria-label="Searching" /> : <Search className="size-3.5" />}
 			</InputGroupAddon>
 			{local && (
 				<InputGroupAddon align="inline-end" className="pr-1.5">
@@ -357,16 +391,13 @@ export function SearchInput({ placeholder = "Search prompts..." }: { placeholder
 	);
 }
 
-// ------------------------------------------------------------------
-// Result count — subscribes only to the two URL keys that gate its
-// visibility (tags + q). Parent passes the count as a prop so the
-// prompts-summary query is read once by a single owner.
-// ------------------------------------------------------------------
-
-export function ResultCount({ count, total }: { count: number | undefined; total?: number }) {
-	const tags = useSearch({ strict: false, select: (s) => s.tags });
-	const q = useSearch({ strict: false, select: (s) => s.q });
-	const active = Boolean(tags) || Boolean(q);
+// The count comes in as a prop so the prompts-summary query has a single owner.
+function ResultCount({ count, total }: { count: number | undefined; total?: number }) {
+	const tags = useSearch({ from: BRAND_ROUTE_ID, select: (s) => s.tags });
+	const countries = useSearch({ from: BRAND_ROUTE_ID, select: (s) => s.countries });
+	const languages = useSearch({ from: BRAND_ROUTE_ID, select: (s) => s.languages });
+	const q = useSearch({ from: BRAND_ROUTE_ID, select: (s) => s.q });
+	const active = Boolean(tags) || Boolean(countries) || Boolean(languages) || Boolean(q);
 	if (!active || count === undefined) return null;
 	const showTotal = total !== undefined && total !== count;
 	return (
@@ -377,27 +408,30 @@ export function ResultCount({ count, total }: { count: number | undefined; total
 	);
 }
 
-// ------------------------------------------------------------------
-// Composed FilterBar
-// ------------------------------------------------------------------
-
 export function FilterBar({
 	availableTags,
 	trackedTargets,
 	showSearch,
+	searchPlaceholder,
 	showModelSelector,
 	resultCount,
 	resultTotal,
+	searching,
+	searchDebounceMs,
 	extraControls,
 }: {
 	availableTags: readonly string[];
 	trackedTargets: TrackedTarget[];
 	showSearch: boolean;
+	searchPlaceholder?: string;
 	showModelSelector: boolean;
 	/** Only passed by pages that filter a list; omit on pages with a single aggregate view (e.g. Citations). */
 	resultCount?: number;
 	/** Unfiltered count — when it differs from `resultCount` the line reads "n of m results". */
 	resultTotal?: number;
+	/** For searches slow enough that the input should show they're still running. */
+	searching?: boolean;
+	searchDebounceMs?: number;
 	/** Page-specific controls rendered inline with the dropdown group
 	 *  (e.g. the prompts list's sort dropdown). */
 	extraControls?: ReactNode;
@@ -407,11 +441,15 @@ export function FilterBar({
 			<div className="flex flex-wrap items-center gap-1.5">
 				{showModelSelector && <ModelDropdown trackedTargets={trackedTargets} />}
 				<TagsDropdown availableTags={availableTags} />
+				<LocaleDropdown kind="countries" />
+				<LocaleDropdown kind="languages" />
 				<LookbackDropdown />
 				{extraControls}
 				<ResultCount count={resultCount} total={resultTotal} />
 			</div>
-			{showSearch && <SearchInput />}
+			{showSearch && (
+				<SearchInput placeholder={searchPlaceholder} searching={searching} debounceMs={searchDebounceMs} />
+			)}
 		</div>
 	);
 }

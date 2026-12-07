@@ -1,13 +1,19 @@
-import { describe, it, expect } from "vitest";
+import { toRoundedPercentages } from "@workspace/lib/citations/domain-categories";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-	citationDateWindow,
 	applyPerPromptKeyedLVCF,
-	getDaysFromLookback,
-	getDefaultLookbackPeriod,
+	citationDateWindow,
+	filterAndCompleteChartData,
+	fromBatchChartColumns,
 	generateDateRange,
-	type LookbackPeriod,
+	getDaysFromLookback,
+	type ProcessedBatchChartDataPoint,
+	toBatchChartColumns,
+	toBatchChartData,
+	visibilityOverWindow,
 } from "@/lib/chart-utils";
-import { toRoundedPercentages } from "@/lib/domain-categories";
+
+import type { LookbackPeriod } from "@/lib/lookback";
 
 describe("getDaysFromLookback", () => {
 	it.each<[LookbackPeriod, number]>([
@@ -17,30 +23,11 @@ describe("getDaysFromLookback", () => {
 		["6m", 180],
 		["1y", 365],
 		["all", 365 * 2],
+		["2026-03-01..2026-03-01", 1],
+		["2026-02-01..2026-03-01", 29],
+		["2025-12-31..2026-01-01", 2],
 	])("maps %s to %i days", (lookback, days) => {
 		expect(getDaysFromLookback(lookback)).toBe(days);
-	});
-});
-
-describe("getDefaultLookbackPeriod", () => {
-	const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
-
-	it.each<[string, string | null | undefined]>([
-		["null (not loaded)", null],
-		["undefined (not loaded)", undefined],
-	])("defaults to 1m for %s", (_label, input) => {
-		expect(getDefaultLookbackPeriod(input)).toBe("1m");
-	});
-
-	// The cutoff is exclusive: > 7 days of history defaults to 1m, otherwise 1w.
-	it.each<[number, LookbackPeriod]>([
-		[0, "1w"],
-		[3, "1w"],
-		[7, "1w"],
-		[8, "1m"],
-		[90, "1m"],
-	])("returns %s-period default when earliest data is %i days old", (days, expected) => {
-		expect(getDefaultLookbackPeriod(daysAgo(days))).toBe(expected);
 	});
 });
 
@@ -127,5 +114,147 @@ describe("applyPerPromptKeyedLVCF", () => {
 		const daily = applyPerPromptKeyedLVCF(rows, range, 24, keys);
 		expect(toRoundedPercentages(daily.get("2026-06-01")!)).toEqual({ brand: 33, editorial: 67, other: 0 });
 		expect(toRoundedPercentages(daily.get("2026-06-02")!)).toEqual({ brand: 33, editorial: 67, other: 0 });
+	});
+});
+
+describe("filterAndCompleteChartData with a custom range", () => {
+	it("plots exactly the chosen days, filling gaps and dropping points outside", () => {
+		const data = [
+			{ date: "2026-02-27", brand: 10 },
+			{ date: "2026-03-01", brand: 40 },
+			{ date: "2026-03-03", brand: 60 },
+			{ date: "2026-03-05", brand: 90 },
+		];
+
+		expect(filterAndCompleteChartData(data, "2026-03-01..2026-03-04")).toEqual([
+			{ date: "2026-03-01", brand: 40 },
+			{ date: "2026-03-02" },
+			{ date: "2026-03-03", brand: 60 },
+			{ date: "2026-03-04" },
+		]);
+	});
+});
+
+describe("day windows across a daylight-saving change", () => {
+	afterEach(() => {
+		vi.unstubAllEnvs();
+	});
+
+	it.each([
+		["Europe/Amsterdam", "2026-10-25", "2026-11-23"],
+		["America/New_York", "2026-11-01", "2026-11-30"],
+		["America/New_York", "2026-03-08", "2026-04-06"],
+	])("keeps every day of the window in %s from %s", (timezone, from, to) => {
+		vi.stubEnv("TZ", timezone);
+
+		const days = generateDateRange(new Date(from), new Date(to));
+		expect(days).toHaveLength(30);
+		expect(days[0]).toBe(from);
+		expect(days.at(-1)).toBe(to);
+
+		const plotted = filterAndCompleteChartData([{ date: to, brand: 50 }], `${from}..${to}`);
+		expect(plotted.map((point) => point.date)).toEqual(days);
+		expect(plotted.at(-1)).toEqual({ date: to, brand: 50 });
+	});
+});
+
+describe("toBatchChartData", () => {
+	const day = (prompt_id: string, date: string, runs: number, brand_mentioned_runs: number) => ({
+		prompt_id,
+		date,
+		runs,
+		brand_mentioned_runs,
+		competitor_runs: 0,
+		competitor_mentions: 0,
+	});
+
+	it("attaches each competitor's runs to the same prompt and day", () => {
+		const points = toBatchChartData(
+			[day("p1", "2026-03-01", 4, 1), day("p1", "2026-03-02", 2, 2), day("p2", "2026-03-01", 3, 0)],
+			[
+				{ prompt_id: "p1", date: "2026-03-01", competitor: "Globex", runs: 2 },
+				{ prompt_id: "p1", date: "2026-03-01", competitor: "Initech", runs: 1 },
+				{ prompt_id: "p2", date: "2026-03-01", competitor: "Globex", runs: 3 },
+			],
+		);
+
+		expect(points).toEqual([
+			{
+				prompt_id: "p1",
+				date: "2026-03-01",
+				total_runs: 4,
+				brand_mentioned_count: 1,
+				competitor_counts: { Globex: 2, Initech: 1 },
+			},
+			{ prompt_id: "p1", date: "2026-03-02", total_runs: 2, brand_mentioned_count: 2, competitor_counts: {} },
+			{
+				prompt_id: "p2",
+				date: "2026-03-01",
+				total_runs: 3,
+				brand_mentioned_count: 0,
+				competitor_counts: { Globex: 3 },
+			},
+		]);
+	});
+});
+
+describe("toBatchChartColumns", () => {
+	const points: ProcessedBatchChartDataPoint[] = [
+		{
+			prompt_id: "p1",
+			date: "2026-03-01",
+			total_runs: 4,
+			brand_mentioned_count: 1,
+			competitor_counts: { Globex: 2, Initech: 1 },
+		},
+		{ prompt_id: "p1", date: "2026-03-02", total_runs: 2, brand_mentioned_count: 2, competitor_counts: {} },
+		{ prompt_id: "p2", date: "2026-03-01", total_runs: 3, brand_mentioned_count: 0, competitor_counts: { Globex: 3 } },
+	];
+
+	it("survives the trip to the browser as JSON text unchanged", () => {
+		const received = JSON.parse(JSON.stringify(toBatchChartColumns(points)));
+
+		expect(fromBatchChartColumns(received)).toEqual(points);
+	});
+
+	it("carries nothing for a brand with no runs", () => {
+		expect(fromBatchChartColumns(toBatchChartColumns([]))).toEqual([]);
+	});
+});
+
+describe("visibilityOverWindow", () => {
+	const range = ["2026-03-01", "2026-03-02", "2026-03-03"];
+	const day = (prompt_id: string, date: string, total_runs: number, brand_mentioned_count: number) => ({
+		prompt_id,
+		date,
+		total_runs,
+		brand_mentioned_count,
+		competitor_counts: {},
+	});
+	const points = [day("p1", "2026-03-01", 2, 2), day("p1", "2026-03-03", 2, 0), day("p2", "2026-03-03", 2, 0)];
+
+	it("carries a prompt's latest result across days it did not run", () => {
+		const { visibilityTimeSeries, currentVisibilityPct } = visibilityOverWindow(points, new Set(["p1"]), range);
+
+		expect(visibilityTimeSeries.map((point) => point.visibility)).toEqual([100, 100, 0]);
+		expect(currentVisibilityPct).toBe(0);
+	});
+
+	it("counts a prompt from the start of the window with its first result", () => {
+		const { visibilityTimeSeries } = visibilityOverWindow(points, new Set(["p1", "p2"]), range);
+
+		expect(visibilityTimeSeries.map((point) => point.visibility)).toEqual([50, 50, 0]);
+	});
+
+	it("covers only the prompts asked for, and totals the runs that actually happened", () => {
+		expect(visibilityOverWindow(points, new Set(["p2"]), range).totalRuns).toBe(2);
+		expect(visibilityOverWindow(points, new Set(["p1", "p2"]), range).totalRuns).toBe(6);
+	});
+
+	it("leaves days with nothing to plot empty", () => {
+		const result = visibilityOverWindow(points, new Set(["missing"]), range);
+
+		expect(result.currentVisibilityPct).toBe(0);
+		expect(result.visibilityTimeSeries.every((point) => point.visibility === null)).toBe(true);
 	});
 });

@@ -1,10 +1,10 @@
-import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Check, Copy, Download } from "lucide-react";
 import { buttonVariants } from "@workspace/ui/components/button";
-import { Navbar } from "@/components/navbar";
+import { Check, Copy, Download } from "lucide-react";
+import { useState } from "react";
 import { Footer } from "@/components/footer";
-import { ogMeta, canonicalUrl, breadcrumbJsonLd } from "@/lib/seo";
+import { Navbar } from "@/components/navbar";
+import { breadcrumbJsonLd, canonicalUrl, ogMeta } from "@/lib/seo";
 
 const title = "Brand · Elmo";
 const description = "Download Elmo logos, icons, and brand assets. Everything you need to represent the Elmo brand.";
@@ -167,7 +167,6 @@ function BrandPage() {
 			<Navbar />
 			<main className="mx-auto max-w-6xl px-4 py-12 md:px-6 lg:py-20">
 				<header className="mb-16 space-y-4">
-					<p className="font-mono text-[11px] uppercase tracking-[0.18em] text-zinc-500">/ BRAND</p>
 					<h1 className="font-heading text-4xl text-zinc-950 lg:text-5xl">Brand Assets</h1>
 					<p className="max-w-2xl text-lg text-balance text-zinc-600">
 						Writing about Elmo or building an integration? Download official logos and icons to use in blog posts,

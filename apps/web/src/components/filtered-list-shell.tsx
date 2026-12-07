@@ -1,10 +1,10 @@
-import type { ReactNode } from "react";
-import { Inbox } from "lucide-react";
 import { Button } from "@workspace/ui/components/button";
-import type { TrackedTarget } from "@/lib/model-filter";
+import { Inbox } from "lucide-react";
+import type { ReactNode } from "react";
 import { FilterBar } from "@/components/filter-bar";
 import { FilterSection } from "@/components/page-header";
 import type { ListFilterState } from "@/hooks/use-list-filters";
+import type { TrackedTarget } from "@/lib/model-filter";
 
 interface FilteredListShellProps {
 	/** The page's `useListFilters()` result. */
@@ -12,6 +12,7 @@ interface FilteredListShellProps {
 	availableTags: readonly string[];
 	trackedTargets: TrackedTarget[];
 	showSearch?: boolean;
+	searchDebounceMs?: number;
 	showModelSelector?: boolean;
 	/** Show "n results" / "n of m results" next to the filter dropdowns. */
 	showResultCount?: boolean;
@@ -27,8 +28,7 @@ interface FilteredListShellProps {
 	errorState?: ReactNode;
 	/** UNFILTERED result count. The "truly empty" vs "no matches" decision
 	 *  keys off this plus `filters.isFiltered` — never off the filtered
-	 *  count, which is the class of bug behind #322 (sections vanishing
-	 *  because a search filtered them to zero). */
+	 *  count, or a search that matches nothing makes the section vanish. */
 	totalCount: number | undefined;
 	/** Count after client-side filtering. Defaults to `totalCount` for pages
 	 *  whose filters are applied server-side. */
@@ -50,6 +50,7 @@ export function FilteredListShell({
 	availableTags,
 	trackedTargets,
 	showSearch = false,
+	searchDebounceMs,
 	showModelSelector = true,
 	showResultCount = false,
 	filterBarExtras,
@@ -98,6 +99,7 @@ export function FilteredListShell({
 					availableTags={availableTags}
 					trackedTargets={trackedTargets}
 					showSearch={showSearch}
+					searchDebounceMs={searchDebounceMs}
 					showModelSelector={showModelSelector}
 					resultCount={showResultCount && !isLoading ? effectiveFilteredCount : undefined}
 					resultTotal={showResultCount && !isLoading ? totalCount : undefined}

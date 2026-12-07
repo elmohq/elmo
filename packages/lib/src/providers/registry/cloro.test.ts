@@ -1,11 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { extractRun } from "../../text-extraction";
 import { cloro } from "./cloro";
+
+/** What a run stores: extraction reads the payload, so a provider is right only if its payload yields this. */
+const stored = (result: { rawOutput: unknown }) => extractRun(result.rawOutput, "cloro");
 
 // A completed ChatGPT task `response`: the answer text plus the two source
 // arrays (the `sources` reference panel and the inline `citationPills`), which
 // overlap on one URL to exercise de-duplication.
 const CHATGPT_RESPONSE = {
 	text: "The Sonos Era 300 is a well-reviewed speaker released recently.",
+	markdown:
+		"The **Sonos Era 300** is a well-reviewed speaker released recently. ([Sonos Era 300 review](https://www.whathifi.com/reviews/sonos-era-300))",
 	model: "gpt-5-3-mini",
 	sources: [{ position: 1, url: "https://www.whathifi.com/reviews/sonos-era-300", label: "Sonos Era 300 review" }],
 	citationPills: [
@@ -42,15 +48,6 @@ const AI_OVERVIEW_RESPONSE = {
 			},
 		],
 	},
-};
-
-// Perplexity echoes the prompt back under `search_model_queries`, and suggests
-// follow-up questions under `related_queries`.
-const PERPLEXITY_RESPONSE = {
-	text: "The Sonos Era 100 lasts longer than the Bose SoundLink Flex.",
-	sources: [{ position: 1, url: "https://www.soundguys.com/era-100-review", label: "Era 100 review" }],
-	search_model_queries: ["Compare the Sonos Era 100 and the Bose SoundLink Flex"],
-	related_queries: ["Which is better for a pool party", "What about the JBL Charge 6"],
 };
 
 // `relatedLinks` is what Google offers alongside the overview, not what it drew
@@ -125,15 +122,21 @@ describe("cloro provider", () => {
 		});
 		expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
 			taskType: "CHATGPT",
-			payload: { prompt: "What is a well-reviewed speaker?", country: "US", include: { searchQueries: true } },
+			payload: {
+				prompt: "What is a well-reviewed speaker?",
+				country: "US",
+				include: { markdown: true, searchQueries: true },
+				legacy: true,
+			},
 		});
 		expect(fetchMock.mock.calls[1][0]).toBe("https://api.cloro.dev/v1/async/task/task-1");
 
-		expect(result.textContent).toContain("Sonos Era 300");
+		// The markdown the task asked for, not the flattened `text` beside it.
+		expect(stored(result).textContent).toContain("**Sonos Era 300**");
 		// whathifi appears in both `sources` and `citationPills`; techradar only in
 		// the pills — so two distinct citations after de-duplication.
-		expect(result.citations).toHaveLength(2);
-		expect(result.citations.map((c) => c.domain)).toEqual(["whathifi.com", "techradar.com"]);
+		expect(stored(result).citations).toHaveLength(2);
+		expect(stored(result).citations.map((c) => c.domain)).toEqual(["whathifi.com", "techradar.com"]);
 		expect(result.webQueries).toEqual(["recent speaker reviews"]);
 		expect(result.modelVersion).toBe("gpt-5-3-mini");
 	});
@@ -161,30 +164,11 @@ describe("cloro provider", () => {
 			},
 		});
 		// The markdown the task asked for, not the flattened `text` beside it.
-		expect(result.textContent).toContain("**Brooks Ghost**");
-		expect(result.citations).toHaveLength(1);
-		expect(result.citations[0].domain).toBe("runnersworld.com");
+		expect(stored(result).textContent).toContain("**Brooks Ghost**");
+		expect(stored(result).citations).toHaveLength(1);
+		expect(stored(result).citations[0].domain).toBe("runnersworld.com");
 		// The overview exposes no query strings, but its citations prove a search ran.
 		expect(result.webQueries).toEqual(["unavailable"]);
-	});
-
-	it("stores Perplexity's reported query verbatim and ignores its follow-up suggestions", async () => {
-		vi.useFakeTimers();
-		const fetchMock = vi
-			.fn()
-			.mockResolvedValueOnce(jsonResponse({ success: true, task: { id: "task-pplx", status: "QUEUED" } }))
-			.mockResolvedValueOnce(
-				jsonResponse({ task: { id: "task-pplx", status: "COMPLETED" }, response: PERPLEXITY_RESPONSE }),
-			);
-		vi.stubGlobal("fetch", fetchMock);
-
-		const promise = cloro.run("perplexity", "Compare the Sonos Era 100 and the Bose SoundLink Flex");
-		await vi.runAllTimersAsync();
-		const result = await promise;
-
-		// The prompt echo is kept as reported — excluding it is the fan-out read
-		// path's job — and `related_queries` never counts as a search.
-		expect(result.webQueries).toEqual(["Compare the Sonos Era 100 and the Bose SoundLink Flex"]);
 	});
 
 	it("does not cite AI Overview's related links", async () => {
@@ -201,7 +185,7 @@ describe("cloro provider", () => {
 		await vi.runAllTimersAsync();
 		const result = await promise;
 
-		expect(result.citations.map((c) => c.domain)).toEqual(["wired.com"]);
+		expect(stored(result).citations.map((c) => c.domain)).toEqual(["wired.com"]);
 	});
 
 	it("keeps the Shopping link AI Mode files under sources", async () => {
@@ -218,7 +202,33 @@ describe("cloro provider", () => {
 		await vi.runAllTimersAsync();
 		const result = await promise;
 
-		expect(result.citations.map((c) => c.domain)).toEqual(["cnet.com", "google.com"]);
+		expect(stored(result).citations.map((c) => c.domain)).toEqual(["cnet.com", "google.com"]);
+	});
+
+	// Markdown is opt-in per task, and a surface left out of the request silently
+	// downgrades to `text` — the same answer with its citations stripped.
+	it.each([
+		["chatgpt", "CHATGPT", { markdown: true, searchQueries: true }],
+		["gemini", "GEMINI", { markdown: true }],
+		["google-ai-mode", "AIMODE", { markdown: true }],
+		["bing-ai-mode", "BING_AIMODE", { markdown: true }],
+		["meta", "META_AI", { markdown: true }],
+		// The overview is one section of a SERP response, so the flag rides inside
+		// the block that asks for it rather than sitting at the top level.
+		["google-ai-overview", "GOOGLE", { aioverview: { markdown: true } }],
+	])("asks %s for markdown", async (model, taskType, include) => {
+		vi.useFakeTimers();
+		const fetchMock = vi
+			.fn()
+			.mockResolvedValueOnce(jsonResponse({ success: true, task: { id: "task-md", status: "QUEUED" } }))
+			.mockResolvedValueOnce(jsonResponse({ task: { id: "task-md", status: "COMPLETED" }, response: {} }));
+		vi.stubGlobal("fetch", fetchMock);
+
+		const promise = cloro.run(model, "best speakers");
+		await vi.runAllTimersAsync();
+		await promise;
+
+		expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ taskType, payload: { include } });
 	});
 
 	it("keeps polling through transient and no-content status responses", async () => {
@@ -231,16 +241,16 @@ describe("cloro provider", () => {
 			.mockResolvedValueOnce(jsonResponse({ task: { id: "task-2", status: "COMPLETED" }, response: CHATGPT_RESPONSE }));
 		vi.stubGlobal("fetch", fetchMock);
 
-		const promise = cloro.run("perplexity", "What is a well-reviewed speaker?");
+		const promise = cloro.run("gemini", "What is a well-reviewed speaker?");
 		await vi.runAllTimersAsync();
 		const result = await promise;
 
 		expect(fetchMock).toHaveBeenCalledTimes(4);
 		expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
-			taskType: "PERPLEXITY",
-			payload: { prompt: "What is a well-reviewed speaker?", country: "US" },
+			taskType: "GEMINI",
+			payload: { prompt: "What is a well-reviewed speaker?", country: "US", include: { markdown: true } },
 		});
-		expect(result.textContent).toContain("Sonos Era 300");
+		expect(stored(result).textContent).toContain("Sonos Era 300");
 	});
 
 	it("fails a task whose status settles on FAILED", async () => {
@@ -257,11 +267,36 @@ describe("cloro provider", () => {
 		await assertion;
 	});
 
+	// Bing AI Mode answers some prompts with a list of results and no written
+	// answer. That is what the visitor saw, so it is tracked like any other run.
+	it("keeps a Bing AI Mode run that Bing answered with search results only", async () => {
+		vi.useFakeTimers();
+		const searchResults = {
+			text: "Search results\n\nWhat Hi-Fi?\n\nSonos Era 300 review",
+			markdown:
+				"## Search results\n\nWhat Hi-Fi?\n\n[Sonos Era 300 review](https://www.whathifi.com/reviews/sonos-era-300)",
+			sources: [{ position: 1, url: "https://www.whathifi.com/reviews/sonos-era-300", label: "Sonos Era 300 review" }],
+			citationPills: [],
+		};
+		const fetchMock = vi
+			.fn()
+			.mockResolvedValueOnce(jsonResponse({ success: true, task: { id: "task-bing", status: "QUEUED" } }))
+			.mockResolvedValueOnce(jsonResponse({ task: { id: "task-bing", status: "COMPLETED" }, response: searchResults }));
+		vi.stubGlobal("fetch", fetchMock);
+
+		const promise = cloro.run("bing-ai-mode", "What is a well-reviewed speaker?");
+		await vi.runAllTimersAsync();
+		const result = await promise;
+
+		expect(stored(result).textContent).toContain("Sonos Era 300 review");
+		expect(stored(result).citations.map((c) => c.domain)).toEqual(["whathifi.com"]);
+	});
+
 	it("surfaces task submission errors", async () => {
 		const fetchMock = vi.fn().mockResolvedValueOnce(jsonResponse({ error: "Invalid or missing API key" }, 401));
 		vi.stubGlobal("fetch", fetchMock);
 
-		await expect(cloro.run("copilot", "What is a well-reviewed speaker?")).rejects.toThrow(
+		await expect(cloro.run("gemini", "What is a well-reviewed speaker?")).rejects.toThrow(
 			'Cloro task submission failed (401: {"error":"Invalid or missing API key"})',
 		);
 	});
@@ -291,7 +326,7 @@ describe("cloro provider", () => {
 		const result = await promise;
 
 		expect(Date.now() - startedAt).toBeGreaterThan(10 * 60 * 1000);
-		expect(result.textContent).toContain("Sonos Era 300");
+		expect(stored(result).textContent).toContain("Sonos Era 300");
 	});
 
 	it("gives up on a running task at the generation budget rather than the ceiling", async () => {
@@ -372,6 +407,6 @@ describe("cloro provider", () => {
 		const promise = cloro.run("chatgpt", "What is a well-reviewed speaker?");
 		await vi.runAllTimersAsync();
 
-		await expect(promise).resolves.toMatchObject({ textContent: expect.stringContaining("Sonos Era 300") });
+		expect(stored(await promise).textContent).toContain("Sonos Era 300");
 	});
 });

@@ -1,3 +1,4 @@
+import { PLAN_KEYS, PLANS } from "@workspace/config/plans";
 import { getMarketingOgImage } from "./og";
 
 export const SITE_URL = "https://www.elmohq.com";
@@ -7,8 +8,8 @@ export const SITE_NAME = "Elmo";
 // optimization" because answer engines expand the acronym when they search, and
 // carries no pricing so it stays true wherever it is reused.
 export const SITE_DESCRIPTION =
-	"Open source AI visibility and answer engine optimization (AEO) platform for tracking how AI answers mention and cite your brand.";
-export const SITE_LOGO_URL = `${SITE_URL}/brand/icons/elmo-icon-512.png`;
+	"Open-source answer engine optimization (AEO) platform: track how AI answers mention and cite your brand.";
+const SITE_LOGO_URL = `${SITE_URL}/brand/icons/elmo-icon-512.png`;
 
 export function canonicalUrl(path: string): string {
 	return `${SITE_URL}${path}`;
@@ -20,15 +21,18 @@ export function ogMeta({
 	path,
 	image,
 	type = "website",
+	label,
 }: {
 	title: string;
 	description: string;
 	path: string;
 	image?: string;
 	type?: "website" | "article";
+	/** Section shown on the generated share image, e.g. "Blog". Ignored when `image` is given. */
+	label?: string;
 }) {
 	const url = canonicalUrl(path);
-	const resolvedImage = image ?? getMarketingOgImage({ title, description });
+	const resolvedImage = image ?? getMarketingOgImage({ title, description, label });
 	const absoluteImage = resolvedImage.startsWith("http") ? resolvedImage : canonicalUrl(resolvedImage);
 
 	return [
@@ -49,7 +53,7 @@ export function ogMeta({
 	];
 }
 
-export function jsonLd(data: Record<string, unknown>): {
+function jsonLd(data: Record<string, unknown>): {
 	type: string;
 	children: string;
 } {
@@ -81,9 +85,52 @@ export function organizationJsonLd() {
 		logo: SITE_LOGO_URL,
 		sameAs: [
 			"https://github.com/elmohq/elmo",
+			"https://hub.docker.com/u/elmohq",
+			"https://www.npmjs.com/package/@elmohq/cli",
+			"https://stackshare.io/elmo-mp4ocwtq",
 			"https://x.com/tryelmo",
 			"https://www.linkedin.com/company/elmohq",
+			"https://www.tiktok.com/@elmohq",
+			"https://www.instagram.com/tryelmo",
+			"https://www.facebook.com/tryelmo",
+			"https://www.youtube.com/@TryElmo",
 			"https://discord.gg/s24nubCtKz",
+			"https://www.producthunt.com/products/elmo",
+			"https://www.crunchbase.com/organization/elmo-14db",
+			"https://www.g2.com/products/blue-whale-software-llc-elmo/reviews",
+			"https://alternativeto.net/software/elmo/",
+			"https://www.saashub.com/elmohq",
+			"https://peerpush.com/p/elmo",
+			"https://devhunt.org/tool/elmo",
+		],
+		foundingDate: "2025-07",
+		founder: {
+			"@type": "Person",
+			name: "Jared Rhizor",
+			url: "https://jrhizor.dev",
+			sameAs: ["https://www.linkedin.com/in/jrhizor", "https://x.com/jaredrhizor", "https://github.com/jrhizor"],
+		},
+		address: {
+			"@type": "PostalAddress",
+			addressLocality: "San Francisco",
+			addressRegion: "CA",
+			addressCountry: "US",
+		},
+		contactPoint: [
+			{
+				"@type": "ContactPoint",
+				contactType: "customer support",
+				email: "contact@elmohq.com",
+				url: canonicalUrl("/support"),
+				availableLanguage: "English",
+			},
+			{
+				"@type": "ContactPoint",
+				contactType: "security",
+				email: "security@elmohq.com",
+				url: canonicalUrl("/support"),
+				availableLanguage: "English",
+			},
 		],
 		parentOrganization: {
 			"@type": "Organization",
@@ -93,7 +140,9 @@ export function organizationJsonLd() {
 	});
 }
 
+/** The prices the homepage pricing section shows. */
 export function softwareApplicationJsonLd() {
+	const cloudPlans = PLAN_KEYS.map((key) => PLANS[key]);
 	return jsonLd({
 		"@type": "SoftwareApplication",
 		name: SITE_NAME,
@@ -101,9 +150,26 @@ export function softwareApplicationJsonLd() {
 		applicationCategory: "BusinessApplication",
 		operatingSystem: "Any",
 		offers: {
-			"@type": "Offer",
-			price: "0",
+			"@type": "AggregateOffer",
 			priceCurrency: "USD",
+			lowPrice: "0",
+			highPrice: String(Math.max(...cloudPlans.map((plan) => plan.monthlyPriceUsd))),
+			offerCount: cloudPlans.length + 1,
+			offers: [
+				{ "@type": "Offer", name: "Self-hosted", price: "0", priceCurrency: "USD" },
+				...cloudPlans.map((plan) => ({
+					"@type": "Offer",
+					name: `Elmo Cloud ${plan.name}`,
+					price: String(plan.monthlyPriceUsd),
+					priceCurrency: "USD",
+					priceSpecification: {
+						"@type": "UnitPriceSpecification",
+						price: String(plan.monthlyPriceUsd),
+						priceCurrency: "USD",
+						unitText: "MONTH",
+					},
+				})),
+			],
 		},
 		url: SITE_URL,
 	});
@@ -138,12 +204,23 @@ export function freeToolJsonLd({ name, description, path }: { name: string; desc
 	});
 }
 
-export function articleJsonLd({ title, description, path }: { title: string; description: string; path: string }) {
+export function articleJsonLd({
+	title,
+	description,
+	path,
+	dateModified,
+}: {
+	title: string;
+	description: string;
+	path: string;
+	dateModified?: string;
+}) {
 	return jsonLd({
 		"@type": "TechArticle",
 		headline: title,
 		description,
 		url: canonicalUrl(path),
+		...(dateModified && { dateModified }),
 		publisher: {
 			"@type": "Organization",
 			name: SITE_NAME,
@@ -204,9 +281,14 @@ export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
  * lift verbatim. Pair it with a visibly rendered FAQ (the <Faq> component, or
  * the blog FAQ block) so the markup and the content stay in sync.
  */
-export function faqJsonLd(items: { question: string; answer: string }[]) {
+export function faqJsonLd(
+	items: { question: string; answer: string }[],
+	page?: { path: string; dateModified?: string },
+) {
 	return jsonLd({
 		"@type": "FAQPage",
+		...(page && { url: canonicalUrl(page.path) }),
+		...(page?.dateModified && { dateModified: page.dateModified }),
 		mainEntity: items.map((item) => ({
 			"@type": "Question",
 			name: item.question,

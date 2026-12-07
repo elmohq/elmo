@@ -14,6 +14,7 @@ export interface FreeTool {
 	description: string;
 	/** One line for the index card. */
 	short: string;
+	updated: string;
 	faqs: FaqItem[];
 }
 
@@ -25,6 +26,7 @@ export const freeTools: FreeTool[] = [
 		description:
 			"Paste a domain and get an llms.txt file built from its sitemap, with real page titles and descriptions. Free, no signup, copy or download in one click.",
 		short: "Build an llms.txt from any site's sitemap, with real page titles and descriptions.",
+		updated: "2026-12-07",
 		faqs: [
 			{
 				question: "What is an llms.txt file?",
@@ -60,6 +62,7 @@ export const freeTools: FreeTool[] = [
 		description:
 			"Check whether GPTBot, ClaudeBot, PerplexityBot, Googlebot and 10 more AI crawlers are allowed or blocked by your robots.txt. Free, instant, no signup.",
 		short: "See which AI crawlers your robots.txt allows, and which ones it quietly blocks.",
+		updated: "2026-12-07",
 		faqs: [
 			{
 				question: "How does this checker work?",

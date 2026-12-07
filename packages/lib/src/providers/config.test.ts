@@ -1,86 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { parseScrapeTargets, validateScrapeTargets } from "./config";
+import { reportedWebQueries, validateScrapeTargets } from "./config";
 import { brightdata } from "./registry/brightdata";
-import { oxylabs } from "./registry/oxylabs";
 import { cloro } from "./registry/cloro";
 import { dataforseo } from "./registry/dataforseo";
 import { olostep } from "./registry/olostep";
+import { oxylabs } from "./registry/oxylabs";
+import { searchapi } from "./registry/searchapi";
 import type { ModelConfig } from "./types";
-
-describe("parseScrapeTargets", () => {
-	describe("basic parsing", () => {
-		it("parses model:provider", () => {
-			const result = parseScrapeTargets("chatgpt:olostep");
-			expect(result).toEqual([{ model: "chatgpt", provider: "olostep", version: undefined, webSearch: false }]);
-		});
-
-		it("parses model:provider:online", () => {
-			const result = parseScrapeTargets("chatgpt:olostep:online");
-			expect(result).toEqual([{ model: "chatgpt", provider: "olostep", version: undefined, webSearch: true }]);
-		});
-
-		it("parses model:provider:version", () => {
-			const result = parseScrapeTargets("chatgpt:openai-api:gpt-5-mini");
-			expect(result).toEqual([{ model: "chatgpt", provider: "openai-api", version: "gpt-5-mini", webSearch: false }]);
-		});
-
-		it("parses model:provider:version:online", () => {
-			const result = parseScrapeTargets("chatgpt:openai-api:gpt-5-mini:online");
-			expect(result).toEqual([{ model: "chatgpt", provider: "openai-api", version: "gpt-5-mini", webSearch: true }]);
-		});
-	});
-
-	it("parses multiple entries with mixed providers", () => {
-		const result = parseScrapeTargets(
-			"chatgpt:olostep:online,claude:openrouter:anthropic/claude-sonnet-4,google-ai-mode:dataforseo:online",
-		);
-		expect(result).toHaveLength(3);
-		expect(result[0]).toEqual({ model: "chatgpt", provider: "olostep", version: undefined, webSearch: true });
-		expect(result[1]).toEqual({
-			model: "claude",
-			provider: "openrouter",
-			version: "anthropic/claude-sonnet-4",
-			webSearch: false,
-		});
-		expect(result[2]).toEqual({ model: "google-ai-mode", provider: "dataforseo", version: undefined, webSearch: true });
-	});
-
-	it("handles OpenRouter version slugs with colons", () => {
-		const result = parseScrapeTargets("chatgpt:openrouter:openai/gpt-5-mini:free:online");
-		expect(result).toEqual([
-			{ model: "chatgpt", provider: "openrouter", version: "openai/gpt-5-mini:free", webSearch: true },
-		]);
-	});
-
-	describe("whitespace handling", () => {
-		it("trims whitespace around entries", () => {
-			const result = parseScrapeTargets(" chatgpt:olostep:online , google-ai-mode:olostep:online ");
-			expect(result).toHaveLength(2);
-			expect(result[0].model).toBe("chatgpt");
-			expect(result[1].model).toBe("google-ai-mode");
-		});
-	});
-
-	describe("error cases", () => {
-		it("throws on empty string entries (trailing comma)", () => {
-			expect(() => parseScrapeTargets("chatgpt:olostep,")).toThrow("empty entry");
-		});
-
-		it("throws on single-segment entries", () => {
-			expect(() => parseScrapeTargets("chatgpt")).toThrow("need at least model:provider");
-		});
-	});
-
-	describe("missing SCRAPE_TARGETS", () => {
-		it("throws when SCRAPE_TARGETS is undefined", () => {
-			expect(() => parseScrapeTargets(undefined)).toThrow("SCRAPE_TARGETS environment variable is required");
-		});
-
-		it("throws when SCRAPE_TARGETS is empty string", () => {
-			expect(() => parseScrapeTargets("")).toThrow("SCRAPE_TARGETS environment variable is required");
-		});
-	});
-});
 
 describe("validateScrapeTargets", () => {
 	const configuredProvider = { isConfigured: () => true };
@@ -138,6 +64,16 @@ describe("validateScrapeTargets", () => {
 		);
 	});
 
+	it("reports every misconfigured target at once", () => {
+		const configs = [
+			{ model: "chatgpt", provider: "nonexistent", webSearch: true },
+			{ model: "claude", provider: "anthropic-api", webSearch: true },
+		];
+		expect(() => validateScrapeTargets(configs, makeGetProvider({ "anthropic-api": unconfiguredProvider }))).toThrow(
+			/unknown provider "nonexistent"[\s\S]*"anthropic-api" requires API key\(s\) to be configured: ANTHROPIC_API_KEY[\s\S]*requires a version slug/,
+		);
+	});
+
 	it("passes when mistral-api provider has a version", () => {
 		const configs = [{ model: "mistral", provider: "mistral-api", version: "mistral-medium-latest", webSearch: true }];
 		expect(() => validateScrapeTargets(configs, makeGetProvider({ "mistral-api": configuredProvider }))).not.toThrow();
@@ -165,6 +101,7 @@ describe("validateScrapeTargets", () => {
 			{ model: "chatgpt", provider: "olostep", webSearch: true },
 			{ model: "chatgpt", provider: "brightdata", webSearch: true },
 			{ model: "chatgpt", provider: "oxylabs", webSearch: true },
+			{ model: "chatgpt", provider: "searchapi", webSearch: true },
 			{ model: "chatgpt", provider: "cloro", webSearch: true },
 			{ model: "google-ai-mode", provider: "dataforseo", webSearch: true },
 		];
@@ -175,6 +112,7 @@ describe("validateScrapeTargets", () => {
 					olostep: configuredProvider,
 					brightdata: configuredProvider,
 					oxylabs: configuredProvider,
+					searchapi: configuredProvider,
 					cloro: configuredProvider,
 					dataforseo: configuredProvider,
 				}),
@@ -188,9 +126,36 @@ describe("provider validateTarget", () => {
 		return { model, provider, version, webSearch };
 	}
 
+	it("no scraper reaches the login-walled Perplexity and Copilot apps", () => {
+		for (const provider of [searchapi, olostep, brightdata, oxylabs, cloro]) {
+			for (const model of ["perplexity", "copilot"]) {
+				expect(provider.validateTarget!(config(model, provider.id, true)), `${model}:${provider.id}`).toMatch(
+					/does not support/,
+				);
+			}
+		}
+	});
+
+	describe("searchapi", () => {
+		it("accepts every surface it can reach, online", () => {
+			for (const model of ["chatgpt", "gemini", "google-ai-mode", "google-ai-overview", "bing-ai-mode"]) {
+				expect(searchapi.validateTarget!(config(model, "searchapi", true))).toBeNull();
+			}
+		});
+
+		it("lets ChatGPT run without web search, since it is the only surface that can", () => {
+			expect(searchapi.validateTarget!(config("chatgpt", "searchapi", false))).toBeNull();
+			expect(searchapi.validateTarget!(config("gemini", "searchapi", false))).toMatch(/requires :online/);
+		});
+
+		it("rejects unknown models", () => {
+			expect(searchapi.validateTarget!(config("claude", "searchapi", true))).toMatch(/does not support/);
+		});
+	});
+
 	describe("olostep", () => {
 		it("accepts valid online targets", () => {
-			for (const model of ["chatgpt", "google-ai-mode", "google-ai-overview", "gemini", "copilot", "perplexity"]) {
+			for (const model of ["chatgpt", "google-ai-mode", "google-ai-overview", "gemini"]) {
 				expect(olostep.validateTarget!(config(model, "olostep", true))).toBeNull();
 			}
 		});
@@ -211,14 +176,13 @@ describe("provider validateTarget", () => {
 		});
 
 		it("accepts other models with :online", () => {
-			for (const model of ["perplexity", "copilot", "gemini", "google-ai-mode"]) {
+			for (const model of ["gemini", "google-ai-mode"]) {
 				expect(brightdata.validateTarget!(config(model, "brightdata", true))).toBeNull();
 			}
 		});
 
 		it("rejects non-chatgpt models without :online", () => {
 			expect(brightdata.validateTarget!(config("gemini", "brightdata", false))).toMatch(/requires :online/);
-			expect(brightdata.validateTarget!(config("perplexity", "brightdata", false))).toMatch(/requires :online/);
 		});
 
 		it("rejects unknown models", () => {
@@ -264,14 +228,12 @@ describe("provider validateTarget", () => {
 			expect(oxylabs.validateTarget!(config("chatgpt", "oxylabs", false))).toBeNull();
 		});
 
-		it("accepts perplexity, google-ai-mode, and google-ai-overview with :online", () => {
-			expect(oxylabs.validateTarget!(config("perplexity", "oxylabs", true))).toBeNull();
+		it("accepts google-ai-mode and google-ai-overview with :online", () => {
 			expect(oxylabs.validateTarget!(config("google-ai-mode", "oxylabs", true))).toBeNull();
 			expect(oxylabs.validateTarget!(config("google-ai-overview", "oxylabs", true))).toBeNull();
 		});
 
-		it("rejects perplexity / google-ai-mode / google-ai-overview without :online", () => {
-			expect(oxylabs.validateTarget!(config("perplexity", "oxylabs", false))).toMatch(/requires :online/);
+		it("rejects google-ai-mode / google-ai-overview without :online", () => {
 			expect(oxylabs.validateTarget!(config("google-ai-mode", "oxylabs", false))).toMatch(/requires :online/);
 			expect(oxylabs.validateTarget!(config("google-ai-overview", "oxylabs", false))).toMatch(/requires :online/);
 		});
@@ -284,18 +246,33 @@ describe("provider validateTarget", () => {
 
 	describe("cloro", () => {
 		it("accepts all supported surfaces with :online", () => {
-			for (const model of ["chatgpt", "perplexity", "copilot", "gemini", "google-ai-mode", "google-ai-overview"]) {
+			for (const model of ["chatgpt", "gemini", "google-ai-mode", "google-ai-overview", "bing-ai-mode", "meta"]) {
 				expect(cloro.validateTarget!(config(model, "cloro", true))).toBeNull();
 			}
 		});
 
 		it("rejects targets without :online", () => {
 			expect(cloro.validateTarget!(config("chatgpt", "cloro", false))).toMatch(/requires :online/);
-			expect(cloro.validateTarget!(config("perplexity", "cloro", false))).toMatch(/requires :online/);
+			expect(cloro.validateTarget!(config("gemini", "cloro", false))).toMatch(/requires :online/);
 		});
 
 		it("rejects unknown models", () => {
 			expect(cloro.validateTarget!(config("grok", "cloro", true))).toMatch(/does not support/);
 		});
+	});
+});
+
+describe("reportedWebQueries", () => {
+	it("reports nothing when web search was off", () => {
+		expect(reportedWebQueries(["a"], { webSearch: false })).toEqual([]);
+	});
+
+	it("passes captured queries through", () => {
+		expect(reportedWebQueries(["a", "b"])).toEqual(["a", "b"]);
+	});
+
+	it("marks a proven search with no captured query as unavailable", () => {
+		expect(reportedWebQueries([])).toEqual(["unavailable"]);
+		expect(reportedWebQueries([], { searchProven: false })).toEqual([]);
 	});
 });

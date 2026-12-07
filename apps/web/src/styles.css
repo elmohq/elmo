@@ -11,6 +11,7 @@
    tailwindlabs/tailwindcss#16389 and TanStack/router#4959. */
 @source "../src";
 @source "../../../packages/ui/src";
+@source "../../../packages/lib/src";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -152,7 +153,12 @@
 @media print {
 	@page {
 		size: letter;
-		margin: 0.5in;
+		margin: 0.5in 0.6in;
+	}
+
+	body {
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
 	}
 
 	button,

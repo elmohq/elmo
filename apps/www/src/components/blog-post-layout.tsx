@@ -28,7 +28,7 @@ function isElmoHref(href: string): boolean {
 
 // Outbound hosts we intentionally pass SEO equity to (dofollow), e.g. partners
 // we've agreed to link to. An explicit allowlist keeps the default nofollow.
-const DOFOLLOW_HOSTS = ["semrush.com", "seranking.com", "xseek.io", "evatype.com"];
+const DOFOLLOW_HOSTS = ["semrush.com", "seranking.com", "xseek.io", "evatype.com", "listbrew.ai"];
 
 function isDofollowHref(href: string): boolean {
 	try {
@@ -57,7 +57,7 @@ function BlogLink({ href = "", ...props }: ComponentPropsWithoutRef<"a">) {
 // is built once at module scope rather than per render.
 const mdxComponents = getMDXComponents({ a: BlogLink });
 
-export const clientLoader = browserCollections.blog.createClientLoader({
+const clientLoader = browserCollections.blog.createClientLoader({
 	component({ default: MDX }, _props: undefined) {
 		return <MDX components={mdxComponents} />;
 	},

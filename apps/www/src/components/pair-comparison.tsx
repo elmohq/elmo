@@ -1,17 +1,19 @@
 import { Badge } from "@workspace/ui/components/badge";
-import { Check, X, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import {
-	FEATURE_CATEGORIES,
-	ELMO_FEATURES,
 	CATEGORY_LABELS,
 	type Competitor,
+	ELMO_FEATURES,
+	elmoDeclines,
+	FEATURE_CATEGORIES,
 	type FeatureKey,
 } from "@/lib/competitors";
+import { FeatureMark } from "./feature-mark";
 
-function Cell({ on, highlight }: { on: boolean; highlight?: boolean }) {
+function Cell({ on, declined, highlight }: { on: boolean; declined?: boolean; highlight?: boolean }) {
 	return (
 		<td className={`px-4 py-3 text-center ${highlight ? "bg-blue-50" : ""}`}>
-			{on ? <Check className="mx-auto h-4 w-4 text-blue-600" /> : <X className="mx-auto h-4 w-4 text-zinc-300" />}
+			<FeatureMark has={on} declined={declined} />
 		</td>
 	);
 }
@@ -33,7 +35,7 @@ function ToolSummary({
 }) {
 	return (
 		<div>
-			<h3 className="mb-1 text-lg font-semibold text-zinc-950">{name}</h3>
+			<h2 className="mb-1 text-lg font-semibold text-zinc-950">{name}</h2>
 			<div className="mt-2 flex flex-wrap gap-2">
 				<Badge variant="secondary">{category}</Badge>
 				{pricing?.hasFree && <Badge variant="secondary">Free tier</Badge>}
@@ -78,7 +80,7 @@ export function PairComparison({ a, b }: { a: Competitor; b: Competitor }) {
 						domain={b.domain}
 					/>
 					<div>
-						<h3 className="mb-1 text-lg font-semibold text-zinc-950">Elmo</h3>
+						<h2 className="mb-1 text-lg font-semibold text-zinc-950">Elmo</h2>
 						<div className="mt-2 flex flex-wrap gap-2">
 							<Badge variant="secondary">Open Source</Badge>
 							<Badge variant="secondary">Self-Hosted</Badge>
@@ -126,7 +128,7 @@ export function PairComparison({ a, b }: { a: Competitor; b: Competitor }) {
 												<td className="py-3 pr-4 text-sm text-zinc-600">{featureDef.label}</td>
 												<Cell on={a.features[k] ?? false} />
 												<Cell on={b.features[k] ?? false} />
-												<Cell on={elmo} highlight={elmo} />
+												<Cell on={elmo} declined={elmoDeclines(k)} highlight={elmo} />
 											</tr>
 										);
 									}),

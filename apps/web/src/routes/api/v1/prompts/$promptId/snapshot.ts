@@ -5,125 +5,81 @@
  * Protected by API key authentication.
  */
 import { createFileRoute } from "@tanstack/react-router";
+import { extractDomain, inDomainSet } from "@workspace/lib/citations/domain-categories";
 import { db } from "@workspace/lib/db/db";
-import { brands, competitors, prompts } from "@workspace/lib/db/schema";
+import { competitors } from "@workspace/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import {
-	getPromptCitationUrlStats,
-	getPromptMentionSummary,
-	getPromptTopCompetitorMentions,
-} from "@/lib/postgres-read";
-import { extractDomain, normalizeUrl } from "@/lib/domain-categories";
-import { ApiError, createApiHandler } from "@/lib/api/handler";
+import { ApiError, createApiHandler, withMethodGuard } from "@/lib/api/handler";
+import { topK } from "@/lib/api/query";
+import { promptSnapshotSchema } from "@/lib/api/schemas/snapshots";
+import { requirePromptInScope } from "@/lib/api/scope";
+import { getCitationUrlStats, getCompetitorTotals, getMentionTotals } from "@/lib/rollup-read";
+import { mentionQuality } from "@/lib/sentiment";
 
-function isValidDate(dateStr: string): boolean {
-	const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
-	if (!dateRegex.test(dateStr)) return false;
-	const d = new Date(`${dateStr}T00:00:00Z`);
-	return !Number.isNaN(d.getTime());
+function day() {
+	return z.iso.date({
+		error: (issue) =>
+			issue.input === undefined ? "is required (YYYY-MM-DD format)" : "must be a valid date in YYYY-MM-DD format",
+	});
 }
+
+const snapshotQuery = z.object({
+	startDate: day(),
+	endDate: day(),
+	kMentions: topK(5),
+	kCitations: topK(10),
+});
 
 export const Route = createFileRoute("/api/v1/prompts/$promptId/snapshot")({
 	server: {
-		handlers: {
+		handlers: withMethodGuard({
 			GET: createApiHandler({
-				params: z.object({ promptId: z.guid("Invalid prompt ID format") }),
-				handle: async ({ params, request }) => {
+				response: promptSnapshotSchema,
+				params: z.object({ promptId: z.uuid("Invalid prompt ID format") }),
+				query: snapshotQuery,
+				scopes: ["read"],
+				handle: async ({ params, query, auth }) => {
 					const { promptId } = params;
-					const { searchParams } = new URL(request.url);
-
-					const startDate = searchParams.get("startDate");
-					const endDate = searchParams.get("endDate");
-					if (!startDate || !endDate) {
-						throw new ApiError(
-							400,
-							"Validation Error",
-							"startDate and endDate query parameters are required (YYYY-MM-DD format)",
-						);
-					}
-					if (!isValidDate(startDate) || !isValidDate(endDate)) {
-						throw new ApiError(
-							400,
-							"Validation Error",
-							"startDate and endDate must be valid dates in YYYY-MM-DD format",
-						);
-					}
+					const { startDate, endDate, kMentions, kCitations } = query;
 					if (startDate > endDate) {
 						throw new ApiError(400, "Validation Error", "startDate must be before or equal to endDate");
 					}
 
-					const kMentionsParam = Number.parseInt(searchParams.get("kMentions") || "5", 10);
-					const kMentions = Number.isNaN(kMentionsParam) ? 5 : Math.max(1, Math.min(50, kMentionsParam));
-					const kCitationsParam = Number.parseInt(searchParams.get("kCitations") || "10", 10);
-					const kCitations = Number.isNaN(kCitationsParam) ? 10 : Math.max(1, Math.min(50, kCitationsParam));
+					const { prompt, brand } = await requirePromptInScope(auth, promptId);
+					const competitorsList = await db.select().from(competitors).where(eq(competitors.brandId, prompt.brandId));
 
-					const promptResult = await db
-						.select({ id: prompts.id, brandId: prompts.brandId, value: prompts.value })
-						.from(prompts)
-						.where(eq(prompts.id, promptId))
-						.limit(1);
-					if (promptResult.length === 0) {
-						throw new ApiError(404, "Not Found", `Prompt with ID '${promptId}' not found`);
-					}
-					const prompt = promptResult[0];
-
-					const [brandInfo, competitorsList] = await Promise.all([
-						db.select().from(brands).where(eq(brands.id, prompt.brandId)).limit(1),
-						db.select().from(competitors).where(eq(competitors.brandId, prompt.brandId)),
-					]);
-					if (brandInfo.length === 0) {
-						throw new ApiError(500, "Internal Server Error", "Brand not found for prompt");
-					}
 					const brandDomains = new Set(
-						[extractDomain(brandInfo[0].website), ...(brandInfo[0].additionalDomains || []).map(extractDomain)].filter(
-							Boolean,
-						),
+						[extractDomain(brand.website), ...(brand.additionalDomains || []).map(extractDomain)].filter(Boolean),
 					);
 					const competitorDomains = new Set(
 						competitorsList.flatMap((c) => (c.domains || []).map(extractDomain)).filter(Boolean),
 					);
 
-					const isMatchingDomain = (domain: string, domainSet: Set<string>) => {
-						for (const d of domainSet) {
-							if (domain === d || domain.endsWith(`.${d}`)) return true;
-						}
-						return false;
+					const scope = {
+						brandId: prompt.brandId,
+						from: startDate,
+						to: endDate,
+						timezone: "UTC",
+						promptIds: [prompt.id],
 					};
-
-					const timezone = "UTC";
 					const [mentionData, topCompetitors, citationUrlStats] = await Promise.all([
-						getPromptMentionSummary(promptId, startDate, endDate, timezone),
-						getPromptTopCompetitorMentions(promptId, startDate, endDate, timezone, kMentions),
-						getPromptCitationUrlStats(promptId, startDate, endDate, timezone),
+						getMentionTotals(scope),
+						getCompetitorTotals(scope, kMentions),
+						getCitationUrlStats(scope),
 					]);
 
-					const mentionsTopK = topCompetitors.map((row) => ({
-						entity: row.competitor_name,
-						count: Number(row.mention_count),
-					}));
-
-					const urlCounts = new Map<string, { count: number; title?: string; domain: string }>();
-					for (const { url, domain, title, count } of citationUrlStats) {
-						const normalizedUrl = normalizeUrl(url);
-						const existing = urlCounts.get(normalizedUrl);
-						if (existing) {
-							existing.count += Number(count);
-							if (!existing.title && title) existing.title = title;
-						} else {
-							urlCounts.set(normalizedUrl, { count: Number(count), title: title || undefined, domain });
-						}
-					}
+					const mentionsTopK = topCompetitors.map((row) => ({ entity: row.competitor, count: row.runs }));
 
 					let brandCitationsTotal = 0;
 					let competitorCitationsTotal = 0;
 					let citationsTotal = 0;
-					const allCitationUrls = Array.from(urlCounts.entries())
-						.map(([url, { count, title, domain }]) => {
+					const allCitationUrls = citationUrlStats
+						.map(({ url, title, domain, count }) => {
 							citationsTotal += count;
-							if (isMatchingDomain(domain, brandDomains)) {
+							if (inDomainSet(domain, brandDomains)) {
 								brandCitationsTotal += count;
-							} else if (isMatchingDomain(domain, competitorDomains)) {
+							} else if (inDomainSet(domain, competitorDomains)) {
 								competitorCitationsTotal += count;
 							}
 							return { url, title, count };
@@ -143,11 +99,12 @@ export const Route = createFileRoute("/api/v1/prompts/$promptId/snapshot")({
 						startDate,
 						endDate,
 						mentions: {
-							mentionsTotal: Number(mentionData.brand_mentioned_count) + Number(mentionData.competitor_mentioned_count),
-							brandMentionsTotal: Number(mentionData.brand_mentioned_count),
-							competitorMentionsTotal: Number(mentionData.competitor_mentioned_count),
+							mentionsTotal: mentionData.brand_mentioned_runs + mentionData.competitor_mentions,
+							brandMentionsTotal: mentionData.brand_mentioned_runs,
+							competitorMentionsTotal: mentionData.competitor_mentions,
 							mentionsTopK,
 						},
+						...mentionQuality(mentionData),
 						citations: {
 							citationsTotal,
 							brandCitationsTotal,
@@ -157,6 +114,6 @@ export const Route = createFileRoute("/api/v1/prompts/$promptId/snapshot")({
 					};
 				},
 			}),
-		},
+		}),
 	},
 });

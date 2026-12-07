@@ -1,42 +1,48 @@
-import { useMemo } from "react";
-import { Card, CardContent, CardFooter, CardHeader } from "@workspace/ui/components/card";
-import { Separator } from "@workspace/ui/components/separator";
-import { buttonVariants } from "@workspace/ui/components/button";
-import { Inbox } from "lucide-react";
 import { IconEditCircle } from "@tabler/icons-react";
-import { usePromptsSummary } from "@/hooks/use-prompts-summary";
+import { Link, useSearch } from "@tanstack/react-router";
+import type { Competitor } from "@workspace/lib/db/schema";
+import { matchesTagFilter } from "@workspace/lib/tag-utils";
+import { buttonVariants } from "@workspace/ui/components/button";
+import { Card } from "@workspace/ui/components/card";
+import { cn } from "@workspace/ui/lib/utils";
+import { Inbox } from "lucide-react";
+import { useMemo } from "react";
+import { type PromptCardVariant, PromptChartSkeleton } from "@/components/cached-prompt-chart";
+import { ALL_MODELS_VALUE } from "@/components/filter-bar";
+import { FilteredListShell } from "@/components/filtered-list-shell";
+import { PageHeader } from "@/components/page-header";
+import { PromptOrderDropdown } from "@/components/prompt-order-dropdown";
+import { VirtualizedPromptList } from "@/components/virtualized-prompt-list";
+import { VisibilityBarSection } from "@/components/visibility-bar-section";
+import { ChartDataProvider } from "@/contexts/chart-data-context";
 import { useBatchChartData } from "@/hooks/use-batch-chart-data";
 import { useBrand } from "@/hooks/use-brands";
 import { useListFilters } from "@/hooks/use-list-filters";
-import { Link, useSearch } from "@tanstack/react-router";
-import { VirtualizedPromptList } from "@/components/virtualized-prompt-list";
-import { ChartDataProvider } from "@/contexts/chart-data-context";
-import { Skeleton } from "@workspace/ui/components/skeleton";
-import { PageHeader } from "@/components/page-header";
-import { ALL_MODELS_VALUE } from "@/components/filter-bar";
-import { FilteredListShell } from "@/components/filtered-list-shell";
-import { PromptOrderDropdown } from "@/components/prompt-order-dropdown";
-import { VisibilityBarSection } from "@/components/visibility-bar-section";
+import { usePromptsSummary } from "@/hooks/use-prompts-summary";
+import { useBrandParams } from "@/hooks/use-route-params";
+import { type ChartSubject, generateDateRange, visibilityOverWindow } from "@/lib/chart-utils";
+import type { LookbackPeriod } from "@/lib/lookback";
 import { coercePromptOrder, orderPrompts } from "@/lib/prompt-order";
-import type { LookbackPeriod } from "@/lib/chart-utils";
-import type { Brand, Competitor } from "@workspace/lib/db/schema";
+import { skeletonRows } from "@/lib/skeleton-rows";
 
 interface PromptsDisplayProps {
 	pageTitle: string;
 	pageDescription: string;
 	pageInfoContent?: React.ReactNode;
-	editLink: string;
 }
+
+/** Filtering is local, so this only has to coalesce a burst of keystrokes. */
+const LOCAL_SEARCH_DEBOUNCE_MS = 40;
 
 /** Host component: renders the page shell (title, sticky bar, content)
  *  and composes independent sub-sections. It doesn't subscribe to any
  *  filter state itself — each section reads the URL keys it cares about
  *  so a filter change only re-renders the sections that depend on it. */
-export function PromptsDisplay({ pageTitle, pageDescription, pageInfoContent, editLink }: PromptsDisplayProps) {
-	const { brand } = useBrand();
+export function PromptsDisplay({ pageTitle, pageDescription, pageInfoContent }: PromptsDisplayProps) {
+	const { data: brand } = useBrand();
 	return (
 		<PageHeader title={pageTitle} subtitle={pageDescription} infoContent={pageInfoContent}>
-			<PromptsContent brandId={brand?.id} editLink={editLink} />
+			<PromptsContent brandId={brand?.id} />
 		</PageHeader>
 	);
 }
@@ -47,10 +53,11 @@ export function PromptsDisplay({ pageTitle, pageDescription, pageInfoContent, ed
  *  components still hold their own subscriptions to whichever URL keys
  *  they need, so a click on "Lookback" only invalidates the data users
  *  and not `FilterBar` itself. */
-function PromptsContent({ brandId, editLink }: { brandId: string | undefined; editLink: string }) {
-	const { brand } = useBrand(brandId);
+function PromptsContent({ brandId }: { brandId: string | undefined }) {
+	const { data: brand } = useBrand(brandId);
+	const brandParams = useBrandParams();
 	const filters = useListFilters();
-	const { model, lookback, tags, search } = filters;
+	const { model, lookback, tags, countries, languages, search } = filters;
 	// `order` is this route's own search key (not a narrowing filter), so it
 	// rides outside `useListFilters` / `isFiltered`.
 	const order = useSearch({
@@ -66,29 +73,42 @@ function PromptsContent({ brandId, editLink }: { brandId: string | undefined; ed
 
 	const modelParam = model === ALL_MODELS_VALUE ? undefined : model;
 	const {
-		promptsSummary,
+		data: promptsSummary,
 		isLoading: isLoadingSummary,
-		isError: summaryError,
-	} = usePromptsSummary(brandId, {
+		error: summaryError,
+	} = usePromptsSummary(brandId, { lookback, model: modelParam });
+	const { data: batchChartData, isLoading: isLoadingChartData } = useBatchChartData(brandId, {
 		lookback,
 		model: modelParam,
-		tags: tags.length > 0 ? tags : undefined,
 	});
 
 	const availableTags = promptsSummary?.availableTags ?? [];
 
-	// The prompt list is still search-filtered client-side for display, then
-	// re-ordered per the `order` control (#60). The chart/visibility sections
-	// no longer receive this id list — they resolve the same prompts
-	// server-side from the tag + search filters (issue #68).
-	const sortedPrompts = useMemo(() => {
-		if (!promptsSummary) return [];
-		const allPrompts = promptsSummary.prompts;
-		const filtered = search
-			? allPrompts.filter((p) => p.value.toLowerCase().includes(search.toLowerCase()))
-			: allPrompts;
-		return orderPrompts(filtered, order);
-	}, [promptsSummary, search, order]);
+	const matchingPrompts = useMemo(() => {
+		const needle = search.toLowerCase();
+		return (promptsSummary?.prompts ?? []).filter(
+			(prompt) =>
+				matchesTagFilter(prompt.tags, tags) &&
+				(countries.length === 0 || countries.includes(prompt.country)) &&
+				(languages.length === 0 || languages.includes(prompt.language)) &&
+				(!needle || prompt.value.toLowerCase().includes(needle)),
+		);
+	}, [promptsSummary, tags, countries, languages, search]);
+	const sortedPrompts = useMemo(() => orderPrompts(matchingPrompts, order), [matchingPrompts, order]);
+
+	const visibility = useMemo(() => {
+		if (!batchChartData) return undefined;
+		const { fromDate, toDate } = batchChartData.dateRange;
+		return {
+			...visibilityOverWindow(
+				batchChartData.chartData,
+				new Set(matchingPrompts.map((prompt) => prompt.id)),
+				generateDateRange(new Date(fromDate), new Date(toDate)),
+			),
+			totalPrompts: matchingPrompts.length,
+			totalCitations: matchingPrompts.reduce((total, prompt) => total + prompt.citations, 0),
+		};
+	}, [batchChartData, matchingPrompts]);
 
 	const isInitialLoad = isLoadingSummary && !promptsSummary;
 
@@ -98,10 +118,11 @@ function PromptsContent({ brandId, editLink }: { brandId: string | undefined; ed
 			availableTags={availableTags}
 			trackedTargets={trackedTargets}
 			showSearch
+			searchDebounceMs={LOCAL_SEARCH_DEBOUNCE_MS}
 			showModelSelector
 			showResultCount
 			filterBarExtras={<PromptOrderDropdown />}
-			filterSectionExtras={<VisibilityBarSection brandId={brandId} />}
+			filterSectionExtras={<VisibilityBarSection visibility={visibility} lookback={lookback} />}
 			isLoading={isInitialLoad}
 			loadingState={<ContentLoadingSkeleton />}
 			isError={Boolean(summaryError)}
@@ -116,13 +137,17 @@ function PromptsContent({ brandId, editLink }: { brandId: string | undefined; ed
 			totalCount={promptsSummary?.prompts?.length}
 			filteredCount={sortedPrompts.length}
 			noMatchesTitle="No prompts match your filters."
-			noMatchesDescription="Try adjusting your search or tag filters."
+			noMatchesDescription="Try adjusting your search, tag, country, or language filters."
 			emptyState={
 				<div className="border-2 border-dashed border-muted rounded-lg min-h-48 flex items-center justify-center">
 					<div className="text-center py-8 text-muted-foreground">
 						<Inbox className="h-12 w-12 mx-auto mb-4 opacity-50" />
 						<p className="mb-4">No prompts yet.</p>
-						<Link to={editLink} className={buttonVariants({ size: "sm", className: "h-7 flex cursor-pointer" })}>
+						<Link
+							to="/app/org/$org/brand/$brand/settings/prompts"
+							params={brandParams}
+							className={cn(buttonVariants({ size: "sm" }), "h-7 flex cursor-pointer")}
+						>
 							<IconEditCircle />
 							<span>Edit</span>
 						</Link>
@@ -134,9 +159,9 @@ function PromptsContent({ brandId, editLink }: { brandId: string | undefined; ed
 				brandId={brandId}
 				lookback={lookback}
 				selectedModel={model}
-				modelParam={modelParam}
+				batchChartData={batchChartData}
+				isLoadingChartData={isLoadingChartData}
 				searchQuery={search}
-				selectedTags={tags}
 				sortedPrompts={sortedPrompts}
 				availableIndividualModels={availableIndividualModels}
 			/>
@@ -152,28 +177,26 @@ function ChartSection({
 	brandId,
 	lookback,
 	selectedModel,
-	modelParam,
+	batchChartData,
+	isLoadingChartData,
 	searchQuery,
-	selectedTags,
 	sortedPrompts,
 	availableIndividualModels,
 }: {
 	brandId: string | undefined;
 	lookback: LookbackPeriod;
 	selectedModel: string;
-	modelParam: string | undefined;
+	batchChartData: ReturnType<typeof useBatchChartData>["data"];
+	isLoadingChartData: boolean;
 	searchQuery: string;
-	selectedTags: string[];
-	sortedPrompts: { id: string; value: string; firstEvaluatedAt?: Date | string | null }[];
+	sortedPrompts: {
+		id: string;
+		value: string;
+		firstEvaluatedAt?: Date | string | null;
+		variants?: PromptCardVariant[];
+	}[];
 	availableIndividualModels: string[];
 }) {
-	const { batchChartData, isLoading: isLoadingChartData } = useBatchChartData(brandId, {
-		lookback,
-		model: modelParam,
-		tags: selectedTags.length > 0 ? selectedTags : undefined,
-		search: searchQuery || undefined,
-	});
-
 	const { startDate, endDate } = useMemo(() => {
 		if (!batchChartData?.dateRange) {
 			const now = new Date();
@@ -185,21 +208,8 @@ function ChartSection({
 		};
 	}, [batchChartData?.dateRange]);
 
-	const brandForProvider: Brand | null = batchChartData?.brand
-		? {
-				id: batchChartData.brand.id,
-				organizationId: batchChartData.brand.id,
-				name: batchChartData.brand.name,
-				website: "",
-				additionalDomains: [],
-				aliases: [],
-				enabled: true,
-				onboarded: true,
-				delayOverrideHours: null,
-				enabledModels: null,
-				createdAt: new Date(),
-				updatedAt: new Date(),
-			}
+	const brandForProvider: ChartSubject | null = batchChartData?.brand
+		? { id: batchChartData.brand.id, name: batchChartData.brand.name }
 		: null;
 
 	const competitorsForProvider: Competitor[] =
@@ -237,34 +247,8 @@ function ChartSection({
 function ContentLoadingSkeleton() {
 	return (
 		<div className="space-y-6">
-			{[...Array(3)].map((_, i) => (
-				<Card key={i} className="py-3 gap-3">
-					<CardHeader className="flex justify-between items-center px-3">
-						<Skeleton className="h-4 w-48" />
-						<Skeleton className="h-5 w-24 rounded-full" />
-					</CardHeader>
-					<Separator className="py-0 my-0" />
-					<CardContent className="pl-0 pr-6">
-						<div className="h-[250px] flex items-center justify-center">
-							<div className="space-y-2">
-								<Skeleton className="h-4 w-32 mx-auto" />
-								<div className="flex justify-center space-x-2">
-									<div className="h-2 w-2 bg-primary/20 rounded-full animate-pulse" />
-									<div className="h-2 w-2 bg-primary/20 rounded-full animate-pulse [animation-delay:0.2s]" />
-									<div className="h-2 w-2 bg-primary/20 rounded-full animate-pulse [animation-delay:0.4s]" />
-								</div>
-							</div>
-						</div>
-					</CardContent>
-					<Separator className="py-0 my-0" />
-					<CardFooter className="flex items-center justify-between px-3 pt-3 pb-0">
-						<div className="flex items-center gap-2">
-							<Skeleton className="h-6 w-16 rounded" />
-							<Skeleton className="h-6 w-24 rounded" />
-						</div>
-						<Skeleton className="h-6 w-20 rounded" />
-					</CardFooter>
-				</Card>
+			{skeletonRows(3).map((row) => (
+				<PromptChartSkeleton key={row} />
 			))}
 		</div>
 	);

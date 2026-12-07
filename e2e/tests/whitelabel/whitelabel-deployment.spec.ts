@@ -1,18 +1,7 @@
-/**
- * What makes a whitelabel deployment different.
- *
- * A whitelabel instance is embedded in a partner's product: it wears their
- * branding, sends every sign-in to their Auth0 tenant, takes its organizations
- * from Auth0 rather than letting users create brands, and adds an "Optimize
- * with <parent>" hand-off from each prompt chart back to the parent app.
- *
- * The identity provider is a non-resolvable placeholder domain, so these specs
- * assert that the app hands off to it correctly rather than completing a real
- * SSO round trip (the authenticated session is minted directly — see
- * e2e/session.ts).
- */
-import { expect, test } from "@playwright/test";
-import { TEST_BRAND_ID, WHITELABEL } from "../../fixtures";
+/** The identity provider is a placeholder domain, so these assert the hand-off to it rather than a real SSO round trip. */
+import { expect, failedResource, test } from "../../test";
+import { TEST_BRAND_ID, WHITELABEL, brandUrl, organizationUrl } from "../../fixtures";
+import { fillUntilSaveable } from "../../interactions";
 
 const isIdpRequest = (url: URL) => url.host === WHITELABEL.auth0Domain;
 
@@ -26,8 +15,7 @@ test.describe("Whitelabel sign-in is SSO only", () => {
   });
 
   test("the login page hands off to the identity provider", async ({ page }) => {
-    // Stub the IdP so the browser doesn't chase a domain that never resolves;
-    // the assertion is on the authorize URL the app builds.
+    // The IdP's domain never resolves, so it is stubbed and the authorize URL asserted.
     const authorizeRequests: string[] = [];
     await page.route(isIdpRequest, async (route) => {
       authorizeRequests.push(route.request().url());
@@ -42,6 +30,18 @@ test.describe("Whitelabel sign-in is SSO only", () => {
     expect(authorizeUrl.searchParams.get("client_id")).toBe(WHITELABEL.auth0ClientId);
     expect(authorizeUrl.searchParams.get("response_type")).toBe("code");
     expect(authorizeUrl.searchParams.get("redirect_uri")).toContain("/api/auth/sso/callback/auth0-whitelabel");
+  });
+
+  test("the bare app URL waits for a click rather than starting SSO", async ({ page }) => {
+    const authorizeRequests: string[] = [];
+    await page.route(isIdpRequest, async (route) => {
+      authorizeRequests.push(route.request().url());
+      await route.fulfill({ status: 200, contentType: "text/html", body: "<html>idp stub</html>" });
+    });
+
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: "Sign In" })).toBeVisible({ timeout: 30_000 });
+    expect(authorizeRequests).toEqual([]);
   });
 
   test("password sign-in is refused", async ({ request }) => {
@@ -73,7 +73,7 @@ test.describe("Whitelabel sign-in is SSO only", () => {
 
 test.describe("Whitelabel branding", () => {
   test("the partner name and icon replace the Elmo wordmark", async ({ page }) => {
-    await page.goto(`/app/${TEST_BRAND_ID}`);
+    await page.goto(`${brandUrl()}`);
 
     await expect(page.getByText(WHITELABEL.appName).first()).toBeVisible({ timeout: 30_000 });
     await expect(page.locator(`img[alt="${WHITELABEL.appName} logo"]`).first()).toHaveAttribute(
@@ -84,8 +84,8 @@ test.describe("Whitelabel branding", () => {
   });
 
   test("Elmo's version and project links are hidden", async ({ page }) => {
-    await page.goto(`/app/${TEST_BRAND_ID}`);
-    await expect(page.locator(`a[href="/app/${TEST_BRAND_ID}"][data-sidebar="menu-button"]`)).toBeVisible({
+    await page.goto(`${brandUrl()}`);
+    await expect(page.locator(`a[href="${brandUrl()}"][data-sidebar="menu-button"]`)).toBeVisible({
       timeout: 30_000,
     });
     await expect(page.locator('a[href="https://github.com/elmohq/elmo"]')).toHaveCount(0);
@@ -103,13 +103,13 @@ test.describe("Whitelabel branding", () => {
 });
 
 test.describe("Whitelabel features", () => {
-  test("brands come from Auth0, so the UI offers no way to create one", async ({ page }) => {
+  test("brands are provisioned through the API, so the UI offers no way to create one", async ({ page }) => {
     await page.goto("/app");
-    await expect(page.getByText("Brand Switcher", { exact: true })).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByRole("link", { name: /create new brand/i })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /new brand/i })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /new organization/i })).toHaveCount(0);
 
-    await page.goto("/app/new");
-    await page.waitForURL(/\/app(?:\/)?$/, { timeout: 30_000 });
+    await page.goto(`${organizationUrl()}/new`);
+    await page.waitForURL(new RegExp(`${organizationUrl()}/settings$`), { timeout: 30_000 });
   });
 
   test("prompt charts offer the optimize hand-off to the parent app", async ({ page, context }) => {
@@ -122,12 +122,12 @@ test.describe("Whitelabel features", () => {
       },
     );
 
-    await page.goto(`/app/${TEST_BRAND_ID}/visibility`);
+    await page.goto(`${brandUrl()}/visibility`);
 
     const optimize = page.getByRole("button", { name: `Optimize with ${WHITELABEL.parentName}` }).first();
     await expect(optimize).toBeVisible({ timeout: 30_000 });
 
-    // "All models" renders a per-model menu; each entry opens the parent app.
+    // With "All models" selected the button opens a per-model menu.
     await optimize.click();
     const popupPromise = context.waitForEvent("page");
     await page.getByRole("menuitem").first().click();
@@ -146,8 +146,26 @@ test.describe("Whitelabel features", () => {
     await expect(page.getByRole("heading", { name: /reports/i }).first()).toBeVisible({ timeout: 30_000 });
   });
 
-  test("team settings are unavailable", async ({ page }) => {
-    await page.goto(`/app/${TEST_BRAND_ID}/settings/members`);
-    await page.waitForURL(new RegExp(`/app/${TEST_BRAND_ID}$`), { timeout: 30_000 });
+  test("the team page is not offered and not reachable", async ({ page, consoleErrors }) => {
+    consoleErrors.allow(failedResource(404, `${organizationUrl()}/settings/members`));
+    await page.goto(`${organizationUrl()}/settings`);
+    await expect(
+      page.locator(`a[href="${organizationUrl()}/settings/members"][data-sidebar="menu-button"]`),
+    ).toHaveCount(0);
+
+    await page.goto(`${organizationUrl()}/settings/members`);
+    await expect(page.getByText("404 Not Found")).toBeVisible({ timeout: 30_000 });
+  });
+
+  test("the organization's name and slug cannot be saved", async ({ page }) => {
+    await page.goto(`${organizationUrl()}/settings`);
+
+    const nameField = page.getByLabel("Organization Name", { exact: true });
+    await expect(nameField).toBeEnabled({ timeout: 30_000 });
+
+    const save = page.getByRole("button", { name: "Save", exact: true });
+    await fillUntilSaveable(nameField, "Renamed From The Settings Page", save);
+    await save.click();
+    await expect(page.getByText(/cannot be renamed in this deployment/i)).toBeVisible({ timeout: 30_000 });
   });
 });

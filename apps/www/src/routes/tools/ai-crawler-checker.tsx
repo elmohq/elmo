@@ -133,7 +133,7 @@ function AiCrawlerCheckerPage() {
 					</div>
 				</ToolSection>
 
-				<Faq items={tool.faqs} eyebrow="/ FAQ" />
+				<Faq items={tool.faqs} />
 
 				<RelatedReading
 					links={[

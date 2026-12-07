@@ -1,12 +1,10 @@
-/**
- * Server-side auth helpers backed by better-auth.
- */
 import { getRequestHeaders } from "@tanstack/react-start/server";
+import { getDeployment } from "@workspace/deployment";
 import { db } from "@workspace/lib/db/db";
 import { brands, member, organization } from "@workspace/lib/db/schema";
 import { and, eq } from "drizzle-orm";
-import { getDeployment } from "@/lib/config/server";
 import { auth } from "./server";
+import { AuthenticationRequiredError } from "./session-errors";
 
 type SessionLike = { user: { id: string; [key: string]: unknown }; session?: unknown };
 
@@ -17,7 +15,7 @@ export async function getAuthSession() {
 
 export async function requireAuthSession() {
 	const session = await getAuthSession();
-	if (!session) throw new Error("Unauthorized: Authentication required");
+	if (!session) throw new AuthenticationRequiredError();
 	return session;
 }
 
@@ -26,13 +24,21 @@ export function isAdmin(session: SessionLike): boolean {
 }
 
 export function hasReportAccess(session: SessionLike): boolean {
-	// Report generation is disabled entirely in deployments that don't support
-	// it (cloud), so the per-user flag is ignored there.
 	if (!getDeployment().features.reportGeneration) return false;
 	return session.user.hasReportGeneratorAccess === true;
 }
 
-export async function checkOrgAccess(userId: string, orgId: string): Promise<boolean> {
+export function canEditPlatformPicks(): boolean {
+	return getDeployment().features.platformPicksEditable;
+}
+
+export function requirePlatformPicksEditable(): void {
+	if (!canEditPlatformPicks()) {
+		throw new Error("Platform picks are set by whoever runs this deployment.");
+	}
+}
+
+async function checkOrgAccess(userId: string, orgId: string): Promise<boolean> {
 	const [row] = await db
 		.select({ id: member.id })
 		.from(member)
@@ -47,11 +53,7 @@ export async function requireOrgAccess(userId: string, orgId: string): Promise<v
 	}
 }
 
-/**
- * Whether the user may access a brand, resolved through the brand's owning org
- * (`brands.organizationId`) — the umbrella-org access rule. A single joined
- * query: brand → its org → a membership row for this user.
- */
+/** Access to a brand is membership of the organization that owns it. */
 async function checkBrandAccess(userId: string, brandId: string): Promise<boolean> {
 	const [row] = await db
 		.select({ id: member.id })
@@ -68,20 +70,16 @@ export async function requireBrandAccess(userId: string, brandId: string): Promi
 	}
 }
 
-/**
- * The brand's owning org plus the caller's membership in it — for callers that
- * need the org itself, not just an access verdict. Resolves both in the one
- * query that `requireBrandAccess` would have spent on the check alone.
- *
- * A missing brand and a brand in someone else's org are deliberately the same
- * error: the caller has no business distinguishing them.
- */
-export async function requireBrandOrganization(
-	userId: string,
-	brandId: string,
-): Promise<{ id: string; name: string; role: string }> {
+export async function requireBrandSession(brandId: string) {
+	const session = await requireAuthSession();
+	await requireBrandAccess(session.user.id, brandId);
+	return session;
+}
+
+/** A missing brand and one in someone else's org are deliberately the same error. */
+export async function requireBrandOrganization(userId: string, brandId: string): Promise<UserOrganization> {
 	const [row] = await db
-		.select({ id: organization.id, name: organization.name, role: member.role })
+		.select({ id: organization.id, slug: organization.slug, name: organization.name, role: member.role })
 		.from(brands)
 		.innerJoin(member, and(eq(member.organizationId, brands.organizationId), eq(member.userId, userId)))
 		.innerJoin(organization, eq(organization.id, brands.organizationId))
@@ -91,16 +89,33 @@ export async function requireBrandOrganization(
 	return row;
 }
 
-/**
- * Oldest membership first, so a user's own workspace precedes any they were
- * invited into. `organization.id` breaks ties, which a batch Auth0 sync
- * produces by stamping every membership it creates with the same timestamp.
- */
-export async function listUserOrganizations(userId: string): Promise<{ id: string; name: string; role: string }[]> {
+export interface UserOrganization {
+	id: string;
+	slug: string;
+	name: string;
+	role: string;
+}
+
+export async function listUserOrganizations(userId: string): Promise<UserOrganization[]> {
 	return db
-		.select({ id: organization.id, name: organization.name, role: member.role })
+		.select({ id: organization.id, slug: organization.slug, name: organization.name, role: member.role })
 		.from(member)
 		.innerJoin(organization, eq(member.organizationId, organization.id))
 		.where(eq(member.userId, userId))
 		.orderBy(member.createdAt, organization.id);
+}
+
+/**
+ * By id, not by URL segment: resolving a segment is the layout's job, and doing
+ * it here too would put the slug-or-id precedence rule in a second place.
+ */
+export async function requireOrganization(userId: string, organizationId: string): Promise<UserOrganization> {
+	const [row] = await db
+		.select({ id: organization.id, slug: organization.slug, name: organization.name, role: member.role })
+		.from(organization)
+		.innerJoin(member, and(eq(member.organizationId, organization.id), eq(member.userId, userId)))
+		.where(eq(organization.id, organizationId))
+		.limit(1);
+	if (!row) throw new Error("Forbidden: No access to this organization");
+	return row;
 }
