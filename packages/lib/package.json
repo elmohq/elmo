@@ -1,6 +1,6 @@
 {
 	"name": "@workspace/lib",
-	"version": "0.7.12",
+	"version": "0.8.1",
 	"private": true,
 	"license": "MIT",
 	"scripts": {
@@ -9,6 +9,7 @@
 		"test": "vitest run --project=unit",
 		"test:integration": "vitest run --project=integration",
 		"compare:onboarding": "tsx scripts/compare-onboarding.ts",
+		"docs:markets": "tsx scripts/write-market-docs.ts",
 		"generate:auth-schema": "bash scripts/generate-auth-schema.sh",
 		"verify:membership-dedupe": "tsx scripts/verify-membership-dedupe.ts"
 	},
@@ -57,7 +58,9 @@
 		"./rollups/dirty": "./src/rollups/dirty.ts",
 		"./rollups/citation-pages": "./src/rollups/citation-pages.ts",
 		"./rollups/fanout": "./src/rollups/fanout.ts",
-		"./mention-judge": "./src/mention-judge/index.ts"
+		"./mention-judge": "./src/mention-judge/index.ts",
+		"./markets/translate": "./src/markets/translate.ts",
+		"./markets/detect-language": "./src/markets/detect-language.ts"
 	},
 	"dependencies": {
 		"@ai-sdk/anthropic": "catalog:",
@@ -77,10 +80,13 @@
 		"better-auth": "catalog:",
 		"dataforseo-client": "catalog:",
 		"drizzle-orm": "catalog:",
+		"eld": "^2.1.1",
+		"ipaddr.js": "^2.5.0",
 		"jose": "6.2.18",
 		"linkedom": "catalog:",
 		"olostep": "catalog:",
 		"pg": "catalog:",
+		"undici": "^7.30.1",
 		"zod": "catalog:"
 	},
 	"devDependencies": {

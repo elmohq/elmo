@@ -4,8 +4,6 @@ import { Logo } from "@/components/logo";
 import { type ClientConfig, setMockClientConfig } from "./_mocks/config-client";
 import { setMockRouteContext } from "./_mocks/tanstack-router";
 
-const BRAND_COLOR = "#2563eb";
-
 const elmoConfig: ClientConfig = {
 	mode: "local",
 	features: {

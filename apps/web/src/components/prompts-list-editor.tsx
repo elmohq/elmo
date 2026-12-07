@@ -1,5 +1,7 @@
 import { IconInfoCircle } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
+import { COUNTRIES_DOCS_URL } from "@workspace/config/constants";
+import { countryName } from "@workspace/config/markets";
 import { getModelMeta } from "@workspace/config/models";
 import {
 	PREMIUM_MODELS,
@@ -13,6 +15,12 @@ import { MAX_PROMPTS } from "@workspace/lib/constants";
 import { ModelIcon } from "@workspace/ui/brand/model-icon";
 import { Button } from "@workspace/ui/components/button";
 import { Checkbox } from "@workspace/ui/components/checkbox";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from "@workspace/ui/components/dropdown-menu";
 import { Input } from "@workspace/ui/components/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@workspace/ui/components/popover";
 import { Skeleton } from "@workspace/ui/components/skeleton";
@@ -21,21 +29,35 @@ import { TagsInput } from "@workspace/ui/components/tags-input";
 import { Textarea } from "@workspace/ui/components/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { cn } from "@workspace/ui/lib/utils";
-import { Inbox, ListPlus, Plus, Sparkles, X } from "lucide-react";
-import { type ReactNode, useMemo, useState } from "react";
+import { CornerDownRight, Inbox, ListPlus, MoreHorizontal, Plus, Sparkles, X } from "lucide-react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
-import { useOrganizationParams } from "@/hooks/use-route-params";
-import { m } from "@/paraglide/messages.js";
+import { CountrySelect, describePromptCost, LanguageSelect } from "@/components/country-picker";
+import { type TranslatedDraft, type TranslateFn, TranslatePromptsDialog } from "@/components/translate-prompts-dialog";
+import { useDeploymentMode } from "@/hooks/use-deployment-features";
+import { useBrandParams, useOrganizationParams } from "@/hooks/use-route-params";
+import type { MarketSupport } from "@/lib/market-support";
+import { countVariants, groupLeads, insertIntoGroup } from "@/lib/prompt-variants";
 
 export interface EditablePrompt {
 	id?: string;
 	_key: string;
+	groupId: string;
 	value: string;
 	enabled: boolean;
 	tags: string[];
 	systemTags: string[];
 	premiumModels: string[];
+	country: string | null;
+	language: string | null;
+	languageChosen?: boolean;
 	suggested?: boolean;
+}
+
+export interface PromptLocales {
+	support: MarketSupport;
+	translate: TranslateFn;
+	detectLanguage: (text: string) => Promise<string | null>;
 }
 
 export interface PremiumAllowance {
@@ -46,12 +68,16 @@ export interface PremiumAllowance {
 export function newPromptEntry(partial?: Partial<EditablePrompt>): EditablePrompt {
 	return {
 		_key: uuidv4(),
+		groupId: partial?.groupId ?? uuidv4(),
 		value: partial?.value ?? "",
 		enabled: partial?.enabled ?? true,
 		tags: partial?.tags ?? [],
 		systemTags: partial?.systemTags ?? [],
 		premiumModels: partial?.premiumModels ?? [],
+		country: partial?.country ?? null,
+		language: partial?.language ?? null,
 		...(partial?.id ? { id: partial.id } : {}),
+		...(partial?.languageChosen ? { languageChosen: true } : {}),
 		...(partial?.suggested ? { suggested: true } : {}),
 	};
 }
@@ -96,12 +122,12 @@ function PremiumModelsField({
 						size="sm"
 						disabled={!promptEnabled}
 						className="h-8 w-full justify-center gap-1 px-2"
-						aria-label={m.prompts_list_editor_premium_models({ summary })}
+						aria-label={`Premium models: ${summary}`}
 					/>
 				}
 			>
 				{selected.length === 0 ? (
-					<span className="text-muted-foreground">{showLabel ? m.prompts_list_editor_premium_none() : "—"}</span>
+					<span className="text-muted-foreground">{showLabel ? "Premium: none" : "—"}</span>
 				) : (
 					<>
 						{selected.map((model) => (
@@ -131,15 +157,14 @@ function PremiumModelsField({
 							<ModelIcon iconId={getModelMeta(model).iconId} className="size-4" />
 							<span className="flex-1">{premiumModelLabel(model)}</span>
 							<span className="font-mono text-[10px] text-muted-foreground tabular-nums">
-								{m.common_day({ PREMIUM_RUNS_PER_DAY })}
+								{PREMIUM_RUNS_PER_DAY}×/day
 							</span>
 						</button>
 					);
 				})}
 				{atCapacity && (
 					<p className="px-2 pt-1 text-xs text-muted-foreground">
-						{m.prompts_list_editor_no_premium_pairings_left_untick_one()}{" "}
-						<BillingLink>{m.prompts_list_editor_buy_more()}</BillingLink>.
+						No premium pairings left. Untick one, or <BillingLink>buy more</BillingLink>.
 					</p>
 				)}
 			</PopoverContent>
@@ -156,7 +181,17 @@ const GRID_COLS: Record<string, string> = {
 	"system-premium": "md:grid-cols-[2.25rem_minmax(0,1fr)_6rem_minmax(14rem,1fr)_5.5rem_2.75rem]",
 	"plain-basic": "md:grid-cols-[2.25rem_minmax(0,1fr)_minmax(14rem,1fr)_2.75rem]",
 	"plain-premium": "md:grid-cols-[2.25rem_minmax(0,1fr)_minmax(14rem,1fr)_5.5rem_2.75rem]",
+	"system-basic-country": "md:grid-cols-[2.25rem_minmax(0,1fr)_6rem_minmax(10rem,1fr)_6rem_8rem_2.75rem]",
+	"system-premium-country": "md:grid-cols-[2.25rem_minmax(0,1fr)_6rem_minmax(10rem,1fr)_6rem_8rem_5.5rem_2.75rem]",
+	"plain-basic-country": "md:grid-cols-[2.25rem_minmax(0,1fr)_minmax(10rem,1fr)_6rem_8rem_2.75rem]",
+	"plain-premium-country": "md:grid-cols-[2.25rem_minmax(0,1fr)_minmax(10rem,1fr)_6rem_8rem_5.5rem_2.75rem]",
 };
+
+/** Columns: [select] [text] [system?] [tags] [country and language?] [premium?] [switch]. */
+function gridColsFor(columns: { system: boolean; premium: boolean; country: boolean }): string {
+	const key = `${columns.system ? "system" : "plain"}-${columns.premium ? "premium" : "basic"}`;
+	return GRID_COLS[columns.country ? `${key}-country` : key];
+}
 
 interface PromptsListEditorProps {
 	prompts: EditablePrompt[];
@@ -167,6 +202,8 @@ interface PromptsListEditorProps {
 	changedKeys?: ReadonlySet<string>;
 	/** Omit to hide the premium column — self-hosted, or a plan with no pool. */
 	premium?: PremiumAllowance;
+	variants?: boolean;
+	locales?: PromptLocales;
 	leading?: ReactNode;
 	pendingRows?: number;
 }
@@ -196,7 +233,9 @@ function useBulkPaste(filledValues: string[], onAdd: (values: string[]) => void)
 		bulkPreview,
 		bulkNotice: bulkText.trim().length > 0 ? describeSkipped(bulkPreview.skipped) : null,
 		bulkError:
-			overCapacity > 0 ? m.prompts_list_editor_this_paste_is_prompt_over_the({ overCapacity, MAX_PROMPTS }) : null,
+			overCapacity > 0
+				? `This paste is ${overCapacity} prompt${overCapacity === 1 ? "" : "s"} over the ${MAX_PROMPTS} limit. Remove ${overCapacity === 1 ? "a line" : "some lines"} to continue.`
+				: null,
 		closeBulk,
 		addBulk: () => {
 			if (bulkPreview.added.length === 0 || overCapacity > 0) return;
@@ -232,6 +271,7 @@ function ColumnHeader({
 	gridCols,
 	showSystemTags,
 	premium,
+	showCountry,
 	allSelected,
 	onToggleSelectAll,
 	disabled,
@@ -239,6 +279,7 @@ function ColumnHeader({
 	gridCols: string;
 	showSystemTags: boolean;
 	premium?: PremiumAllowance;
+	showCountry: boolean;
 	allSelected: boolean;
 	onToggleSelectAll: () => void;
 	disabled: boolean;
@@ -250,106 +291,255 @@ function ColumnHeader({
 					checked={allSelected}
 					onCheckedChange={onToggleSelectAll}
 					disabled={disabled}
-					aria-label={
-						allSelected ? m.prompts_list_editor_deselect_all_prompts() : m.prompts_list_editor_select_all_prompts()
-					}
+					aria-label={allSelected ? "Deselect all prompts" : "Select all prompts"}
 				/>
 			</div>
 			<div className="flex items-center gap-1 min-w-0">
-				{m.prompts_list_editor_prompt_text()}
+				Prompt Text
 				<Tooltip>
 					<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 					<TooltipContent>
-						<p className="max-w-xs">{m.prompts_list_editor_the_question_or_query_that_will()}</p>
+						<p className="max-w-xs">The question or query that will be sent to AI models for evaluation.</p>
 					</TooltipContent>
 				</Tooltip>
 			</div>
 			{showSystemTags && (
 				<div className="hidden md:flex items-center gap-1">
-					{m.prompts_list_editor_system()}
+					System
 					<Tooltip>
 						<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 						<TooltipContent>
-							<p className="max-w-xs">{m.prompts_list_editor_auto_generated_tags_like_branded_or()}</p>
+							<p className="max-w-xs">
+								Auto-generated tags like &quot;branded&quot; or &quot;unbranded&quot; based on prompt content.
+							</p>
 						</TooltipContent>
 					</Tooltip>
 				</div>
 			)}
 			<div className="flex items-center gap-1 min-w-0">
-				{m.common_tags()}
+				Tags
 				<Tooltip>
 					<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 					<TooltipContent>
-						<p className="max-w-xs">{m.prompts_list_editor_custom_labels_to_organize_and_filter()}</p>
+						<p className="max-w-xs">Custom labels to organize and filter prompts.</p>
 					</TooltipContent>
 				</Tooltip>
 			</div>
+			{showCountry && <LocaleHeaders />}
 			{premium && (
 				<div className="flex items-center justify-center gap-1">
-					{m.prompts_list_editor_premium()}
+					Premium
 					<Tooltip>
 						<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 						<TooltipContent>
-							<p className="max-w-xs">{m.prompts_list_editor_also_track_this_prompt_on_a({ PREMIUM_RUNS_PER_DAY })}</p>
+							<p className="max-w-xs">
+								Also track this prompt on a model called directly with its own web search on, for a grounded answer with
+								citations — {PREMIUM_RUNS_PER_DAY}× a day. Each model you pick here spends one of the
+								organization&apos;s premium pairings. This is on top of the platforms the brand tracks, which run on
+								every prompt either way.
+							</p>
 						</TooltipContent>
 					</Tooltip>
 				</div>
 			)}
 			<div className="flex justify-center">
-				<span className="sr-only">{m.prompts_list_editor_enabled()}</span>
+				<span className="sr-only">Enabled</span>
 			</div>
 		</div>
 	);
 }
 
+const ACTIONS_PADDING = ["", "pr-8", "pr-14"];
+
+const FIELD_ACTION_CLASS =
+	"flex size-6 cursor-pointer items-center justify-center rounded-sm text-muted-foreground hover:bg-accent hover:text-foreground";
+
+function RowMenu({
+	prompt,
+	onAddVariant,
+	onTranslate,
+}: {
+	prompt: EditablePrompt;
+	onAddVariant?: () => void;
+	onTranslate?: () => void;
+}) {
+	if (!onAddVariant && !onTranslate) return null;
+	return (
+		<DropdownMenu>
+			<DropdownMenuTrigger
+				render={<button type="button" aria-label={`Actions for "${prompt.value}"`} className={FIELD_ACTION_CLASS} />}
+			>
+				<MoreHorizontal className="size-4" />
+			</DropdownMenuTrigger>
+			<DropdownMenuContent align="end">
+				{onAddVariant && (
+					<DropdownMenuItem onClick={onAddVariant} className="cursor-pointer">
+						Add Variant
+					</DropdownMenuItem>
+				)}
+				{onTranslate && (
+					<DropdownMenuItem onClick={onTranslate} className="cursor-pointer">
+						Translate
+					</DropdownMenuItem>
+				)}
+			</DropdownMenuContent>
+		</DropdownMenu>
+	);
+}
+
 function PromptTextField({
 	prompt,
+	lead,
 	onValueChange,
 	onRemove,
+	onAddVariant,
+	onTranslate,
 	className,
 }: {
 	prompt: EditablePrompt;
+	lead?: EditablePrompt;
 	onValueChange: (value: string) => void;
 	onRemove: () => void;
+	onAddVariant?: () => void;
+	onTranslate?: () => void;
 	className?: string;
 }) {
 	const removable = !prompt.id;
+	const actions = Number(removable) + Number(Boolean(onAddVariant || onTranslate));
 	return (
-		<div className={cn("relative", className)}>
-			{prompt.suggested && (
-				<Tooltip>
-					<TooltipTrigger
-						render={
-							<span className="absolute inset-y-0 left-2.5 flex items-center text-primary">
-								<Sparkles className="size-3.5" aria-label={m.prompts_list_editor_suggested()} />
-							</span>
-						}
-					/>
-					<TooltipContent>{m.prompts_list_editor_suggested_save_to_start_tracking_it()}</TooltipContent>
-				</Tooltip>
-			)}
-			<Input
-				value={prompt.value}
-				onChange={(e) => onValueChange(e.target.value)}
-				placeholder={m.prompts_list_editor_enter_prompt_text()}
-				className={cn("min-w-0", prompt.suggested && "pl-8", removable && "pr-8")}
-			/>
-			{removable && (
-				<button
-					type="button"
-					onClick={onRemove}
-					aria-label={
-						prompt.value
-							? m.prompts_list_editor_remove({ prompt: prompt.value })
-							: m.prompts_list_editor_remove_prompt()
-					}
-					className="absolute inset-y-0 right-1.5 my-auto flex size-6 cursor-pointer items-center justify-center rounded-sm text-muted-foreground hover:bg-accent hover:text-foreground"
-				>
-					<X className="size-3.5" />
-				</button>
-			)}
+		<div className={cn("flex items-center gap-1.5", lead && "pl-4", className)}>
+			{lead && <CornerDownRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />}
+			<div className="relative min-w-0 flex-1">
+				{prompt.suggested && (
+					<Tooltip>
+						<TooltipTrigger
+							render={
+								<span className="absolute inset-y-0 left-2.5 flex items-center text-primary">
+									<Sparkles className="size-3.5" aria-label="Suggested" />
+								</span>
+							}
+						/>
+						<TooltipContent>Suggested. Save to start tracking it, or remove it.</TooltipContent>
+					</Tooltip>
+				)}
+				<Input
+					value={prompt.value}
+					onChange={(e) => onValueChange(e.target.value)}
+					placeholder={lead ? "Another wording of this question..." : "Enter prompt text..."}
+					aria-label={lead ? `Variant of "${lead.value}"` : undefined}
+					className={cn("min-w-0", prompt.suggested && "pl-8", ACTIONS_PADDING[actions])}
+				/>
+				<div className="absolute inset-y-0 right-1.5 flex items-center gap-0.5">
+					<RowMenu prompt={prompt} onAddVariant={onAddVariant} onTranslate={onTranslate} />
+					{removable && (
+						<button
+							type="button"
+							onClick={onRemove}
+							aria-label={prompt.value ? `Remove "${prompt.value}"` : "Remove prompt"}
+							className={FIELD_ACTION_CLASS}
+						>
+							<X className="size-3.5" />
+						</button>
+					)}
+				</div>
+			</div>
 		</div>
 	);
+}
+
+function LocaleHeaders() {
+	const linksToDocs = useDeploymentMode() !== "whitelabel";
+	return (
+		<>
+			<div className="flex items-center gap-1">
+				Country
+				<Tooltip>
+					<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
+					<TooltipContent>
+						<p className="max-w-xs">
+							The country this prompt is asked from. A model that can't be asked from a specific country answers from
+							its usual location.
+							{linksToDocs && (
+								<>
+									{" "}
+									<a href={COUNTRIES_DOCS_URL} target="_blank" rel="noopener noreferrer" className="underline">
+										See what each model supports
+									</a>
+								</>
+							)}
+						</p>
+					</TooltipContent>
+				</Tooltip>
+			</div>
+			<div className="flex items-center gap-1">
+				Language
+				<Tooltip>
+					<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
+					<TooltipContent>
+						<p className="max-w-xs">
+							The language the prompt is written in. It is detected when you save; change it here if it is wrong.
+						</p>
+					</TooltipContent>
+				</Tooltip>
+			</div>
+		</>
+	);
+}
+
+function PromptLocaleFields({
+	prompt,
+	support,
+	onChange,
+}: {
+	prompt: EditablePrompt;
+	support: MarketSupport;
+	onChange: (patch: Partial<Pick<EditablePrompt, "country" | "language" | "languageChosen">>) => void;
+}) {
+	return (
+		<>
+			<CountrySelect
+				value={prompt.country}
+				onChange={(country) => onChange({ country })}
+				defaultCountry={support.brandMarket.country}
+				disabled={!prompt.enabled}
+				abbreviated
+			/>
+			<LanguageSelect
+				value={prompt.language ?? support.brandMarket.language}
+				onChange={(language) => onChange({ language, languageChosen: true })}
+				disabled={!prompt.enabled}
+			/>
+		</>
+	);
+}
+
+const DETECT_DELAY_MS = 400;
+
+function useLanguageAutofill(
+	prompt: EditablePrompt,
+	detect: PromptLocales["detectLanguage"] | undefined,
+	onDetected: (language: string | null) => void,
+) {
+	const follows = Boolean(detect) && !prompt.id && !prompt.languageChosen;
+	const text = prompt.value.trim();
+	const latest = useRef({ language: prompt.language, onDetected });
+	latest.current = { language: prompt.language, onDetected };
+
+	useEffect(() => {
+		if (!follows || !detect || text.length === 0) return;
+		let stale = false;
+		const timer = setTimeout(() => {
+			detect(text)
+				.then((language) => {
+					if (!stale && language !== latest.current.language) latest.current.onDetected(language);
+				})
+				.catch(() => {});
+		}, DETECT_DELAY_MS);
+		return () => {
+			stale = true;
+			clearTimeout(timer);
+		};
+	}, [follows, detect, text]);
 }
 
 const PENDING_WIDTHS = ["70%", "52%", "63%", "46%", "58%"];
@@ -381,6 +571,11 @@ function PromptRow({
 	gridCols,
 	selected,
 	onToggleSelect,
+	lead,
+	onAddVariant,
+	onTranslate,
+	support,
+	detectLanguage,
 }: {
 	prompt: EditablePrompt;
 	index: number;
@@ -395,7 +590,13 @@ function PromptRow({
 	gridCols: string;
 	selected: boolean;
 	onToggleSelect: () => void;
+	lead?: EditablePrompt;
+	onAddVariant?: () => void;
+	onTranslate?: () => void;
+	support?: MarketSupport;
+	detectLanguage?: PromptLocales["detectLanguage"];
 }) {
+	useLanguageAutofill(prompt, detectLanguage, (language) => update(index, { language }));
 	return (
 		<div
 			className={cn(
@@ -404,22 +605,23 @@ function PromptRow({
 				!prompt.enabled && "opacity-60",
 			)}
 		>
-			{changedKeys?.has(prompt._key) && <span className="sr-only">{m.prompts_list_editor_has_unsaved_changes()}</span>}
+			{changedKeys?.has(prompt._key) && <span className="sr-only">Has unsaved changes</span>}
 			<div className={`md:hidden flex flex-col gap-2 pb-3 ${index < total - 1 ? "border-b" : ""}`}>
 				<div className="flex items-start gap-2">
 					<PromptTextField
 						prompt={prompt}
+						lead={lead}
 						onValueChange={(value) => update(index, { value })}
 						onRemove={() => remove(index)}
+						onAddVariant={onAddVariant}
+						onTranslate={onTranslate}
 						className="min-w-0 flex-1"
 					/>
 					<div className="pt-2">
 						<Switch
 							checked={prompt.enabled}
 							onCheckedChange={(checked) => update(index, { enabled: checked })}
-							aria-label={
-								prompt.enabled ? m.prompts_list_editor_disable_prompt() : m.prompts_list_editor_enable_prompt()
-							}
+							aria-label={prompt.enabled ? "Disable prompt" : "Enable prompt"}
 						/>
 					</div>
 				</div>
@@ -427,10 +629,15 @@ function PromptRow({
 					value={prompt.tags}
 					onValueChange={(tags) => update(index, { tags })}
 					options={allTagOptions}
-					placeholder={m.prompts_list_editor_add_tag()}
-					searchPlaceholder={m.prompts_list_editor_search_or_create_tag()}
+					placeholder="Add tag..."
+					searchPlaceholder="Search or create tag..."
 					normalizeValue={(raw) => raw.toLowerCase().trim()}
 				/>
+				{support && (
+					<div className="grid grid-cols-2 gap-2">
+						<PromptLocaleFields prompt={prompt} support={support} onChange={(patch) => update(index, patch)} />
+					</div>
+				)}
 				{premium && (
 					<PremiumModelsField
 						selected={prompt.premiumModels}
@@ -444,26 +651,30 @@ function PromptRow({
 
 			<div className={`hidden md:grid ${gridCols} gap-2 items-start`}>
 				<div className="flex justify-center pt-2">
-					<Checkbox
-						checked={selected}
-						onCheckedChange={onToggleSelect}
-						aria-label={m.prompts_list_editor_select_prompt()}
-					/>
+					<Checkbox checked={selected} onCheckedChange={onToggleSelect} aria-label="Select prompt" />
 				</div>
 				<PromptTextField
 					prompt={prompt}
+					lead={lead}
 					onValueChange={(value) => update(index, { value })}
 					onRemove={() => remove(index)}
+					onAddVariant={onAddVariant}
+					onTranslate={onTranslate}
 				/>
 				{showSystemTags && <TagsInput value={prompt.systemTags} onValueChange={() => {}} disabled placeholder="—" />}
 				<TagsInput
 					value={prompt.tags}
 					onValueChange={(tags) => update(index, { tags })}
 					options={allTagOptions}
-					placeholder={m.prompts_list_editor_add_tag()}
-					searchPlaceholder={m.prompts_list_editor_search_or_create_tag()}
+					placeholder="Add tag..."
+					searchPlaceholder="Search or create tag..."
 					normalizeValue={(raw) => raw.toLowerCase().trim()}
 				/>
+				{support && (
+					<div className="col-span-2 grid grid-cols-subgrid pt-0.5">
+						<PromptLocaleFields prompt={prompt} support={support} onChange={(patch) => update(index, patch)} />
+					</div>
+				)}
 				{premium && (
 					<div className="flex justify-center pt-1">
 						<PremiumModelsField
@@ -478,7 +689,7 @@ function PromptRow({
 					<Switch
 						checked={prompt.enabled}
 						onCheckedChange={(checked) => update(index, { enabled: checked })}
-						aria-label={prompt.enabled ? m.prompts_list_editor_disable_prompt() : m.prompts_list_editor_enable_prompt()}
+						aria-label={prompt.enabled ? "Disable prompt" : "Enable prompt"}
 					/>
 				</div>
 			</div>
@@ -492,9 +703,9 @@ function BulkPasteBox({ bulk }: { bulk: ReturnType<typeof useBulkPaste> }) {
 			<Textarea
 				value={bulk.bulkText}
 				onChange={(e) => bulk.setBulkText(e.target.value)}
-				placeholder={m.prompts_list_editor_one_prompt_per_line()}
+				placeholder="One prompt per line"
 				rows={6}
-				aria-label={m.prompts_list_editor_prompts_to_add_one_per_line()}
+				aria-label="Prompts to add, one per line"
 			/>
 			<div className="flex flex-wrap items-center gap-2">
 				<Button
@@ -503,12 +714,11 @@ function BulkPasteBox({ bulk }: { bulk: ReturnType<typeof useBulkPaste> }) {
 					onClick={bulk.addBulk}
 					disabled={bulk.bulkPreview.added.length === 0 || bulk.bulkError !== null}
 				>
-					{bulk.bulkPreview.added.length > 0
-						? m.prompts_list_editor_add_prompts({ count: bulk.bulkPreview.added.length })
-						: m.prompts_list_editor_add_prompts_none()}
+					Add {bulk.bulkPreview.added.length > 0 ? `${bulk.bulkPreview.added.length} ` : ""}
+					{bulk.bulkPreview.added.length === 1 ? "Prompt" : "Prompts"}
 				</Button>
 				<Button variant="ghost" size="sm" type="button" onClick={bulk.closeBulk}>
-					{m.common_cancel()}
+					Cancel
 				</Button>
 				{bulk.bulkNotice && <span className="text-xs text-muted-foreground">{bulk.bulkNotice}</span>}
 			</div>
@@ -521,15 +731,140 @@ function BulkPasteBox({ bulk }: { bulk: ReturnType<typeof useBulkPaste> }) {
 	);
 }
 
+function AddControls({
+	atCapacity,
+	canAddRow,
+	onAdd,
+	bulk,
+}: {
+	atCapacity: boolean;
+	canAddRow: boolean;
+	onAdd: () => void;
+	bulk: ReturnType<typeof useBulkPaste>;
+}) {
+	if (atCapacity) {
+		return (
+			<p className="text-xs text-muted-foreground">
+				Maximum of {MAX_PROMPTS} prompts allowed. Remove a prompt to add a new one.
+			</p>
+		);
+	}
+	return (
+		<>
+			<div className="flex flex-wrap items-center gap-2">
+				{canAddRow && (
+					<Button
+						variant="outline"
+						size="sm"
+						type="button"
+						onClick={onAdd}
+						className="flex items-center gap-2 cursor-pointer"
+					>
+						<Plus className="h-4 w-4" /> Add Prompt
+					</Button>
+				)}
+				<Button
+					variant="outline"
+					size="sm"
+					type="button"
+					onClick={() => bulk.setBulkOpen((open) => !open)}
+					className="flex items-center gap-2 cursor-pointer"
+				>
+					<ListPlus className="h-4 w-4" /> Add Multiple
+				</Button>
+			</div>
+			{bulk.bulkOpen && <BulkPasteBox bulk={bulk} />}
+		</>
+	);
+}
+
+function SelectionBar({
+	count,
+	onSetEnabled,
+	onClear,
+}: {
+	count: number;
+	onSetEnabled: (enabled: boolean) => void;
+	onClear: () => void;
+}) {
+	return (
+		<div className="hidden md:flex flex-wrap items-center justify-between gap-x-2 gap-y-2 rounded-md border bg-muted/40 px-3 py-2 text-sm">
+			<span className="text-muted-foreground">
+				<strong className="text-foreground">{count}</strong> selected
+			</span>
+			<div className="flex items-center gap-2">
+				<Button type="button" size="sm" variant="outline" onClick={() => onSetEnabled(true)} className="cursor-pointer">
+					Enable
+				</Button>
+				<Button
+					type="button"
+					size="sm"
+					variant="outline"
+					onClick={() => onSetEnabled(false)}
+					className="cursor-pointer"
+				>
+					Disable
+				</Button>
+				<Button type="button" size="sm" variant="ghost" onClick={onClear} className="cursor-pointer">
+					Clear
+				</Button>
+			</div>
+		</div>
+	);
+}
+
+function PromptCount({ prompts }: { prompts: EditablePrompt[] }) {
+	const tracked = prompts.filter((p) => p.enabled && p.value.trim().length > 0);
+	const variantCount = countVariants(tracked);
+	return (
+		<p className="text-xs text-muted-foreground">
+			<strong>
+				{tracked.length}/{MAX_PROMPTS}
+			</strong>{" "}
+			prompts configured
+			{variantCount > 0 &&
+				`, including ${variantCount} ${variantCount === 1 ? "variant" : "variants"}. Each variant is tracked as its own prompt.`}
+		</p>
+	);
+}
+
+function NewPromptNote({ support }: { support: MarketSupport }) {
+	return (
+		<p className="text-xs text-muted-foreground">
+			New prompts are asked from {countryName(support.brandMarket.country)} unless you choose another country.{" "}
+			{describePromptCost(support)}
+		</p>
+	);
+}
+
+function toDraftRow(draft: TranslatedDraft, lead: EditablePrompt | undefined): EditablePrompt {
+	return newPromptEntry({
+		groupId: draft.source.groupId,
+		value: draft.value,
+		tags: lead?.tags ?? [],
+		country: draft.source.country,
+		language: draft.language,
+		languageChosen: true,
+	});
+}
+
 export function PromptsListEditor({
 	prompts,
 	onChange,
 	showSystemTags = true,
 	changedKeys,
 	premium,
+	variants = false,
+	locales,
 	leading,
 	pendingRows = 0,
 }: PromptsListEditorProps) {
+	// The sources outlive `open`, so the dialog still names them while it animates shut.
+	const [translation, setTranslation] = useState<{ open: boolean; source: EditablePrompt | null }>({
+		open: false,
+		source: null,
+	});
+	const translate = (source: EditablePrompt) => setTranslation({ open: true, source });
 	const allTagOptions = useMemo(() => {
 		const set = new Set<string>();
 		for (const p of prompts) for (const t of p.tags) set.add(t);
@@ -563,61 +898,51 @@ export function PromptsListEditor({
 		onChange(prompts.map((p) => (selectedKeys.has(p._key) ? { ...p, enabled } : p)));
 	};
 
-	const validCount = prompts.filter((p) => p.enabled && p.value.trim().length > 0).length;
+	const leads = useMemo(() => groupLeads(prompts), [prompts]);
+	const addVariant = (row: EditablePrompt) => {
+		const lead = leads.get(row.groupId) ?? row;
+		onChange(
+			insertIntoGroup(prompts, newPromptEntry({ groupId: lead.groupId, tags: lead.tags, country: lead.country })),
+		);
+	};
+	const addTranslations = (drafts: TranslatedDraft[]) =>
+		onChange(
+			drafts.reduce(
+				(rows, draft) => insertIntoGroup(rows, toDraftRow(draft, leads.get(draft.source.groupId))),
+				prompts,
+			),
+		);
+	const leadOf = (prompt: EditablePrompt) => {
+		const lead = leads.get(prompt.groupId);
+		return lead === prompt ? undefined : lead;
+	};
+	const canGrow = (prompt: EditablePrompt) => !atCapacity && !leadOf(prompt) && prompt.value.trim().length > 0;
+	const hasNewPrompt = prompts.some((prompt) => !prompt.id);
 
 	// Live pool usage: other brands' assignments plus whatever is ticked here,
 	// so the cap applies before a save rather than being rejected by the server.
 	const premiumUsed = premium ? premium.assignedElsewhere + premiumSlotsUsed(prompts) : 0;
 	const premiumAtCapacity = premium ? premiumUsed >= premium.total : false;
 
-	// Columns: [select] [text] [system?] [tags] [premium?] [switch].
-	const gridCols = GRID_COLS[`${showSystemTags ? "system" : "plain"}-${premium ? "premium" : "basic"}`];
+	const gridCols = gridColsFor({ system: showSystemTags, premium: Boolean(premium), country: Boolean(locales) });
 
 	return (
 		<div className="space-y-4">
 			{liveSelectedCount > 0 && (
-				<div className="hidden md:flex flex-wrap items-center justify-between gap-x-2 gap-y-2 rounded-md border bg-muted/40 px-3 py-2 text-sm">
-					<span className="text-muted-foreground">
-						<strong className="text-foreground">{liveSelectedCount}</strong> {m.prompts_list_editor_selected()}
-					</span>
-					<div className="flex items-center gap-2">
-						<Button
-							type="button"
-							size="sm"
-							variant="outline"
-							onClick={() => applyEnabledToSelection(true)}
-							className="cursor-pointer"
-						>
-							{m.prompts_list_editor_enable()}
-						</Button>
-						<Button
-							type="button"
-							size="sm"
-							variant="outline"
-							onClick={() => applyEnabledToSelection(false)}
-							className="cursor-pointer"
-						>
-							{m.prompts_list_editor_disable()}
-						</Button>
-						<Button type="button" size="sm" variant="ghost" onClick={clearSelection} className="cursor-pointer">
-							{m.common_clear()}
-						</Button>
-					</div>
-				</div>
+				<SelectionBar count={liveSelectedCount} onSetEnabled={applyEnabledToSelection} onClear={clearSelection} />
 			)}
 
 			{premium && (
 				<p className="text-sm text-muted-foreground">
-					{m.prompts_list_editor_premium_2()}{" "}
+					Premium:{" "}
 					<span className="font-medium text-foreground">
-						{m.prompts_list_editor_of({ premiumUsed, total: premium.total })}
+						{premiumUsed} of {premium.total}
 					</span>{" "}
-					{m.prompts_list_editor_pairings_in_use_across_this_organization()}
+					pairings in use across this organization — one for each model a prompt is tracked on.
 					{premiumAtCapacity && (
 						<>
 							{" "}
-							{m.prompts_list_editor_unassign_one_to_free_it_up()}{" "}
-							<BillingLink>{m.prompts_list_editor_buy_more()}</BillingLink>.
+							Unassign one to free it up, or <BillingLink>buy more</BillingLink>.
 						</>
 					)}
 				</p>
@@ -627,6 +952,7 @@ export function PromptsListEditor({
 				gridCols={gridCols}
 				showSystemTags={showSystemTags}
 				premium={premium}
+				showCountry={Boolean(locales)}
 				allSelected={allSelected}
 				onToggleSelectAll={toggleSelectAll}
 				disabled={prompts.length === 0}
@@ -640,7 +966,7 @@ export function PromptsListEditor({
 				<div className="border-2 border-dashed border-muted rounded-lg min-h-48 flex items-center justify-center">
 					<div className="text-center py-8 text-muted-foreground">
 						<Inbox className="h-12 w-12 mx-auto mb-4 opacity-50" />
-						<p>{m.common_no_prompts_yet()}</p>
+						<p>No prompts yet.</p>
 					</div>
 				</div>
 			) : (
@@ -661,50 +987,34 @@ export function PromptsListEditor({
 							gridCols={gridCols}
 							selected={selectedKeys.has(prompt._key)}
 							onToggleSelect={() => toggleSelect(prompt._key)}
+							lead={leadOf(prompt)}
+							onAddVariant={variants && canGrow(prompt) ? () => addVariant(prompt) : undefined}
+							onTranslate={locales && canGrow(prompt) ? () => translate(prompt) : undefined}
+							support={locales?.support}
+							detectLanguage={locales?.detectLanguage}
 						/>
 					))}
 				</div>
 			)}
 
-			{!atCapacity && (
-				<div className="flex flex-wrap items-center gap-2">
-					{prompts.length < MAX_PROMPTS && (
-						<Button
-							variant="outline"
-							size="sm"
-							type="button"
-							onClick={add}
-							className="flex items-center gap-2 cursor-pointer"
-						>
-							<Plus className="h-4 w-4" /> {m.prompts_list_editor_add_prompt()}
-						</Button>
-					)}
-					<Button
-						variant="outline"
-						size="sm"
-						type="button"
-						onClick={() => bulk.setBulkOpen((open) => !open)}
-						className="flex items-center gap-2 cursor-pointer"
-					>
-						<ListPlus className="h-4 w-4" /> {m.prompts_list_editor_add_multiple()}
-					</Button>
-				</div>
+			{locales && hasNewPrompt && <NewPromptNote support={locales.support} />}
+
+			<AddControls atCapacity={atCapacity} canAddRow={prompts.length < MAX_PROMPTS} onAdd={add} bulk={bulk} />
+
+			<PromptCount prompts={prompts} />
+
+			{locales && (
+				<TranslatePromptsDialog
+					open={translation.open && translation.source !== null}
+					onOpenChange={(open) => setTranslation((current) => ({ ...current, open }))}
+					source={translation.source}
+					existing={prompts}
+					support={locales.support}
+					room={MAX_PROMPTS - filledValues.length}
+					translate={locales.translate}
+					onTranslated={addTranslations}
+				/>
 			)}
-
-			{bulk.bulkOpen && !atCapacity && <BulkPasteBox bulk={bulk} />}
-
-			{atCapacity && (
-				<p className="text-xs text-muted-foreground">
-					{m.prompts_list_editor_maximum_of_prompts_allowed_remove_a({ MAX_PROMPTS })}
-				</p>
-			)}
-
-			<p className="text-xs text-muted-foreground">
-				<strong>
-					{validCount}/{MAX_PROMPTS}
-				</strong>{" "}
-				{m.prompts_list_editor_prompts_configured()}
-			</p>
 		</div>
 	);
 }

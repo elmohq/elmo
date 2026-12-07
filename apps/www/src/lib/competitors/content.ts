@@ -22,6 +22,26 @@ export function isOpenSource(competitor: Competitor): boolean {
 	return (competitor.features.openSource ?? false) || competitor.category === "open-source";
 }
 
+export function tracksCopilot(competitor: Competitor): boolean {
+	return competitor.features.copilot === true;
+}
+
+export function getCopilotRisk(tools: Competitor[]): { heading: string; body: string } | undefined {
+	const names = tools.filter(tracksCopilot).map((t) => t.name);
+	if (names.length === 0) return undefined;
+	const subject =
+		names.length <= 3 ? joinAnd(names) : names.length === tools.length ? "these tools" : "several of these tools";
+	return {
+		heading: `Copilot tracking from ${subject} may break Microsoft's terms.`,
+		body: "Copilot requires users to log in, and Microsoft's terms prohibit scraping its AI services. Tools that do it anyway risk legal action and account bans, which can cut off your data without warning.",
+	};
+}
+
+function joinAnd(items: string[]): string {
+	if (items.length <= 2) return items.join(" and ");
+	return `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
+}
+
 const INTEGRATION_FEATURES = [
 	["sentimentAnalysis", "sentiment analysis"],
 	["dataExportApi", "API access"],
@@ -52,7 +72,7 @@ const SOUNDBITE_ENGINES: FeatureKey[] = [
 	"gemini",
 	"perplexity",
 	"claude",
-	"copilot",
+	"bingAi",
 	"grok",
 ];
 
@@ -217,6 +237,13 @@ export function getComparisonFaqs(competitor: Competitor): FaqItem[] {
 		question: `How do Elmo and ${name} compare on sentiment analysis, API access, and MCP?`,
 		answer: `Elmo includes all three: a 0 to 100 sentiment score for every AI answer that mentions you, a REST API with TypeScript and Python SDKs, and an MCP server so assistants like Claude Code and Cursor can query your data. ${integrationSummary(competitor)}`,
 	});
+
+	if (tracksCopilot(competitor)) {
+		faqs.push({
+			question: `Is it safe to use ${name} for Microsoft Copilot tracking?`,
+			answer: `Treat it as a risk. Copilot only answers signed-in users, and Microsoft's Services Agreement prohibits scraping or extracting data from its AI services unless Microsoft explicitly permits it. Ask ${name} how it collects Copilot answers and whether it is authorized to. Elmo leaves Copilot out for this reason and tracks Bing AI Mode, which answers signed-out visitors.`,
+		});
+	}
 
 	faqs.push({
 		question: `Can I self-host Elmo instead of ${name}?`,

@@ -7,6 +7,7 @@ import {
 	type Competitor,
 	type CompetitorCategory,
 	ELMO_FEATURES,
+	elmoDeclines,
 	type FeatureKey,
 	getFeatureDescription,
 	getFeatureLabel,
@@ -138,6 +139,7 @@ export const FEATURE_SLUGS: Record<FeatureKey, string> = {
 	gemini: "gemini",
 	perplexity: "perplexity",
 	copilot: "microsoft-copilot",
+	bingAi: "bing-ai",
 	claude: "claude",
 	grok: "grok",
 	deepseek: "deepseek",
@@ -513,7 +515,9 @@ export function getFeatureVerdict(key: FeatureKey, tools: Competitor[]): string 
 	const elmoHas = ELMO_FEATURES[key] === true;
 	const elmoLine = elmoHas
 		? `Elmo includes it too, as an open-source tool you can self-host for free.`
-		: `Elmo concentrates on core, verifiable tracking and does not include this, so if it is essential the tools below are the better fit.`;
+		: elmoDeclines(key)
+			? `Elmo leaves it out on purpose: the platform's terms don't permit collecting this data, so read the caveat below before relying on it.`
+			: `Elmo concentrates on core, verifiable tracking and does not include this, so if it is essential the tools below are the better fit.`;
 	return `${tools.length} of the AI visibility tools we track offer ${label}, including ${formatList(names)}. ${desc}. ${elmoLine}`;
 }
 
@@ -534,7 +538,9 @@ export function getFeatureFaqs(key: FeatureKey, tools: Competitor[]): FaqItem[] 
 			question: `Does Elmo support ${label}?`,
 			answer: elmoHas
 				? `Yes. Elmo supports ${label}, and because it is open source you can verify exactly how it works and self-host it for free.`
-				: `Not currently. Elmo focuses on transparent, independently verifiable tracking of mentions, citations, and competitor share. If ${label} is a hard requirement, the tools listed here cover it.`,
+				: elmoDeclines(key)
+					? `No, on purpose. The platform only answers signed-in users and its terms prohibit scraping, so Elmo doesn't collect this data. Ask any vendor that offers ${label} how it is collected and whether it is authorized.`
+					: `Not currently. Elmo focuses on transparent, independently verifiable tracking of mentions, citations, and competitor share. If ${label} is a hard requirement, the tools listed here cover it.`,
 		},
 	];
 }

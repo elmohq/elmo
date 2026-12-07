@@ -7,7 +7,7 @@ import { Card } from "@workspace/ui/components/card";
 import { cn } from "@workspace/ui/lib/utils";
 import { Inbox } from "lucide-react";
 import { useMemo } from "react";
-import { PromptChartSkeleton } from "@/components/cached-prompt-chart";
+import { type PromptCardVariant, PromptChartSkeleton } from "@/components/cached-prompt-chart";
 import { ALL_MODELS_VALUE } from "@/components/filter-bar";
 import { FilteredListShell } from "@/components/filtered-list-shell";
 import { PageHeader } from "@/components/page-header";
@@ -58,7 +58,7 @@ function PromptsContent({ brandId }: { brandId: string | undefined }) {
 	const { data: brand } = useBrand(brandId);
 	const brandParams = useBrandParams();
 	const filters = useListFilters();
-	const { model, lookback, tags, search } = filters;
+	const { model, lookback, tags, countries, languages, search } = filters;
 	// `order` is this route's own search key (not a narrowing filter), so it
 	// rides outside `useListFilters` / `isFiltered`.
 	const order = useSearch({
@@ -88,9 +88,13 @@ function PromptsContent({ brandId }: { brandId: string | undefined }) {
 	const matchingPrompts = useMemo(() => {
 		const needle = search.toLowerCase();
 		return (promptsSummary?.prompts ?? []).filter(
-			(prompt) => matchesTagFilter(prompt.tags, tags) && (!needle || prompt.value.toLowerCase().includes(needle)),
+			(prompt) =>
+				matchesTagFilter(prompt.tags, tags) &&
+				(countries.length === 0 || countries.includes(prompt.country)) &&
+				(languages.length === 0 || languages.includes(prompt.language)) &&
+				(!needle || prompt.value.toLowerCase().includes(needle)),
 		);
-	}, [promptsSummary, tags, search]);
+	}, [promptsSummary, tags, countries, languages, search]);
 	const sortedPrompts = useMemo(() => orderPrompts(matchingPrompts, order), [matchingPrompts, order]);
 
 	const visibility = useMemo(() => {
@@ -186,7 +190,12 @@ function ChartSection({
 	batchChartData: ReturnType<typeof useBatchChartData>["data"];
 	isLoadingChartData: boolean;
 	searchQuery: string;
-	sortedPrompts: { id: string; value: string; firstEvaluatedAt?: Date | string | null }[];
+	sortedPrompts: {
+		id: string;
+		value: string;
+		firstEvaluatedAt?: Date | string | null;
+		variants?: PromptCardVariant[];
+	}[];
 	availableIndividualModels: string[];
 }) {
 	const { startDate, endDate } = useMemo(() => {

@@ -4,15 +4,16 @@ import {
 	CATEGORY_LABELS,
 	type Competitor,
 	ELMO_FEATURES,
+	elmoDeclines,
 	FEATURE_CATEGORIES,
 	type FeatureKey,
 } from "@/lib/competitors";
 import { FeatureMark } from "./feature-mark";
 
-function Cell({ on, highlight }: { on: boolean; highlight?: boolean }) {
+function Cell({ on, declined, highlight }: { on: boolean; declined?: boolean; highlight?: boolean }) {
 	return (
 		<td className={`px-4 py-3 text-center ${highlight ? "bg-blue-50" : ""}`}>
-			<FeatureMark has={on} />
+			<FeatureMark has={on} declined={declined} />
 		</td>
 	);
 }
@@ -127,7 +128,7 @@ export function PairComparison({ a, b }: { a: Competitor; b: Competitor }) {
 												<td className="py-3 pr-4 text-sm text-zinc-600">{featureDef.label}</td>
 												<Cell on={a.features[k] ?? false} />
 												<Cell on={b.features[k] ?? false} />
-												<Cell on={elmo} highlight={elmo} />
+												<Cell on={elmo} declined={elmoDeclines(k)} highlight={elmo} />
 											</tr>
 										);
 									}),

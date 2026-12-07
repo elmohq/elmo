@@ -1,5 +1,62 @@
 # @workspace/web
 
+## 0.8.1
+
+### Patch Changes
+
+- ac4d3a2: Press Cmd+K (Ctrl+K on Windows and Linux) to jump to any page, brand, or prompt.
+- @workspace/api-spec@0.8.1
+  - @workspace/config@0.8.1
+  - @workspace/deployment@0.8.1
+  - @workspace/lib@0.8.1
+  - @workspace/og@0.8.1
+  - @workspace/ui@0.8.1
+
+## 0.8.0
+
+### Minor Changes
+
+- 506eea6: Prompts can now be asked from a chosen country: set a default on the brand or choose one per prompt, translate prompts into other languages, and filter every dashboard page, the API, and MCP by country and language.
+
+### Patch Changes
+
+- 1b29482: Prompts can now have variants: other wordings of the same question, grouped under it in prompt settings and each tracked as its own prompt.
+- Updated dependencies [506eea6]
+- Updated dependencies [1b29482]
+  - @workspace/api-spec@0.8.0
+  - @workspace/config@0.8.0
+  - @workspace/deployment@0.8.0
+  - @workspace/lib@0.8.0
+  - @workspace/og@0.8.0
+  - @workspace/ui@0.8.0
+
+## 0.7.13
+
+### Patch Changes
+
+- dd73c7a: A brand or competitor can have at most 50 aliases.
+- 556b213: Set `DATABASE_POOL_MAX` to cap how many database connections the web app and worker each keep open; serverless hosts default to 5.
+- ccd92a3: Charts no longer drop or shift a day when the selected date range crosses a daylight-saving change in your timezone.
+- bba5c7d: Visibility charts now render faster, so filtering, sorting and scrolling the prompt list are smoother.
+- ff60b66: The visibility page now loads its data with the page instead of after it, so charts appear sooner.
+- db0c4d7: Saving a new brand slug or creating an organization no longer stalls for a few seconds before the page moves.
+- 3235bb9: A tab left open after its session ends now sends you to sign in again and back to the same page, instead of showing empty or broken data.
+- e87f7ed: The sign-in page now sends you straight to your destination when you're already signed in, including after signing in from another tab.
+- 61b902b: The API now returns a 400 for an out-of-range or non-numeric page, limit, kMentions, or kCitations instead of clamping it into range.
+- b307dc1: Meta can now be tracked through Cloro with the `meta:cloro:online` scrape target, which reads the answer that signed-out visitors get at meta.ai.
+- 38c4e74: Filtering by tag and searching prompts on the visibility page now apply instantly instead of waiting on the server.
+- Updated dependencies [2dc9af2]
+- Updated dependencies [a6b5d1a]
+- Updated dependencies [61b902b]
+- Updated dependencies [1f69943]
+- Updated dependencies [b307dc1]
+  - @workspace/lib@0.7.13
+  - @workspace/api-spec@0.7.13
+  - @workspace/deployment@0.7.13
+  - @workspace/config@0.7.13
+  - @workspace/og@0.7.13
+  - @workspace/ui@0.7.13
+
 ## 0.7.12
 
 ### Patch Changes

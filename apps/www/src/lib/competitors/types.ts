@@ -6,6 +6,7 @@ export type FeatureKey =
 	| "gemini"
 	| "perplexity"
 	| "copilot"
+	| "bingAi"
 	| "claude"
 	| "grok"
 	| "deepseek"
@@ -176,6 +177,12 @@ export const FEATURE_CATEGORIES: Record<string, FeatureCategory> = {
 				description: "Track answers from Microsoft Copilot",
 				searchTerm: "Copilot Visibility Trackers",
 				phrase: "Microsoft Copilot tracking",
+			},
+			bingAi: {
+				label: "Bing AI",
+				description: "Track AI answers in Bing search, such as Bing AI Mode",
+				searchTerm: "Bing AI Visibility Trackers",
+				phrase: "Bing AI tracking",
 			},
 			claude: {
 				label: "Claude",
@@ -368,6 +375,7 @@ export const ELMO_FEATURES: Record<FeatureKey, boolean> = {
 	gemini: true,
 	perplexity: true,
 	copilot: false,
+	bingAi: true,
 	claude: true,
 	grok: true,
 	deepseek: true,
@@ -383,10 +391,10 @@ export const ELMO_FEATURES: Record<FeatureKey, boolean> = {
 	sentimentAnalysis: true,
 	queryFanOut: true,
 	crawlerAnalytics: false,
-	geographicTracking: false,
+	geographicTracking: true,
 	socialMediaTracking: false,
-	shoppingTracking: false,
-	multiLanguage: false,
+	shoppingTracking: true,
+	multiLanguage: true,
 	actionRecommendations: true,
 	contentGapAnalysis: true,
 	siteAudits: true,
@@ -401,6 +409,12 @@ export const ELMO_FEATURES: Record<FeatureKey, boolean> = {
 	openSource: true,
 	contentGeneration: false,
 };
+
+export const ELMO_DECLINED_FEATURES: ReadonlySet<FeatureKey> = new Set(["copilot"]);
+
+export function elmoDeclines(key: FeatureKey): boolean {
+	return ELMO_DECLINED_FEATURES.has(key);
+}
 
 export const CATEGORY_LABELS: Record<CompetitorCategory, string> = {
 	tracking: "AI Visibility Tracking",
