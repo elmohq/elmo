@@ -22,8 +22,6 @@ export function isOpenSource(competitor: Competitor): boolean {
 	return (competitor.features.openSource ?? false) || competitor.category === "open-source";
 }
 
-export const COPILOT_TERMS_URL = "https://www.microsoft.com/en-us/servicesagreement";
-
 export function tracksCopilot(competitor: Competitor): boolean {
 	return competitor.features.copilot === true;
 }
@@ -31,8 +29,7 @@ export function tracksCopilot(competitor: Competitor): boolean {
 /**
  * Microsoft Copilot only answers signed-in users, and Microsoft's Services
  * Agreement (section 14.s.iii) bars scraping or extracting data from its AI
- * services unless explicitly permitted. Keep this to those facts: it asks the
- * vendor how it collects the data rather than asserting that it breaks the law.
+ * services unless explicitly permitted (https://www.microsoft.com/en-us/servicesagreement).
  */
 export function getCopilotRisk(tools: Competitor[]): { heading: string; body: string } | undefined {
 	const names = tools.filter(tracksCopilot).map((t) => t.name);
@@ -41,7 +38,7 @@ export function getCopilotRisk(tools: Competitor[]): { heading: string; body: st
 		names.length <= 3 ? joinAnd(names) : names.length === tools.length ? "these tools" : "several of these tools";
 	return {
 		heading: `Copilot tracking from ${subject} may break Microsoft's terms.`,
-		body: "Copilot only answers signed-in users, and Microsoft prohibits scraping its AI services. Data collected that way can be cut off at any time.",
+		body: "Copilot requires users to log in, and Microsoft's terms prohibit scraping its AI services. Doing so violates their terms and puts you at risk of legal liability.",
 	};
 }
 

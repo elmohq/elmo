@@ -1,5 +1,5 @@
 import { Scale } from "lucide-react";
-import { COPILOT_TERMS_URL, type Competitor, getCopilotRisk } from "@/lib/competitors";
+import { type Competitor, getCopilotRisk } from "@/lib/competitors";
 
 export function CopilotRiskNotice({ tools, className = "" }: { tools: Competitor[]; className?: string }) {
 	const risk = getCopilotRisk(tools);
@@ -11,12 +11,7 @@ export function CopilotRiskNotice({ tools, className = "" }: { tools: Competitor
 				Legal Risk
 			</p>
 			<p className="mt-1 font-medium text-balance text-zinc-950">{risk.heading}</p>
-			<p className="mt-1 text-sm text-zinc-600">
-				{risk.body}{" "}
-				<a href={COPILOT_TERMS_URL} target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:underline">
-					Read the terms
-				</a>
-			</p>
+			<p className="mt-1 text-sm text-zinc-600">{risk.body}</p>
 		</div>
 	);
 }

@@ -8440,7 +8440,7 @@ export const competitors: Competitor[] = [
 		status: "active",
 		checkedAt: "2026-11-25",
 		soundbite:
-			"Notra was open source until October 2026, then took its code private. Elmo is MIT-licensed, so that can't happen to you.",
+			"Notra was open source until October 2026, then took its code private. Elmo is committed to staying open-source.",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,

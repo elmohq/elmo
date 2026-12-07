@@ -1,5 +1,4 @@
 export {
-	COPILOT_TERMS_URL,
 	getComparisonFaqs,
 	getComparisonVerdict,
 	getCopilotRisk,
