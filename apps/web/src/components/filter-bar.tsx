@@ -18,6 +18,7 @@ import { Spinner } from "@workspace/ui/components/spinner";
 import { ChevronDown, Clock, Globe, Languages, Search, Tag as TagIcon, X } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { MdSelectAll } from "react-icons/md";
+import { CountryFlag } from "@/components/country-flag";
 import { formatLookbackLabel, LookbackPicker } from "@/components/lookback-picker";
 import { SEARCH_DEBOUNCE_MS } from "@/hooks/use-debounced-value";
 import { DEFAULT_LOOKBACK, type LookbackPeriod, parseCustomLookback } from "@/lib/lookback";
@@ -305,6 +306,7 @@ function LocaleDropdown({ kind }: { kind: LocaleKind }) {
 								}`}
 							>
 								<Checkbox checked={checked} className="pointer-events-none" />
+								{kind === "countries" && <CountryFlag country={code} />}
 								<span className="flex-1">{name(code)}</span>
 								<span className="text-xs text-muted-foreground tabular-nums">
 									{prompts} {prompts === 1 ? "prompt" : "prompts"}
