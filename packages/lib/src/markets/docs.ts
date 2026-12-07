@@ -75,12 +75,8 @@ function marketSupportMarkdown(): string {
 		APIS.map(([id, name]) => [name, apiCell(id, true), apiCell(id, false)]),
 	);
 	const countries = table(
-		["Country", "Code", "Languages Offered"],
-		COUNTRIES.map((country) => [
-			country.name,
-			`\`${country.code}\``,
-			[...country.languages, "en"].map(languageName).join(", "),
-		]),
+		["Country", "Code"],
+		COUNTRIES.map((country) => [country.name, `\`${country.code}\``]),
 	);
 	const languages = table(
 		["Language", "Code"],

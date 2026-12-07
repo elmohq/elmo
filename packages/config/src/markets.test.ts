@@ -7,7 +7,6 @@ import {
 	googleLanguageCode,
 	LANGUAGES,
 	languageFilterSchema,
-	MARKETS,
 	marketId,
 	parseCountryFilter,
 	parseLanguageFilter,
@@ -15,23 +14,17 @@ import {
 } from "./markets";
 
 describe("market lists", () => {
-	it("offers every country in English and in each of its own listed languages", () => {
+	it("lists each country's own languages from the supported ones", () => {
 		const languages = new Set(LANGUAGES.map((language) => language.code));
 		for (const country of COUNTRIES) {
-			const offered = MARKETS.filter((market) => market.country === country.code).map((market) => market.language);
-			expect(offered, country.code).toContain("en");
-			for (const language of offered) expect(languages.has(language), `${country.code} ${language}`).toBe(true);
+			for (const language of country.languages)
+				expect(languages.has(language), `${country.code} ${language}`).toBe(true);
 		}
 	});
 
 	it("lists no country or language twice", () => {
 		expect(new Set(COUNTRIES.map((country) => country.code)).size).toBe(COUNTRIES.length);
 		expect(new Set(LANGUAGES.map((language) => language.code)).size).toBe(LANGUAGES.length);
-		expect(new Set(MARKETS.map(marketId)).size).toBe(MARKETS.length);
-	});
-
-	it("includes the default market", () => {
-		expect(MARKETS).toContainEqual(DEFAULT_MARKET);
 	});
 });
 

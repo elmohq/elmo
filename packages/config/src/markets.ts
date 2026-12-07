@@ -218,10 +218,6 @@ export function marketName(market: Market): string {
 	return `${countryName(market.country)} · ${languageName(market.language)}`;
 }
 
-export const MARKETS: readonly Market[] = COUNTRIES.flatMap((country) =>
-	[...country.languages, "en"].map((language) => ({ country: country.code, language })),
-);
-
 export function resolveMarket(
 	prompt: { country: string | null; language: string | null },
 	brand: { country: string; language: string },
