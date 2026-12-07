@@ -34,6 +34,7 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 import { CountrySelect, describePromptCost, LanguageSelect } from "@/components/country-picker";
 import { type TranslatedDraft, type TranslateFn, TranslatePromptsDialog } from "@/components/translate-prompts-dialog";
+import { useDeploymentMode } from "@/hooks/use-deployment-features";
 import { useBrandParams, useOrganizationParams } from "@/hooks/use-route-params";
 import type { MarketSupport } from "@/lib/market-support";
 import { countVariants, groupLeads, insertIntoGroup } from "@/lib/prompt-variants";
@@ -447,6 +448,7 @@ function PromptTextField({
 }
 
 function LocaleHeaders() {
+	const linksToDocs = useDeploymentMode() !== "whitelabel";
 	return (
 		<>
 			<div className="flex items-center gap-1">
@@ -456,10 +458,15 @@ function LocaleHeaders() {
 					<TooltipContent>
 						<p className="max-w-xs">
 							The country this prompt is asked from. A model that can't be asked from a specific country answers from
-							its usual location.{" "}
-							<a href={COUNTRIES_DOCS_URL} target="_blank" rel="noopener noreferrer" className="underline">
-								See what each model supports
-							</a>
+							its usual location.
+							{linksToDocs && (
+								<>
+									{" "}
+									<a href={COUNTRIES_DOCS_URL} target="_blank" rel="noopener noreferrer" className="underline">
+										See what each model supports
+									</a>
+								</>
+							)}
 						</p>
 					</TooltipContent>
 				</Tooltip>
