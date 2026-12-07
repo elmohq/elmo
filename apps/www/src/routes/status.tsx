@@ -657,7 +657,7 @@ function ProviderTitle({ provider, rest }: { provider: string; rest: string }) {
 				<span className="text-zinc-500">
 					{" "}
 					(
-					{["openrouter", "openai-api", "anthropic-api", "mistral-api", "gemini-api"].includes(provider)
+					{["openrouter", "openai-api", "anthropic-api", "mistral-api", "zai-api", "gemini-api"].includes(provider)
 						? rest
 						: rest.replaceAll("online", "web search")}
 					)

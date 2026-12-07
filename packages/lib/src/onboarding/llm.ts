@@ -1,7 +1,8 @@
 /**
  * Onboarding always runs on a direct API provider, which startup validation
  * guarantees. Each provider implements web search and structured output itself;
- * this only picks one. Mistral has no web search.
+ * this only picks one. Mistral has no web search; GLM has no
+ * server-side json_schema, so Z.ai validates its reply client-side.
  */
 import { RESEARCH_PROVIDER_PREFERENCE } from "@workspace/config/env-registry";
 import { parseScrapeTargets } from "@workspace/config/scrape-targets";
@@ -14,7 +15,7 @@ export type ResearchProviderId = (typeof RESEARCH_PROVIDER_PREFERENCE)[number];
 
 const ONBOARDING_LLM_TARGET_HELP =
 	"Set ONBOARDING_LLM_TARGET (e.g. claude:anthropic-api) " +
-	"or configure ANTHROPIC_API_KEY / OPENAI_API_KEY / OPENROUTER_API_KEY / MISTRAL_API_KEY / GEMINI_API_KEY.";
+	"or configure ANTHROPIC_API_KEY / OPENAI_API_KEY / OPENROUTER_API_KEY / MISTRAL_API_KEY / ZAI_API_KEY / GEMINI_API_KEY.";
 
 /**
  * Only the provider segment of `ONBOARDING_LLM_TARGET` is honored: each provider

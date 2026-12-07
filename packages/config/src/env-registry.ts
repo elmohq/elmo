@@ -150,6 +150,20 @@ export const ENV_REGISTRY: EnvVarSpec[] = [
 		description: "Google Gemini API key (from Google AI Studio).",
 	},
 	{
+		name: "ZAI_API_KEY",
+		scope: "server",
+		requiredBy: "dynamic-scrape-targets",
+		provider: "zai-api",
+		description: "Z.ai (Zhipu GLM) API key.",
+	},
+	{
+		name: "ZAI_BASE_URL",
+		scope: "server",
+		requiredBy: "optional",
+		description:
+			"Z.ai API base URL. Defaults to https://api.z.ai/api/paas/v4; set https://open.bigmodel.cn/api/paas/v4 for a mainland China account or https://api.z.ai/api/coding/paas/v4 for a GLM Coding Plan key.",
+	},
+	{
 		name: "SCRAPE_TARGETS",
 		scope: "server",
 		requiredBy: VALIDATED_MODES,
@@ -483,6 +497,7 @@ export const RESEARCH_PROVIDER_PREFERENCE = [
 	"openrouter",
 	"anthropic-api",
 	"mistral-api",
+	"zai-api",
 	"gemini-api",
 ] as const;
 

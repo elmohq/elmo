@@ -12,6 +12,7 @@ import { openrouter } from "./registry/openrouter";
 import { oxylabs } from "./registry/oxylabs";
 import { searchapi } from "./registry/searchapi";
 import { stub } from "./registry/stub";
+import { zaiApi } from "./registry/zai-api";
 import type { ModelConfig, Provider, ProviderAccess } from "./types";
 
 export { validateScrapeTargets } from "./config";
@@ -37,6 +38,7 @@ const providerMap: Record<string, Provider> = {
 	"anthropic-api": anthropicApi,
 	"mistral-api": mistralApi,
 	"gemini-api": geminiApi,
+	"zai-api": zaiApi,
 	dataforseo,
 	openrouter,
 	stub,
