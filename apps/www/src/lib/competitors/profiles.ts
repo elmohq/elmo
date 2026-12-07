@@ -40,32 +40,26 @@ export interface CompetitorProfile {
 	alternatives?: AlternativesContent;
 }
 
-const VERIFIED = "2026-10-27";
+const VERIFIED = "2026-12-07";
 
 export const competitorProfiles: Record<string, CompetitorProfile> = {
 	profound: {
 		pricing: {
 			verified: VERIFIED,
 			summary:
-				"Profound has no published paid price for brands. Its pricing page offers a free 7-day trial, then a custom-quoted Enterprise plan through sales.",
+				"Profound publishes no paid prices. It retired its Starter and Growth plans in September 2026 and now sells a single custom-quoted Enterprise plan through sales.",
 			plans: [
-				{
-					name: "Trial",
-					price: "Free for 7 days",
-					includes:
-						"50 prompts from a recommended industry set (not editable), run daily on ChatGPT, Gemini, and Google AI Overviews. One language and region, no history, no exports, no API.",
-				},
 				{
 					name: "Enterprise",
 					price: "Custom quote",
 					includes:
-						"Custom prompt volume, up to 9 answer engines, daily runs, all-time history, CSV and JSON exports, API, SSO/SAML, and custom languages and regions.",
+						"Custom prompt volume, up to 10 answer engines, daily runs, all-time history, CSV and JSON exports, API, unlimited seats, SSO/SAML, and custom languages and regions.",
 				},
 			],
 			extraCosts: [
 				"Prompts, engines, regions, and languages are set by your contract and changed through Profound.",
-				"AI work such as agent runs and the AI Marketer draws on a separate credit allotment, and usage past it runs as overage or pauses.",
-				"API access and data exports are Enterprise-only.",
+				"The AI Marketer and agent runs draw on a credit allotment, and usage past it either bills as overage or pauses, depending on how the account is set up.",
+				"The $399 Starter and $499 Growth plans are no longer sold to new customers.",
 			],
 			sources: [
 				{ label: "Profound pricing", url: "https://www.tryprofound.com/pricing" },
@@ -78,44 +72,42 @@ export const competitorProfiles: Record<string, CompetitorProfile> = {
 		pricing: {
 			verified: VERIFIED,
 			summary:
-				"Peec AI sells self-serve plans from $95/mo (€85 in Europe), priced by prompts and capped at three models per plan, with Enterprise on an annual contract.",
+				"Peec AI sells self-serve plans from $95/mo, priced by prompts and capped at three active models per plan, with Enterprise on an annual contract.",
 			plans: [
 				{
 					name: "Starter",
 					price: "$95/mo",
-					billedAnnually: "$80/mo",
-					includes: "50 prompts, 3 models, daily runs, 4,500 AI answers a month, 1 country, 1 project.",
+					includes: "50 prompts, 3 models, daily runs, 4,500 AI answers a month, 1 country, 1 project, unlimited users.",
 				},
 				{
 					name: "Pro",
 					price: "$245/mo",
-					billedAnnually: "$205/mo",
 					includes: "150 prompts, 3 models, daily runs, 13,500 answers a month, 3 countries, 2 projects, API.",
 				},
 				{
 					name: "Advanced",
 					price: "$495/mo",
-					billedAnnually: "$420/mo",
 					includes:
 						"350 prompts, 3 models, daily runs, 31,500 answers a month, 3 countries, 5 projects, API, Looker Studio connector.",
 				},
 				{
 					name: "Enterprise",
 					price: "Custom, annual",
-					includes: "Unlimited prompts, all models including Perplexity, Claude, and Grok, SSO.",
+					includes:
+						"Unlimited prompts and projects, every model including API-collected ones such as Claude, Grok, and DeepSeek, daily or weekly runs, SSO.",
 				},
 			],
 			extraCosts: [
-				"Each model beyond the three included costs extra: $35/mo on Starter, $85/mo on Pro, $165/mo on Advanced.",
-				"Perplexity and the API-based models (Claude, Grok, DeepSeek, and others) are add-ons or Enterprise-only.",
-				"European visitors see separate euro prices, which are not a straight conversion.",
-				"Peec's pricing table lists the API from Pro up, while its API docs describe it as Enterprise-only.",
+				"Self-serve plans pick their three models from ChatGPT, Perplexity, Google AI Overviews, AI Mode, Gemini, Bing AI Mode, Meta AI, Naver AI Briefing, and ERNIE.",
+				"Each extra model costs $30/mo on Starter, $70/mo on Pro, and $140/mo on Advanced.",
+				"API-collected models such as Claude, Grok, DeepSeek, and Mistral are Enterprise-only.",
+				"Annual billing is 15% off.",
 			],
 			costPerAnswer:
 				"About $0.016 to $0.021 per AI answer on monthly billing, from the answer allowances Peec publishes.",
 			sources: [
 				{ label: "Peec AI pricing", url: "https://peec.ai/pricing" },
-				{ label: "Peec AI agency pricing", url: "https://peec.ai/pricing-agencies" },
+				{ label: "Peec AI API docs", url: "https://docs.peec.ai/api/introduction" },
 			],
 		},
 	},
@@ -123,34 +115,39 @@ export const competitorProfiles: Record<string, CompetitorProfile> = {
 		pricing: {
 			verified: VERIFIED,
 			summary:
-				"OtterlyAI is the cheapest of the well-known trackers to start, at $29/mo, but its base price covers four engines and the rest are paid add-ons.",
+				"OtterlyAI is the cheapest of the well-known trackers to start, at €29/mo. Plans are sold in credits, where one credit is one prompt checked once on one engine, and each plan is sized for four engines.",
 			plans: [
 				{
 					name: "Lite",
-					price: "$29/mo",
-					billedAnnually: "$25/mo",
-					includes: "15 prompts, daily tracking on ChatGPT, Google AI Overviews, Perplexity, and Copilot, 1 workspace.",
+					price: "€29/mo",
+					includes: "2,000 credits a month (16 prompts daily on 4 engines), 1 workspace, 3 recommendations a week.",
 				},
 				{
 					name: "Standard",
-					price: "$189/mo",
-					billedAnnually: "$160/mo",
-					includes: "100 prompts, unlimited workspaces, Looker Studio connector, 2,000 API and MCP requests a month.",
+					price: "€189/mo",
+					includes:
+						"15,000 credits (120 prompts daily on 4 engines), unlimited workspaces, Looker Studio connector, 2,000 API and 2,000 MCP requests a month.",
 				},
 				{
 					name: "Premium",
-					price: "$489/mo",
-					billedAnnually: "$422/mo",
-					includes: "400 prompts, 5,000 API and MCP requests a month, personal onboarding.",
+					price: "€489/mo",
+					includes:
+						"50,000 credits (403 prompts daily on 4 engines), daily or weekly tracking, 5,000 API and 5,000 MCP requests a month, personal onboarding.",
 				},
-				{ name: "Enterprise", price: "Custom", includes: "From 1,000 prompts, SSO, dedicated customer success." },
+				{
+					name: "Enterprise",
+					price: "Custom",
+					includes: "From 1,000 prompts, unlimited credits and engines, SSO, dedicated customer success manager.",
+				},
 			],
 			extraCosts: [
-				"Google AI Mode and Gemini cost $9, $59, or $149/mo each depending on plan; Claude costs $29, $109, or $439/mo.",
-				"Extra prompts are $99/mo per 100 on Standard and Premium; Lite cannot add prompts.",
+				"Credits are shared across engines, so tracking more than four engines covers fewer prompts, and each Claude answer costs three credits.",
+				"Extra credits are €65/mo per 5,000 on Standard and €99/mo per 10,000 on Premium; Lite cannot add credits.",
+				"Annual billing is 15% off.",
+				"The pricing page shows prices in euros, while its page metadata lists the same figures in US dollars.",
 			],
 			costPerAnswer:
-				"About $0.016 per answer on Lite and Standard and $0.010 on Premium, assuming one run per prompt per engine per day on the four base engines.",
+				"About €0.015 per answer on Lite, €0.013 on Standard, and €0.010 on Premium, at one credit per answer (Claude answers use three).",
 			sources: [
 				{ label: "OtterlyAI pricing", url: "https://otterly.ai/pricing" },
 				{
@@ -205,7 +202,7 @@ export const competitorProfiles: Record<string, CompetitorProfile> = {
 			],
 			extraCosts: [
 				"A check is one prompt on one model in one location, so tracking more engines multiplies usage.",
-				"Ahrefs' own pages quote the AI index differently ('from $199/mo' on the pricing page, $699/mo for all platforms on the Brand Radar page), so confirm the current figure with Ahrefs.",
+				"The AI Visibility Index, Ahrefs' database of pre-collected AI answers, is priced separately: from $199/mo, or $699/mo for all models.",
 			],
 			sources: [
 				{ label: "Ahrefs Brand Radar", url: "https://ahrefs.com/brand-radar" },
@@ -217,21 +214,21 @@ export const competitorProfiles: Record<string, CompetitorProfile> = {
 		pricing: {
 			verified: VERIFIED,
 			summary:
-				"AirOps prices by task volume and does not publish dollar figures beyond a free Solo plan; paid tiers go through sales.",
+				"AirOps prices by task volume and does not publish plan prices.",
 			plans: [
-				{
-					name: "Solo",
-					price: "Free",
-					includes: "35,000 tasks a month, 1 brand kit, 1 user, AI visibility insights for ChatGPT only.",
-				},
 				{
 					name: "Pro",
 					price: "Not published",
-					includes: "100,000 tasks a month, unlimited seats, insights across 7+ answer engines.",
+					includes:
+						"100,000 tasks a month, insights across 10+ answer engines, 1 brand kit, 5 knowledge bases, unlimited seats.",
 				},
-				{ name: "Enterprise", price: "Custom", includes: "Custom task, prompt, and page limits." },
+				{
+					name: "Enterprise",
+					price: "Custom",
+					includes:
+						"Custom task, prompt, and page limits, unlimited brand kits and knowledge bases, a dedicated account manager.",
+				},
 			],
-			extraCosts: ["Tasks over the Solo allowance cost $0.025 each."],
 			sources: [{ label: "AirOps pricing", url: "https://www.airops.com/pricing" }],
 		},
 	},
@@ -239,23 +236,22 @@ export const competitorProfiles: Record<string, CompetitorProfile> = {
 		pricing: {
 			verified: VERIFIED,
 			summary:
-				"Scrunch publishes two self-serve plans from $300/mo month to month ($250/mo billed annually). Sitecore acquired it in June 2026.",
+				"Scrunch publishes one self-serve plan, Core, at $250/mo with a 7-day free trial; everything above it is a custom Enterprise plan. Sitecore acquired Scrunch in June 2026.",
 			plans: [
 				{
-					name: "Starter",
-					price: "$300/mo",
-					billedAnnually: "$250/mo",
-					includes: "350 custom prompts, 1,000 industry prompts, 3 seats, 3 personas, 5 page audits.",
+					name: "Core",
+					price: "$250/mo",
+					includes:
+						"15,000 AI responses a month collected daily across 8 engines, 1 brand, 5 seats, 5 competitors, 10 pages optimized and 10 generated a month, MCP.",
 				},
 				{
-					name: "Growth",
-					price: "$500/mo",
-					billedAnnually: "$417/mo",
-					includes: "700 custom prompts, 2,500 industry prompts, 5 seats, 5 personas, 10 page audits.",
+					name: "Enterprise",
+					price: "Custom",
+					includes: "Custom response volume, unlimited brands and seats, API, Looker Studio, SSO, Claude as an add-on.",
 				},
-				{ name: "Enterprise", price: "Custom", includes: "SSO and the Enterprise Data API." },
 			],
-			extraCosts: ["Extra seats are $25/mo each."],
+			extraCosts: ["API keys are Enterprise-only; Core includes data exports and MCP."],
+			costPerAnswer: "About $0.017 per AI response on Core ($250 for 15,000).",
 			sources: [
 				{ label: "Scrunch pricing", url: "https://scrunch.com/pricing" },
 				{
@@ -283,8 +279,8 @@ export const competitorProfiles: Record<string, CompetitorProfile> = {
 				},
 				{
 					name: "LLM Responses",
-					price: "From $0.0006 per task",
-					includes: "Direct model calls to ChatGPT, Claude, Gemini, and Perplexity, plus the provider's token costs.",
+					price: "$0.0002 (queued) or $0.0006 (live) per task",
+					includes: "Direct model calls to ChatGPT, Claude, Gemini, and Perplexity, plus the model provider's own charges.",
 				},
 				{
 					name: "LLM Mentions",
@@ -310,23 +306,20 @@ export const competitorProfiles: Record<string, CompetitorProfile> = {
 				{
 					title: "DataForSEO competitors for AI search data",
 					paragraphs: [
-						"If you use DataForSEO to pull ChatGPT, Google AI Mode, or AI Overview answers, the direct competitors are the other LLM scraping APIs. We run all five below in production behind Elmo, so the coverage and cost figures come from our own usage. The full breakdown, including reliability by engine, is in our guide to the best LLM scraping APIs.",
+						"If you use DataForSEO to pull ChatGPT, Google AI Mode, or AI Overview answers, the direct competitors are the other LLM scraping APIs. Elmo runs every provider below in production, so the coverage and cost figures come from our own usage. The full breakdown, including reliability by engine, is in our guide to the best LLM scraping APIs.",
 					],
 					table: {
-						columns: ["Provider", "Engines scraped", "Cost per prompt a month", "Minimum spend"],
+						columns: ["Provider", "Surfaces Elmo Scrapes", "Cost per Prompt a Month", "Minimum Spend"],
 						rows: [
-							["Cloro", "ChatGPT, AI Mode, AI Overview, Gemini, Perplexity, Copilot", "~$0.65", "$30/mo plan"],
-							[
-								"BrightData",
-								"ChatGPT, AI Mode, AI Overview, Gemini, Perplexity, Copilot",
-								"~$0.45",
-								"$10, pay as you go",
-							],
-							["Oxylabs", "ChatGPT, AI Mode, AI Overview, Perplexity", "~$0.15", "$49/mo plan"],
-							["Olostep", "ChatGPT, AI Mode, AI Overview, Gemini, Perplexity, Copilot", "~$2.25", "Pay as you go"],
-							["DataForSEO", "ChatGPT, AI Mode, AI Overview, Gemini (Perplexity via API)", "~$1.20", "$50 top-up"],
+							["Cloro", "ChatGPT, AI Mode, AI Overview, Gemini, Bing AI Mode", "~$1.30", "$30/mo plan"],
+							["SearchApi", "ChatGPT, AI Mode, AI Overview, Gemini, Bing AI Mode", "~$1.20", "$40/mo plan"],
+							["BrightData", "ChatGPT, AI Mode, AI Overview, Gemini", "~$0.45", "Pay as you go, 5,000 free records a month"],
+							["Oxylabs", "ChatGPT, AI Mode, AI Overview", "~$0.45", "$30/mo plan"],
+							["Olostep", "ChatGPT, AI Mode, AI Overview, Gemini", "~$2.15", "$9/mo plan"],
+							["DataForSEO", "ChatGPT, AI Mode, AI Overview, Gemini", "~$1.20 (~$0.36 in the standard queue)", "$50 top-up"],
 						],
-						caption: "Cost per prompt assumes five runs a day across ChatGPT and Google AI Mode.",
+						caption:
+							"Cost per prompt assumes five runs a day across ChatGPT and Google AI Mode on each provider's entry plan. Perplexity and the Copilot app now require a sign-in, so no provider scrapes them.",
 					},
 					links: [{ text: "The best LLM scraping APIs, compared", href: "/blog/best-llm-scraping-apis" }],
 				},
@@ -346,12 +339,12 @@ export const competitorProfiles: Record<string, CompetitorProfile> = {
 				{
 					question: "What is the best free alternative to DataForSEO for AI search tracking?",
 					answer:
-						"Elmo is free and open source to self-host. It does the tracking, reporting, and analysis that DataForSEO leaves to you, and it can use DataForSEO, BrightData, Oxylabs, Olostep, or Cloro as its data source, so you only pay your scraping provider.",
+						"Elmo is free and open source to self-host. It does the tracking, reporting, and analysis that DataForSEO leaves to you, and it can use DataForSEO, Cloro, SearchApi, BrightData, Oxylabs, or Olostep as its data source, so you only pay your scraping provider.",
 				},
 				{
 					question: "Who are DataForSEO's main competitors for LLM and AI Overview data?",
 					answer:
-						"For scraped AI answers, the main alternatives are Cloro, BrightData, Oxylabs, and Olostep. They differ most on which engines they cover (only some reach Copilot and Perplexity), price per result, and how often runs fail.",
+						"For scraped AI answers, the main alternatives are Cloro, SearchApi, BrightData, Oxylabs, and Olostep. They differ most on which surfaces they cover (only Cloro and SearchApi reach Bing AI Mode), price per result, and how often runs fail.",
 				},
 			],
 		},
@@ -371,11 +364,11 @@ export const competitorProfiles: Record<string, CompetitorProfile> = {
 				{
 					name: "Business",
 					price: "$579/mo",
-					includes: "5 projects, 350 prompts, 42,000 responses, state and city tracking, Shopping Insights.",
+					includes: "5 projects, 350 prompts, 42,000 responses, up to hourly tracking, state and city tracking, Shopping Insights.",
 				},
-				{ name: "Enterprise", price: "Custom", includes: "Custom prompt and crawler volume." },
+				{ name: "Enterprise", price: "Custom", includes: "Custom tracking frequency, SSO, white label." },
 			],
-			extraCosts: ["Essential and Professional have a 7-day free trial; Business starts with a demo."],
+			extraCosts: ["Essential and Professional have a free trial; Business starts with a demo or a direct signup."],
 			costPerAnswer: "About $0.016 per response on Essential ($95 for 6,000).",
 			sources: [{ label: "Promptwatch pricing", url: "https://www.promptwatch.com/pricing" }],
 		},
@@ -388,7 +381,7 @@ export const competitorProfiles: Record<string, CompetitorProfile> = {
 					title: "Promptwatch vs the alternatives",
 					paragraphs: [
 						"Promptwatch collects answers from the real AI interfaces rather than model APIs, tracks a long list of engines on every paid plan, and adds content writing from its Professional plan and shopping insights on Business. If you want tracking and content production in one subscription, that bundle is its strength.",
-						"The usual reasons to compare alternatives are price and scope. The entry plan is $95/mo for 50 prompts and one project, and much of the higher tiers' value is in content and commerce features that a team focused on measurement may not use. Elmo also scrapes the real ChatGPT, Google AI Mode, AI Overviews, Copilot, Perplexity, and Gemini interfaces, starts at $29/mo, and is free to self-host.",
+						"The usual reasons to compare alternatives are price and scope. The entry plan is $95/mo for 50 prompts and one project, and much of the higher tiers' value is in content and commerce features that a team focused on measurement may not use. Elmo also captures ChatGPT, Google AI Mode, AI Overviews, Gemini, and Bing AI Mode answers from the real interfaces, starts at $29/mo, and is free to self-host.",
 					],
 					links: [
 						{ text: "Elmo pricing", href: "/pricing" },
@@ -426,7 +419,7 @@ export const competitorProfiles: Record<string, CompetitorProfile> = {
 					price: "€399/mo, billed yearly",
 					includes: "500 AI prompts, 15,000 AI answers a month, 7,500 keywords.",
 				},
-				{ name: "Enterprise", price: "Custom", includes: "Unlimited prompts, 20,000+ keywords." },
+				{ name: "Enterprise", price: "Custom", includes: "Custom AI prompt volume, 20,000+ keywords, Claude tracking, SSO." },
 			],
 			extraCosts: ["Every plan includes unlimited seats and no add-ons; there is a 14-day trial with no card."],
 			costPerAnswer: "About €0.053 per AI answer on Starter (€79 for 1,500), with keyword tracking included.",
@@ -443,7 +436,7 @@ export const competitorProfiles: Record<string, CompetitorProfile> = {
 				{
 					title: "What Nightwatch is, and when to look elsewhere",
 					paragraphs: [
-						"Nightwatch is an SEO rank tracker that added AI visibility tracking: you get keyword rankings and AI answers from ChatGPT, Claude, Gemini, Perplexity, and Google AI Mode and AI Overviews in one tool. If you need both and like having one bill, it is a reasonable fit.",
+						"Nightwatch is an SEO rank tracker that added AI visibility tracking: you get keyword rankings and AI answers from ChatGPT, Gemini, Perplexity, and Google AI Mode and AI Overviews in one tool, with Claude on Enterprise. If you need both and like having one bill, it is a reasonable fit.",
 						"Teams look for alternatives when AI answers become the main thing they report on. Nightwatch's AI allowance is sized next to its keyword plans (1,500 AI answers a month on Starter), so tracking more prompts more often means moving up a rank-tracking tier. A dedicated AI visibility tool puts the budget into answers instead.",
 					],
 					links: [
@@ -491,7 +484,7 @@ export const competitorProfiles: Record<string, CompetitorProfile> = {
 				{
 					title: "Local Falcon alternatives depend on what you track",
 					paragraphs: [
-						"Local Falcon is built for local SEO. It runs geo-grid scans that show how a business ranks point by point across a map, and it applies the same grid to AI answers from ChatGPT, Gemini, Google AI Overviews, AI Mode, and Grok, reported as Share of AI Visibility (SAIV).",
+						"Local Falcon is built for local SEO. It runs geo-grid scans that show how a business ranks point by point across a map, and it applies the same grid to AI answers from ChatGPT, Gemini, Google AI Overviews, and AI Mode, reported as Share of AI Voice (SAIV).",
 						"If you run a multi-location business and need that map view, the closest alternatives are other local rank trackers. If what you need is how AI engines describe your brand and its competitors for the questions buyers ask, a dedicated AI visibility tracker fits better, and the alternatives below are the ones to compare. Elmo does not run geo-grids; it tracks prompts across engines, and it is free to self-host.",
 					],
 					links: [
