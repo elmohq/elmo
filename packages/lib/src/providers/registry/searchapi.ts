@@ -1,4 +1,3 @@
-import { googleLanguageCode, type Market } from "@workspace/config/markets";
 import { getCredential } from "../../secrets";
 import { type Citation, extractCitationsFromSearchapi, searchapiText } from "../../text-extraction";
 import { configuredWhen, reportedWebQueries } from "../config";
@@ -15,7 +14,7 @@ import {
 
 const SEARCHAPI_URL = "https://www.searchapi.io/api/v1/search";
 
-const GOOGLE_LOCALE = { gl: "us", hl: "en" } as const;
+const GOOGLE_LOCALE = { gl: "us" } as const;
 
 const SEARCHAPI_TIMEOUT_MS = 3 * 60 * 1000;
 
@@ -44,10 +43,9 @@ const SEARCHAPI_TARGETS: Record<string, SearchapiTarget> = {
 	},
 };
 
-function applyMarket(params: URLSearchParams, target: SearchapiTarget, market: Market | undefined): void {
-	if (!market || !target.countryParam) return;
-	params.set(target.countryParam, market.country.toLowerCase());
-	if (target.params?.hl) params.set("hl", googleLanguageCode(market));
+function applyCountry(params: URLSearchParams, target: SearchapiTarget, country: string | undefined): void {
+	if (!country || !target.countryParam) return;
+	params.set(target.countryParam, country.toLowerCase());
 }
 
 const AI_OVERVIEW_ENGINE = "google_ai_overview";
@@ -152,10 +150,6 @@ export const searchapi: Provider = {
 		return SEARCHAPI_TARGETS[config.model]?.countryParam !== undefined;
 	},
 
-	sendsLanguage(config: ModelConfig) {
-		return SEARCHAPI_TARGETS[config.model]?.params?.hl !== undefined;
-	},
-
 	async run(model: string, prompt: string, options?: ProviderOptions): Promise<ScrapeResult> {
 		const target = SEARCHAPI_TARGETS[model];
 		if (!target) {
@@ -166,7 +160,7 @@ export const searchapi: Provider = {
 
 		const params = new URLSearchParams({ engine: target.engine, q: prompt, ...target.params });
 		if (hasWebSearchToggle(model)) params.set("web_search", String(options?.webSearch ?? false));
-		applyMarket(params, target, options?.market);
+		applyCountry(params, target, options?.country);
 
 		const serp = await search(params);
 		const payload = target.nested === "ai_overview" ? await redeemAiOverviewToken(serp) : serp;

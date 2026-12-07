@@ -803,12 +803,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "language": {
-          "name": "language",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "raw_output": {
           "name": "raw_output",
           "type": "json",

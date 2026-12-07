@@ -48,7 +48,7 @@ async function runPrompt(prompt: { value: string; country?: string; language?: s
 		.returning({ id: prompts.id });
 	await processPromptJob([{ data: { promptId: id } } as Job<ProcessPromptData>]);
 	return db
-		.selectDistinct({ model: promptRuns.model, country: promptRuns.country, language: promptRuns.language })
+		.selectDistinct({ model: promptRuns.model, country: promptRuns.country })
 		.from(promptRuns)
 		.where(eq(promptRuns.promptId, id));
 }
@@ -59,7 +59,7 @@ describe("processPromptJob markets", () => {
 
 		const runs = await runPrompt({ value: "bestes CRM" });
 
-		expect(runs).toEqual([{ model: "chatgpt", country: "DE", language: "de" }]);
+		expect(runs).toEqual([{ model: "chatgpt", country: "DE" }]);
 	});
 
 	it("asks a prompt with its own market from there, whatever the brand's is", async () => {
@@ -67,6 +67,6 @@ describe("processPromptJob markets", () => {
 
 		const runs = await runPrompt({ value: "meilleur CRM", country: "FR", language: "fr" });
 
-		expect(runs).toEqual([{ model: "chatgpt", country: "FR", language: "fr" }]);
+		expect(runs).toEqual([{ model: "chatgpt", country: "FR" }]);
 	});
 });

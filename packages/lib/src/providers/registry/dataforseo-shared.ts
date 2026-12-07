@@ -1,4 +1,4 @@
-import { DEFAULT_MARKET, googleGeotargetId, googleLanguageCode, type Market } from "@workspace/config/markets";
+import { DEFAULT_MARKET, googleGeotargetId } from "@workspace/config/markets";
 import * as client from "dataforseo-client";
 import { getCredential } from "../../secrets";
 import { configuredWhen } from "../config";
@@ -17,14 +17,9 @@ export interface DfsLocale {
 	language_code: string;
 }
 
-/**
- * DataForSEO takes Google's location and language codes, except that it writes
- * Hebrew `he` and its AI Mode endpoint lists no European Portuguese.
- */
-export function dfsLocale(market: Market = DEFAULT_MARKET, surface: "ai-mode" | "other" = "other"): DfsLocale {
-	const google = googleLanguageCode(market);
-	const language = google === "iw" ? "he" : surface === "ai-mode" && google === "pt-PT" ? "pt-BR" : google;
-	return { location_code: googleGeotargetId(market.country), language_code: language };
+/** DataForSEO requires a language with every location; English is the one it lists for all of them. */
+export function dfsLocale(country: string = DEFAULT_MARKET.country): DfsLocale {
+	return { location_code: googleGeotargetId(country), language_code: DEFAULT_MARKET.language };
 }
 
 export const isDataforseoConfigured = configuredWhen("DATAFORSEO_LOGIN", "DATAFORSEO_PASSWORD");

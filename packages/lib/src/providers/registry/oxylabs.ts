@@ -184,7 +184,7 @@ export const oxylabs: Provider = {
 		};
 		if (sourceConfig.render) body.render = sourceConfig.render;
 		if (hasWebSearchToggle(model)) body.search = options?.webSearch ?? false;
-		if (options?.market) body.geo_location = geoLocation(sourceConfig.source, options.market.country);
+		if (options?.country) body.geo_location = geoLocation(sourceConfig.source, options.country);
 
 		const payload = await runAsyncQuery(body);
 		const content = payload.results?.[0]?.content ?? {};

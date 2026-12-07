@@ -137,23 +137,6 @@ export function googleGeotargetId(country: string): number {
 
 const TRADITIONAL_CHINESE_COUNTRIES = new Set(["TW", "HK"]);
 
-/**
- * The interface language code Google takes as `hl`. Google still writes Hebrew
- * as `iw`, and splits Portuguese and Chinese by region.
- */
-export function googleLanguageCode(market: Market): string {
-	switch (market.language) {
-		case "he":
-			return "iw";
-		case "pt":
-			return market.country === "BR" ? "pt-BR" : "pt-PT";
-		case "zh":
-			return TRADITIONAL_CHINESE_COUNTRIES.has(market.country) ? "zh-TW" : "zh-CN";
-		default:
-			return market.language;
-	}
-}
-
 export function describeLanguageForMarket(market: Market): string {
 	if (market.language === "zh") {
 		return TRADITIONAL_CHINESE_COUNTRIES.has(market.country) ? "Traditional Chinese" : "Simplified Chinese";

@@ -14,11 +14,7 @@ export interface ScrapeResult {
 export interface ProviderOptions {
 	webSearch?: boolean;
 	version?: string;
-	/**
-	 * Where the prompt is asked from and in what language. A provider sends on
-	 * only the half it declares through `localizes` and `sendsLanguage`.
-	 */
-	market?: Market;
+	country?: string;
 }
 
 export interface StructuredResearchOptions<T> {
@@ -57,8 +53,6 @@ export interface Provider {
 	 * answers for when it is told nothing.
 	 */
 	localizes?(config: ModelConfig, country: string): boolean;
-	/** Whether a target passes the market's language on. The rest answer in the language the prompt is written in. */
-	sendsLanguage?(config: ModelConfig): boolean;
 	/** An error message for a target this provider can't serve. Omitted by providers that accept any model. */
 	validateTarget?(config: ModelConfig): string | null;
 

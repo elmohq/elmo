@@ -1,4 +1,3 @@
-import { googleLanguageCode, type Market } from "@workspace/config/markets";
 import Olostep from "olostep";
 import { getCredential } from "../../secrets";
 import { type Citation, normalizeCitationTitle } from "../../text-extraction";
@@ -40,10 +39,10 @@ const OLOSTEP_PARSERS: Record<string, OlostepParser> = {
 	},
 };
 
-function requestUrl(parser: OlostepParser, prompt: string, market: Market | undefined): string {
+function requestUrl(parser: OlostepParser, prompt: string, country: string | undefined): string {
 	const url = parser.urlTemplate(prompt);
-	if (!market || !parser.googleUrl) return url;
-	return `${url}&${new URLSearchParams({ gl: market.country.toLowerCase(), hl: googleLanguageCode(market) })}`;
+	if (!country || !parser.googleUrl) return url;
+	return `${url}&gl=${country.toLowerCase()}`;
 }
 
 let _client: Olostep | null = null;
@@ -116,21 +115,17 @@ export const olostep: Provider = {
 		return !OLOSTEP_PARSERS[config.model]?.unservedCountries?.includes(country);
 	},
 
-	sendsLanguage(config: ModelConfig) {
-		return OLOSTEP_PARSERS[config.model]?.googleUrl ?? false;
-	},
-
 	async run(model: string, prompt: string, options?: ProviderOptions): Promise<ScrapeResult> {
 		const parserConfig = OLOSTEP_PARSERS[model];
 		if (!parserConfig) throw new Error(`Olostep does not support model "${model}"`);
 
 		const client = getClient();
-		const url = requestUrl(parserConfig, prompt, options?.market);
+		const url = requestUrl(parserConfig, prompt, options?.country);
 
 		// Use batch API — the /scrapes endpoint doesn't support all parsers
 		const batch = await client.batches.create([{ url, customId: "1" }], {
 			parser: { id: parserConfig.parserId },
-			...(options?.market ? { country: options.market.country } : {}),
+			...(options?.country ? { country: options.country } : {}),
 		});
 
 		await batch.waitTillDone({ checkEveryNSecs: 5, timeoutSeconds: 1200 });

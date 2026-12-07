@@ -57,8 +57,8 @@ function rebuildRawOutput(result: { text: string; sources: readonly { sourceType
 
 async function runOpenAI(prompt: string, model: string, options?: ProviderOptions): Promise<ScrapeResult> {
 	const webSearch = options?.webSearch === true;
-	const userLocation = options?.market
-		? { userLocation: { type: "approximate" as const, country: options.market.country } }
+	const userLocation = options?.country
+		? { userLocation: { type: "approximate" as const, country: options.country } }
 		: {};
 
 	const result = await generateText({

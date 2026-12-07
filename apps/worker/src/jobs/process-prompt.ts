@@ -1,12 +1,12 @@
 import * as Sentry from "@sentry/node";
 import type { Entitlements } from "@workspace/config/entitlements";
-import { type Market, resolveMarket } from "@workspace/config/markets";
+import { resolveMarket } from "@workspace/config/markets";
 import { parseScrapeTargets } from "@workspace/config/scrape-targets";
 import { getDefaultDelayHours } from "@workspace/lib/constants";
 import { db } from "@workspace/lib/db/db";
 import { type Brand, brands, promptRuns, prompts, usageEvents } from "@workspace/lib/db/schema";
 import { getOrgEntitlements } from "@workspace/lib/entitlements";
-import { getProvider, type ModelConfig, marketToSend, type Provider, sentMarket } from "@workspace/lib/providers";
+import { countryToSend, getProvider, type ModelConfig, type Provider, sentCountry } from "@workspace/lib/providers";
 import { PROCESS_PROMPT_QUEUE, PROMPT_JOB_OPTIONS, promptSingletonKey } from "@workspace/lib/queues/prompt-jobs";
 import {
 	afterPromptCycle,
@@ -181,7 +181,7 @@ async function recordUsageEvent(input: {
 async function runModelIteration({
 	promptId,
 	promptValue,
-	market,
+	country,
 	brand,
 	config,
 	providerImpl,
@@ -189,7 +189,7 @@ async function runModelIteration({
 }: {
 	promptId: string;
 	promptValue: string;
-	market: Market;
+	country: string;
 	brand: Brand;
 	config: ModelConfig;
 	providerImpl: Provider;
@@ -201,7 +201,7 @@ async function runModelIteration({
 		const result = await providerImpl.run(config.model, promptValue, {
 			webSearch: config.webSearch,
 			version: config.version,
-			market: marketToSend(config, market),
+			country: countryToSend(config, country),
 		});
 
 		// `webQueries` is stored exactly as the provider reported it — engines do
@@ -223,7 +223,7 @@ async function runModelIteration({
 				provider: config.provider,
 				version: recordedVersion,
 				webSearchEnabled: config.webSearch,
-				...sentMarket(config, market),
+				country: sentCountry(config, country),
 				rawOutput,
 				webQueries,
 			})
@@ -328,14 +328,14 @@ async function runCycle(
 	targets: TargetPlan[],
 ): Promise<{ attempted: number; succeeded: number }> {
 	const { prompt, brand } = context;
-	const market = resolveMarket(prompt, brand);
+	const { country } = resolveMarket(prompt, brand);
 	const runPromises = targets.flatMap((target) => {
 		const providerImpl = getProvider(target.config.provider);
 		return Array.from({ length: target.replication }, (_, i) =>
 			runModelIteration({
 				promptId: prompt.id,
 				promptValue: prompt.value,
-				market,
+				country,
 				brand,
 				config: target.config,
 				providerImpl,

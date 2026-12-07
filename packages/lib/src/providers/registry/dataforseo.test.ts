@@ -235,21 +235,21 @@ describe("dataforseo provider", () => {
 				},
 			],
 		};
-		const germany = { country: "DE", language: "de" };
+		const germany = "DE";
 
-		it("asks the scraped surfaces from the market's country in its language", async () => {
+		it("asks the scraped surfaces from the prompt's country", async () => {
 			dataforseoClient.googleOrganicLiveAdvanced.mockResolvedValueOnce(AI_OVERVIEW_OK);
 
-			await dataforseo.run("google-ai-overview", "bester Lautsprecher", { webSearch: true, market: germany });
+			await dataforseo.run("google-ai-overview", "bester Lautsprecher", { webSearch: true, country: germany });
 
 			const [payload] = dataforseoClient.googleOrganicLiveAdvanced.mock.calls[0];
-			expect(payload[0]).toMatchObject({ location_code: 2276, language_code: "de" });
+			expect(payload[0]).toMatchObject({ location_code: 2276, language_code: "en" });
 		});
 
 		it("searches from the market's country on an LLM Responses model that takes one", async () => {
 			dataforseoClient.chatgptLlmResponsesLive.mockResolvedValueOnce(LLM_OK);
 
-			await dataforseo.run("chatgpt", "bester Laptop", { webSearch: true, version: "gpt-5.5", market: germany });
+			await dataforseo.run("chatgpt", "bester Laptop", { webSearch: true, version: "gpt-5.5", country: germany });
 
 			const [payload] = dataforseoClient.chatgptLlmResponsesLive.mock.calls[0];
 			expect(payload[0]).toMatchObject({ web_search: true, web_search_country_iso_code: "DE" });
@@ -258,7 +258,7 @@ describe("dataforseo provider", () => {
 		it("sends no country to an LLM Responses model that would ignore it", async () => {
 			dataforseoClient.chatgptLlmResponsesLive.mockResolvedValueOnce(LLM_OK);
 
-			await dataforseo.run("chatgpt", "bester Laptop", { webSearch: true, version: "o3-mini", market: germany });
+			await dataforseo.run("chatgpt", "bester Laptop", { webSearch: true, version: "o3-mini", country: germany });
 
 			const [payload] = dataforseoClient.chatgptLlmResponsesLive.mock.calls[0];
 			expect(payload[0]).not.toHaveProperty("web_search_country_iso_code");

@@ -70,34 +70,17 @@ export function isGroundedApiTarget(config: ModelConfig): boolean {
 
 export type CountryHandling = "localized" | "location-free" | "provider-default";
 
-export interface MarketHandling {
-	country: CountryHandling;
-	sendsLanguage: boolean;
-}
-
-export function describeMarketHandling(config: ModelConfig, market: Market): MarketHandling {
-	const provider = getProvider(config.provider);
-	const country = countryHandling(provider, config, market.country);
-	return { country, sendsLanguage: provider.sendsLanguage?.(config) ?? false };
-}
-
-function countryHandling(provider: Provider, config: ModelConfig, country: string): CountryHandling {
-	if (provider.localizes?.(config, country)) return "localized";
+export function describeCountryHandling(config: ModelConfig, country: string): CountryHandling {
+	if (getProvider(config.provider).localizes?.(config, country)) return "localized";
 	return !config.webSearch && resolveProviderAccess(config) === "api" ? "location-free" : "provider-default";
 }
 
-export function marketToSend(config: ModelConfig, market: Market): Market {
-	return describeMarketHandling(config, market).country === "localized"
-		? market
-		: { ...market, country: DEFAULT_MARKET.country };
+export function countryToSend(config: ModelConfig, country: string): string {
+	return describeCountryHandling(config, country) === "localized" ? country : DEFAULT_MARKET.country;
 }
 
-export function sentMarket(config: ModelConfig, market: Market): { country: string | null; language: string | null } {
-	const handling = describeMarketHandling(config, market);
-	return {
-		country: handling.country === "localized" ? market.country : null,
-		language: handling.sendsLanguage ? market.language : null,
-	};
+export function sentCountry(config: ModelConfig, country: string): string | null {
+	return describeCountryHandling(config, country) === "localized" ? country : null;
 }
 
 /**

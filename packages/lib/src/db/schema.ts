@@ -136,11 +136,10 @@ export const promptRuns = pgTable(
 		version: text("version").notNull(),
 		webSearchEnabled: boolean("web_search_enabled").notNull(),
 		/**
-		 * The prompt's country and language as the provider was told them: null
-		 * where it wasn't, so a run never claims a market it wasn't asked from.
+		 * The prompt's country as the provider was told it: null where it wasn't,
+		 * so a run never claims a country it wasn't asked from.
 		 */
 		country: text("country"),
-		language: text("language"),
 		rawOutput: json("raw_output").notNull(),
 		/**
 		 * The searches the provider reported running. Kept with the raw response

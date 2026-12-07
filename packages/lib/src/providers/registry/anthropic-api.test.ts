@@ -125,7 +125,7 @@ describe("anthropic-api markets", () => {
 		await anthropicApi.run("claude", "prompt", {
 			webSearch: true,
 			version: "claude-sonnet-5",
-			market: { country: "FR", language: "fr" },
+			country: "FR",
 		});
 
 		expect(sentArgs().tools[0].user_location).toEqual({ type: "approximate", country: "FR" });

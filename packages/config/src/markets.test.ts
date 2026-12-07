@@ -4,7 +4,6 @@ import {
 	countryFilterSchema,
 	DEFAULT_MARKET,
 	googleGeotargetId,
-	googleLanguageCode,
 	LANGUAGES,
 	languageFilterSchema,
 	marketId,
@@ -60,14 +59,5 @@ describe("provider codes", () => {
 		expect(googleGeotargetId("US")).toBe(2840);
 		expect(googleGeotargetId("GB")).toBe(2826);
 		expect(googleGeotargetId("TW")).toBe(2158);
-	});
-
-	it("writes languages the way Google's hl expects", () => {
-		expect(googleLanguageCode({ country: "DE", language: "de" })).toBe("de");
-		expect(googleLanguageCode({ country: "IL", language: "he" })).toBe("iw");
-		expect(googleLanguageCode({ country: "BR", language: "pt" })).toBe("pt-BR");
-		expect(googleLanguageCode({ country: "PT", language: "pt" })).toBe("pt-PT");
-		expect(googleLanguageCode({ country: "TW", language: "zh" })).toBe("zh-TW");
-		expect(googleLanguageCode({ country: "SG", language: "zh" })).toBe("zh-CN");
 	});
 });

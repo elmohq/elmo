@@ -37,7 +37,7 @@ async function runAnthropic(prompt: string, model: string, options?: ProviderOpt
 			type: "web_search_20250305",
 			name: "web_search",
 			max_uses: ANTHROPIC_WEB_SEARCH_MAX_USES,
-			...(options.market ? { user_location: { type: "approximate" as const, country: options.market.country } } : {}),
+			...(options.country ? { user_location: { type: "approximate" as const, country: options.country } } : {}),
 		});
 	}
 

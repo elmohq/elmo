@@ -1577,10 +1577,6 @@
 						"type": ["string", "null"],
 						"description": "The country the provider was asked to answer from. Null where it was told none: a model called without web search, a provider answering from its own default location, or a run from before prompts had a country."
 					},
-					"language": {
-						"type": ["string", "null"],
-						"description": "The language the provider was sent as a parameter. Null where the prompt's own wording was all that carried it."
-					},
 					"brandMentioned": {
 						"type": "boolean"
 					},
@@ -1616,7 +1612,6 @@
 					"provider",
 					"webSearchEnabled",
 					"country",
-					"language",
 					"brandMentioned",
 					"competitorsMentioned",
 					"assessments",

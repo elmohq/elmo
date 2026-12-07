@@ -1,4 +1,4 @@
-import { DEFAULT_MARKET, googleLanguageCode } from "@workspace/config/markets";
+import { DEFAULT_MARKET } from "@workspace/config/markets";
 import { getCredential } from "../../secrets";
 import { type Citation, cloroAnswer, extractCitationsFromCloro } from "../../text-extraction";
 import { configuredWhen, reportedWebQueries } from "../config";
@@ -13,7 +13,6 @@ type CloroTaskConfig = {
 	field: "prompt" | "query";
 	include: Record<string, unknown>;
 	params?: Record<string, unknown>;
-	takesLanguage?: boolean;
 	unservedCountries?: readonly string[];
 };
 
@@ -35,12 +34,11 @@ const CLORO_TASKS: Record<string, CloroTaskConfig> = {
 		unservedCountries: ["KR"],
 	},
 	gemini: { taskType: "GEMINI", field: "prompt", include: { markdown: true } },
-	"google-ai-mode": { taskType: "AIMODE", field: "prompt", include: { markdown: true }, takesLanguage: true },
+	"google-ai-mode": { taskType: "AIMODE", field: "prompt", include: { markdown: true } },
 	"google-ai-overview": {
 		taskType: "GOOGLE",
 		field: "query",
 		include: { aioverview: { markdown: true } },
-		takesLanguage: true,
 	},
 	meta: { taskType: "META_AI", field: "prompt", include: { markdown: true }, unservedCountries: ["UA"] },
 };
@@ -161,21 +159,15 @@ export const cloro: Provider = {
 		return !CLORO_TASKS[config.model]?.unservedCountries?.includes(country);
 	},
 
-	sendsLanguage(config: ModelConfig) {
-		return CLORO_TASKS[config.model]?.takesLanguage ?? false;
-	},
-
 	async run(model: string, prompt: string, options?: ProviderOptions): Promise<ScrapeResult> {
 		const task = CLORO_TASKS[model];
 		if (!task) {
 			throw new Error(`Cloro: no task mapping for model "${model}". Supported: ${Object.keys(CLORO_TASKS).join(", ")}`);
 		}
 
-		const market = options?.market ?? DEFAULT_MARKET;
 		const payload: Record<string, any> = {
 			[task.field]: prompt,
-			country: market.country,
-			...(task.takesLanguage ? { hl: googleLanguageCode(market) } : {}),
+			country: options?.country ?? DEFAULT_MARKET.country,
 			include: task.include,
 			...task.params,
 		};

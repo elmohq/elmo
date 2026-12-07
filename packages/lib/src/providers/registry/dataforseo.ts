@@ -216,8 +216,8 @@ async function runLlmResponse(model: string, prompt: string, options?: ProviderO
 		web_search: webSearch,
 	};
 	const config = { model, provider: "dataforseo", version: options?.version, webSearch };
-	if (options?.market && dataforseoLocalizes(config, options.market.country)) {
-		body.web_search_country_iso_code = options.market.country;
+	if (options?.country && dataforseoLocalizes(config, options.country)) {
+		body.web_search_country_iso_code = options.country;
 	}
 
 	const response = await LLM_CALLS[spec.call](api, [body]);
@@ -261,7 +261,6 @@ export const dataforseo: Provider = {
 	isConfigured: isDataforseoConfigured,
 
 	localizes: dataforseoLocalizes,
-	sendsLanguage: (config) => dataforseoAccess(config) === "scraped",
 
 	validateTarget(config: ModelConfig) {
 		if (!SUPPORTED_MODELS.has(config.model)) {
@@ -279,13 +278,13 @@ export const dataforseo: Provider = {
 	async run(model: string, prompt: string, options?: ProviderOptions): Promise<ScrapeResult> {
 		assertPromptLength(prompt);
 		if (SERP_MODELS.has(model)) {
-			return runGoogleAiMode(prompt, dfsLocale(options?.market, "ai-mode"));
+			return runGoogleAiMode(prompt, dfsLocale(options?.country));
 		}
 		if (model === AI_OVERVIEW_MODEL) {
-			return runGoogleAiOverview(prompt, dfsLocale(options?.market));
+			return runGoogleAiOverview(prompt, dfsLocale(options?.country));
 		}
 		if (!options?.version && model in SCRAPER_CALLS) {
-			return runLlmScraper(model as keyof typeof SCRAPER_CALLS, prompt, dfsLocale(options?.market));
+			return runLlmScraper(model as keyof typeof SCRAPER_CALLS, prompt, dfsLocale(options?.country));
 		}
 		if (LLM_MODELS[model]) {
 			return runLlmResponse(model, prompt, options);

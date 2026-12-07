@@ -181,7 +181,7 @@ describe("openai-api markets", () => {
 		await openaiApi.run("chatgpt", "prompt", {
 			webSearch: true,
 			version: "gpt-5-mini",
-			market: { country: "JP", language: "ja" },
+			country: "JP",
 		});
 
 		expect(sentArgs().tools.web_search.args.userLocation).toEqual({ type: "approximate", country: "JP" });

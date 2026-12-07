@@ -148,7 +148,7 @@ describe("oxylabs markets", () => {
 			.mockResolvedValueOnce(jsonResponse(RESULT_PAYLOAD));
 		vi.stubGlobal("fetch", fetchMock);
 
-		const promise = oxylabs.run(model, "prompt", { webSearch: true, market: { country, language: "en" } });
+		const promise = oxylabs.run(model, "prompt", { webSearch: true, country });
 		await vi.runAllTimersAsync();
 		await promise;
 		return JSON.parse(fetchMock.mock.calls[0][1].body);
