@@ -522,9 +522,6 @@ importers:
       auth0:
         specifier: 'catalog:'
         version: 7.9.0
-      country-flag-icons:
-        specifier: ^1.6.20
-        version: 1.6.20
       d3-shape:
         specifier: 3.2.1
         version: 3.2.1
@@ -1153,6 +1150,9 @@ importers:
       cmdk:
         specifier: ^1.1.1
         version: 1.1.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      country-flag-icons:
+        specifier: ^1.6.20
+        version: 1.6.20
       lucide-react:
         specifier: 'catalog:'
         version: 1.83.0(@types/react@19.3.3)(react@19.3.1)

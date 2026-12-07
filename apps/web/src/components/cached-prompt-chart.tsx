@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { languageName, type Market } from "@workspace/config/markets";
+import { CountryFlag } from "@workspace/ui/brand/country-flag";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@workspace/ui/components/card";
@@ -8,7 +9,6 @@ import { Separator } from "@workspace/ui/components/separator";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { List } from "lucide-react";
 import { Fragment, memo, useCallback, useMemo } from "react";
-import { CountryFlag } from "@/components/country-flag";
 import { useOptionalChartDataContext } from "@/contexts/chart-data-context";
 import { useChartExport } from "@/hooks/use-chart-export";
 import { useBrandParams } from "@/hooks/use-route-params";

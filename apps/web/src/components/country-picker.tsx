@@ -1,14 +1,25 @@
 import { COUNTRIES, countryName, LANGUAGES } from "@workspace/config/markets";
+import { CountryFlag } from "@workspace/ui/brand/country-flag";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui/components/select";
 import { cn } from "@workspace/ui/lib/utils";
-import { CountryFlag } from "@/components/country-flag";
 import { type MarketSupport, promptCost } from "@/lib/market-support";
 
-export function CountryLabel({ country, className }: { country: string; className?: string }) {
+export function CountryLabel({
+	country,
+	abbreviated = false,
+	className,
+}: {
+	country: string;
+	abbreviated?: boolean;
+	className?: string;
+}) {
 	return (
-		<span className={cn("flex min-w-0 items-center gap-2", className)}>
+		<span
+			className={cn("flex min-w-0 items-center gap-2", className)}
+			title={abbreviated ? countryName(country) : undefined}
+		>
 			<CountryFlag country={country} />
-			<span className="truncate">{countryName(country)}</span>
+			<span className="truncate">{abbreviated ? country : countryName(country)}</span>
 		</span>
 	);
 }
@@ -19,6 +30,7 @@ export function CountrySelect({
 	defaultCountry,
 	id,
 	disabled,
+	abbreviated,
 	className,
 }: {
 	value: string | null;
@@ -26,6 +38,7 @@ export function CountrySelect({
 	defaultCountry?: string;
 	id?: string;
 	disabled?: boolean;
+	abbreviated?: boolean;
 	className?: string;
 }) {
 	return (
@@ -35,9 +48,9 @@ export function CountrySelect({
 			disabled={disabled}
 		>
 			<SelectTrigger id={id} size="sm" aria-label={id ? undefined : "Country"} className={cn("w-full", className)}>
-				<SelectValue>{(selected: string) => <CountryLabel country={selected} />}</SelectValue>
+				<SelectValue>{(selected: string) => <CountryLabel country={selected} abbreviated={abbreviated} />}</SelectValue>
 			</SelectTrigger>
-			<SelectContent>
+			<SelectContent align="start">
 				{COUNTRIES.map((country) => (
 					<SelectItem key={country.code} value={country.code}>
 						<CountryLabel country={country.code} />

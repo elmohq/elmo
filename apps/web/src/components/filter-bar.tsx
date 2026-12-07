@@ -1,5 +1,6 @@
 import { useSearch } from "@tanstack/react-router";
 import { countryName, languageName, parseCountryFilter, parseLanguageFilter } from "@workspace/config/markets";
+import { CountryFlag } from "@workspace/ui/brand/country-flag";
 import { ModelIcon } from "@workspace/ui/brand/model-icon";
 import { Button } from "@workspace/ui/components/button";
 import { Checkbox } from "@workspace/ui/components/checkbox";
@@ -18,7 +19,6 @@ import { Spinner } from "@workspace/ui/components/spinner";
 import { ChevronDown, Clock, Globe, Languages, Search, Tag as TagIcon, X } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { MdSelectAll } from "react-icons/md";
-import { CountryFlag } from "@/components/country-flag";
 import { formatLookbackLabel, LookbackPicker } from "@/components/lookback-picker";
 import { SEARCH_DEBOUNCE_MS } from "@/hooks/use-debounced-value";
 import { DEFAULT_LOOKBACK, type LookbackPeriod, parseCustomLookback } from "@/lib/lookback";
@@ -252,7 +252,9 @@ function LocaleDropdown({ kind }: { kind: LocaleKind }) {
 	const inUse = brand?.locales?.[kind] ?? [];
 	if (inUse.length <= 1 && selected.length === 0) return null;
 	const unused = selected.filter((code) => !inUse.some((entry) => entry.code === code));
-	const available = [...inUse, ...unused.map((code) => ({ code, prompts: 0 }))];
+	const available = [...inUse, ...unused.map((code) => ({ code, prompts: 0 }))].sort((a, b) =>
+		name(a.code).localeCompare(name(b.code)),
+	);
 
 	const commit = (next: string[]) => setFilters({ [kind]: joinTags(next) });
 	const toggle = (code: string) =>
