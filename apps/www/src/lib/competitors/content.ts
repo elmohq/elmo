@@ -72,7 +72,7 @@ const SOUNDBITE_ENGINES: FeatureKey[] = [
 	"gemini",
 	"perplexity",
 	"claude",
-	"bingAiMode",
+	"bingAi",
 	"grok",
 ];
 

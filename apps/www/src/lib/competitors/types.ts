@@ -6,7 +6,7 @@ export type FeatureKey =
 	| "gemini"
 	| "perplexity"
 	| "copilot"
-	| "bingAiMode"
+	| "bingAi"
 	| "claude"
 	| "grok"
 	| "deepseek"
@@ -178,11 +178,11 @@ export const FEATURE_CATEGORIES: Record<string, FeatureCategory> = {
 				searchTerm: "Copilot Visibility Trackers",
 				phrase: "Microsoft Copilot tracking",
 			},
-			bingAiMode: {
-				label: "Bing AI Mode",
-				description: "Track answers from Bing's conversational AI Mode",
-				searchTerm: "Bing AI Mode Trackers",
-				phrase: "Bing AI Mode tracking",
+			bingAi: {
+				label: "Bing AI",
+				description: "Track AI answers in Bing search, such as Bing AI Mode",
+				searchTerm: "Bing AI Visibility Trackers",
+				phrase: "Bing AI tracking",
 			},
 			claude: {
 				label: "Claude",
@@ -375,7 +375,7 @@ export const ELMO_FEATURES: Record<FeatureKey, boolean> = {
 	gemini: true,
 	perplexity: true,
 	copilot: false,
-	bingAiMode: true,
+	bingAi: true,
 	claude: true,
 	grok: true,
 	deepseek: true,

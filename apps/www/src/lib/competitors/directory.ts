@@ -139,7 +139,7 @@ export const FEATURE_SLUGS: Record<FeatureKey, string> = {
 	gemini: "gemini",
 	perplexity: "perplexity",
 	copilot: "microsoft-copilot",
-	bingAiMode: "bing-ai-mode",
+	bingAi: "bing-ai",
 	claude: "claude",
 	grok: "grok",
 	deepseek: "deepseek",
