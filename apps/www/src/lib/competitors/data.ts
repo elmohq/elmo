@@ -405,7 +405,7 @@ export const competitors: Competitor[] = [
 					headline: "It grew into a suite",
 					detail:
 						"Profound has expanded well past visibility tracking, and people switching to us describe the result as heavy: a lot of surface area to move through to reach the handful of numbers they check each week.",
-					elmo: "Elmo does one job. Visibility, share of voice, citations, query fan-out, and the opportunities that follow from them. There is no content generation, no shopping tracker, and no crawler suite to navigate around.",
+					elmo: "Elmo does one job. Visibility, share of voice, citations, query fan-out, and the opportunities that follow from them. There is no content generation and no crawler suite to navigate around.",
 				},
 				{
 					headline: "The day-to-day use gets tiring",

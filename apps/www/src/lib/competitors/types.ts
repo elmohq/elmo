@@ -385,7 +385,7 @@ export const ELMO_FEATURES: Record<FeatureKey, boolean> = {
 	crawlerAnalytics: false,
 	geographicTracking: true,
 	socialMediaTracking: false,
-	shoppingTracking: false,
+	shoppingTracking: true,
 	multiLanguage: true,
 	actionRecommendations: true,
 	contentGapAnalysis: true,
