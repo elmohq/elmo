@@ -1,16 +1,11 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { CopilotRiskNotice } from "@/components/copilot-risk-notice";
 import { DataProvenance } from "@/components/data-provenance";
-import {
-	DirectoryBackLink,
-	DirectoryElmoBanner,
-	DirectoryHero,
-	DirectorySection,
-	ElmoCta,
-} from "@/components/directory-shell";
+import { DirectoryBackLink, DirectoryElmoBanner, DirectoryHero, DirectorySection } from "@/components/directory-shell";
 import { Faq } from "@/components/faq";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
+import { SwitchingBlock } from "@/components/switching-block";
 import { ToolGrid } from "@/components/tool-list";
 import {
 	type Competitor,
@@ -67,6 +62,7 @@ function AlternativesPage() {
 				<DirectoryHero title={`${competitor.name} alternatives`} lead={getAlternativesVerdict(competitor)}>
 					{tracksCopilot(competitor) ? <CopilotRiskNotice tools={[competitor]} /> : null}
 				</DirectoryHero>
+				<SwitchingBlock competitor={competitor} from="marketing-alternatives-switch" />
 
 				<DirectoryElmoBanner
 					pitch="Elmo tracks how ChatGPT, Google AI Overviews and AI Mode, Gemini, Perplexity, Bing AI Mode, and Claude mention and cite your brand. It is open source, so you self-host it for free, keep your data in-house, and verify exactly how each metric is calculated. No per-seat pricing, no black-box scores, no lock-in."
@@ -113,7 +109,7 @@ function AlternativesPage() {
 				</DirectorySection>
 
 				<Faq items={getAlternativesFaqs(competitor, alternatives)} />
-				<ElmoCta />
+				<SwitchingBlock competitor={competitor} from="marketing-alternatives-switch-closing" />
 			</main>
 			<Footer />
 		</div>
