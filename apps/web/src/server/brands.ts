@@ -191,7 +191,6 @@ export const createBrandFn = createServerFn({ method: "POST" })
 			website: z.string(),
 			/** Platform picks from the onboarding wizard; omitted → plan defaults. */
 			enabledModels: z.array(z.string().min(1)).max(50).optional(),
-			country: countrySchema.optional(),
 		}),
 	)
 	.handler(async ({ data }) => {
@@ -221,7 +220,6 @@ export const createBrandFn = createServerFn({ method: "POST" })
 							slug,
 							website: urlValidation.formattedUrl,
 							enabled: true,
-							...(data.country && { country: data.country }),
 							...(enabledModels && { enabledModels }),
 							...(defaultDomains.length > 0 && { additionalDomains: defaultDomains }),
 						})
@@ -256,7 +254,6 @@ export const createBrandInOrgFn = createServerFn({ method: "POST" })
 			organizationId: z.string(),
 			/** Platform picks from the creation wizard; omitted → plan defaults. */
 			enabledModels: z.array(z.string().min(1)).max(50).optional(),
-			country: countrySchema.optional(),
 		}),
 	)
 	.handler(async ({ data }) => {
@@ -297,7 +294,6 @@ export const createBrandInOrgFn = createServerFn({ method: "POST" })
 					slug,
 					website: urlValidation.formattedUrl,
 					enabled: true,
-					...(data.country && { country: data.country }),
 					...(enabledModels && { enabledModels }),
 					...(defaultDomains.length > 0 && { additionalDomains: defaultDomains }),
 				});

@@ -1,11 +1,9 @@
 import { useNavigate } from "@tanstack/react-router";
-import { DEFAULT_MARKET } from "@workspace/config/markets";
 import { brandSegment } from "@workspace/lib/app-urls";
 import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
 import { Label } from "@workspace/ui/components/label";
 import { useState } from "react";
-import { CountrySelect } from "@/components/country-picker";
 import FullPageCard from "@/components/full-page-card";
 import { PlatformSelectionStep } from "@/components/platform-selection-step";
 import { WriteErrorMessage } from "@/components/write-error-message";
@@ -26,7 +24,6 @@ interface BrandOnboardingProps {
 export default function BrandOnboarding({ organizationSlug, brandId, brandName, platformState }: BrandOnboardingProps) {
 	const [step, setStep] = useState<"website" | "platforms">("website");
 	const [website, setWebsite] = useState("");
-	const [country, setCountry] = useState(DEFAULT_MARKET.country);
 	const [selected, setSelected] = useState<Set<string>>(
 		platformState ? new Set(platformState.defaultSelected) : new Set(),
 	);
@@ -46,7 +43,6 @@ export default function BrandOnboarding({ organizationSlug, brandId, brandName, 
 					brandId,
 					brandName,
 					website,
-					country,
 					...(enabledModels && enabledModels.length > 0 && { enabledModels }),
 				},
 			});
@@ -114,19 +110,6 @@ export default function BrandOnboarding({ organizationSlug, brandId, brandName, 
 						onChange={(e) => setWebsite(e.target.value)}
 					/>
 					<p className="text-xs text-muted-foreground">Enter your brand's website</p>
-				</div>
-
-				<div className="space-y-2">
-					<Label htmlFor="country">Country</Label>
-					<CountrySelect
-						id="country"
-						value={country}
-						onChange={(next) => next && setCountry(next)}
-						disabled={isLoading}
-					/>
-					<p className="text-xs text-muted-foreground">
-						Where prompts are asked from. A prompt can be given its own country later.
-					</p>
 				</div>
 
 				{error && (
