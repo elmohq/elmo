@@ -191,7 +191,7 @@ export const DIRECTORY_FAQS: FaqItem[] = [
 	{
 		question: "How much do AI visibility tracking tools cost?",
 		answer:
-			"Prices range from free to enterprise contracts. Elmo is free to self-host, and self-serve plans from Elmo Cloud and OtterlyAI start at $29/mo. Dedicated trackers such as Peec AI and Promptwatch start around $95/mo, while Profound sells enterprise contracts through sales. Most tools price by the number of prompts and AI engines you track, so compare the cost per tracked answer rather than the headline price.",
+			"Prices range from free to enterprise contracts. Elmo is free to self-host, Elmo Cloud starts at $29/mo, and OtterlyAI at €29/mo. Dedicated trackers such as Peec AI and Promptwatch start around $95/mo, while Profound sells enterprise contracts through sales. Most tools price by the number of prompts and AI engines you track, so compare the cost per tracked answer rather than the headline price.",
 	},
 	{
 		question: "How do I choose the best AI visibility tool?",
