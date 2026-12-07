@@ -25,8 +25,8 @@ tests {
     const prompts = res.getBody().data;
     expect(prompts.map((prompt) => prompt.id)).to.include(bru.getVar("localePromptId"));
     for (const prompt of prompts) {
-      expect(prompt.effectiveCountry).to.equal("DE");
-      expect(prompt.effectiveLanguage).to.equal("de");
+      expect(prompt.country).to.equal("DE");
+      expect(prompt.language).to.equal("de");
     }
   });
 }

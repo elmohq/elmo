@@ -23,7 +23,7 @@ export const listPromptsTool = defineTool({
 	name: "list_prompts",
 	title: "List prompts",
 	description:
-		"The prompts asked of the models on a brand's behalf. `enabled` is what decides whether a prompt is still being sampled. A prompt with a `parentId` is a variant: another wording of that prompt's question, sampled on its own. `country` and `language` are a prompt's own settings, null where it follows the brand; `effectiveCountry` and `effectiveLanguage` are what it is actually asked from and in. This is the one list that can get long, so it pages.",
+		"The prompts asked of the models on a brand's behalf. `enabled` is what decides whether a prompt is still being sampled. A prompt with a `parentId` is a variant: another wording of that prompt's question, sampled on its own. `country` and `language` are what a prompt is asked from and in: its own where it sets them, otherwise the brand's. This is the one list that can get long, so it pages.",
 	scopes: ["read"],
 	readOnly: true,
 	input: {

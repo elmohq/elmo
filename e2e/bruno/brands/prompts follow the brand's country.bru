@@ -12,6 +12,5 @@ get {
 
 assert {
   res.status: eq 200
-  res.body.country: isNull
-  res.body.effectiveCountry: eq GB
+  res.body.country: eq GB
 }

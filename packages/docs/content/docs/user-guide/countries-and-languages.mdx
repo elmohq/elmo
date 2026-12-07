@@ -41,7 +41,7 @@ Once a brand's prompts are asked from more than one country, a **Countries** fil
 
 ## API
 
-Prompts carry `country` and `language`, which are null where the prompt follows its brand, and `effectiveCountry` and `effectiveLanguage`, which are what the prompt is actually asked from and in. Brands carry the default `country` and `language`. The analytics endpoints and the prompt list take `countries` and `languages`, each a comma-separated list of codes such as `US,DE` and `en,de`; a code that isn't in the supported lists is a `400`. Runs report the `country` and `language` the provider was sent.
+Prompts carry the `country` and `language` they are asked from and in: their own where they set them, otherwise the brand's. Writing `null` to either sends the prompt back to following its brand. Brands carry the default `country` and `language`. The analytics endpoints and the prompt list take `countries` and `languages`, each a comma-separated list of codes such as `US,DE` and `en,de`; a code that isn't in the supported lists is a `400`. Runs report the `country` and `language` the provider was sent.
 
 Requests that leave these fields out behave as they did before: prompts follow the brand, and a brand's country and language stay as they are.
 

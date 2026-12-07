@@ -19,8 +19,6 @@ body:json {
 
 assert {
   res.status: eq 200
-  res.body.country: isNull
-  res.body.language: isNull
-  res.body.effectiveCountry: eq US
-  res.body.effectiveLanguage: eq en
+  res.body.country: eq US
+  res.body.language: eq en
 }

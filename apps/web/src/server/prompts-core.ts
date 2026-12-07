@@ -141,16 +141,8 @@ const PROMPT_COLUMNS = {
 } as const;
 
 export type PromptSummary = {
-	[K in keyof typeof PROMPT_COLUMNS]: Prompt[K];
-} & {
-	effectiveCountry: string;
-	effectiveLanguage: string;
-};
-
-function effectiveLocale(prompt: { country: string | null; language: string | null }, brand: Market) {
-	const market = resolveMarket(prompt, brand);
-	return { effectiveCountry: market.country, effectiveLanguage: market.language };
-}
+	[K in Exclude<keyof typeof PROMPT_COLUMNS, "country" | "language">]: Prompt[K];
+} & Market;
 
 /** The public shape of a prompt. `listPrompts` selects these columns; a read
  *  that starts from the whole row projects onto them here, so every edge that
@@ -161,9 +153,7 @@ export function toPromptSummary(prompt: Prompt, brand: Market): PromptSummary {
 		brandId: prompt.brandId,
 		value: prompt.value,
 		parentId: prompt.parentId,
-		country: prompt.country,
-		language: prompt.language,
-		...effectiveLocale(prompt, brand),
+		...resolveMarket(prompt, brand),
 		enabled: prompt.enabled,
 		tags: prompt.tags,
 		systemTags: prompt.systemTags,
@@ -216,7 +206,7 @@ export async function listPrompts(filters: ListPromptsFilters): Promise<{ data: 
 
 	const data = rows.map(({ brandCountry, brandLanguage, ...prompt }) => ({
 		...prompt,
-		...effectiveLocale(prompt, { country: brandCountry, language: brandLanguage }),
+		...resolveMarket(prompt, { country: brandCountry, language: brandLanguage }),
 	}));
 	return { data, total: totals?.count ?? 0 };
 }

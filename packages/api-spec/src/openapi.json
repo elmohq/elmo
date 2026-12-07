@@ -55,20 +55,12 @@
 						"description": "Set on a variant: the prompt whose question this one asks in other words. Each variant is tracked and billed as its own prompt. Null on a prompt that isn't a variant. Variants are one level deep, and when a parent is disabled or deleted its oldest enabled variant becomes the parent of the rest."
 					},
 					"country": {
-						"type": ["string", "null"],
-						"description": "The country this prompt sets for itself. Null follows the brand's country."
+						"type": "string",
+						"description": "The country the prompt is asked from: its own, or the brand's where it sets none."
 					},
 					"language": {
-						"type": ["string", "null"],
-						"description": "The language this prompt sets for itself. Null follows the brand's language."
-					},
-					"effectiveCountry": {
 						"type": "string",
-						"description": "The country the prompt is asked from: its own `country`, or the brand's where it sets none. Read-only."
-					},
-					"effectiveLanguage": {
-						"type": "string",
-						"description": "The language the prompt is written in: its own `language`, or the brand's where it sets none. Read-only."
+						"description": "The language the prompt is written in: its own, or the brand's where it sets none."
 					},
 					"enabled": {
 						"type": "boolean",
@@ -113,8 +105,6 @@
 					"parentId",
 					"country",
 					"language",
-					"effectiveCountry",
-					"effectiveLanguage",
 					"enabled",
 					"tags",
 					"systemTags",

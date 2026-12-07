@@ -70,21 +70,17 @@ describe("filtering analytics by country and language", () => {
 });
 
 describe("listing prompts by country and language", () => {
-	it("reports what each prompt resolves to, beside what it sets itself", async () => {
+	it("reports the country and language each prompt is asked from and in, its own or the brand's", async () => {
 		const { data } = await listPrompts({ brandId, limit: 10, offset: 0 });
 		const byId = new Map(data.map((prompt) => [prompt.id, prompt]));
 
 		expect(byId.get(follows)).toMatchObject({
-			country: null,
-			language: null,
-			effectiveCountry: "DE",
-			effectiveLanguage: "de",
+			country: "DE",
+			language: "de",
 		});
 		expect(byId.get(overrides)).toMatchObject({
 			country: "US",
 			language: "en",
-			effectiveCountry: "US",
-			effectiveLanguage: "en",
 		});
 	});
 
