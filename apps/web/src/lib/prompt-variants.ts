@@ -1,4 +1,3 @@
-
 interface StoredRow {
 	id: string;
 	parentId: string | null;

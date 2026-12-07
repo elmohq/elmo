@@ -19,13 +19,7 @@ export interface PromptVariant {
 	enabled: boolean;
 }
 
-export function PromptVariantsMenu({
-	promptId,
-	variants,
-}: {
-	promptId: string;
-	variants: PromptVariant[];
-}) {
+export function PromptVariantsMenu({ promptId, variants }: { promptId: string; variants: PromptVariant[] }) {
 	const params = useBrandParams();
 	const navigate = useNavigate();
 	if (variants.length <= 1) return null;
