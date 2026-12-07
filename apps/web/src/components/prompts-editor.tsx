@@ -166,14 +166,12 @@ export function PromptsEditor({
 			const savedLanguages = new Map(baseline.map((p) => [p.id, p.language]));
 			const allPrompts = [
 				...validPrompts.map((p) => ({
-					// A saved prompt keeps its parent; only a new one needs telling whose variant it is.
 					...(p.id ? { id: p.id } : { variantOf: p.groupId }),
 					value: p.value.trim(),
 					enabled: p.enabled,
 					tags: p.tags,
 					premiumModels: p.premiumModels,
 					country: p.country,
-					// Sent only where someone chose it; otherwise it is detected from the wording.
 					...(p.language !== (savedLanguages.get(p.id) ?? null) ? { language: p.language } : {}),
 				})),
 				...removedPrompts,
@@ -194,7 +192,6 @@ export function PromptsEditor({
 			setPrompts(next);
 			setBaseline(next);
 			invalidatePromptsSummary(brandId);
-			// The country and language filters and the plan's prompt count both follow what was just saved.
 			queryClient.invalidateQueries({ queryKey: brandKeys.detail(brandId) });
 			router.invalidate();
 		} catch (err) {

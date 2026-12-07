@@ -57,7 +57,6 @@ const SCRAPER_CALLS = {
 		]),
 } as const;
 
-/** In Elmo's country list but not in the LLM Scraper's location list. */
 const SCRAPER_UNSERVED_COUNTRIES = new Set(["HK"]);
 
 /** LLM Responses passes a search country on for these models only; o1 and o3-mini ignore it. */

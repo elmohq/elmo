@@ -174,7 +174,6 @@ export const Variants: StoryObj = {
 const localesFor = (support: MarketSupport): PromptLocales => ({
 	support,
 	translate: (market, texts, languages) => translatePromptsFn({ data: { market, texts, languages } }),
-	// Stands in for the detector: German once the wording has an umlaut or "für", otherwise the brand's language.
 	detectLanguage: async (text) => (/für|[äöü]/.test(text) ? "de" : null),
 });
 

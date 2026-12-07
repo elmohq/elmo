@@ -160,7 +160,6 @@ async function getBrandDetailFromDb(
 			...brand,
 			promptCount: brandPrompts.length,
 			trackedTargets: computeTrackedTargets(brand, brandPrompts, resolved),
-			/** What its enabled prompts use; more than one country or language is what brings up that filter. */
 			locales: localesInUse(brand, brandPrompts),
 			trackingState: brandTrackingState(brand, resolved),
 		};

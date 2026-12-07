@@ -107,7 +107,6 @@ export const getPromptMetadataFn = createServerFn({ method: "GET" })
 			systemTags: prompt.systemTags || [],
 			nextRunAt,
 			market: resolveMarket(prompt, brand),
-			/** Every wording of this question, this one included: the parent, then its variants oldest first. */
 			variants: variants.map(({ country, language, ...variant }) => ({
 				...variant,
 				market: resolveMarket({ country, language }, brand),
@@ -152,7 +151,6 @@ function summarizePrompt(
 		tags: effectiveTags(prompt),
 		country: market.country,
 		language: market.language,
-		/** The other tracked wordings of this question, oldest first, each with its country and language when they differ from this prompt's. */
 		variants,
 	};
 }
@@ -235,7 +233,6 @@ export const getPromptsSummaryFn = createServerFn({ method: "GET" })
 				.filter((other) => other.id !== p.id)
 				.map((other) => {
 					const elsewhere = resolveMarket(other, brand);
-					// Named only where it differs, which is what tells a translation from a rewording.
 					return {
 						id: other.id,
 						value: other.value,
@@ -269,10 +266,6 @@ export const getPromptsSummaryFn = createServerFn({ method: "GET" })
 
 const variantSelectionSchema = z.array(z.string()).max(500).optional();
 
-/**
- * The prompts a details page reads: the ones picked out of the prompt's variant
- * group, or the whole group when none are picked.
- */
 async function selectedVariants(promptId: string, picked: string[] | undefined) {
 	const session = await requireAuthSession();
 	const [prompt] = await db
@@ -502,12 +495,7 @@ export const updatePromptsFn = createServerFn({ method: "POST" })
 					 * premium slots each.
 					 */
 					premiumModels: z.array(z.string()).optional(),
-					/**
-					 * On a new prompt: the id of the saved prompt it is a variant of, or a key shared by new
-					 * prompts saved together, the first of which becomes the parent of the rest.
-					 */
 					variantOf: z.uuid().optional(),
-					/** Null follows the brand. */
 					country: countrySchema.nullable().optional(),
 					language: languageSchema.nullable().optional(),
 				}),
@@ -540,7 +528,6 @@ export const updatePromptsFn = createServerFn({ method: "POST" })
 		assertAllowed(decidePromptCap(existingRows.length, inserts.length));
 		await assertPromptSaveAllowed(brand.organizationId, promptSaveDelta({ updates, inserts }));
 
-		// Detected when a prompt is created and never again, so an edit can't change a language someone settled on.
 		const detectLanguage = await promptLanguageDetector(data.brandId);
 		const undetected = inserts.map(({ prompt }) => prompt).filter((prompt) => (prompt.language ?? null) === null);
 		const detected = new Map(

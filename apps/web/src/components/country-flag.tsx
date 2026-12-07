@@ -62,7 +62,6 @@ import {
 	ZA,
 } from "country-flag-icons/react/3x2";
 
-/** Named one by one so only the countries on offer are bundled. */
 const FLAGS: Record<string, typeof US> = {
 	AE,
 	AR,

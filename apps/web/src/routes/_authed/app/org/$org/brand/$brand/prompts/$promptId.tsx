@@ -76,7 +76,6 @@ export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/prompts
 		search: Record<string, unknown>,
 	): { tab?: PromptDetailTab; variants?: string } & SentimentSearch => ({
 		tab: PROMPT_DETAIL_TABS.includes(search.tab as PromptDetailTab) ? (search.tab as PromptDetailTab) : undefined,
-		// Absent means every variant.
 		variants: typeof search.variants === "string" && search.variants ? search.variants : undefined,
 		...validateSentimentSearch(search),
 	}),
@@ -213,7 +212,6 @@ function PromptHeader({
 	);
 }
 
-/** Which of the prompt's variants the page covers: the ones named in the URL, or all of them. */
 function useVariantSelection(promptMeta: PromptMetadata | null, onChange: () => void) {
 	const navigate = Route.useNavigate();
 	const variantsParam = Route.useSearch({ select: (s) => s.variants });
@@ -242,7 +240,6 @@ function useVariantSelection(promptMeta: PromptMetadata | null, onChange: () => 
 		variantsFilter: isSubset ? selectedVariants : undefined,
 		title: (only ?? group?.[0] ?? promptMeta)?.value ?? "",
 		setSelectedVariants,
-		/** The wording a run answered, when the page mixes more than one. */
 		promptOf: selectedVariants.length > 1 ? promptOf : undefined,
 	};
 }
@@ -667,7 +664,6 @@ function ResponsesTab({
 	onPageChange: (page: number) => void;
 	brandName?: string;
 	domainFor: (name: string) => string | undefined;
-	/** The wording a run answered, given when the list mixes variants. */
 	promptOf?: (promptId: string) => string | undefined;
 }) {
 	if (isLoading && runs.length === 0 && !sentimentFilterCounts) return <ResponseCardSkeletons count={3} />;

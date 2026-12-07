@@ -47,7 +47,6 @@ async function runPrompt(prompt: { value: string; country?: string; language?: s
 		.values({ brandId, ...prompt })
 		.returning({ id: prompts.id });
 	await processPromptJob([{ data: { promptId: id } } as Job<ProcessPromptData>]);
-	// Distinct, since a target is asked several times a cycle.
 	return db
 		.selectDistinct({ model: promptRuns.model, country: promptRuns.country, language: promptRuns.language })
 		.from(promptRuns)

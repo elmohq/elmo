@@ -10,9 +10,7 @@ interface OlostepParser {
 	parserId: string;
 	urlTemplate: (q: string) => string;
 	credits: number;
-	/** Google reads its interface language off the URL. */
 	googleUrl?: boolean;
-	/** Countries in Elmo's list that the parser's own country list leaves out. */
 	unservedCountries?: readonly string[];
 }
 

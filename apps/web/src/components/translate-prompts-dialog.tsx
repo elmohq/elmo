@@ -34,7 +34,6 @@ export interface TranslatedDraft {
 	value: string;
 }
 
-/** `languages` are what each text is saved under, null where it has none. Text already in the market's language comes back as written. */
 export type TranslateFn = (
 	market: Market,
 	texts: string[],
@@ -45,7 +44,6 @@ interface TranslatePromptsDialogProps {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	source: TranslationSource | null;
-	/** Every row in the editor, so a language the question is already asked in isn't offered twice. */
 	existing: readonly TranslationSource[];
 	support: MarketSupport;
 	room: number;
@@ -53,10 +51,6 @@ interface TranslatePromptsDialogProps {
 	onTranslated: (drafts: TranslatedDraft[]) => void;
 }
 
-/**
- * Adds a prompt in other languages as variants, asked from the same country.
- * Nothing is tracked or billed until the editor saves the rows this hands back.
- */
 export function TranslatePromptsDialog({
 	open,
 	onOpenChange,

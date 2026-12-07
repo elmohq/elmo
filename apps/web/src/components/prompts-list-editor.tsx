@@ -40,26 +40,21 @@ import { countVariants, groupLeads, insertIntoGroup } from "@/lib/prompt-variant
 export interface EditablePrompt {
 	id?: string;
 	_key: string;
-	/** Shared by a prompt and its variants. */
 	groupId: string;
 	value: string;
 	enabled: boolean;
 	tags: string[];
 	systemTags: string[];
 	premiumModels: string[];
-	/** Null follows the brand. */
 	country: string | null;
 	language: string | null;
-	/** Set once someone picks the language, which stops it following the wording. */
 	languageChosen?: boolean;
 	suggested?: boolean;
 }
 
-/** What the editor needs to offer countries and languages. Omitted where prompts are only being drafted, like onboarding. */
 export interface PromptLocales {
 	support: MarketSupport;
 	translate: TranslateFn;
-	/** The language a new prompt's wording is in; null when it is the brand's or too unclear to say. */
 	detectLanguage: (text: string) => Promise<string | null>;
 }
 
@@ -205,7 +200,6 @@ interface PromptsListEditorProps {
 	changedKeys?: ReadonlySet<string>;
 	/** Omit to hide the premium column — self-hosted, or a plan with no pool. */
 	premium?: PremiumAllowance;
-	/** Lets a prompt gain variants. Off where prompts are only being drafted, like onboarding. */
 	variants?: boolean;
 	locales?: PromptLocales;
 	leading?: ReactNode;
@@ -512,10 +506,6 @@ function PromptLocaleFields({
 
 const DETECT_DELAY_MS = 400;
 
-/**
- * Fills in a new prompt's language from its wording as it is typed. A saved
- * prompt, or one whose language someone picked, is left alone.
- */
 function useLanguageAutofill(
 	prompt: EditablePrompt,
 	detect: PromptLocales["detectLanguage"] | undefined,
@@ -917,7 +907,6 @@ export function PromptsListEditor({
 		const lead = leads.get(prompt.groupId);
 		return lead === prompt ? undefined : lead;
 	};
-	/** Only a prompt that isn't itself a variant gains them. A blank one has nothing to reword yet, and a full list has no room. */
 	const canGrow = (prompt: EditablePrompt) => !atCapacity && !leadOf(prompt) && prompt.value.trim().length > 0;
 	const hasNewPrompt = prompts.some((prompt) => !prompt.id);
 

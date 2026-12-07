@@ -26,13 +26,11 @@ const GEMINI_UNSERVED_COUNTRIES = [
 	..."GB IE DE AT CH FR BE NL LU ES PT IT GR CY MT SE NO DK FI PL CZ SK HU RO BG HR RS LT UA TR".split(" "),
 ];
 
-/** Countries in Elmo's list that a collector's own country list leaves out. */
 const BD_UNSERVED_COUNTRIES: Record<string, readonly string[]> = {
 	chatgpt: ["CZ", "HK"],
 	gemini: GEMINI_UNSERVED_COUNTRIES,
 };
 
-/** The surfaces that are Google Search, which take an interface language. */
 const BD_LANGUAGE_MODELS = new Set([AI_OVERVIEW_MODEL, "google-ai-mode"]);
 
 /** Only the collectors Elmo ships with: one named by a custom dataset id takes inputs nobody has checked. */

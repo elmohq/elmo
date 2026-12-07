@@ -47,7 +47,6 @@ export const getMarketSupportFn = createServerFn({ method: "GET" })
 			resolvePromptRunPlan({
 				scrapeTargets: parseScrapeTargets(process.env.SCRAPE_TARGETS),
 				brand,
-				// What every prompt runs on. A premium pairing is one prompt's own addition.
 				prompt: { premiumModels: [] },
 				entitlements,
 				defaultDelayHours: getDefaultDelayHours(),

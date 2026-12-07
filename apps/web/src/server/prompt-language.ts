@@ -31,22 +31,11 @@ export function detectorFor(wording: { language: string; names: string[] }): Pro
 	};
 }
 
-/**
- * Detects the language of a brand's prompts as they are saved, since nobody
- * sets it by hand. Answers null for a prompt in the brand's own language, which
- * leaves it following the brand, and `stored` when the wording is too unclear
- * to say the prompt's language changed.
- */
 export async function promptLanguageDetector(brandId: string): Promise<PromptLanguageDetector> {
 	const wording = await brandWording(brandId);
 	return wording ? detectorFor(wording) : async () => null;
 }
 
-/**
- * Wording for asking `texts` in a market: text already in the market's language
- * comes back as written, with no model call, and the rest is translated.
- * `languages` are what each text is saved under, for wording too unclear to detect.
- */
 export async function draftPromptTranslations(
 	brandId: string,
 	market: Market,

@@ -241,10 +241,6 @@ const LOCALE_FILTERS = {
 	},
 };
 
-/**
- * Only there once the brand's prompts span more than one country (or language),
- * or a link arrives already filtered: with a single one there is nothing to choose.
- */
 function LocaleDropdown({ kind }: { kind: LocaleKind }) {
 	const { label, icon, parse, name } = LOCALE_FILTERS[kind];
 	const { data: brand } = useBrand();
@@ -255,7 +251,6 @@ function LocaleDropdown({ kind }: { kind: LocaleKind }) {
 
 	const inUse = brand?.locales?.[kind] ?? [];
 	if (inUse.length <= 1 && selected.length === 0) return null;
-	// A selected code nothing uses any more still gets a row, so it can be seen and unticked.
 	const unused = selected.filter((code) => !inUse.some((entry) => entry.code === code));
 	const available = [...inUse, ...unused.map((code) => ({ code, prompts: 0 }))];
 
@@ -296,7 +291,6 @@ function LocaleDropdown({ kind }: { kind: LocaleKind }) {
 								key={code}
 								type="button"
 								onClick={(e) => {
-									// Keep the popover open so several can be picked at once.
 									e.preventDefault();
 									e.stopPropagation();
 									toggle(code);

@@ -319,7 +319,6 @@ function DashboardPage() {
 		languages,
 	});
 	const narrowed = tags.length > 0 || countries.length > 0 || languages.length > 0;
-	// A narrowing filter lowers the count, which would understate the brand's prompts.
 	useReportedPromptCount(narrowed ? undefined : summary?.totalPrompts);
 	const context = useRouteContext({ from: BRAND_ROUTE_ID }) as { clientConfig?: ClientConfig };
 	const clientConfig = context.clientConfig;

@@ -1,9 +1,3 @@
-/**
- * Guesses the language a prompt is written in, so nobody has to set it by hand.
- * Prompts are a handful of words and often half brand names, which is where
- * detectors go wrong, so this only answers when the text is clearly in one
- * language.
- */
 import { LANGUAGES } from "@workspace/config/markets";
 import { wholeWordPattern } from "../mentions";
 
@@ -25,7 +19,6 @@ type Detector = typeof import("eld/medium")["eld"];
 
 let detector: Promise<Detector> | undefined;
 
-/** Loaded on first use: the model is megabytes that most processes never need. */
 function loadDetector(): Promise<Detector> {
 	detector ??= import("eld/medium").then(({ eld }) => {
 		eld.setLanguageSubset(LANGUAGES.map((language) => language.code));
@@ -34,10 +27,6 @@ function loadDetector(): Promise<Detector> {
 	return detector;
 }
 
-/**
- * The supported language `text` is clearly written in, or null when it is unclear.
- * `ignore` holds brand and competitor names, which say nothing about the language around them.
- */
 export async function detectLanguage(text: string, ignore: readonly string[] = []): Promise<string | null> {
 	const names = ignore.filter((name) => name.trim().length > 0);
 	const stripped = names.reduce((rest, name) => rest.replace(wholeWordPattern(name), " "), text);

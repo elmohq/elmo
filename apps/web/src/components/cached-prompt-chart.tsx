@@ -57,7 +57,6 @@ function PromptTitle({ name, highlight }: { name: string; highlight: string }) {
 export interface PromptCardVariant {
 	id: string;
 	value: string;
-	/** Where and in what language the variant is asked, when that differs from the card's prompt. */
 	market?: Market | null;
 }
 

@@ -58,7 +58,6 @@ export const createBrandInputSchema = z.object({
 	aliases: aliasesInputSchema.optional(),
 	competitors: z.array(competitorInputSchema).optional(),
 	prompts: z.array(promptInputSchema).optional(),
-	/** What prompts are asked from and in unless they set their own. Defaults to the United States in English. */
 	country: countrySchema.optional(),
 	language: languageSchema.optional(),
 	/** Omitted, an admin key provisions a new organization — the only way to

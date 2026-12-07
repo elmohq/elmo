@@ -8,7 +8,6 @@ const target = (value: string, overrides: Partial<MarketTarget> = {}): MarketTar
 	...overrides,
 });
 
-/** Self-hosted: every target is priced. */
 export const selfHostedMarketSupport: MarketSupport = {
 	brandMarket: { country: "US", language: "en" },
 	targets: [
@@ -20,7 +19,6 @@ export const selfHostedMarketSupport: MarketSupport = {
 	promptAllowance: null,
 };
 
-/** Cloud: no prices, and prompts come out of the plan's allowance. */
 export const planMarketSupport: MarketSupport = {
 	brandMarket: { country: "US", language: "en" },
 	targets: selfHostedMarketSupport.targets.map((entry) => ({ ...entry, costPerRunUsd: null })),

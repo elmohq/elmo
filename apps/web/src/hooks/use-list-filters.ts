@@ -84,7 +84,6 @@ export function useListFilters() {
 
 	const model = urlFilters.model ?? ALL_MODELS_VALUE;
 	const tags = useMemo(() => splitTags(urlFilters.tags), [urlFilters.tags]);
-	// Normalized through the supported lists, so a link can't filter on a code Elmo doesn't know.
 	const countries = useMemo(() => parseCountryFilter(urlFilters.countries), [urlFilters.countries]);
 	const languages = useMemo(() => parseLanguageFilter(urlFilters.languages), [urlFilters.languages]);
 	const search = urlFilters.q ?? "";

@@ -26,7 +26,6 @@ export interface SuggestPromptsOptions {
 	existingTags?: string[];
 	competitors?: string[];
 	count?: number;
-	/** The brand's market, so suggestions arrive in the language its prompts are asked in. */
 	market?: Market;
 }
 
@@ -61,7 +60,6 @@ function buildPrompt(args: {
 		args.existingPrompts.length > 0
 			? `\nPrompts the brand already has — do NOT repeat these, reword them, or return trivial variants (plurals, reordered words, swapped synonyms):\n${args.existingPrompts.map((p) => `- ${p}`).join("\n")}\n`
 			: "";
-	// The default market is what the prompt already assumes.
 	const marketLine = sameMarket(args.market, DEFAULT_MARKET)
 		? ""
 		: `\n\nWrite every prompt in ${describeLanguageForMarket(args.market)}, as someone in ${countryName(args.market.country)} would ask it. Keep the tags in English.`;

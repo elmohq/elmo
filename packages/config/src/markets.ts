@@ -1,27 +1,16 @@
-/**
- * A market is where a prompt is asked from and the language it is asked in.
- * Both lists are curated: every country is one the broad-coverage scraping
- * providers serve, and every language is one the Google surfaces accept as an
- * interface language and current models translate well.
- */
 import { z } from "zod";
 
 export interface Market {
-	/** ISO 3166-1 alpha-2. */
 	country: string;
-	/** ISO 639-1. Regional forms (Brazilian Portuguese, Traditional Chinese) follow from the country. */
 	language: string;
 }
 
-/** What a new brand starts with, and what a run that records no market was asked as. */
 export const DEFAULT_MARKET: Market = { country: "US", language: "en" };
 
 interface Country {
 	code: string;
 	name: string;
-	/** ISO 3166-1 numeric, which Google Ads geotarget ids are built from. */
 	numeric: number;
-	/** Languages besides English worth offering here. */
 	languages: readonly string[];
 }
 
@@ -128,7 +117,6 @@ export const LANGUAGES: readonly { code: string; name: string }[] = [
 const COUNTRY_BY_CODE = new Map(COUNTRIES.map((country) => [country.code, country]));
 const LANGUAGE_BY_CODE = new Map(LANGUAGES.map((language) => [language.code, language]));
 
-/** Either case in, the stored code out; null for a country outside the list. */
 export function normalizeCountry(raw: string): string | null {
 	const code = raw.trim().toUpperCase();
 	return COUNTRY_BY_CODE.has(code) ? code : null;
@@ -173,7 +161,6 @@ export function googleLanguageCode(market: Market): string {
 	}
 }
 
-/** The language as a translator should be asked for it: "Portuguese as written in Brazil", or just the language where the country isn't one it is spoken in. */
 export function describeLanguageForMarket(market: Market): string {
 	if (market.language === "zh") {
 		return TRADITIONAL_CHINESE_COUNTRIES.has(market.country) ? "Traditional Chinese" : "Simplified Chinese";
@@ -185,12 +172,10 @@ export function describeLanguageForMarket(market: Market): string {
 		: languageName(market.language);
 }
 
-/** A market written as a locale, `de-CH`. */
 export function marketId(market: Market): string {
 	return `${market.language}-${market.country}`;
 }
 
-/** Comma-separated codes from a dashboard link. Unknown ones drop out, so a stale link still opens. */
 function parseCodes(raw: string | null | undefined, normalize: (code: string) => string | null): string[] {
 	if (!raw) return [];
 	const codes = raw.split(",").map(normalize);
@@ -205,11 +190,6 @@ export function parseLanguageFilter(raw: string | null | undefined): string[] {
 	return parseCodes(raw, normalizeLanguage);
 }
 
-/**
- * For API input. A dashboard link drops a code it can't read; a caller gets
- * told, since ignoring the filter would answer for the whole brand as if that
- * were what was asked.
- */
 function codeFilterSchema(normalize: (code: string) => string | null, describe: (code: string) => string) {
 	return z.string().superRefine((raw, ctx) => {
 		const unknown = raw
@@ -238,16 +218,10 @@ export function marketName(market: Market): string {
 	return `${countryName(market.country)} · ${languageName(market.language)}`;
 }
 
-/**
- * The pairs a picker offers: each country in its own languages, then English,
- * which people search in everywhere. The API accepts any listed country with
- * any listed language.
- */
 export const MARKETS: readonly Market[] = COUNTRIES.flatMap((country) =>
 	[...country.languages, "en"].map((language) => ({ country: country.code, language })),
 );
 
-/** A prompt's own market wins field by field; what it leaves unset comes from its brand. */
 export function resolveMarket(
 	prompt: { country: string | null; language: string | null },
 	brand: { country: string; language: string },

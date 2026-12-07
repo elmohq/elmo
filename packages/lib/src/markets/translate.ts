@@ -1,8 +1,3 @@
-/**
- * Translates prompts into a market's language once and remembers what the model
- * returned, so asking again for the same text is free. A translation is only a
- * draft: it becomes an ordinary prompt the user edits and saves.
- */
 import { createHash } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
 import { describeLanguageForMarket, type Market, marketId } from "@workspace/config/markets";
@@ -14,10 +9,8 @@ import { db, pool } from "../db/db";
 import { promptTranslations } from "../db/schema";
 import { resolveResearchProvider } from "../onboarding/llm";
 
-/** Models translate a long numbered list less reliably, and one bad batch loses less. */
 const BATCH_SIZE = 25;
 
-/** New translations a brand may request in a day, far above any real edit session. */
 export const DAILY_TRANSLATION_LIMIT = 500;
 
 export class TranslationLimitError extends Error {
@@ -36,7 +29,6 @@ export class TranslationBusyError extends Error {
 
 export interface TranslatePromptsInput {
 	brandId: string;
-	/** Names the translator must leave as written. */
 	keepAsWritten: string[];
 	texts: string[];
 	market: Market;
@@ -53,7 +45,6 @@ const translationsSchema = z.object({
 		.describe("One translation per numbered prompt, in the same order, with no numbering."),
 });
 
-/** Whitespace-insensitive, so a prompt re-pasted from a wrapped document finds its translation. */
 function sourceHash(text: string): string {
 	return createHash("sha256").update(text.trim().replace(/\s+/g, " ")).digest("hex");
 }
@@ -121,7 +112,6 @@ async function storedTranslations(
 	return new Map(stored.map((row) => [row.sourceHash, row.translation]));
 }
 
-/** Connections this process may hold for translations at once, each for as long as its model calls take. */
 const MAX_HELD_CONNECTIONS = 2;
 const LOCK_RETRY_MS = 250;
 const LOCK_WAIT_MS = 30_000;
@@ -205,7 +195,6 @@ export async function translatePrompts(input: TranslatePromptsInput): Promise<Tr
 	if (hashes.every((hash) => cached.has(hash))) return answer(cached);
 
 	return withBrandTranslationLock(input.brandId, async (conn) => {
-		// Read again under the lock: a request that was ahead of this one may have just stored some of these.
 		const known = await storedTranslations(conn, input.brandId, market, hashes);
 		const missing = [...new Map(sources.map((text, index) => [hashes[index], text])).entries()].filter(
 			([hash]) => !known.has(hash),

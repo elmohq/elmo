@@ -21,10 +21,8 @@ export function CountrySelect({
 	disabled,
 	className,
 }: {
-	/** Null follows the brand's country. */
 	value: string | null;
 	onChange: (country: string | null) => void;
-	/** The brand's country, which a prompt with none of its own shows and which choosing goes back to following. */
 	defaultCountry?: string;
 	id?: string;
 	disabled?: boolean;
@@ -86,7 +84,6 @@ function plural(count: number, noun: string): string {
 	return `${count} ${noun}${count === 1 ? "" : "s"}`;
 }
 
-/** To the cent below a hundred dollars, where a prompt's monthly cost usually sits. */
 function formatMonthlyUsd(amount: number): string {
 	return amount < 100 ? `$${amount.toFixed(2)}` : `$${Math.round(amount).toLocaleString()}`;
 }

@@ -13,7 +13,6 @@ type CloroTaskConfig = {
 	field: "prompt" | "query";
 	include: Record<string, unknown>;
 	params?: Record<string, unknown>;
-	/** The Google tasks take an interface language; the chatbots answer in the prompt's. */
 	takesLanguage?: boolean;
 	unservedCountries?: readonly string[];
 };

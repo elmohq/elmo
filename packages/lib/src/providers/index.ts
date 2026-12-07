@@ -68,24 +68,13 @@ export function isGroundedApiTarget(config: ModelConfig): boolean {
 	return config.webSearch && resolveProviderAccess(config) === "api";
 }
 
-/**
- * A prompt's country is best effort: every target runs every prompt, and is
- * told the country where its provider takes one.
- *
- * - `localized`: the provider is told the country and answers from it.
- * - `location-free`: a model called without web search, whose answer has no location.
- * - `provider-default`: the provider can't be told this country, so it answers
- *   from wherever it does by default.
- */
 export type CountryHandling = "localized" | "location-free" | "provider-default";
 
 export interface MarketHandling {
 	country: CountryHandling;
-	/** Whether the language reaches the provider as a parameter, beyond the prompt being written in it. */
 	sendsLanguage: boolean;
 }
 
-/** The one answer the worker, the UI, and the docs share about what a target does with a market. */
 export function describeMarketHandling(config: ModelConfig, market: Market): MarketHandling {
 	const provider = getProvider(config.provider);
 	const country = countryHandling(provider, config, market.country);
@@ -97,14 +86,12 @@ function countryHandling(provider: Provider, config: ModelConfig, country: strin
 	return !config.webSearch && resolveProviderAccess(config) === "api" ? "location-free" : "provider-default";
 }
 
-/** What to ask a target with: a country its provider can't take falls back to the default market's. */
 export function marketToSend(config: ModelConfig, market: Market): Market {
 	return describeMarketHandling(config, market).country === "localized"
 		? market
 		: { ...market, country: DEFAULT_MARKET.country };
 }
 
-/** What a run should record as sent: null for whichever half the provider wasn't given. */
 export function sentMarket(config: ModelConfig, market: Market): { country: string | null; language: string | null } {
 	const handling = describeMarketHandling(config, market);
 	return {

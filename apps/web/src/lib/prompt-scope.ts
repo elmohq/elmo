@@ -1,17 +1,9 @@
-/**
- * The filters that decide which prompts an analytics read covers. Server
- * functions spread `promptScopeFields` into their validators and hand
- * `promptScopeOf` on, so a filter added here reaches every read at once.
- */
 import { parseCountryFilter, parseLanguageFilter, resolveMarket } from "@workspace/config/markets";
 import { z } from "zod";
 
 export const promptScopeFields = {
-	/** Comma-joined tags; a prompt carrying any of them matches. */
 	tags: z.string().optional(),
-	/** Comma-joined country codes; a prompt asked from any of them matches. */
 	countries: z.string().optional(),
-	/** Comma-joined language codes; a prompt written in any of them matches. */
 	languages: z.string().optional(),
 };
 
@@ -25,7 +17,6 @@ export function promptScopeOf(data: PromptScope): PromptScope {
 	return { tags: data.tags, countries: data.countries, languages: data.languages };
 }
 
-/** Either filter left empty matches every prompt; with both, a prompt must match both. */
 export function localeFilter(
 	scope: Pick<PromptScope, "countries" | "languages">,
 	brand: { country: string; language: string },
@@ -44,7 +35,6 @@ export function localeFilter(
 
 export interface LocaleUse {
 	code: string;
-	/** Enabled prompts asked from this country, or written in this language. */
 	prompts: number;
 }
 
@@ -57,7 +47,6 @@ function byUse(counts: Map<string, number>, own: string): LocaleUse[] {
 		);
 }
 
-/** The countries and languages a brand's enabled prompts use, the brand's own first and then the busiest. */
 export function localesInUse(
 	brand: { country: string; language: string },
 	prompts: readonly { enabled: boolean; country: string | null; language: string | null }[],

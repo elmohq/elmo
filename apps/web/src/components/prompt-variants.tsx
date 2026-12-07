@@ -18,14 +18,12 @@ export function PromptVariantsMenu({
 	selected,
 	onChange,
 }: {
-	/** Every prompt in the group: the parent, then its variants. */
 	variants: PromptVariant[];
 	selected: readonly string[];
 	onChange: (selected: string[]) => void;
 }) {
 	if (variants.length <= 1) return null;
 
-	// Variants all asked from one country in one language are told apart by their wording alone.
 	const showLocales = new Set(variants.map((variant) => marketId(variant.market))).size > 1;
 	const allSelected = selected.length === variants.length;
 	const toggle = (id: string) => {

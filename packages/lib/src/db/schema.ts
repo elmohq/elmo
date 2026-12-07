@@ -41,7 +41,6 @@ export const brands = pgTable(
 		onboarded: boolean("onboarded").default(false).notNull(),
 		delayOverrideHours: integer("delay_override_hours"),
 		enabledModels: text("enabled_models").array(),
-		/** The market a prompt is asked in unless it sets its own. */
 		country: text("country").notNull().default("US"),
 		language: text("language").notNull().default("en"),
 		/**
@@ -77,9 +76,7 @@ export const prompts = pgTable(
 			.references(() => brands.id)
 			.notNull(),
 		value: text("value").notNull(),
-		/** Set on a variant: another wording of its parent's question. A parent's own is null, and a variant never has variants. */
 		parentId: uuid("parent_id").references((): AnyPgColumn => prompts.id, { onDelete: "set null" }),
-		/** Null follows the brand's market; set, each overrides its half of it. */
 		country: text("country"),
 		language: text("language"),
 		enabled: boolean("enabled").default(true).notNull(),
@@ -257,20 +254,13 @@ export const brandOpportunities = pgTable(
 	}),
 ).enableRLS();
 
-/**
- * A prompt translated for a market, kept so asking again for the same text costs
- * no second model call. The prompt a translation becomes is edited freely; this
- * only remembers what the model returned.
- */
 export const promptTranslations = pgTable(
 	"prompt_translations",
 	{
 		brandId: text("brand_id")
 			.notNull()
 			.references(() => brands.id, { onDelete: "cascade" }),
-		/** `marketId` of the market translated for. */
 		market: text("market").notNull(),
-		/** SHA-256 of the source text, whitespace-normalized. */
 		sourceHash: text("source_hash").notNull(),
 		translation: text("translation").notNull(),
 		model: text("model"),

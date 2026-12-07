@@ -12,7 +12,6 @@ const france = { country: "FR", language: "fr" };
 let brandId: string;
 
 beforeAll(async () => {
-	// The stub translator marks each text with its market, which stands in for a model here.
 	vi.stubEnv("ONBOARDING_LLM_TARGET", "stub:stub");
 	brandId = await createBrand();
 });

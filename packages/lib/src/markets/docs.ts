@@ -1,8 +1,3 @@
-/**
- * The support tables in the countries and languages guide, generated from the
- * same lists and provider declarations the worker runs on so the page can't drift
- * from them.
- */
 import { COUNTRIES, countryName, DEFAULT_MARKET, LANGUAGES, languageName } from "@workspace/config/markets";
 import { getModelMeta } from "@workspace/config/models";
 import { type ModelConfig, parseScrapeTargets, STATUS_TARGETS } from "@workspace/config/scrape-targets";
@@ -31,7 +26,6 @@ const APIS = [
 
 const monitored = parseScrapeTargets(STATUS_TARGETS.join(","));
 
-/** Past this many, a list of exceptions stops being readable in a table cell. */
 const MAX_NAMED_EXCEPTIONS = 4;
 
 const handlingIn = (target: ModelConfig, country: string) =>

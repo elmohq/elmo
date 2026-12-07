@@ -101,7 +101,6 @@ export const anthropicApi: Provider = {
 
 	isConfigured: configuredWhen("ANTHROPIC_API_KEY"),
 
-	// The search tool takes a location; without search there is nothing to locate.
 	localizes: (config) => config.webSearch,
 
 	async run(_model: string, prompt: string, options?: ProviderOptions): Promise<ScrapeResult> {

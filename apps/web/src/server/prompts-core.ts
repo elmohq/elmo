@@ -232,7 +232,6 @@ export async function requirePrompt(promptId: string): Promise<Prompt> {
 	return prompt;
 }
 
-/** The parent a new variant of `parentId` gets: that prompt, or its own parent when it is a variant itself. */
 async function parentInBrand(conn: DbConnection, brandId: string, parentId: string): Promise<string> {
 	const [parent] = await conn
 		.select({ id: prompts.id, parentId: prompts.parentId })
@@ -247,7 +246,6 @@ async function parentInBrand(conn: DbConnection, brandId: string, parentId: stri
 export async function createPrompts(brand: PromptBrand, input: Omit<BulkPromptInput, "brandId">): Promise<Prompt[]> {
 	const parsed = bulkPromptInputSchema.omit({ brandId: true }).parse(input);
 	const detectLanguage = await promptLanguageDetector(brand.id);
-	// An omitted language is detected; an explicit null is the caller choosing the brand's.
 	const languages = await Promise.all(
 		parsed.prompts.map((prompt) => (prompt.language === undefined ? detectLanguage(prompt.value) : prompt.language)),
 	);
@@ -319,7 +317,6 @@ function promptUpdateData(
 	return update;
 }
 
-/** The parent to store for a requested one. Naming one of the prompt's own variants hands the group to that variant first. */
 async function parentChange(
 	tx: DbConnection,
 	brand: PromptBrand,
