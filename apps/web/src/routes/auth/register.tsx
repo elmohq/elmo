@@ -145,7 +145,7 @@ export function RegisterForm({
 						<IconBrandGoogle className="size-4" />
 						{m.continue_with_google()}
 					</Button>
-					<LegalConsentNotice action="continuing with Google" />
+					<LegalConsentNotice action="google" />
 					<div className="flex items-center gap-3">
 						<Separator className="flex-1" />
 						<span className="text-xs text-muted-foreground">{m.or_divider()}</span>
@@ -201,7 +201,7 @@ export function RegisterForm({
 				<Button type="submit" className="w-full" disabled={loading}>
 					{loading ? m.creating_account() : m.create_account()}
 				</Button>
-				<LegalConsentNotice action="creating an account" />
+				<LegalConsentNotice action="register" />
 			</form>
 			{hasUsers && (
 				<p className="text-sm text-muted-foreground pt-4">

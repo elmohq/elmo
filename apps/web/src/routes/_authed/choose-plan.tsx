@@ -193,7 +193,7 @@ function PlanPicker({ paywall }: { paywall: PaywallRequired }) {
 				)}
 			/>
 
-			<LegalConsentNotice action="subscribing" />
+			<LegalConsentNotice action="subscribe" />
 
 			<p className="text-center text-sm text-muted-foreground">
 				{m.need_more_brands_any()}{" "}
