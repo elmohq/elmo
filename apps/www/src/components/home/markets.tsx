@@ -9,8 +9,7 @@ export function MarketCoverage() {
 					Ask From {COUNTRIES.length} Countries, in Any Language
 				</h3>
 				<p className="mt-1.5 max-w-[52ch] text-pretty text-sm/6 text-zinc-600">
-					Models get each prompt as you wrote it and answer in that language. Elmo can translate prompts into others
-					too.
+					Evaluate and filter your prompts in different countries and in any language.
 				</p>
 			</div>
 			<ul className="flex flex-wrap gap-2 lg:col-span-7" aria-label="Countries Elmo can ask prompts from">
