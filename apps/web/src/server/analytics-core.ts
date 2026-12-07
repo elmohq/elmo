@@ -10,8 +10,16 @@ import { db } from "@workspace/lib/db/db";
 import { brands, competitors } from "@workspace/lib/db/schema";
 import { getEffectiveBrandedStatus } from "@workspace/lib/tag-utils";
 import { eq } from "drizzle-orm";
+import type * as z from "zod";
 import type { DailyScope } from "@/lib/analytics-sql";
 import { isCalendarDay } from "@/lib/analytics-sql";
+import type {
+	brandAnalyticsSchema,
+	modelVisibilitySchema,
+	shareOfVoiceEntrySchema,
+	visibilityPointSchema,
+} from "@/lib/api/schemas/analytics";
+import type { promptPerformanceSchema } from "@/lib/api/schemas/prompt-performance";
 import { generateDateRange } from "@/lib/chart-utils";
 import {
 	getCitationDomainPage,
@@ -23,6 +31,7 @@ import { computeFanoutAnalysis, type FanoutAnalysis, type FanoutLimitOverrides }
 import { buildLandscape, type Landscape } from "@/lib/landscape";
 import { assessedPassage } from "@/lib/passage";
 import { getSentimentQuotes, type SentimentQuoteRow } from "@/lib/postgres-read";
+import { type PromptScope, promptScopeOf } from "@/lib/prompt-scope";
 import {
 	getCitationsCountByModel,
 	getCitationTotal,
@@ -47,18 +56,14 @@ import {
 import {
 	averagePosition,
 	isSentiment,
-	type MentionQuality,
 	mentionQuality,
 	NO_ASSESSMENTS,
-	type PositionPoint,
 	type Sentiment,
-	type SentimentCounts,
 	type SentimentSummary,
 	sentimentCounts,
 	sentimentSummary,
 	sumAssessments,
 } from "@/lib/sentiment";
-import { shiftDateStr } from "@/lib/timezone-utils";
 import { computeShareOfVoice, shareOfVoiceLeaderboardLVCF, shareOfVoiceTimeSeriesLVCF } from "@/lib/visibility-stats";
 import { resolveFilteredPrompts } from "@/server/prompt-resolution";
 
@@ -86,16 +91,12 @@ function windowInstants(window: AnalyticsWindow): { start: Date; end: Date } {
 	return { start, end };
 }
 
-export interface AnalyticsFilters {
+export interface AnalyticsFilters extends PromptScope {
 	model?: string;
-	tags?: string;
 	search?: string;
 }
 
-interface VisibilityPoint {
-	date: string;
-	visibility: number | null;
-}
+type VisibilityPoint = z.infer<typeof visibilityPointSchema>;
 
 export interface BrandVisibility {
 	currentVisibility: number | null;
@@ -115,7 +116,7 @@ function analyticsScope(
 }
 
 async function resolveScope(brandId: string, filters: AnalyticsFilters) {
-	const resolved = await resolveFilteredPrompts(brandId, { tags: filters.tags, search: filters.search });
+	const resolved = await resolveFilteredPrompts(brandId, { ...promptScopeOf(filters), search: filters.search });
 	return {
 		promptIds: resolved.map((prompt) => prompt.id),
 		brandedPromptIds: resolved
@@ -164,13 +165,7 @@ export async function getBrandVisibility(
 	return { currentVisibility, totalRuns, totalPrompts: promptIds.length, totalCitations, series };
 }
 
-interface ShareOfVoiceEntry extends MentionQuality {
-	name: string;
-	isBrand: boolean;
-	mentions: number;
-	prompts: number;
-	share: number;
-}
+type ShareOfVoiceEntry = z.infer<typeof shareOfVoiceEntrySchema>;
 
 export interface BrandShareOfVoice {
 	brandName: string;
@@ -261,14 +256,7 @@ export async function getBrandShareOfVoice(
 	};
 }
 
-export interface ModelVisibility extends MentionQuality {
-	model: string;
-	label: string;
-	runs: number;
-	brandMentions: number;
-	visibility: number | null;
-	citations: number;
-}
+export type ModelVisibility = z.infer<typeof modelVisibilitySchema>;
 
 async function getBrandModelBreakdown(
 	brandId: string,
@@ -455,7 +443,7 @@ export async function getBrandQueryFanout(
 	brandId: string,
 	window: AnalyticsWindow,
 	filters: AnalyticsFilters = {},
-	options: { promptId?: string } = {},
+	options: { promptIds?: string[] } = {},
 ): Promise<FanoutAnalysis & { brandName: string }> {
 	const [brandRow, resolved] = await Promise.all([
 		db.select({ name: brands.name }).from(brands).where(eq(brands.id, brandId)).limit(1),
@@ -463,7 +451,8 @@ export async function getBrandQueryFanout(
 	]);
 	const brandName = brandRow[0]?.name ?? "Your brand";
 
-	const promptIds = options.promptId ? resolved.promptIds.filter((id) => id === options.promptId) : resolved.promptIds;
+	const only = options.promptIds && new Set(options.promptIds);
+	const promptIds = only ? resolved.promptIds.filter((id) => only.has(id)) : resolved.promptIds;
 	if (promptIds.length === 0) return { brandName, ...emptyFanout() };
 
 	const scope = analyticsScope(brandId, window, promptIds, filters);
@@ -490,8 +479,8 @@ export async function getBrandQueryFanout(
 
 /** Display caps, so a caller that pages one of these lists is not paging a
  * silently truncated one. */
-function fanoutLimits(options: { promptId?: string }): FanoutLimitOverrides | undefined {
-	if (options.promptId) return { topQueries: 2000, perModelTop: 2000, variations: 2000 };
+function fanoutLimits(options: { promptIds?: string[] }): FanoutLimitOverrides | undefined {
+	if (options.promptIds) return { topQueries: 2000, perModelTop: 2000, variations: 2000 };
 	return undefined;
 }
 
@@ -513,16 +502,7 @@ function emptyFanout(): FanoutAnalysis {
 	};
 }
 
-export interface PromptPerformance extends MentionQuality {
-	promptId: string;
-	value: string;
-	tags: string[];
-	totalRuns: number;
-	brandMentionRate: number;
-	competitorMentionRate: number;
-	lastRunAt: string | null;
-	firstEvaluatedAt: string | null;
-}
+export type PromptPerformance = z.infer<typeof promptPerformanceSchema>;
 
 /** Only prompts that ran appear, which is why no row carries an `enabled` flag. */
 export async function getBrandPromptPerformance(
@@ -559,10 +539,7 @@ export async function getBrandPromptPerformance(
 	});
 }
 
-export interface BrandMentionQuality {
-	sentiment: SentimentSummary & { series: (SentimentCounts & { date: string })[] };
-	position: { average: number | null; series: PositionPoint[] };
-}
+export type BrandMentionQuality = Pick<z.infer<typeof brandAnalyticsSchema>, "sentiment" | "position">;
 
 export async function getBrandMentionQuality(
 	brandId: string,

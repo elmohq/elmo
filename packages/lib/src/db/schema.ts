@@ -41,6 +41,8 @@ export const brands = pgTable(
 		onboarded: boolean("onboarded").default(false).notNull(),
 		delayOverrideHours: integer("delay_override_hours"),
 		enabledModels: text("enabled_models").array(),
+		country: text("country").notNull().default("US"),
+		language: text("language").notNull().default("en"),
 		/**
 		 * Analysis name -> the stamp this brand's run history was last reprocessed to.
 		 * Null for brands that predate stamping until the worker adopts today's stamps.
@@ -74,6 +76,9 @@ export const prompts = pgTable(
 			.references(() => brands.id)
 			.notNull(),
 		value: text("value").notNull(),
+		parentId: uuid("parent_id").references((): AnyPgColumn => prompts.id, { onDelete: "set null" }),
+		country: text("country"),
+		language: text("language"),
 		enabled: boolean("enabled").default(true).notNull(),
 		/** Tracked grounded, one org premium slot per entry. */
 		premiumModels: text("premium_models").array().notNull().default([]),
@@ -88,6 +93,7 @@ export const prompts = pgTable(
 	(table) => ({
 		brandIdIdx: index("prompts_brand_id_idx").on(table.brandId),
 		brandIdEnabledIdx: index("prompts_brand_id_enabled_idx").on(table.brandId, table.enabled),
+		parentIdIdx: index("prompts_parent_id_idx").on(table.parentId),
 	}),
 ).enableRLS();
 
@@ -129,6 +135,11 @@ export const promptRuns = pgTable(
 		provider: text("provider"),
 		version: text("version").notNull(),
 		webSearchEnabled: boolean("web_search_enabled").notNull(),
+		/**
+		 * The prompt's country as the provider was told it: null where it wasn't,
+		 * so a run never claims a country it wasn't asked from.
+		 */
+		country: text("country"),
 		rawOutput: json("raw_output").notNull(),
 		/**
 		 * The searches the provider reported running. Kept with the raw response
@@ -240,6 +251,21 @@ export const brandOpportunities = pgTable(
 	(table) => ({
 		brandCreatedIdx: index("brand_opportunities_brand_id_created_at_idx").on(table.brandId, table.createdAt),
 	}),
+).enableRLS();
+
+export const promptTranslations = pgTable(
+	"prompt_translations",
+	{
+		brandId: text("brand_id")
+			.notNull()
+			.references(() => brands.id, { onDelete: "cascade" }),
+		market: text("market").notNull(),
+		sourceHash: text("source_hash").notNull(),
+		translation: text("translation").notNull(),
+		model: text("model"),
+		createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+	},
+	(table) => [primaryKey({ name: "prompt_translations_pk", columns: [table.brandId, table.market, table.sourceHash] })],
 ).enableRLS();
 
 export type BrandOpportunity = typeof brandOpportunities.$inferSelect;

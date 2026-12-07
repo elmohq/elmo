@@ -1,5 +1,6 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { CompetitorPricingDetails } from "@/components/competitor-pricing";
+import { CopilotRiskNotice } from "@/components/copilot-risk-notice";
 import { DataProvenance } from "@/components/data-provenance";
 import {
 	DirectoryBackLink,
@@ -22,7 +23,9 @@ import {
 	getCompetitorBySlug,
 	getCompetitorProfile,
 	hasOwnPages,
+	isMostReplaced,
 	type ProfileSection,
+	tracksCopilot,
 } from "@/lib/competitors";
 import type { FaqItem } from "@/lib/faqs";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, ogMeta } from "@/lib/seo";
@@ -126,10 +129,12 @@ function AlternativesPage() {
 			<Navbar />
 			<main>
 				<DirectoryBackLink />
-				<DirectoryHero title={`${competitor.name} alternatives`} lead={getAlternativesVerdict(competitor)} />
+				<DirectoryHero title={`${competitor.name} alternatives`} lead={getAlternativesVerdict(competitor)}>
+					{tracksCopilot(competitor) ? <CopilotRiskNotice tools={[competitor]} /> : null}
+				</DirectoryHero>
 
 				<DirectoryElmoBanner
-					pitch="Elmo tracks how ChatGPT, Claude, Perplexity, Gemini, and Google AI Overviews mention and cite your brand. It is open source, so you self-host it for free, keep your data in-house, and verify exactly how each metric is calculated. No per-seat pricing, no black-box scores, no lock-in."
+					pitch="Elmo tracks how ChatGPT, Google AI Overviews and AI Mode, Gemini, Perplexity, Bing AI Mode, and Claude mention and cite your brand. It is open source, so you self-host it for free, keep your data in-house, and verify exactly how each metric is calculated. No per-seat pricing, no black-box scores, no lock-in."
 					comparison={{
 						slug: getComparisonSlug(competitor),
 						name: competitor.name,
@@ -167,6 +172,18 @@ function AlternativesPage() {
 				) : null}
 
 				<DirectorySection title={`Top ${competitor.name} alternatives and competitors`}>
+					{isMostReplaced(competitor) ? (
+						<p className="mb-8 max-w-3xl leading-relaxed text-zinc-600">
+							Comparing more than one? See{" "}
+							<a
+								className="underline underline-offset-2 hover:text-zinc-950"
+								href="/blog/open-source-alternatives-to-profound-peec-otterly"
+							>
+								open-source alternatives to Profound, Peec AI, and OtterlyAI
+							</a>
+							.
+						</p>
+					) : null}
 					<ToolGrid competitors={alternatives} />
 				</DirectorySection>
 

@@ -49,6 +49,19 @@
 						"type": "string",
 						"description": "The actual prompt text"
 					},
+					"parentId": {
+						"type": ["string", "null"],
+						"format": "uuid",
+						"description": "Set on a variant: the prompt whose question this one asks in other words. Each variant is tracked and billed as its own prompt. Null on a prompt that isn't a variant. Variants are one level deep, and when a parent is disabled or deleted its oldest enabled variant becomes the parent of the rest."
+					},
+					"country": {
+						"type": "string",
+						"description": "The country the prompt is asked from: its own, or the brand's where it sets none."
+					},
+					"language": {
+						"type": "string",
+						"description": "The language the prompt is written in: its own, or the brand's where it sets none."
+					},
 					"enabled": {
 						"type": "boolean",
 						"description": "Whether the prompt is currently enabled"
@@ -89,6 +102,9 @@
 					"id",
 					"brandId",
 					"value",
+					"parentId",
+					"country",
+					"language",
 					"enabled",
 					"tags",
 					"systemTags",
@@ -102,7 +118,8 @@
 				"properties": {
 					"brandId": {
 						"type": "string",
-						"description": "Brand identifier this prompt belongs to"
+						"description": "Brand identifier this prompt belongs to",
+						"minLength": 1
 					},
 					"value": {
 						"type": "string",
@@ -115,6 +132,19 @@
 							"type": "string"
 						},
 						"description": "User-defined tags for categorizing this prompt"
+					},
+					"parentId": {
+						"type": "string",
+						"format": "uuid",
+						"description": "The id of an existing prompt in the same brand, to add this prompt as a variant of it. Naming a variant adds this one beside it, under the same parent."
+					},
+					"country": {
+						"type": ["string", "null"],
+						"description": "Country to ask the prompt from. ISO 3166-1 alpha-2 country, from the supported list in the countries and languages guide. Omit or send null to follow the brand. Each model uses it where its provider accepts a country."
+					},
+					"language": {
+						"type": ["string", "null"],
+						"description": "Language the prompt is written in. ISO 639-1 language, from the supported list in the countries and languages guide. Omitted, it is detected from the text when that is clearly not the brand's language; send null to follow the brand regardless. The text is sent as written; it is not translated."
 					}
 				},
 				"required": ["brandId", "value"]
@@ -145,6 +175,19 @@
 							"type": "string"
 						},
 						"description": "Replaces the prompt's grounded models. Checked against the organization's premium pool."
+					},
+					"parentId": {
+						"type": ["string", "null"],
+						"format": "uuid",
+						"description": "Makes the prompt a variant of another prompt in the same brand, taking its own variants with it. Naming one of its own variants swaps the two. Null makes a variant stand on its own."
+					},
+					"country": {
+						"type": ["string", "null"],
+						"description": "Country to ask the prompt from. ISO 3166-1 alpha-2 country, from the supported list in the countries and languages guide. Null follows the brand."
+					},
+					"language": {
+						"type": ["string", "null"],
+						"description": "Language the prompt is written in. ISO 639-1 language, from the supported list in the countries and languages guide. Null follows the brand. Changing `value` never changes it. The text is not translated."
 					}
 				}
 			},
@@ -434,7 +477,8 @@
 						"type": "array",
 						"items": {
 							"type": "string"
-						}
+						},
+						"maxItems": 50
 					},
 					"competitors": {
 						"type": "array",
@@ -447,15 +491,18 @@
 								},
 								"domains": {
 									"type": "array",
+									"default": [],
 									"items": {
 										"type": "string"
 									}
 								},
 								"aliases": {
 									"type": "array",
+									"default": [],
 									"items": {
 										"type": "string"
-									}
+									},
+									"maxItems": 50
 								}
 							},
 							"required": ["name"]
@@ -472,6 +519,7 @@
 								},
 								"tags": {
 									"type": "array",
+									"default": [],
 									"items": {
 										"type": "string"
 									}
@@ -484,9 +532,18 @@
 							"required": ["value"]
 						}
 					},
+					"country": {
+						"type": "string",
+						"description": "The country prompts are asked from unless they set their own. ISO 3166-1 alpha-2, from the supported list in the countries and languages guide. Defaults to `US`."
+					},
+					"language": {
+						"type": "string",
+						"description": "The language prompts are written in unless they set their own. ISO 639-1, from the supported list in the countries and languages guide. Defaults to `en`."
+					},
 					"organizationId": {
 						"type": "string",
-						"description": "Organization to create the brand in.\n\n| | Omitted | Present |\n| --- | --- | --- |\n| **Organization key** | creates in the key's own organization | must name the key's own organization; any other value is a `400` |\n| **Admin key** | provisions a new organization named after the brand id | creates in the named organization, which must already exist — `404` if it does not |\n\nAn admin key omitting this field is currently the only way to create an organization over the API."
+						"description": "Organization to create the brand in.\n\n| | Omitted | Present |\n| --- | --- | --- |\n| **Organization key** | creates in the key's own organization | must name the key's own organization; any other value is a `400` |\n| **Admin key** | provisions a new organization named after the brand id | creates in the named organization, which must already exist — `404` if it does not |\n\nAn admin key omitting this field is currently the only way to create an organization over the API.",
+						"minLength": 1
 					}
 				},
 				"required": ["id", "name", "domains"]
@@ -512,11 +569,20 @@
 						"type": "array",
 						"items": {
 							"type": "string"
-						}
+						},
+						"maxItems": 50
 					},
 					"enabled": {
 						"type": "boolean",
 						"description": "Whether the brand is sampled at all. **Modifiable only with an instance admin key**: setting it with an organization key is a `403`, because disabling ends tracking silently while the plan keeps being billed and no dashboard control does it at any role."
+					},
+					"country": {
+						"type": "string",
+						"description": "The brand's default country. ISO 3166-1 alpha-2 country, from the supported list in the countries and languages guide. Changing it moves every prompt that sets none of its own."
+					},
+					"language": {
+						"type": "string",
+						"description": "The brand's default language. ISO 639-1 language, from the supported list in the countries and languages guide. Changing it does not translate any prompt."
 					}
 				}
 			},
@@ -571,6 +637,14 @@
 					"delayOverrideHours": {
 						"type": ["integer", "null"],
 						"description": "Sampling cadence override in hours. Null means the plan cadence."
+					},
+					"country": {
+						"type": "string",
+						"description": "The country prompts are asked from unless they set their own. Defaults to `US`."
+					},
+					"language": {
+						"type": "string",
+						"description": "The language prompts are written in unless they set their own. Defaults to `en`."
 					}
 				},
 				"required": [
@@ -584,7 +658,9 @@
 					"updatedAt",
 					"organizationId",
 					"enabledModels",
-					"delayOverrideHours"
+					"delayOverrideHours",
+					"country",
+					"language"
 				]
 			},
 			"BrandsList": {
@@ -693,7 +769,8 @@
 						"type": "array",
 						"items": {
 							"type": "string"
-						}
+						},
+						"maxItems": 50
 					}
 				},
 				"required": ["brandId", "name"]
@@ -717,7 +794,8 @@
 						"type": "array",
 						"items": {
 							"type": "string"
-						}
+						},
+						"maxItems": 50
 					}
 				}
 			},
@@ -1495,6 +1573,10 @@
 						"type": "boolean",
 						"description": "Whether the engine answered with its own web search on."
 					},
+					"country": {
+						"type": ["string", "null"],
+						"description": "The country the provider was asked to answer from. Null where it was told none: a model called without web search, a provider answering from its own default location, or a run from before prompts had a country."
+					},
 					"brandMentioned": {
 						"type": "boolean"
 					},
@@ -1529,6 +1611,7 @@
 					"model",
 					"provider",
 					"webSearchEnabled",
+					"country",
 					"brandMentioned",
 					"competitorsMentioned",
 					"assessments",
@@ -1999,15 +2082,15 @@
 				"type": ["object", "null"],
 				"properties": {
 					"brand": {
-						"oneOf": [
+						"description": "Null when the answer never names the brand.",
+						"anyOf": [
 							{
 								"$ref": "#/components/schemas/MentionAssessment"
 							},
 							{
 								"type": "null"
 							}
-						],
-						"description": "Null when the answer never names the brand."
+						]
 					},
 					"competitors": {
 						"type": "object",
@@ -2229,19 +2312,18 @@
 			"Page": {
 				"name": "page",
 				"in": "query",
-				"description": "Page number, 1-based.",
-				"required": false,
+				"description": "Page number, 1-based. A value outside the range returns a 400.",
 				"schema": {
 					"type": "integer",
 					"minimum": 1,
+					"maximum": 9007199254740991,
 					"default": 1
 				}
 			},
 			"Limit": {
 				"name": "limit",
 				"in": "query",
-				"description": "Items per page. Values above the maximum are clamped, not rejected.",
-				"required": false,
+				"description": "Items per page. A value outside the range returns a 400.",
 				"schema": {
 					"type": "integer",
 					"minimum": 1,
@@ -2273,7 +2355,6 @@
 				"name": "model",
 				"in": "query",
 				"description": "Restrict to one model, e.g. `chatgpt`. See `GET /models`.",
-				"required": false,
 				"schema": {
 					"type": "string"
 				}
@@ -2282,7 +2363,22 @@
 				"name": "tags",
 				"in": "query",
 				"description": "Comma-separated prompt tags. Only prompts carrying at least one of them are counted.",
-				"required": false,
+				"schema": {
+					"type": "string"
+				}
+			},
+			"CountriesFilter": {
+				"name": "countries",
+				"in": "query",
+				"description": "Comma-separated ISO 3166-1 alpha-2 country codes, e.g. `US,DE`. Only prompts asked from one of them are counted. A code outside the supported list is a `400`.",
+				"schema": {
+					"type": "string"
+				}
+			},
+			"LanguagesFilter": {
+				"name": "languages",
+				"in": "query",
+				"description": "Comma-separated ISO 639-1 language codes, e.g. `en,de`. Only prompts written in one of them are counted. Combined with `countries`, a prompt must match both. A code outside the supported list is a `400`.",
 				"schema": {
 					"type": "string"
 				}
@@ -2290,8 +2386,7 @@
 			"AnalyticsListLimit": {
 				"name": "limit",
 				"in": "query",
-				"description": "Items per page. Values above the maximum are clamped, not rejected. The default is large enough that most windows fit on the first page.",
-				"required": false,
+				"description": "Items per page. A value outside the range returns a 400. The default is large enough that most windows fit on the first page.",
 				"schema": {
 					"type": "integer",
 					"minimum": 1,
@@ -2303,7 +2398,6 @@
 				"name": "category",
 				"in": "query",
 				"description": "Only rows in this category, as the dashboard classifies them for this brand: `brand`, `competitor`, `editorial`, `reviews`, `ecommerce`, `social`, `developer`, `pr`, `reference`, `institutional` or `other`.",
-				"required": false,
 				"schema": {
 					"type": "string"
 				}
@@ -2396,6 +2490,7 @@
 		"/brands": {
 			"get": {
 				"summary": "List brands",
+				"description": "The brands this key can reach, newest first.",
 				"operationId": "listBrands",
 				"tags": ["Brands"],
 				"parameters": [
@@ -2417,6 +2512,9 @@
 							}
 						}
 					},
+					"400": {
+						"$ref": "#/components/responses/ValidationError"
+					},
 					"401": {
 						"$ref": "#/components/responses/UnauthorizedError"
 					},
@@ -2434,11 +2532,11 @@
 					{
 						"BearerAuth": ["read"]
 					}
-				],
-				"description": ""
+				]
 			},
 			"post": {
 				"summary": "Create a brand",
+				"description": "A brand, its competitors and its prompts, created in one request. They are written together, so a request that fails leaves none of them behind, and the prompts are scheduled for execution as soon as the brand exists.\n\nBrand ids are chosen by the caller and unique across the instance: an id that is already taken answers `409`, without saying who holds it. A competitor with no domain other than the brand's own website is skipped.",
 				"operationId": "createBrand",
 				"tags": ["Brands"],
 				"requestBody": {
@@ -2484,13 +2582,13 @@
 					{
 						"BearerAuth": ["write"]
 					}
-				],
-				"description": ""
+				]
 			}
 		},
 		"/brands/{brandId}": {
 			"get": {
 				"summary": "Get a brand",
+				"description": "A brand outside the key's reach answers `404`, identically to one that does not exist.",
 				"operationId": "getBrand",
 				"tags": ["Brands"],
 				"parameters": [
@@ -2536,11 +2634,11 @@
 					{
 						"BearerAuth": ["read"]
 					}
-				],
-				"description": ""
+				]
 			},
 			"patch": {
 				"summary": "Update a brand",
+				"description": "Change a brand's name, domains or aliases. A brand outside the key's reach answers `404`, identically to one that does not exist.",
 				"operationId": "updateBrand",
 				"tags": ["Brands"],
 				"parameters": [
@@ -2598,8 +2696,7 @@
 					{
 						"BearerAuth": ["write"]
 					}
-				],
-				"description": ""
+				]
 			}
 		},
 		"/brands/{brandId}/analytics": {
@@ -2628,6 +2725,12 @@
 					},
 					{
 						"$ref": "#/components/parameters/TagsFilter"
+					},
+					{
+						"$ref": "#/components/parameters/CountriesFilter"
+					},
+					{
+						"$ref": "#/components/parameters/LanguagesFilter"
 					}
 				],
 				"responses": {
@@ -2690,6 +2793,12 @@
 						"$ref": "#/components/parameters/TagsFilter"
 					},
 					{
+						"$ref": "#/components/parameters/CountriesFilter"
+					},
+					{
+						"$ref": "#/components/parameters/LanguagesFilter"
+					},
+					{
 						"$ref": "#/components/parameters/Page"
 					},
 					{
@@ -2699,7 +2808,6 @@
 						"name": "q",
 						"in": "query",
 						"description": "Case-insensitive substring match on the domain, across every domain cited in the window.",
-						"required": false,
 						"schema": {
 							"type": "string"
 						}
@@ -2768,6 +2876,12 @@
 						"$ref": "#/components/parameters/TagsFilter"
 					},
 					{
+						"$ref": "#/components/parameters/CountriesFilter"
+					},
+					{
+						"$ref": "#/components/parameters/LanguagesFilter"
+					},
+					{
 						"$ref": "#/components/parameters/Page"
 					},
 					{
@@ -2777,7 +2891,6 @@
 						"name": "q",
 						"in": "query",
 						"description": "Case-insensitive substring match on the URL or page title, across every URL cited in the window.",
-						"required": false,
 						"schema": {
 							"type": "string"
 						}
@@ -2789,7 +2902,6 @@
 						"name": "pageType",
 						"in": "query",
 						"description": "Only pages of this type, e.g. `article`, `review` or `product`.",
-						"required": false,
 						"schema": {
 							"type": "string"
 						}
@@ -2899,6 +3011,12 @@
 					},
 					{
 						"$ref": "#/components/parameters/TagsFilter"
+					},
+					{
+						"$ref": "#/components/parameters/CountriesFilter"
+					},
+					{
+						"$ref": "#/components/parameters/LanguagesFilter"
 					}
 				],
 				"responses": {
@@ -2961,6 +3079,12 @@
 						"$ref": "#/components/parameters/TagsFilter"
 					},
 					{
+						"$ref": "#/components/parameters/CountriesFilter"
+					},
+					{
+						"$ref": "#/components/parameters/LanguagesFilter"
+					},
+					{
 						"$ref": "#/components/parameters/Page"
 					},
 					{
@@ -2970,7 +3094,6 @@
 						"name": "q",
 						"in": "query",
 						"description": "Case-insensitive substring match on the search, across every search run in the window.",
-						"required": false,
 						"schema": {
 							"type": "string"
 						}
@@ -3056,13 +3179,13 @@
 		"/competitors": {
 			"get": {
 				"summary": "List competitors",
+				"description": "The competitors of the brands this key can reach, newest first. Pass `brandId` for one brand's.",
 				"operationId": "listCompetitors",
 				"tags": ["Competitors"],
 				"parameters": [
 					{
 						"name": "brandId",
 						"in": "query",
-						"required": false,
 						"schema": {
 							"type": "string"
 						}
@@ -3085,6 +3208,9 @@
 							}
 						}
 					},
+					"400": {
+						"$ref": "#/components/responses/ValidationError"
+					},
 					"401": {
 						"$ref": "#/components/responses/UnauthorizedError"
 					},
@@ -3102,11 +3228,11 @@
 					{
 						"BearerAuth": ["read"]
 					}
-				],
-				"description": ""
+				]
 			},
 			"post": {
 				"summary": "Add a competitor",
+				"description": "A `brandId` outside the key's reach answers `400`, identically to one that does not exist. A brand tracks at most 500 competitors; adding one past that answers `409`.",
 				"operationId": "createCompetitor",
 				"tags": ["Competitors"],
 				"requestBody": {
@@ -3149,13 +3275,13 @@
 					{
 						"BearerAuth": ["write"]
 					}
-				],
-				"description": ""
+				]
 			}
 		},
 		"/competitors/{competitorId}": {
 			"get": {
 				"summary": "Get a competitor",
+				"description": "A competitor outside the key's reach answers `404`, identically to one that does not exist.",
 				"operationId": "getCompetitor",
 				"tags": ["Competitors"],
 				"parameters": [
@@ -3204,11 +3330,11 @@
 					{
 						"BearerAuth": ["read"]
 					}
-				],
-				"description": ""
+				]
 			},
 			"patch": {
 				"summary": "Update a competitor",
+				"description": "Rename a competitor, or replace its domains or aliases. A competitor outside the key's reach answers `404`, identically to one that does not exist.",
 				"operationId": "updateCompetitor",
 				"tags": ["Competitors"],
 				"parameters": [
@@ -3266,11 +3392,11 @@
 					{
 						"BearerAuth": ["write"]
 					}
-				],
-				"description": ""
+				]
 			},
 			"delete": {
 				"summary": "Delete a competitor",
+				"description": "Permanently delete a competitor. The response is the deleted competitor.",
 				"operationId": "deleteCompetitor",
 				"tags": ["Competitors"],
 				"parameters": [
@@ -3325,8 +3451,7 @@
 					{
 						"BearerAuth": ["write"]
 					}
-				],
-				"description": ""
+				]
 			}
 		},
 		"/me": {
@@ -3417,6 +3542,9 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"$ref": "#/components/responses/ValidationError"
 					},
 					"401": {
 						"$ref": "#/components/responses/UnauthorizedError"
@@ -3539,7 +3667,6 @@
 						"name": "brandId",
 						"in": "query",
 						"description": "Filter prompts by brand ID",
-						"required": false,
 						"schema": {
 							"type": "string"
 						}
@@ -3550,8 +3677,7 @@
 					{
 						"name": "limit",
 						"in": "query",
-						"description": "Items per page. Values above the maximum are clamped, not rejected. This list had no ceiling before, so the maximum is set to bound a runaway query rather than to change what an existing caller gets back.",
-						"required": false,
+						"description": "Items per page. A value outside the range returns a 400.",
 						"schema": {
 							"type": "integer",
 							"minimum": 1,
@@ -3563,7 +3689,6 @@
 						"name": "enabled",
 						"in": "query",
 						"description": "Only prompts with this tracking state.",
-						"required": false,
 						"schema": {
 							"type": "boolean"
 						}
@@ -3572,7 +3697,31 @@
 						"name": "tags",
 						"in": "query",
 						"description": "Comma-separated tags. A prompt matches if it carries any of them.",
-						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "parentId",
+						"in": "query",
+						"description": "Only the variants of this prompt.",
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					},
+					{
+						"name": "countries",
+						"in": "query",
+						"description": "Comma-separated ISO 3166-1 alpha-2 country codes, e.g. `US,DE`. A prompt matches if it is asked from any of them. A code outside the supported list is a `400`.",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "languages",
+						"in": "query",
+						"description": "Comma-separated ISO 639-1 language codes, e.g. `en,de`. A prompt matches if it is written in any of them. A code outside the supported list is a `400`.",
 						"schema": {
 							"type": "string"
 						}
@@ -3581,7 +3730,6 @@
 						"name": "q",
 						"in": "query",
 						"description": "Case-insensitive substring match on prompt text.",
-						"required": false,
 						"schema": {
 							"type": "string"
 						}
@@ -3633,6 +3781,9 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"$ref": "#/components/responses/ValidationError"
 					},
 					"401": {
 						"$ref": "#/components/responses/UnauthorizedError"
@@ -4061,8 +4212,7 @@
 					{
 						"name": "kMentions",
 						"in": "query",
-						"required": false,
-						"description": "Number of top competitor entities to return in mentionsTopK",
+						"description": "Number of top competitor entities to return in mentionsTopK. A value outside the range returns a 400.",
 						"schema": {
 							"type": "integer",
 							"minimum": 1,
@@ -4073,8 +4223,7 @@
 					{
 						"name": "kCitations",
 						"in": "query",
-						"required": false,
-						"description": "Number of top cited URLs to return in citedUrlsTopK",
+						"description": "Number of top cited URLs to return in citedUrlsTopK. A value outside the range returns a 400.",
 						"schema": {
 							"type": "integer",
 							"minimum": 1,
@@ -4306,6 +4455,9 @@
 							}
 						}
 					},
+					"400": {
+						"$ref": "#/components/responses/ValidationError"
+					},
 					"401": {
 						"$ref": "#/components/responses/UnauthorizedError"
 					},
@@ -4342,8 +4494,7 @@
 					{
 						"name": "kMentions",
 						"in": "query",
-						"required": false,
-						"description": "Number of top competitor entities to return in each prompt's mentionsTopK",
+						"description": "Number of top competitor entities to return in each prompt's mentionsTopK. A value outside the range returns a 400.",
 						"schema": {
 							"type": "integer",
 							"minimum": 1,

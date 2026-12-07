@@ -7,6 +7,7 @@ import {
 	PAGE_TYPE_CONFIG,
 } from "@workspace/lib/citations/domain-categories";
 import { useMemo, useState } from "react";
+import { RemoteChannelMixCard } from "@/components/citations/channel-mix-card";
 import { CITATION_FLOW_ID } from "@/components/citations/citation-flow-card";
 import { CitationFlowSection, type CitationFlowSource } from "@/components/citations/citation-flow-section";
 import {
@@ -54,7 +55,7 @@ function useCitationSections(citationData: CitationData) {
 	// Match the last point of the Citation Categories chart exactly (smoothed
 	// daily brand share), falling back to the window aggregate when there is no
 	// time series.
-	const lastTrendPoint = citationData.citationTimeSeries?.[citationData.citationTimeSeries.length - 1];
+	const lastTrendPoint = citationData.citationTimeSeries?.at(-1);
 	const windowShare =
 		citationData.totalCitations > 0
 			? Math.round((citationData.categoryCounts.brand / citationData.totalCitations) * 100)
@@ -233,6 +234,8 @@ export function CitationsDisplay({
 			/>
 
 			<ChangesAndGapsRow whatsChanged={whatsChanged} contentGaps={contentGaps} days={days} />
+
+			<RemoteChannelMixCard source={listSource} />
 
 			{citationData.domainDistribution
 				? citationData.domainDistribution.length > 0 && (

@@ -4,6 +4,7 @@
  * a tool that writes is deliberate. There is no `adminOnly` and must not be:
  * operator-only verbs stay on `/api/v1`.
  */
+import { countryFilterSchema, languageFilterSchema } from "@workspace/config/markets";
 import { z } from "zod";
 import { type AnalyticsFilters, resolveAnalyticsWindow } from "@/lib/api/analytics-range";
 import type { ApiScope } from "@/lib/api/scopes";
@@ -58,13 +59,21 @@ export const windowArgs = {
 	start: z
 		.string()
 		.describe(
-			"Start of the window, an ISO 8601 timestamp, e.g. 2026-01-01T00:00:00Z. Inclusive, and aligned down to the quarter hour.",
+			"Start of the window, an ISO 8601 timestamp with an offset, e.g. 2026-01-01T00:00:00Z. Inclusive, and aligned down to the quarter hour.",
 		),
 	end: z
 		.string()
-		.describe("End of the window, an ISO 8601 timestamp. Exclusive, and aligned down to the quarter hour."),
+		.describe(
+			"End of the window, an ISO 8601 timestamp with an offset. Exclusive, and aligned down to the quarter hour.",
+		),
 	model: modelArg,
 	tags: z.string().optional().describe("Comma-separated prompt tags; only prompts carrying one are counted."),
+	countries: countryFilterSchema
+		.optional()
+		.describe("Comma-separated ISO country codes, e.g. `US,DE`; only prompts asked from one are counted."),
+	languages: languageFilterSchema
+		.optional()
+		.describe("Comma-separated ISO language codes, e.g. `en,de`; only prompts written in one are counted."),
 };
 
 export type WindowArgs = z.output<z.ZodObject<typeof windowArgs>>;
@@ -74,5 +83,5 @@ export function windowFor(args: WindowArgs): AnalyticsWindow {
 }
 
 export function filtersFrom(args: WindowArgs): AnalyticsFilters {
-	return { model: args.model, tags: args.tags };
+	return { model: args.model, tags: args.tags, countries: args.countries, languages: args.languages };
 }
