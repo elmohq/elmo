@@ -6190,15 +6190,14 @@ export const competitors: Competitor[] = [
 		name: "Genrank",
 		domain: "genrank.io",
 		url: "https://genrank.io/",
-		tagline: "Conversational-funnel visibility with advertising and social monitoring",
+		tagline: "ChatGPT tracking with ad insights, retrieval simulation, and off-site sentiment",
 		description:
-			"Genrank frames AI mentions as only half the conversational funnel — the other half being whether positioning matches user intent well enough to convert — and reports both. Alongside content optimization it monitors brand sentiment across the wider internet and reports advertising insights showing which ads appear for which prompts and which competitors are paying for them.",
+			"Genrank tracks brand mentions, citations, competitor share of voice, and the qualities attributed to a brand in ChatGPT only (its docs list other LLMs as roadmap), running tracked prompts daily and storing the full responses. The Pro tier adds a Content Optimizer that simulates how pages are chunked and retrieved against prompts, entity-clarity monitoring, query fan-outs, a Brand Radar for sentiment across reviews, news, and social platforms, and Ad Insights showing which brands appear in sponsored placements for which prompts. API access is limited to the custom-priced tier.",
 		category: "tracking",
 		ahrefsDR: 34,
 		status: "active",
-		checkedAt: "2026-10-20",
+		checkedAt: "2026-12-07",
 		features: {
-			multiLlmTracking: true,
 			chatgpt: true,
 			visibilityScore: true,
 			citationAnalytics: true,
@@ -6206,10 +6205,12 @@ export const competitors: Competitor[] = [
 			brandMentionTracking: true,
 			sentimentAnalysis: true,
 			queryFanOut: true,
+			geographicTracking: true,
 			socialMediaTracking: true,
 			actionRecommendations: true,
 			contentGapAnalysis: true,
 			siteAudits: true,
+			keywordResearch: true,
 			dataExportApi: true,
 			contentGeneration: true,
 		},
@@ -6217,7 +6218,7 @@ export const competitors: Competitor[] = [
 		highlights: [
 			"Reports which competitors are buying ads against which prompts",
 			"Social sentiment monitoring bundled with answer tracking",
-			"Frames mentions as half the funnel, positioning as the other half",
+			"Retrieval simulation scores a page chunk by chunk against tracked prompts",
 		],
 	},
 	{
@@ -6476,17 +6477,18 @@ export const competitors: Competitor[] = [
 		name: "Mentions",
 		domain: "mentions.so",
 		url: "https://mentions.so/",
-		tagline: "Eight-model tracking including Llama, with crawler analytics",
+		tagline: "Nine-engine tracking including Llama and AI Mode, with crawler analytics",
 		description:
-			"Mentions tracks brand presence across ChatGPT, Perplexity, Claude, Grok, Gemini, DeepSeek, AI Overview, and Llama, comparing visibility per model and reporting what each one actually says about a brand. It adds sentiment analysis, real-time competitor comparison, and a crawler view, with an agent that handles repetitive follow-up work.",
+			"Mentions tracks brand presence across ChatGPT, Perplexity, Claude, Grok, Gemini, DeepSeek, Llama, AI Overview, and AI Mode, comparing visibility per model and reporting what each one says about a brand, including how answers differ by country and language. Recommendations land on a Kanban-style Insights Board, and it adds sentiment analysis, competitor comparison, AI traffic and crawler analytics, and an agent for plain-English questions and reports. The entry plan covers three LLMs; all models unlock from the Pro tier.",
 		category: "tracking",
 		ahrefsDR: 34,
 		status: "active",
-		checkedAt: "2026-10-20",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
 			googleAiOverviews: true,
+			googleAiMode: true,
 			gemini: true,
 			perplexity: true,
 			claude: true,
@@ -6499,13 +6501,15 @@ export const competitors: Competitor[] = [
 			brandMentionTracking: true,
 			sentimentAnalysis: true,
 			crawlerAnalytics: true,
+			geographicTracking: true,
+			multiLanguage: true,
 			actionRecommendations: true,
 			contentGapAnalysis: true,
 			whiteLabelAgency: true,
 		},
 		pricing: { hasFree: false, startingPrice: "$49/mo", hasEnterprise: false },
 		highlights: [
-			"Tracks Llama alongside the usual seven engines",
+			"Tracks Llama and Google AI Mode alongside the usual seven engines",
 			"Per-model view of what each assistant says, not just whether it mentions you",
 			"Crawler analytics bundled with answer tracking",
 		],
@@ -7683,18 +7687,21 @@ export const competitors: Competitor[] = [
 		name: "Sellm",
 		domain: "sellm.io",
 		url: "https://sellm.io/",
-		tagline: "Five-engine tracking paired with SEO and AI SEO scores",
+		tagline: "Repeated-sample AI search tracking paired with SEO and AI SEO scores",
 		description:
-			"Sellm tracks brand visibility and mentions across ChatGPT, Perplexity, Claude, Gemini, and Grok, then produces guides based on paired SEO and AI SEO scores for lifting brand mentions in those engines. Pricing is presented as a single flat structure covering monitoring and the optimization guides.",
+			"Sellm tracks brand mentions, link citations, position, and sentiment across ChatGPT, Google AI Overviews, Perplexity, Gemini, Grok, and Microsoft Copilot, with Google AI Mode also available through its API, running each prompt ten times per engine and region on a weekly schedule rather than once. It splits a brand's chances into a consideration phase driven by conventional SEO and a citation phase driven by AI-specific signals, scores both, and turns them into per-prompt action guides. Paid plans include a REST API and a remote MCP server, and pricing is metered per prompt.",
 		category: "tracking",
 		ahrefsDR: 32,
 		status: "active",
-		checkedAt: "2026-10-20",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
+			googleAiOverviews: true,
+			googleAiMode: true,
 			gemini: true,
 			perplexity: true,
+			copilot: true,
 			claude: true,
 			grok: true,
 			visibilityScore: true,
@@ -7708,14 +7715,16 @@ export const competitors: Competitor[] = [
 			actionRecommendations: true,
 			contentGapAnalysis: true,
 			siteAudits: true,
+			keywordResearch: true,
 			dataExportApi: true,
+			mcpServer: true,
 			whiteLabelAgency: true,
 		},
 		pricing: { hasFree: false, startingPrice: "$89/mo", hasEnterprise: true },
 		highlights: [
 			"Pairs a conventional SEO score with an AI SEO score",
-			"Five engines including Grok",
-			"Actionable guides rather than a raw dashboard",
+			"Each prompt is run ten times per engine and region to smooth answer variance",
+			"REST API and remote MCP server included from the entry plan",
 		],
 	},
 	{
@@ -9196,9 +9205,9 @@ const aeoPopularityRanking: string[] = [
 	"superlines", // 10-engine GEO tracker, customers incl. Supabase/Tietoevry, Google for AI Startups
 	"rocketblue", // Samsung/monday.com/Lloyds/Publicis logos despite DR 11; automated publishing + MCP
 	"emberos", // Five-module agentic platform, Share-of-Prompt/TAVI metrics; no disclosed customers
-	"genrank", // Ad-spend visibility per prompt plus social sentiment; no disclosed traction
-	"mentions", // Eight models incl. Llama, crawler analytics, DR 34
-	"sellm", // Five engines with paired SEO/AI SEO scores; thin public detail
+	"genrank", // ChatGPT-only; ad-spend visibility per prompt plus social sentiment; no disclosed traction
+	"mentions", // Nine engines incl. Llama and AI Mode, crawler analytics, DR 34
+	"sellm", // Six engines plus AI Mode via API, paired SEO/AI SEO scores
 	"topify", // 200+ brands incl. Zoom/TCL/Midea, full GEO feature set
 	"geostar", // Managed Shopify/DTC GEO service plus a standalone tracker from $299/mo
 	"getmentioned", // Claims 150+ brands, seven-module product, topic-level aggregation
