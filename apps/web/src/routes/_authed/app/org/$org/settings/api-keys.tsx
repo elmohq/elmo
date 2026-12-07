@@ -90,7 +90,7 @@ function isActive(key: ApiKeySummary): boolean {
 /** Why it stopped authenticating: the act somebody took if there was one, the
  * expiry that overtook it otherwise. */
 function inactiveReason(key: ApiKeySummary): string {
-	return key.enabled ? `Expired ${formatDate(key.expiresAt)}` : "Revoked";
+	return key.enabled ? m.settings_api_keys_expired({ date: formatDate(key.expiresAt) }) : m.settings_api_keys_revoked();
 }
 
 function ApiKeysSettingsPage() {
@@ -121,7 +121,7 @@ function ApiKeysSettingsPage() {
 			setRevokeTarget(null);
 			await router.invalidate();
 		} catch (err) {
-			setRevokeError(err instanceof Error ? err.message : "Failed to revoke the API key");
+			setRevokeError(err instanceof Error ? err.message : m.settings_api_keys_failed_to_revoke_the_api_key());
 		} finally {
 			setRevoking(false);
 		}

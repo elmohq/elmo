@@ -131,7 +131,7 @@ export function TopUrlsCard({
 										</Badge>
 										{citation.isNew && (
 											<Badge className="shrink-0 text-[10px] px-1.5 py-0 h-[18px] border-0 shadow-none bg-green-100 text-green-700">
-												NEW
+												{m.citations_new_badge()}
 											</Badge>
 										)}
 										<span className="min-w-0 basis-full text-sm font-medium truncate group-hover:underline sm:basis-auto">

@@ -118,6 +118,16 @@
 	"cached_prompt_chart_no_data_in_selected_time_range": "No data in selected time range",
 	"cached_prompt_chart_results_will_appear_here_shortly": "Results will appear here shortly.",
 	"cached_prompt_chart_try_selecting_a_longer_time_period": "Try selecting a longer time period to see historical data.",
+	"cached_prompt_chart_variants_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} variant",
+				"countPlural=other": "{count} variants"
+			}
+		}
+	],
 	"cached_prompt_chart_visibility": "{lastBrandVisibility}% Visibility",
 	"cached_prompt_chart_your_brand_and_competitors_werent_mentioned": "Your brand and competitors weren't mentioned in the evaluated responses for this prompt.",
 	"change_password_change_the_password_for_your_account": "Change the password for your account.",
@@ -190,9 +200,12 @@
 	"citation_flow_domain_picker_choose_a_domain": "Choose a Domain",
 	"citation_flow_domain_picker_domain_to_analyze": "Domain to analyze",
 	"citation_flow_domain_picker_no_cited_domains_match": "No cited domains match.",
+	"citation_flow_domain_picker_other_sources": "Other Sources",
 	"citation_flow_domain_picker_search_domains": "Search domains…",
+	"citation_flow_domain_picker_your_brand": "Your Brand",
 	"citation_flow_homepage": "Homepage",
 	"citation_flow_more_pages": "{length} more pages",
+	"citation_flow_other_sections": "Other Sections",
 	"citations_channel_mix_card_all_channels": "All Channels",
 	"citations_channel_mix_card_channel": "Channel",
 	"citations_channel_mix_card_channel_total": "Channel Total",
@@ -246,6 +259,7 @@
 	"citations_google_shopping_card_products": "Products",
 	"citations_google_shopping_card_products_google_ai_mode_surfaced": "Products Google AI Mode surfaced —",
 	"citations_google_shopping_card_search_queries": "Search queries",
+	"citations_new_badge": "NEW",
 	"citations_no_citations_found_citations_are_only": "No citations found. Citations are only available from prompts evaluated with web search enabled.",
 	"citations_no_citations_found_for_the_selected": "No citations found for the selected filters.",
 	"citations_other_domains_appear_under_their_detected": ". Other domains appear under their detected category (Google, Social Media, Institutional, or Other).",
@@ -337,6 +351,17 @@
 	"citations_track_domain_popover_track": "Track",
 	"citations_track_domain_popover_track_2": "Track {domain}",
 	"citations_try_adjusting_your_filters_or_time": "Try adjusting your filters or time period.",
+	"command_palette_actions": "Actions",
+	"command_palette_clear_filters": "Clear Filters",
+	"command_palette_ctrl_k": "Ctrl K",
+	"command_palette_go_to_page": "Go to Page",
+	"command_palette_jump_to_a_page_brand_or": "Jump to a page, brand, or prompt.",
+	"command_palette_no_results_found": "No results found.",
+	"command_palette_open_prompt": "Open Prompt",
+	"command_palette_search": "Search",
+	"command_palette_search_pages_brands_and_prompts": "Search pages, brands, and prompts…",
+	"command_palette_switch_brand": "Switch Brand",
+	"command_palette_view_all_brands": "View All Brands",
 	"common_404_not_found": "404 Not Found",
 	"common_active": "Active",
 	"common_add": "Add",
@@ -364,6 +389,7 @@
 	"common_content_gaps": "Content Gaps",
 	"common_continue": "Continue",
 	"common_continue_with_google": "Continue with Google",
+	"common_country": "Country",
 	"common_current": "Current",
 	"common_day": "{PREMIUM_RUNS_PER_DAY}×/day",
 	"common_docs": "Docs",
@@ -373,6 +399,7 @@
 	"common_future": "future",
 	"common_github": "GitHub",
 	"common_go_back": "Go Back",
+	"common_language": "Language",
 	"common_last_used": "Last Used",
 	"common_llms": "LLMs",
 	"common_loading": "Loading...",
@@ -394,7 +421,21 @@
 	"common_overview": "Overview",
 	"common_password": "Password",
 	"common_passwords_do_not_match": "Passwords do not match",
+	"common_per_mo": "/mo",
+	"common_per_month": "/month",
+	"common_per_year": "/year",
+	"common_per_yr": "/yr",
 	"common_prompt_2": "Prompt",
+	"common_prompt_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} prompt",
+				"countPlural=other": "{count} prompts"
+			}
+		}
+	],
 	"common_prompt_fan_out": "Prompt Fan-Out",
 	"common_prompt_history": "Prompt History",
 	"common_prompts": "prompts",
@@ -422,6 +463,7 @@
 	"common_tracked_competitors_list": "tracked competitors list",
 	"common_tracked_prompts": "Tracked prompts",
 	"common_untitled_prompt": "(untitled prompt)",
+	"common_variants": "Variants",
 	"common_visibility": "Visibility",
 	"common_web_queries": "Web Queries",
 	"common_website": "Website",
@@ -439,6 +481,42 @@
 	"copy_button_copied": "Copied",
 	"copy_button_copy": "Copy",
 	"copy_button_copy_2": "Copy {label}",
+	"country_picker_each_prompt_runs_on_models": [
+		{
+			"declarations": [
+				"input models",
+				"input calls",
+				"local modelsPlural = models: plural",
+				"local callsPlural = calls: plural"
+			],
+			"selectors": ["modelsPlural", "callsPlural"],
+			"match": {
+				"modelsPlural=one, callsPlural=one": "Each prompt runs on {models} model: {calls} provider call a day.",
+				"modelsPlural=one, callsPlural=other": "Each prompt runs on {models} model: {calls} provider calls a day.",
+				"modelsPlural=other, callsPlural=one": "Each prompt runs on {models} models: {calls} provider call a day.",
+				"modelsPlural=other, callsPlural=other": "Each prompt runs on {models} models: {calls} provider calls a day."
+			}
+		}
+	],
+	"country_picker_each_prompt_runs_on_models_priced": [
+		{
+			"declarations": [
+				"input models",
+				"input calls",
+				"input amount",
+				"local modelsPlural = models: plural",
+				"local callsPlural = calls: plural"
+			],
+			"selectors": ["modelsPlural", "callsPlural"],
+			"match": {
+				"modelsPlural=one, callsPlural=one": "Each prompt runs on {models} model: {calls} provider call a day, roughly {amount} a month at estimated provider prices.",
+				"modelsPlural=one, callsPlural=other": "Each prompt runs on {models} model: {calls} provider calls a day, roughly {amount} a month at estimated provider prices.",
+				"modelsPlural=other, callsPlural=one": "Each prompt runs on {models} models: {calls} provider call a day, roughly {amount} a month at estimated provider prices.",
+				"modelsPlural=other, callsPlural=other": "Each prompt runs on {models} models: {calls} provider calls a day, roughly {amount} a month at estimated provider prices."
+			}
+		}
+	],
+	"country_picker_each_prompt_uses_one_of_your": "Each prompt uses 1 of your plan's {max} prompts ({used} in use).",
 	"demo_mode_pill_demo": "Demo",
 	"demo_mode_pill_this_is_a_read_only_demo": "This is a read-only demo. Any edits will fail.",
 	"demo_signup_cta_track_your_brand": "Track Your Brand",
@@ -472,6 +550,8 @@
 	"fanout_sections_words_from_your_prompt_engines_keep": "Words from your prompt engines keep in their searches.",
 	"fanout_sections_words_from_your_prompt_engines_leave": "Words from your prompt engines leave out of their searches.",
 	"filter_bar_clear_search": "Clear search",
+	"filter_bar_countries": "Countries",
+	"filter_bar_languages": "Languages",
 	"filter_bar_no_tags_available": "No tags available",
 	"filter_bar_of": " of {total}",
 	"filter_bar_result": "result",
@@ -597,14 +677,17 @@
 	"overview_competitive_landscape_the_chart_shows_how_has_changed": "The chart shows how {short} has changed over time for your brand and the top {CHARTED_COMPETITORS} competitors on it.",
 	"overview_competitive_landscape_visibility_is_the_share_of_ai": "Visibility is the share of AI answers to your prompts that mention each company.",
 	"overview_couldnt_load_the_overview_right_now": "Couldn't load the overview right now. Reload the page to try again.",
+	"overview_days_ago": "{count}d ago",
 	"overview_each_figure_counts_every_prompts_latest": "Each figure counts every prompt's latest answers, as of the end of the selected period, for the selected models and tags. The change beside it is from the start of the period to its end.",
 	"overview_edit_prompts": "Edit Prompts",
 	"overview_evaluations": "evaluations",
 	"overview_headline_card_about": "About {label}",
 	"overview_headline_card_change_over_the_selected_period": "Change over the selected period",
 	"overview_headline_card_view_details": "{label}: view details",
+	"overview_hours_ago": "{count}h ago",
 	"overview_how_ai_answers_talk_about_your": "How AI answers talk about your brand and your competitors.",
 	"overview_how_often_each_platform_is_sampled": "How often each platform is sampled:",
+	"overview_just_now": "Just now",
 	"overview_last_updated": "last updated",
 	"overview_metrics_ai_visibility": "AI Visibility",
 	"overview_metrics_how_favorably_ai_talks_about_your": "How favorably AI talks about your brand when it mentions you, from 0 to 100. 50 is neutral; higher means more praise than criticism, lower means more criticism than praise.",
@@ -612,6 +695,8 @@
 	"overview_metrics_the_share_of_ai_answers_to": "The share of AI answers to your prompts that mention your brand.",
 	"overview_metrics_where_your_brand_comes_among_the": "Where your brand comes among the tracked companies an answer names, averaged over each prompt's latest answers. 1 means named first.",
 	"overview_metrics_your_brands_share_of_every_mention": "Your brand's share of every mention of you and your tracked competitors.",
+	"overview_minutes_ago": "{count}m ago",
+	"overview_never": "Never",
 	"overview_no_data_yet": "No Data Yet",
 	"overview_no_evaluations_have_been_run_yet": "No evaluations have been run yet.",
 	"overview_no_platforms_are_configured_for_this": "No platforms are configured for this brand yet.",
@@ -731,8 +816,11 @@
 			}
 		}
 	],
+	"prompt_variants_disabled": "(Disabled)",
+	"prompt_variants_select_all": "Select All",
 	"prompt_wizard_add_item": "Add item...",
 	"prompt_wizard_additional_domains": "Additional domains",
+	"prompt_wizard_analysis_failed": "Analysis failed",
 	"prompt_wizard_analyze_brand": "Analyze brand",
 	"prompt_wizard_analyzing_brand": "Analyzing brand…",
 	"prompt_wizard_brand_analysis_timed_out_please_try": "Brand analysis timed out. Please try again.",
@@ -756,6 +844,7 @@
 	"prompts_editor_failed_to_save_prompts": "Failed to save prompts.",
 	"prompts_editor_suggest_prompts": "Suggest Prompts",
 	"prompts_filter_dropdown_no_prompts_match": "No prompts match",
+	"prompts_list_editor_actions_for": "Actions for \"{prompt}\"",
 	"prompts_list_editor_add_multiple": "Add Multiple",
 	"prompts_list_editor_add_prompt": "Add Prompt",
 	"prompts_list_editor_add_prompts": [
@@ -770,7 +859,9 @@
 	],
 	"prompts_list_editor_add_prompts_none": "Add Prompts",
 	"prompts_list_editor_add_tag": "Add tag...",
+	"prompts_list_editor_add_variant": "Add Variant",
 	"prompts_list_editor_also_track_this_prompt_on_a": "Also track this prompt on a model called directly with its own web search on, for a grounded answer with citations — {PREMIUM_RUNS_PER_DAY}× a day. Each model you pick here spends one of the organization's premium pairings. This is on top of the platforms the brand tracks, which run on every prompt either way.",
+	"prompts_list_editor_another_wording_of_this_question": "Another wording of this question...",
 	"prompts_list_editor_auto_generated_tags_like_branded_or": "Auto-generated tags like \"branded\" or \"unbranded\" based on prompt content.",
 	"prompts_list_editor_buy_more": "buy more",
 	"prompts_list_editor_custom_labels_to_organize_and_filter": "Custom labels to organize and filter prompts.",
@@ -782,7 +873,18 @@
 	"prompts_list_editor_enabled": "Enabled",
 	"prompts_list_editor_enter_prompt_text": "Enter prompt text...",
 	"prompts_list_editor_has_unsaved_changes": "Has unsaved changes",
+	"prompts_list_editor_including_variants": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": ", including {count} variant. Each variant is tracked as its own prompt.",
+				"countPlural=other": ", including {count} variants. Each variant is tracked as its own prompt."
+			}
+		}
+	],
 	"prompts_list_editor_maximum_of_prompts_allowed_remove_a": "Maximum of {MAX_PROMPTS} prompts allowed. Remove a prompt to add a new one.",
+	"prompts_list_editor_new_prompts_are_asked_from": "New prompts are asked from {country} unless you choose another country.",
 	"prompts_list_editor_no_premium_pairings_left_untick_one": "No premium pairings left. Untick one, or",
 	"prompts_list_editor_of": "{premiumUsed} of {total}",
 	"prompts_list_editor_one_prompt_per_line": "One prompt per line",
@@ -797,12 +899,52 @@
 	"prompts_list_editor_remove": "Remove \"{prompt}\"",
 	"prompts_list_editor_remove_prompt": "Remove prompt",
 	"prompts_list_editor_search_or_create_tag": "Search or create tag...",
+	"prompts_list_editor_see_what_each_model_supports": "See what each model supports",
 	"prompts_list_editor_select_all_prompts": "Select all prompts",
 	"prompts_list_editor_select_prompt": "Select prompt",
 	"prompts_list_editor_selected": "selected",
+	"prompts_list_editor_skipped_blank_lines": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Skipped {count} blank line.",
+				"countPlural=other": "Skipped {count} blank lines."
+			}
+		}
+	],
+	"prompts_list_editor_skipped_duplicates": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Skipped {count} duplicate.",
+				"countPlural=other": "Skipped {count} duplicates."
+			}
+		}
+	],
+	"prompts_list_editor_skipped_duplicates_and_blank_lines": [
+		{
+			"declarations": [
+				"input duplicates",
+				"input blank",
+				"local duplicatesPlural = duplicates: plural",
+				"local blankPlural = blank: plural"
+			],
+			"selectors": ["duplicatesPlural", "blankPlural"],
+			"match": {
+				"duplicatesPlural=one, blankPlural=one": "Skipped {duplicates} duplicate and {blank} blank line.",
+				"duplicatesPlural=one, blankPlural=other": "Skipped {duplicates} duplicate and {blank} blank lines.",
+				"duplicatesPlural=other, blankPlural=one": "Skipped {duplicates} duplicates and {blank} blank line.",
+				"duplicatesPlural=other, blankPlural=other": "Skipped {duplicates} duplicates and {blank} blank lines."
+			}
+		}
+	],
 	"prompts_list_editor_suggested": "Suggested",
 	"prompts_list_editor_suggested_save_to_start_tracking_it": "Suggested. Save to start tracking it, or remove it.",
 	"prompts_list_editor_system": "System",
+	"prompts_list_editor_the_country_this_prompt_is_asked": "The country this prompt is asked from. A model that can't be asked from a specific country answers from its usual location.",
+	"prompts_list_editor_the_language_the_prompt_is_written": "The language the prompt is written in. It is detected when you save; change it here if it is wrong.",
 	"prompts_list_editor_the_question_or_query_that_will": "The question or query that will be sent to AI models for evaluation.",
 	"prompts_list_editor_this_paste_is_prompt_over_the": [
 		{
@@ -814,7 +956,9 @@
 			}
 		}
 	],
+	"prompts_list_editor_translate": "Translate",
 	"prompts_list_editor_unassign_one_to_free_it_up": "Unassign one to free it up, or",
+	"prompts_list_editor_variant_of": "Variant of \"{prompt}\"",
 	"query_fan_out_average_fan_out": "Average Fan-Out",
 	"query_fan_out_average_queries_per_run_that_had": "Average queries per run that had at least one web query.",
 	"query_fan_out_avg_prompt_run": "Avg/Prompt Run",
@@ -981,8 +1125,10 @@
 	"settings_api_keys_created": "Created",
 	"settings_api_keys_creating": "Creating…",
 	"settings_api_keys_every_brand_in_this_organization_including": "Every brand in this organization, including brands added later.",
+	"settings_api_keys_expired": "Expired {date}",
 	"settings_api_keys_expires": "Expires",
 	"settings_api_keys_failed_to_create_the_api_key": "Failed to create the API key",
+	"settings_api_keys_failed_to_revoke_the_api_key": "Failed to revoke the API key",
 	"settings_api_keys_in_days": "In {days} days",
 	"settings_api_keys_inactive": "Inactive",
 	"settings_api_keys_issue_and_revoke_api_keys_for": "Issue and revoke API keys for this organization.",
@@ -1006,6 +1152,7 @@
 	"settings_api_keys_revoke": "Revoke",
 	"settings_api_keys_revoke_2": "Revoke “",
 	"settings_api_keys_revoke_key": "Revoke Key",
+	"settings_api_keys_revoked": "Revoked",
 	"settings_api_keys_revoked_or_expired_they_no_longer": "Revoked or expired — they no longer authenticate anything.",
 	"settings_api_keys_revoking": "Revoking…",
 	"settings_api_keys_search_brands": "Search brands…",
@@ -1068,9 +1215,11 @@
 	"settings_billing_your_plan_what_it_costs_and": "Your plan, what it costs, and how much of it you're using.",
 	"settings_billing_your_subscription_is_set_to_cancel": "Your subscription is set to cancel on {periodEnd}. You can restore it from the billing portal.",
 	"settings_brand_aliases": "Brand Aliases",
+	"settings_brand_default_country": "Default Country",
 	"settings_brand_details_updated_successfully": "Brand details updated successfully!",
 	"settings_brand_settings": "Brand Settings",
 	"settings_brand_slug": "Brand Slug",
+	"settings_brand_the_country_your_prompts_are_asked": "The country your prompts are asked from by default. You can choose a different one for any prompt. A model that can't be asked from a specific country answers from its usual location.",
 	"settings_brands_no_brands_yet": "No brands yet.",
 	"settings_brands_the_brands_this_organization_tracks": "The brands this organization tracks.",
 	"settings_competitors_failed_to_save_competitors": "Failed to save competitors.",
@@ -1231,6 +1380,23 @@
 	"support_chat_button_support": "Support",
 	"support_chat_button_support_chat": "Support chat",
 	"support_chat_button_support_chat_unread": "Support chat, {unread} unread",
+	"translate_prompts_dialog_add_variants": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Add Variant",
+				"countPlural=other": "Add {count} Variants"
+			}
+		}
+	],
+	"translate_prompts_dialog_already_added": "Already added",
+	"translate_prompts_dialog_choose_the_languages_to_translate": "Choose the languages to translate “{prompt}” into. Each becomes a variant you can edit before saving.",
+	"translate_prompts_dialog_couldnt_translate_this_prompt": "Couldn't translate this prompt. Please try again.",
+	"translate_prompts_dialog_no_language_matches": "No language matches.",
+	"translate_prompts_dialog_search_languages": "Search languages...",
+	"translate_prompts_dialog_that_is_more_than_the": "That is {count} more than the list has room for. Choose fewer languages.",
+	"translate_prompts_dialog_translate_prompt": "Translate Prompt",
 	"turnstile_bot_check_couldnt_load_check_your": "Bot check couldn't load. Check your blockers.",
 	"turnstile_bot_check_failed_please_try_again": "Bot check failed. Please try again.",
 	"turnstile_complete_the_bot_check_then_try": "Complete the bot check, then try again.",

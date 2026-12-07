@@ -42,21 +42,21 @@ function groupDomains(domains: readonly FlowDomainOption[]) {
 	const nested = new Set<FlowDomainOption>();
 	const groups: DomainGroup[] = [
 		{
-			value: "Your Brand",
+			value: m.citation_flow_domain_picker_your_brand(),
 			items: nestSubdomains(
 				domains.filter((d) => d.category === "brand"),
 				nested,
 			),
 		},
 		{
-			value: "Competitors",
+			value: m.common_competitors_2(),
 			items: nestSubdomains(
 				domains.filter((d) => d.category === "competitor"),
 				nested,
 			),
 		},
 		{
-			value: "Other Sources",
+			value: m.citation_flow_domain_picker_other_sources(),
 			items: nestSubdomains(
 				domains.filter((d) => !isBrandOrCompetitor(d)),
 				nested,

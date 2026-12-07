@@ -222,14 +222,13 @@ function BrandSettingsPage() {
 					{country && (
 						<div className="space-y-2">
 							<Label htmlFor="default-country" className="flex items-center gap-1.5">
-								Default Country
+								{m.settings_brand_default_country()}
 								<Tooltip>
 									<TooltipTrigger
 										render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />}
 									/>
 									<TooltipContent className="max-w-xs text-xs font-normal">
-										The country your prompts are asked from by default. You can choose a different one for any prompt. A
-										model that can't be asked from a specific country answers from its usual location.
+										{m.settings_brand_the_country_your_prompts_are_asked()}
 									</TooltipContent>
 								</Tooltip>
 							</Label>

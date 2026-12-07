@@ -27,7 +27,7 @@ import { m } from "@/paraglide/messages.js";
 import type { DashboardSummaryResponse } from "@/server/dashboard";
 
 function formatRelativeTime(dateString: string | null): string {
-	if (!dateString) return "Never";
+	if (!dateString) return m.overview_never();
 
 	const date = new Date(dateString);
 	const now = new Date();
@@ -36,10 +36,10 @@ function formatRelativeTime(dateString: string | null): string {
 	const diffHours = Math.floor(diffMs / 3600000);
 	const diffDays = Math.floor(diffMs / 86400000);
 
-	if (diffMins < 1) return "Just now";
-	if (diffMins < 60) return `${diffMins}m ago`;
-	if (diffHours < 24) return `${diffHours}h ago`;
-	if (diffDays < 7) return `${diffDays}d ago`;
+	if (diffMins < 1) return m.overview_just_now();
+	if (diffMins < 60) return m.overview_minutes_ago({ count: diffMins });
+	if (diffHours < 24) return m.overview_hours_ago({ count: diffHours });
+	if (diffDays < 7) return m.overview_days_ago({ count: diffDays });
 
 	return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }

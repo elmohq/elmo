@@ -50,7 +50,7 @@ export function RedditCard({ subreddits }: { subreddits: Subreddit[] }) {
 										</span>
 										{sub.allNew && (
 											<Badge className="text-[10px] px-1.5 py-0 h-[18px] border-0 shadow-none bg-green-100 text-green-700">
-												NEW
+												{m.citations_new_badge()}
 											</Badge>
 										)}
 										{!sub.allNew && sub.newPages > 0 && (
@@ -91,7 +91,7 @@ export function RedditCard({ subreddits }: { subreddits: Subreddit[] }) {
 													{u.title || formatUrlForDisplay(u.url)}
 													{u.isNew && (
 														<Badge className="text-[9px] px-1 py-0 h-[14px] border-0 shadow-none bg-green-100 text-green-700 shrink-0">
-															NEW
+															{m.citations_new_badge()}
 														</Badge>
 													)}
 												</span>

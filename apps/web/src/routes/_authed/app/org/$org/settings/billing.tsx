@@ -274,7 +274,7 @@ function SubscriptionSummary({
 			{cost && (
 				<div>
 					<span className="text-3xl font-bold tabular-nums">${cost.totalUsd.toLocaleString()}</span>
-					<span className="text-muted-foreground"> {annual ? "/year" : "/month"}</span>
+					<span className="text-muted-foreground"> {annual ? m.common_per_year() : m.common_per_month()}</span>
 					{/* The plan price is on its card; the breakdown only earns a line
 					    once an add-on makes the total differ from it. */}
 					{cost.lines.length > 1 && (
@@ -502,7 +502,7 @@ function PlanCard({
 					<span className="text-2xl font-bold tabular-nums">
 						${(annual ? plan.annualPriceUsd : plan.monthlyPriceUsd).toLocaleString()}
 					</span>
-					<span className="text-sm text-muted-foreground">{annual ? "/yr" : "/mo"}</span>
+					<span className="text-sm text-muted-foreground">{annual ? m.common_per_yr() : m.common_per_mo()}</span>
 				</div>
 				<p className="text-sm text-muted-foreground">
 					{m.settings_billing_plan_limits({ maxBrands: plan.maxBrands, maxPrompts: plan.maxPrompts })}

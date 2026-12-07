@@ -47,7 +47,6 @@ export interface CitationFlowLimits {
 
 export const DEFAULT_FLOW_LIMITS: CitationFlowLimits = { maxSections: 6, maxPages: 12 };
 
-const OTHER_SECTIONS = "Other Sections";
 /** The section for pages directly under the domain (/pricing), which have no folder to name them. */
 const TOP_LEVEL = "Top-Level Pages";
 
@@ -241,7 +240,7 @@ function writeSections(out: FlowWriter, visible: SectionAgg[], folded: SectionAg
 	const index = out.node({
 		id: "section:other",
 		kind: "section",
-		name: OTHER_SECTIONS,
+		name: m.citation_flow_other_sections(),
 		value: folded.reduce((sum, section) => sum + section.count, 0),
 		hiddenCount: folded.length,
 		byModel: toRecord(byModel),

@@ -229,13 +229,13 @@ type LocaleKind = "countries" | "languages";
 
 const LOCALE_FILTERS = {
 	countries: {
-		label: "Countries",
+		label: () => m.filter_bar_countries(),
 		icon: <Globe className="size-3.5" />,
 		parse: parseCountryFilter,
 		name: countryName,
 	},
 	languages: {
-		label: "Languages",
+		label: () => m.filter_bar_languages(),
 		icon: <Languages className="size-3.5" />,
 		parse: parseLanguageFilter,
 		name: languageName,
@@ -243,7 +243,8 @@ const LOCALE_FILTERS = {
 };
 
 function LocaleDropdown({ kind }: { kind: LocaleKind }) {
-	const { label, icon, parse, name } = LOCALE_FILTERS[kind];
+	const { icon, parse, name } = LOCALE_FILTERS[kind];
+	const label = LOCALE_FILTERS[kind].label();
 	const { data: brand } = useBrand();
 	const urlValue = useSearch({ from: BRAND_ROUTE_ID, select: (s) => s[kind] });
 	const setFilters = useFilterNavigate();
@@ -282,7 +283,7 @@ function LocaleDropdown({ kind }: { kind: LocaleKind }) {
 							onClick={() => commit([])}
 							className="text-xs text-muted-foreground hover:text-foreground cursor-pointer"
 						>
-							Clear
+							{m.common_clear()}
 						</button>
 					)}
 				</div>
@@ -306,7 +307,7 @@ function LocaleDropdown({ kind }: { kind: LocaleKind }) {
 								{kind === "countries" && <CountryFlag country={code} />}
 								<span className="flex-1">{name(code)}</span>
 								<span className="text-xs text-muted-foreground tabular-nums">
-									{prompts} {prompts === 1 ? "prompt" : "prompts"}
+									{m.common_prompt_count({ count: prompts })}
 								</span>
 							</button>
 						);

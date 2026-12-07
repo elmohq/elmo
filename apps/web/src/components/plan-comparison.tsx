@@ -154,7 +154,7 @@ function PlanHeaderCard({
 					<span className="text-2xl font-bold tabular-nums">
 						${(annual ? plan.annualPriceUsd : plan.monthlyPriceUsd).toLocaleString()}
 					</span>
-					<span className="text-sm text-muted-foreground">{annual ? "/yr" : "/mo"}</span>
+					<span className="text-sm text-muted-foreground">{annual ? m.common_per_yr() : m.common_per_mo()}</span>
 				</div>
 			</CardContent>
 			{action && <CardFooter className="px-4">{action}</CardFooter>}

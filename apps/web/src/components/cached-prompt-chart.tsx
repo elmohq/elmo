@@ -66,7 +66,7 @@ const NO_VARIANTS: PromptCardVariant[] = [];
 function VariantsHint({ variants }: { variants: PromptCardVariant[] }) {
 	const params = useBrandParams();
 	if (variants.length === 0) return null;
-	const label = variants.length === 1 ? "1 variant" : `${variants.length} variants`;
+	const label = m.cached_prompt_chart_variants_count({ count: variants.length });
 	return (
 		<Popover>
 			<PopoverTrigger
@@ -79,7 +79,7 @@ function VariantsHint({ variants }: { variants: PromptCardVariant[] }) {
 				<span className="text-xs tabular-nums">{variants.length}</span>
 			</PopoverTrigger>
 			<PopoverContent align="start" initialFocus={false} className="w-[32rem] max-w-[calc(100vw-2rem)] p-0">
-				<p className="border-b px-3 py-2 text-xs font-medium text-muted-foreground">Variants</p>
+				<p className="border-b px-3 py-2 text-xs font-medium text-muted-foreground">{m.common_variants()}</p>
 				<ul className="divide-y text-left text-sm">
 					{variants.map((variant) => (
 						<li key={variant.id}>

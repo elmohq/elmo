@@ -149,7 +149,7 @@ export default function PromptWizard({ onComplete }: PromptWizardProps) {
 			});
 		},
 		onError: setError,
-		startErrorFallback: "Analysis failed",
+		startErrorFallback: m.prompt_wizard_analysis_failed(),
 		timeoutMessage: m.prompt_wizard_brand_analysis_timed_out_please_try(),
 	});
 
