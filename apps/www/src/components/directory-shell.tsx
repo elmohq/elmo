@@ -42,28 +42,35 @@ export function DirectoryHero({ title, lead, children }: { title: string; lead: 
 export function DirectoryElmoBanner({
 	pitch,
 	comparison,
+	title = "Elmo: The Open-Source Alternative",
 }: {
 	pitch: string;
-	comparison: { slug: string; name: string };
+	comparison?: { slug: string; name: string };
+	title?: string;
 }) {
 	return (
 		<section className="border-b border-zinc-200 bg-zinc-50 py-10">
 			<div className="mx-auto max-w-6xl px-4 md:px-6">
 				<div className="rounded-md border border-blue-200 bg-blue-50/40 p-6">
-					<h2 className="font-heading text-xl text-zinc-950">Elmo: the open-source alternative</h2>
+					<h2 className="font-heading text-xl text-zinc-950">{title}</h2>
 					<p className="mt-2 max-w-3xl text-sm leading-relaxed text-zinc-600">{pitch}</p>
 					<div className="mt-4 flex flex-wrap gap-3">
 						<Link {...SELF_HOST_LINK} className={buttonVariants({ size: "sm" })}>
 							Deploy Elmo
 						</Link>
-						<Link
-							to="/ai-visibility-tools/$slug"
-							params={{ slug: comparison.slug }}
-							className={buttonVariants({ variant: "outline", size: "sm" })}
-						>
-							Elmo vs {comparison.name}
-							<ArrowRight className="h-3.5 w-3.5" />
+						<Link to="/pricing" className={buttonVariants({ variant: "outline", size: "sm" })}>
+							Elmo Pricing
 						</Link>
+						{comparison ? (
+							<Link
+								to="/ai-visibility-tools/$slug"
+								params={{ slug: comparison.slug }}
+								className={buttonVariants({ variant: "outline", size: "sm" })}
+							>
+								Elmo vs {comparison.name}
+								<ArrowRight className="h-3.5 w-3.5" />
+							</Link>
+						) : null}
 					</div>
 				</div>
 			</div>
@@ -75,7 +82,7 @@ export function ElmoCta() {
 	return (
 		<section className="border-b border-zinc-200 bg-white py-16 lg:py-24">
 			<div className="mx-auto max-w-3xl px-4 text-center md:px-6">
-				<h2 className="font-heading text-3xl text-zinc-950 md:text-4xl">Ready to track your AI visibility?</h2>
+				<h2 className="font-heading text-3xl text-zinc-950 md:text-4xl">Ready to Track Your AI Visibility?</h2>
 				<p className="mx-auto mt-4 max-w-xl text-lg text-balance text-zinc-600">
 					Deploy Elmo in minutes and start monitoring how ChatGPT, Claude, and Google AI Overviews talk about your
 					brand. Open source, self-hosted, free.
@@ -98,11 +105,29 @@ export function ElmoCta() {
 	);
 }
 
-export function DirectorySection({ title, children }: { title?: string; children: ReactNode }) {
+export function DirectorySection({
+	title,
+	children,
+	id,
+	lede,
+	tone = "white",
+}: {
+	title?: string;
+	children: ReactNode;
+	id?: string;
+	lede?: ReactNode;
+	tone?: "white" | "muted";
+}) {
 	return (
-		<section className="border-b border-zinc-200 bg-white py-12">
+		<section
+			id={id}
+			className={`scroll-mt-16 border-b border-zinc-200 py-12 ${tone === "muted" ? "bg-zinc-50/70" : "bg-white"}`}
+		>
 			<div className="mx-auto max-w-6xl px-4 md:px-6">
-				{title ? <h2 className="font-heading mb-8 text-2xl text-zinc-950">{title}</h2> : null}
+				{title ? (
+					<h2 className={`font-heading text-2xl text-balance text-zinc-950 ${lede ? "mb-3" : "mb-8"}`}>{title}</h2>
+				) : null}
+				{lede ? <p className="mb-8 max-w-3xl text-pretty leading-relaxed text-zinc-600">{lede}</p> : null}
 				{children}
 			</div>
 		</section>

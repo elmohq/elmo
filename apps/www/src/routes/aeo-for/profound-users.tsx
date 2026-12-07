@@ -20,7 +20,7 @@ import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, ogMeta } from "@/lib/seo";
 const PATH = "/aeo-for/profound-users";
 const TITLE = "The Simpler Profound Alternative";
 const META_TITLE = "Profound Alternative: Simpler, Self-Serve AI Visibility · Elmo";
-const META_DESCRIPTION = `Switching from Profound? Elmo tracks your brand in ChatGPT, Perplexity, Gemini and AI Overviews up to 4× daily, with no sales call, no credit packs, and API access on every plan. From $${CLOUD_ENTRY_PRICE_USD}/mo.`;
+const META_DESCRIPTION = `Switching from Profound? Elmo tracks your brand in ChatGPT, Gemini, AI Overviews and AI Mode up to 4× daily, with no sales call, no credit packs, and API access on every plan. From $${CLOUD_ENTRY_PRICE_USD}/mo.`;
 const FROM = "marketing-profound-users-hero";
 
 const BUTTON =
@@ -52,12 +52,12 @@ const REASONS = [
 	},
 ];
 
-// What tryprofound.com/pricing listed as of October 2026: a 7-day trial, then Enterprise through sales.
+// What tryprofound.com/pricing listed as of December 2026: Enterprise through sales, with no trial or self-serve plan.
 const COMPARISON: { label: string; elmo: string; profound: string; profoundHas?: boolean }[] = [
 	{
 		label: "Getting started",
 		elmo: `Sign up and pay by card, from $${CLOUD_ENTRY_PRICE_USD}/mo`,
-		profound: "7-day trial, then a call with sales",
+		profound: "A call with sales",
 	},
 	{ label: "Published pricing", elmo: "Every plan, on the pricing page", profound: "Enterprise is custom-quoted" },
 	{

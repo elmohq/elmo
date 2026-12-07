@@ -6,6 +6,7 @@ export type FeatureKey =
 	| "gemini"
 	| "perplexity"
 	| "copilot"
+	| "bingAi"
 	| "claude"
 	| "grok"
 	| "deepseek"
@@ -72,6 +73,8 @@ export interface Competitor {
 	ahrefsDR: number;
 	ahrefsTraffic?: number;
 	status: "active" | "beta" | "acquired" | "shutting-down" | "defunct" | "pivoted";
+	/** ISO date this entry was last checked against the tool's own site. Bump it whenever you re-verify, even if nothing changed. */
+	checkedAt: string;
 	/** What happened to a tool that shut down, pivoted, or was acquired. Shown in the AEO Graveyard. */
 	fate?: { date: string; summary: string; source?: string };
 	/** Set when the screenshot is mostly dark, so the graveyard inverts it to read as engraved. */
@@ -175,6 +178,12 @@ export const FEATURE_CATEGORIES: Record<string, FeatureCategory> = {
 				searchTerm: "Copilot Visibility Trackers",
 				phrase: "Microsoft Copilot tracking",
 			},
+			bingAi: {
+				label: "Bing AI",
+				description: "Track AI answers in Bing search, such as Bing AI Mode",
+				searchTerm: "Bing AI Visibility Trackers",
+				phrase: "Bing AI tracking",
+			},
 			claude: {
 				label: "Claude",
 				description: "Track answers from Anthropic's Claude",
@@ -220,8 +229,8 @@ export const FEATURE_CATEGORIES: Record<string, FeatureCategory> = {
 		label: "Platform",
 		features: {
 			whiteLabelAgency: {
-				label: "White-Label / Agency",
-				description: "Multi-client dashboards and custom branding",
+				label: "White-Label",
+				description: "Custom-branded dashboards or reports for agency clients",
 				searchTerm: "White-Label AI Visibility Tools",
 			},
 			openSource: {
@@ -365,7 +374,8 @@ export const ELMO_FEATURES: Record<FeatureKey, boolean> = {
 	googleAiMode: true,
 	gemini: true,
 	perplexity: true,
-	copilot: true,
+	copilot: false,
+	bingAi: true,
 	claude: true,
 	grok: true,
 	deepseek: true,
@@ -381,13 +391,13 @@ export const ELMO_FEATURES: Record<FeatureKey, boolean> = {
 	sentimentAnalysis: true,
 	queryFanOut: true,
 	crawlerAnalytics: false,
-	geographicTracking: false,
+	geographicTracking: true,
 	socialMediaTracking: false,
-	shoppingTracking: false,
-	multiLanguage: false,
+	shoppingTracking: true,
+	multiLanguage: true,
 	actionRecommendations: true,
 	contentGapAnalysis: true,
-	siteAudits: false,
+	siteAudits: true,
 	keywordResearch: true,
 	emailAlerts: false,
 	dataExportApi: true,
@@ -400,11 +410,17 @@ export const ELMO_FEATURES: Record<FeatureKey, boolean> = {
 	contentGeneration: false,
 };
 
+export const ELMO_DECLINED_FEATURES: ReadonlySet<FeatureKey> = new Set(["copilot"]);
+
+export function elmoDeclines(key: FeatureKey): boolean {
+	return ELMO_DECLINED_FEATURES.has(key);
+}
+
 export const CATEGORY_LABELS: Record<CompetitorCategory, string> = {
 	tracking: "AI Visibility Tracking",
 	content: "Content Generation",
-	"api-developer": "API",
-	ecommerce: "E-commerce",
+	"api-developer": "API-Only",
+	ecommerce: "E-Commerce",
 	"seo-traditional": "Traditional SEO",
 	"open-source": "Open Source",
 	other: "Other",

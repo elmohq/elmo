@@ -1,5 +1,6 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { GuidePicks, GuideSections } from "@/components/directory-guide";
+import { CopilotRiskNotice } from "@/components/copilot-risk-notice";
 import { DirectoryBackLink, DirectoryHero, DirectorySection, ElmoCta } from "@/components/directory-shell";
 import { Faq } from "@/components/faq";
 import { Footer } from "@/components/footer";
@@ -79,12 +80,14 @@ function FeaturePage() {
 			<main>
 				<DirectoryBackLink />
 				<DirectoryHero
-					title={guide?.title ?? `AI visibility tools with ${featurePhrase(featureKey)}`}
+					title={guide?.title ?? `AI Visibility Tools with ${featurePhrase(featureKey)}`}
 					lead={guide?.lead ?? getFeatureVerdict(featureKey, tools)}
-				/>
+				>
+					{featureKey === "copilot" ? <CopilotRiskNotice tools={tools} /> : null}
+				</DirectoryHero>
 				{guide ? <GuidePicks guide={guide} tools={tools} /> : null}
 				{guide ? <GuideSections guide={guide} /> : null}
-				<DirectorySection title={guide?.listTitle ?? "Tools that offer this feature"}>
+				<DirectorySection title={guide?.listTitle ?? "Tools That Offer This Feature"}>
 					<ToolGrid competitors={tools} />
 				</DirectorySection>
 				<Faq items={faqs} />

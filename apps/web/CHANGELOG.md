@@ -1,5 +1,167 @@
 # @workspace/web
 
+## 0.8.1
+
+### Patch Changes
+
+- ac4d3a2: Press Cmd+K (Ctrl+K on Windows and Linux) to jump to any page, brand, or prompt.
+- @workspace/api-spec@0.8.1
+  - @workspace/config@0.8.1
+  - @workspace/deployment@0.8.1
+  - @workspace/lib@0.8.1
+  - @workspace/og@0.8.1
+  - @workspace/ui@0.8.1
+
+## 0.8.0
+
+### Minor Changes
+
+- 506eea6: Prompts can now be asked from a chosen country: set a default on the brand or choose one per prompt, translate prompts into other languages, and filter every dashboard page, the API, and MCP by country and language.
+
+### Patch Changes
+
+- 1b29482: Prompts can now have variants: other wordings of the same question, grouped under it in prompt settings and each tracked as its own prompt.
+- Updated dependencies [506eea6]
+- Updated dependencies [1b29482]
+  - @workspace/api-spec@0.8.0
+  - @workspace/config@0.8.0
+  - @workspace/deployment@0.8.0
+  - @workspace/lib@0.8.0
+  - @workspace/og@0.8.0
+  - @workspace/ui@0.8.0
+
+## 0.7.13
+
+### Patch Changes
+
+- dd73c7a: A brand or competitor can have at most 50 aliases.
+- 556b213: Set `DATABASE_POOL_MAX` to cap how many database connections the web app and worker each keep open; serverless hosts default to 5.
+- ccd92a3: Charts no longer drop or shift a day when the selected date range crosses a daylight-saving change in your timezone.
+- bba5c7d: Visibility charts now render faster, so filtering, sorting and scrolling the prompt list are smoother.
+- ff60b66: The visibility page now loads its data with the page instead of after it, so charts appear sooner.
+- db0c4d7: Saving a new brand slug or creating an organization no longer stalls for a few seconds before the page moves.
+- 3235bb9: A tab left open after its session ends now sends you to sign in again and back to the same page, instead of showing empty or broken data.
+- e87f7ed: The sign-in page now sends you straight to your destination when you're already signed in, including after signing in from another tab.
+- 61b902b: The API now returns a 400 for an out-of-range or non-numeric page, limit, kMentions, or kCitations instead of clamping it into range.
+- b307dc1: Meta can now be tracked through Cloro with the `meta:cloro:online` scrape target, which reads the answer that signed-out visitors get at meta.ai.
+- 38c4e74: Filtering by tag and searching prompts on the visibility page now apply instantly instead of waiting on the server.
+- Updated dependencies [2dc9af2]
+- Updated dependencies [a6b5d1a]
+- Updated dependencies [61b902b]
+- Updated dependencies [1f69943]
+- Updated dependencies [b307dc1]
+  - @workspace/lib@0.7.13
+  - @workspace/api-spec@0.7.13
+  - @workspace/deployment@0.7.13
+  - @workspace/config@0.7.13
+  - @workspace/og@0.7.13
+  - @workspace/ui@0.7.13
+
+## 0.7.12
+
+### Patch Changes
+
+- 0e36796: Admins can now impersonate other users.
+- f167423: The citations page now has a table showing which channels (own website, YouTube, Reddit, review sites, etc) AI models cite and how often answers citing each one mention you and each competitor.
+- @workspace/api-spec@0.7.12
+  - @workspace/config@0.7.12
+  - @workspace/deployment@0.7.12
+  - @workspace/lib@0.7.12
+  - @workspace/og@0.7.12
+  - @workspace/ui@0.7.12
+
+## 0.7.11
+
+### Patch Changes
+
+- 1102815: The MCP endpoint no longer hands connected clients an empty event stream they reconnect to every second, which could add tens of thousands of requests a day per client.
+- @workspace/api-spec@0.7.11
+  - @workspace/config@0.7.11
+  - @workspace/deployment@0.7.11
+  - @workspace/lib@0.7.11
+  - @workspace/og@0.7.11
+  - @workspace/ui@0.7.11
+
+## 0.7.10
+
+### Patch Changes
+
+- 13dd6af: Sentry now traces each worker job with its database calls, leaves health checks out of web traces, and raises an issue when the worker stops running.
+- Updated dependencies [3db9f08]
+  - @workspace/lib@0.7.10
+  - @workspace/deployment@0.7.10
+  - @workspace/api-spec@0.7.10
+  - @workspace/config@0.7.10
+  - @workspace/og@0.7.10
+  - @workspace/ui@0.7.10
+
+## 0.7.9
+
+### Patch Changes
+
+- ed4432f: The Microsoft Copilot app now requires a sign-in, so Elmo no longer scrapes it and tracks Bing AI Mode, the AI answer Bing still shows signed-out visitors, in its place. Brands that picked Copilot now track Bing AI Mode, which starts its own history. Past Copilot runs are kept and still count under "All models", but Copilot is no longer an option in the model filter. For self-hosted users, every `copilot` scrape target is skipped after upgrading, so replace it in `SCRAPE_TARGETS` with `bing-ai-mode:cloro:online` or `bing-ai-mode:searchapi:online` to keep collecting. The LLMs settings page lists any skipped scrape target with its replacement until you do.
+- 880f913: Elmo Cloud's premium Grok tracking moved from Grok 4.5 at default reasoning effort to Grok 4.7 at minimal reasoning effort. On self-hosted deployments, Grok targets through OpenRouter now use minimal reasoning effort, which reduces their cost per run; the Grok version stays whatever your `SCRAPE_TARGETS` pins.
+- a4d8390: Fixed the MCP analytics tools reading a `start` or `end` without an offset in the server's time zone; they now reject it, as the API does.
+- 7de432f: Added Meta AI (Muse Spark) as a premium model for Elmo Cloud. Self-hosted users can track it by adding `meta:openrouter:meta/muse-spark-1.3:online` to `SCRAPE_TARGETS`.
+- a9aa769: With OpenRouter, onboarding and opportunities research now return structured results more reliably.
+- a9aa769: Web search through OpenRouter now uses OpenRouter's web search tool in place of the deprecated `:online` alias, which also saves money on Perplexity runs.
+- ed4432f: Elmo Cloud now offers Perplexity Sonar as a premium model.
+- 7650f38: Fixed a spurious "Invalid API key" error logged for MCP requests signed in with OAuth.
+- 2590faf: Additional domains in brand settings and onboarding now skip domains your website or another listed domain already covers, and accept pasted lists.
+- ed4432f: Perplexity now requires a sign-in, so no scraping provider can reach it and Elmo no longer scrapes it. On Elmo Cloud, Perplexity is no longer a scraped engine: brands that picked it have an open slot to fill under Settings → LLMs, and Perplexity is tracked through Sonar as a premium model instead. For self-hosted users, every scraped `perplexity` target is skipped after upgrading, so replace it in `SCRAPE_TARGETS` with `perplexity:openrouter:perplexity/sonar:online` or `perplexity:dataforseo:online` to keep collecting. The LLMs settings page lists any skipped scrape target with its replacement until you do. Sonar API runs cost 2-5x what a scrape did, and Sonar Pro and Sonar Reasoning Pro cost more still. Past Perplexity runs are kept.
+- 8d854f3: Fixed a bug in `/api/v1/prompts/{promptId}/runs` and the `list_runs` MCP tool, where `createdAt` values were Postgres-formatted strings instead of valid RFC 3339 timestamps.
+- Updated dependencies [ed4432f]
+- Updated dependencies [ed4432f]
+  - @workspace/lib@0.7.9
+  - @workspace/deployment@0.7.9
+  - @workspace/api-spec@0.7.9
+  - @workspace/config@0.7.9
+  - @workspace/og@0.7.9
+  - @workspace/ui@0.7.9
+
+## 0.7.8
+
+### Patch Changes
+
+- 4a4ec93: Fixed the brand analysis API accepting a `maxCompetitors` or `maxPrompts` above the documented maximum of 100.
+- be639cb: Fixed the API and MCP tools reporting a plan's billing interval as `month` or `year` instead of the documented `monthly` or `annual`.
+- b504e08: The citation flow chart counts a page once even when AI engines tag its links with UTM parameters.
+- aa55138: The demo now invites visitors to start their own Elmo Cloud workspace, including when they try to save a change.
+- 0a7cd97: Stop a prompt's scheduled run being charged twice when its job outlives a 15-minute expiry.
+- 7a8a3a8: Show the last used sign-in method when returning to Elmo Cloud.
+- a6c87c2: Reports now show how far along they are, and one whose worker died is marked failed instead of appearing to run forever.
+- c82f25f: A rate-limited API request's `Retry-After` header now gives the wait in seconds instead of milliseconds, and the API reference lists it as the only header a `429` carries.
+- 94b01f8: Fixed the API's prompt runs list rejecting an out-of-range `page` or `limit` with a `400` instead of clamping it as documented.
+- d59eee3: Remove the stray divider and empty space at the bottom of the account menu in the demo.
+- Updated dependencies [7a8a3a8]
+- Updated dependencies [c82f25f]
+  - @workspace/deployment@0.7.8
+  - @workspace/lib@0.7.8
+  - @workspace/api-spec@0.7.8
+  - @workspace/config@0.7.8
+  - @workspace/og@0.7.8
+  - @workspace/ui@0.7.8
+
+## 0.7.7
+
+### Patch Changes
+
+- d5689fb: Add a citation flow chart to the citations page that shows which AI engines cite any domain — yours, a competitor's or a third party's — and which of its sections and pages they cite.
+- 9139b0a: Added Cloudflare Turnstile bot protection to Elmo Cloud email sign-up, sign-in, and password reset.
+- e139254: The API's cited URLs, cited domains and query fan-out lists are paginated and searchable, so large brands no longer get responses too big to return.
+- 25b2959: Keep light-colored brand icons with transparent backgrounds visible on the site.
+- 0982452: Additional citations and sentiment page speed optimizations.
+- e1b0c18: Added a `/.well-known/change-password` redirect to the in-app change-password page.
+- Updated dependencies [9139b0a]
+- Updated dependencies [e139254]
+- Updated dependencies [0982452]
+  - @workspace/deployment@0.7.7
+  - @workspace/api-spec@0.7.7
+  - @workspace/lib@0.7.7
+  - @workspace/config@0.7.7
+  - @workspace/og@0.7.7
+  - @workspace/ui@0.7.7
+
 ## 0.7.6
 
 ### Patch Changes

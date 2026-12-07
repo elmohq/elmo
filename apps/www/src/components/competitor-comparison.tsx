@@ -6,6 +6,7 @@ import {
 	CATEGORY_LABELS,
 	type Competitor,
 	ELMO_FEATURES,
+	elmoDeclines,
 	FEATURE_CATEGORIES,
 	type FeatureKey,
 	formatFateDate,
@@ -15,20 +16,35 @@ import {
 	getScreenshotUrl,
 	getSoundbite,
 	graveyardFate,
+	hasOwnPages,
 	isLowDR,
+	reviewedSlugs,
 } from "@/lib/competitors";
 import { SELF_HOST_LINK } from "@/lib/self-host-link";
+import { CompetitorPageLinks } from "./competitor-review";
+import { CopilotRiskNotice } from "./copilot-risk-notice";
+import { DataProvenance } from "./data-provenance";
 import { Faq } from "./faq";
 import { FeatureMark } from "./feature-mark";
 
-function FeatureRow({ label, elmo, competitor }: { label: string; elmo: boolean; competitor: boolean }) {
+function FeatureRow({
+	label,
+	elmo,
+	declined,
+	competitor,
+}: {
+	label: string;
+	elmo: boolean;
+	declined: boolean;
+	competitor: boolean;
+}) {
 	const elmoWins = elmo && !competitor;
-	const competitorWins = !elmo && competitor;
+	const competitorWins = !elmo && !declined && competitor;
 	return (
 		<tr className="border-b border-dashed border-zinc-200 last:border-solid">
 			<td className="py-3 pr-4 text-sm text-zinc-600">{label}</td>
 			<td className={`px-4 py-3 text-center ${elmoWins ? "bg-blue-50" : ""}`}>
-				<FeatureMark has={elmo} />
+				<FeatureMark has={elmo} declined={declined} />
 			</td>
 			<td className={`px-4 py-3 text-center ${competitorWins ? "bg-blue-50" : ""}`}>
 				<FeatureMark has={competitor} />
@@ -62,6 +78,10 @@ function FateNotice({ competitor }: { competitor: Competitor }) {
 	);
 }
 
+function countsForCompetitor(competitor: Competitor, key: FeatureKey): boolean {
+	return competitor.features[key] === true && !elmoDeclines(key);
+}
+
 function diffFeatures(competitor: Competitor): {
 	elmoOnlyFeatures: string[];
 	competitorOnlyFeatures: string[];
@@ -76,7 +96,7 @@ function diffFeatures(competitor: Competitor): {
 			const key = featureKey as FeatureKey;
 			const label = category.features[key].label;
 			const elmoHas = ELMO_FEATURES[key] ?? false;
-			const competitorHas = competitor.features[key] ?? false;
+			const competitorHas = countsForCompetitor(competitor, key);
 			if (elmoHas && competitorHas) sharedFeatures.push(label);
 			else if (elmoHas) elmoOnlyFeatures.push(label);
 			else if (competitorHas) competitorOnlyFeatures.push(label);
@@ -111,7 +131,30 @@ export function CompetitorComparison({ competitor }: { competitor: Competitor })
 						<p className="font-mono text-[11px] uppercase tracking-[0.18em] text-zinc-500">The short version</p>
 						<p className="mt-1 text-lg font-medium text-balance text-zinc-950">{getSoundbite(competitor)}</p>
 					</div>
+					{hasOwnPages(competitor) && (
+						<p className="mt-6 text-sm text-zinc-600">
+							Weighing more than two options? See the{" "}
+							<Link
+								to="/ai-visibility-tools/alternatives/$slug"
+								params={{ slug: competitor.slug }}
+								className="font-medium text-blue-700 hover:text-blue-900"
+							>
+								best {competitor.name} alternatives
+							</Link>{" "}
+							or{" "}
+							<Link to="/pricing" className="font-medium text-blue-700 hover:text-blue-900">
+								Elmo's pricing
+							</Link>
+							.
+						</p>
+					)}
+					{reviewedSlugs.includes(competitor.slug) && (
+						<div className="mt-3">
+							<CompetitorPageLinks competitor={competitor} current="comparison" />
+						</div>
+					)}
 					<FateNotice competitor={competitor} />
+					<CopilotRiskNotice tools={[competitor]} className="mt-6" />
 					{isLowDR(competitor) && !graveyardFate(competitor) && (
 						<p className="mt-8 inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-50 px-3 py-1 text-sm text-amber-900 dark:bg-amber-950/20 dark:text-amber-200">
 							<AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-500" />
@@ -125,19 +168,19 @@ export function CompetitorComparison({ competitor }: { competitor: Competitor })
 			<section className="border-b border-zinc-200 bg-zinc-50 py-8">
 				<div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-4 md:px-6">
 					<div>
-						<h3 className="mb-1 text-lg font-semibold text-zinc-950">Elmo</h3>
+						<h2 className="mb-1 text-lg font-semibold text-zinc-950">Elmo</h2>
 						<div className="mt-2 flex flex-wrap gap-2">
 							<Badge variant="secondary">Open Source</Badge>
 							<Badge variant="secondary">Self-Hosted</Badge>
 							<Badge variant="secondary">White-Label</Badge>
 						</div>
 						<p className="mt-3 text-sm text-zinc-600">
-							Open-source AEO platform. Self-host for free, forever. Track AI visibility across ChatGPT, Claude, and
-							Google AI Overviews with full transparency.
+							Open-source AEO platform. Self-host for free, forever. Track AI visibility across ChatGPT, Google AI
+							Overviews and AI Mode, Gemini, Perplexity, Bing AI Mode, Claude, and more with full transparency.
 						</p>
 					</div>
 					<div>
-						<h3 className="mb-1 text-lg font-semibold text-zinc-950">{competitor.name}</h3>
+						<h2 className="mb-1 text-lg font-semibold text-zinc-950">{competitor.name}</h2>
 						<div className="mt-2 flex flex-wrap gap-2">
 							<Badge variant="secondary">{CATEGORY_LABELS[competitor.category]}</Badge>
 							{competitor.pricing?.hasFree && <Badge variant="secondary">Free Tier</Badge>}
@@ -154,7 +197,7 @@ export function CompetitorComparison({ competitor }: { competitor: Competitor })
 			{!competitor.noScreenshot && (
 				<section className="border-b border-zinc-200 bg-white py-12">
 					<div className="mx-auto max-w-6xl px-4 md:px-6">
-						<h2 className="font-heading mb-6 text-2xl text-zinc-950">{competitor.name} at a glance</h2>
+						<h2 className="font-heading mb-6 text-2xl text-zinc-950">{competitor.name} at a Glance</h2>
 						<div className="overflow-hidden rounded-md border border-zinc-200 shadow-sm">
 							<img
 								src={getScreenshotUrl(competitor.slug)}
@@ -204,7 +247,7 @@ export function CompetitorComparison({ competitor }: { competitor: Competitor })
 			{/* Feature comparison table */}
 			<section className="border-b border-zinc-200 bg-white py-12">
 				<div className="mx-auto max-w-6xl px-4 md:px-6">
-					<h2 className="font-heading mb-8 text-2xl text-zinc-950">Feature comparison</h2>
+					<h2 className="font-heading mb-8 text-2xl text-zinc-950">Feature Comparison</h2>
 					<div className="overflow-x-auto">
 						<table className="w-full text-sm">
 							<thead>
@@ -229,6 +272,7 @@ export function CompetitorComparison({ competitor }: { competitor: Competitor })
 											key={featureKey}
 											label={featureDef.label}
 											elmo={ELMO_FEATURES[featureKey as FeatureKey] ?? false}
+											declined={elmoDeclines(featureKey as FeatureKey)}
 											competitor={competitor.features[featureKey as FeatureKey] ?? false}
 										/>
 									)),
@@ -236,13 +280,14 @@ export function CompetitorComparison({ competitor }: { competitor: Competitor })
 							</tbody>
 						</table>
 					</div>
+					<DataProvenance tools={[competitor]} className="mt-6" />
 				</div>
 			</section>
 
 			{/* Key Differences */}
 			<section className="border-b border-zinc-200 bg-white py-12">
 				<div className="mx-auto max-w-6xl px-4 md:px-6">
-					<h2 className="font-heading mb-8 text-2xl text-zinc-950">Key differences</h2>
+					<h2 className="font-heading mb-8 text-2xl text-zinc-950">Key Differences</h2>
 					<div className="grid gap-6 md:grid-cols-3">
 						{elmoOnlyFeatures.length > 0 && (
 							<div className="rounded-md border border-zinc-200 bg-zinc-50 p-5">
@@ -262,7 +307,7 @@ export function CompetitorComparison({ competitor }: { competitor: Competitor })
 						{sharedFeatures.length > 0 && (
 							<div className="rounded-md border border-zinc-200 bg-zinc-50 p-5">
 								<h3 className="mb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-500">
-									Both offer
+									Both Offer
 								</h3>
 								<ul className="space-y-2">
 									{sharedFeatures.map((f) => (
@@ -296,37 +341,50 @@ export function CompetitorComparison({ competitor }: { competitor: Competitor })
 			{/* Why Elmo */}
 			<section className="border-b border-zinc-200 bg-white py-12">
 				<div className="mx-auto max-w-6xl px-4 md:px-6">
-					<h2 className="font-heading mb-4 text-2xl text-zinc-950">Why choose Elmo over {competitor.name}?</h2>
+					<h2 className="font-heading mb-4 text-2xl text-zinc-950">Why Choose Elmo over {competitor.name}?</h2>
 					<div className="grid gap-6 sm:grid-cols-2">
 						<div className="rounded-md border border-zinc-200 bg-white p-5">
-							<h3 className="font-semibold text-zinc-950">Open source and transparent</h3>
+							<h3 className="font-semibold text-zinc-950">Open Source and Transparent</h3>
 							<p className="mt-2 text-sm text-zinc-600">
 								Every line of code is open. You can verify exactly how your visibility data is collected, calculated,
 								and presented. No black boxes.
 							</p>
 						</div>
 						<div className="rounded-md border border-zinc-200 bg-white p-5">
-							<h3 className="font-semibold text-zinc-950">Self-host for free, forever</h3>
+							<h3 className="font-semibold text-zinc-950">Self-Host for Free, Forever</h3>
 							<p className="mt-2 text-sm text-zinc-600">
 								Run Elmo on your own infrastructure. The core platform is free and always will be, and Elmo Cloud is
 								there if you would rather not run it yourself.
 							</p>
 						</div>
 						<div className="rounded-md border border-zinc-200 bg-white p-5">
-							<h3 className="font-semibold text-zinc-950">Your data, in your stack</h3>
+							<h3 className="font-semibold text-zinc-950">Your Data, in Your Stack</h3>
 							<p className="mt-2 text-sm text-zinc-600">
 								Pull every metric, sentiment included, into your own code with the REST API and TypeScript and Python
 								SDKs, or ask Claude Code and Cursor about it over MCP. Export, fork, or migrate at any time.
 							</p>
 						</div>
 						<div className="rounded-md border border-zinc-200 bg-white p-5">
-							<h3 className="font-semibold text-zinc-950">Built to last</h3>
+							<h3 className="font-semibold text-zinc-950">Built to Last</h3>
 							<p className="mt-2 text-sm text-zinc-600">
 								Bootstrapped and sustainable. No investors pushing towards dark patterns. We'll outlast the companies
 								taking too much VC money.
 							</p>
 						</div>
 					</div>
+					{hasOwnPages(competitor) ? (
+						<p className="mt-8 text-zinc-600">
+							Still weighing your options? See all{" "}
+							<Link
+								to="/ai-visibility-tools/alternatives/$slug"
+								params={{ slug: competitor.slug }}
+								className="underline underline-offset-2 hover:text-zinc-950"
+							>
+								{competitor.name} alternatives
+							</Link>
+							.
+						</p>
+					) : null}
 				</div>
 			</section>
 
@@ -336,10 +394,10 @@ export function CompetitorComparison({ competitor }: { competitor: Competitor })
 			{/* CTA */}
 			<section className="border-b border-zinc-200 bg-white py-16 lg:py-24">
 				<div className="mx-auto max-w-3xl px-4 text-center md:px-6">
-					<h2 className="font-heading text-3xl text-zinc-950 md:text-4xl">Ready to track your AI visibility?</h2>
+					<h2 className="font-heading text-3xl text-zinc-950 md:text-4xl">Ready to Track Your AI Visibility?</h2>
 					<p className="mx-auto mt-4 max-w-xl text-lg text-balance text-zinc-600">
-						Deploy Elmo in minutes and start monitoring how ChatGPT, Claude, and Google AI Overviews talk about your
-						brand.
+						Deploy Elmo in minutes and start monitoring how ChatGPT, Google AI Overviews and AI Mode, Gemini,
+						Perplexity, Bing AI Mode, Claude, and more talk about your brand.
 					</p>
 					<div className="mt-8 flex flex-wrap justify-center gap-3">
 						<Link {...SELF_HOST_LINK} className={buttonVariants({ size: "sm" })}>

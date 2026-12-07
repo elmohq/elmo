@@ -18,7 +18,6 @@ import {
 	findContentGaps,
 	getSoVColor,
 	getSoVLevel,
-	type PromptCategory,
 	type PromptSoV,
 	type ReportPromptRun,
 	selectRepresentativePrompts,
@@ -29,8 +28,6 @@ import { Logo } from "@/components/logo";
 import { PromptChartPrint } from "@/components/prompt-chart-print";
 import { hasReportAccess, requireAuthSession } from "@/lib/auth/helpers";
 import { getReportByIdFn } from "@/server/reports";
-
-// ---------- Types ----------
 
 interface ReportData {
 	competitors: CompetitorResult[];
@@ -68,8 +65,6 @@ interface MockPrompt {
 	createdAt: Date;
 }
 
-// ---------- Server function ----------
-
 const loadReportData = createServerFn({ method: "GET" })
 	.validator((d: string) => d)
 	.handler(async ({ data: reportId }) => {
@@ -79,8 +74,6 @@ const loadReportData = createServerFn({ method: "GET" })
 	});
 
 type ReportRecord = NonNullable<Awaited<ReturnType<typeof loadReportData>>>;
-
-// ---------- Route ----------
 
 export const Route = createFileRoute("/_authed/reports/render/$reportId")({
 	loader: async ({ params }) => {
@@ -94,16 +87,12 @@ export const Route = createFileRoute("/_authed/reports/render/$reportId")({
 	component: ReportRenderPage,
 });
 
-// ---------- Color helpers ----------
-
 function sovBgColor(sov: number | null): string {
 	if (sov === null) return "bg-slate-300";
 	if (sov >= 40) return "bg-emerald-500";
 	if (sov >= 20) return "bg-amber-500";
 	return "bg-rose-500";
 }
-
-// ---------- Main component ----------
 
 type ChartRun = any;
 
@@ -259,7 +248,6 @@ function buildReportModel(report: ReportRecord) {
 	const isBrandName = (name: string) => brandNames.has(name.toLowerCase().trim());
 	const filteredCompetitors = dedupeCompetitors(data.competitors, isBrandName);
 
-	// Core metrics
 	const overallSoV = computeOverallSoV(simpleRuns, filteredCompetitors);
 	const competitorSoVs = computeCompetitorSoVs(simpleRuns, filteredCompetitors);
 	const promptSoVs = mockPrompts.map((p) => computePromptSoV(p.id, simpleRuns, filteredCompetitors));
@@ -270,7 +258,6 @@ function buildReportModel(report: ReportRecord) {
 		return p ? isPromptBranded(p.value, report.brandName, report.brandWebsite, report.brandAliases) : false;
 	});
 
-	// Rich analysis
 	const contentGaps = findContentGaps(fullRuns, 5);
 	const allWebQueries = analyzeWebQueries(fullRuns, 1000);
 	const competitorFreq = analyzeCompetitorFrequency(fullRuns, filteredCompetitors);
@@ -283,7 +270,6 @@ function buildReportModel(report: ReportRecord) {
 	const totalPrompts = mockPrompts.length;
 	const promptsWithMentions = promptSoVs.filter((p) => p.brandMentionCount > 0).length;
 
-	// Charts: 2 per page
 	const chartPairs: Array<typeof selectedPrompts> = [];
 	for (let i = 0; i < selectedPrompts.length; i += 2) {
 		chartPairs.push(selectedPrompts.slice(i, i + 2));
@@ -334,7 +320,7 @@ function buildOpportunities(promptSoVs: PromptSoV[], promptMap: Map<string, Mock
 		promptSoVs
 			.filter((p) => p.totalCompetitorMentions > 0)
 			.map((p) => {
-				const brandSoV = p.sov ?? 0;
+				const brandSoV = p.sovPct ?? 0;
 				const topCompetitorMentions = Math.max(...Object.values(p.competitorMentions), 0);
 				const totalMentions = p.brandMentionCount + p.totalCompetitorMentions;
 				const maxCompSoV = totalMentions > 0 ? Math.round((topCompetitorMentions / totalMentions) * 100) : 0;
@@ -542,7 +528,7 @@ function CompetitiveOverviewPage({
 								...competitorSoVs
 									.filter((c) => !isBrandName(c.name))
 									.slice(0, 3)
-									.map((c) => ({ name: c.name, sov: c.sov, isBrand: false })),
+									.map((c) => ({ name: c.name, sov: c.sovPct, isBrand: false })),
 							]
 								.sort((a, b) => b.sov - a.sov)
 								.map((row) => (
@@ -976,8 +962,6 @@ function ReportRenderPage() {
 	);
 }
 
-// ---------- Sub-components ----------
-
 function RunningHeader({ brand }: { brand: string }) {
 	return (
 		<div className="flex items-center justify-between mb-6 pb-3 border-b border-slate-100">
@@ -1030,36 +1014,6 @@ function Bar({ value, color }: { value: number | null; color: string }) {
 	return (
 		<div className="w-full bg-slate-100 rounded-full h-2.5">
 			<div className={`${color} h-2.5 rounded-full`} style={{ width: `${Math.max(2, value ?? 0)}%` }} />
-		</div>
-	);
-}
-
-function Badge({ category }: { category: PromptCategory }) {
-	const cls =
-		category === "strength"
-			? "bg-emerald-50 text-emerald-700 border-emerald-200"
-			: "bg-amber-50 text-amber-700 border-amber-200";
-	return (
-		<span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold border ${cls}`}>
-			{category === "strength" ? "Strength" : "Opportunity"}
-		</span>
-	);
-}
-
-function SummaryRow({ label, value }: { label: string; value: string }) {
-	return (
-		<div className="flex justify-between items-center">
-			<span className="text-xs text-slate-500">{label}</span>
-			<span className="text-xs font-semibold">{value}</span>
-		</div>
-	);
-}
-
-function Finding({ children }: { children: React.ReactNode }) {
-	return (
-		<div className="flex gap-3 items-start">
-			<div className="w-1.5 h-1.5 rounded-full bg-blue-500 mt-[7px] shrink-0" />
-			<p className="text-sm text-slate-700 leading-relaxed">{children}</p>
 		</div>
 	);
 }

@@ -22,7 +22,6 @@ function buildDates(n: number, end = "2026-06-04"): string[] {
 }
 
 const DATES = buildDates(30);
-const clamp = (v: number) => Math.max(0, Math.min(100, Math.round(v)));
 
 const MODELS = ["chatgpt", "claude", "gemini", "perplexity", "google-ai-overview"];
 

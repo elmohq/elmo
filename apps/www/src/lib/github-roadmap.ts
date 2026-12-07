@@ -1,12 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
+import { fetchGitHubJson, GITHUB_API_BASE } from "./github-api";
 import { getRedis } from "./redis";
 
 const CACHE_KEY = "gh:roadmap:elmohq/elmo";
 const TTL_SECONDS = 60 * 60;
 const ERROR_TTL_SECONDS = 60;
-
-const REPO = "elmohq/elmo";
-const API_BASE = `https://api.github.com/repos/${REPO}`;
 
 export interface RoadmapIssue {
 	number: number;
@@ -45,30 +43,18 @@ const AREA_LABELS: Record<string, string> = {
 	"area/cloud": "Cloud",
 };
 
-const headers: Record<string, string> = {
-	Accept: "application/vnd.github+json",
-	"User-Agent": "elmo-www",
-};
-if (process.env.GITHUB_TOKEN) {
-	headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
-}
-
-async function fetchJson<T>(url: string): Promise<T> {
-	const res = await fetch(url, { headers });
-	if (!res.ok) {
-		throw new Error(`GitHub API ${res.status}: ${url}`);
-	}
-	return (await res.json()) as T;
-}
-
 export const getGitHubRoadmap = createServerFn({ method: "GET" }).handler(async (): Promise<RoadmapData> => {
 	try {
 		const cached = await getRedis().get<RoadmapData>(CACHE_KEY);
 		if (cached && Array.isArray(cached.issues)) return cached;
 
 		const pages = await Promise.all([
-			fetchJson<RawIssue[]>(`${API_BASE}/issues?state=open&sort=created&direction=desc&per_page=100&page=1`),
-			fetchJson<RawIssue[]>(`${API_BASE}/issues?state=open&sort=created&direction=desc&per_page=100&page=2`),
+			fetchGitHubJson<RawIssue[]>(
+				`${GITHUB_API_BASE}/issues?state=open&sort=created&direction=desc&per_page=100&page=1`,
+			),
+			fetchGitHubJson<RawIssue[]>(
+				`${GITHUB_API_BASE}/issues?state=open&sort=created&direction=desc&per_page=100&page=2`,
+			),
 		]);
 
 		const issues: RoadmapIssue[] = pages

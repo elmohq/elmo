@@ -5,6 +5,7 @@ import { ElmoCta } from "@/components/directory-shell";
 import { Faq } from "@/components/faq";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
+import { TopToolsTable } from "@/components/top-tools-table";
 import { competitors, getComparisonSlug, isLowDR, isRetired } from "@/lib/competitors";
 import { HUB_GUIDE } from "@/lib/directory-guides";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, itemListJsonLd, ogMeta } from "@/lib/seo";
@@ -79,11 +80,11 @@ function AiVisibilitySoftwarePage() {
 		<div className="min-h-screen">
 			<Navbar />
 			<main>
-				<CompetitorDirectory title={HUB_GUIDE.title} lead={HUB_GUIDE.lead} />
+				<CompetitorDirectory title={HUB_GUIDE.title} lead={HUB_GUIDE.lead} afterHero={<TopToolsTable />} />
 				<GuideSections guide={HUB_GUIDE} />
 				<section className="border-b border-zinc-200 bg-zinc-50 py-12 lg:py-20">
 					<div className="mx-auto max-w-6xl px-4 md:px-6">
-						<h2 className="font-heading text-2xl text-zinc-950 md:text-3xl">Browse the directory</h2>
+						<h2 className="font-heading text-2xl text-zinc-950 md:text-3xl">Browse the Directory</h2>
 						<p className="mt-3 max-w-3xl text-zinc-600">
 							Compare tools head-to-head, find alternatives to one you're evaluating, or filter the field by feature and
 							category. Tools that didn't make it are in the AEO Graveyard.

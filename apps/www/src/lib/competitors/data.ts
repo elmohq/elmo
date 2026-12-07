@@ -14,6 +14,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 93,
 		ahrefsTraffic: 3636335,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -46,6 +47,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 92,
 		ahrefsTraffic: 8834233,
 		status: "active",
+		checkedAt: "2026-10-20",
 		soundbite:
 			"Semrush's AI tracking is one toolkit inside a large SEO suite. Elmo is built only for AI visibility, and it's free to self-host.",
 		features: {
@@ -94,6 +96,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 91,
 		ahrefsTraffic: 4382530,
 		status: "active",
+		checkedAt: "2026-12-07",
 		soundbite:
 			"Brand Radar is one tool inside Ahrefs' SEO suite, starting at $129/mo. Elmo is built only for AI visibility, and it's free to self-host.",
 		features: {
@@ -103,9 +106,7 @@ export const competitors: Competitor[] = [
 			googleAiMode: true,
 			gemini: true,
 			perplexity: true,
-			copilot: true,
 			claude: true,
-			grok: true,
 			visibilityScore: true,
 			citationAnalytics: true,
 			competitorBenchmarking: true,
@@ -137,11 +138,12 @@ export const competitors: Competitor[] = [
 		url: "https://amplitude.com",
 		tagline: "Product analytics platform with built-in AI visibility tracking for ChatGPT and AI Overviews",
 		description:
-			"Amplitude, the product analytics platform, includes AI visibility tracking that monitors how ChatGPT and Google AI Overviews mention a brand, with a visibility score, citations, competitor comparison, and content-gap recommendations. It pairs that with AI crawler and referral data from Amplitude's analytics.",
+			"Amplitude, the product analytics platform, includes AI visibility tracking that monitors how ChatGPT and Google AI Overviews mention a brand, with a visibility score, citations, sentiment, competitor comparison, and page-level recommendations. It pairs that with AI referral traffic from Amplitude's analytics. Lower plans track ChatGPT only.",
 		category: "tracking",
 		ahrefsDR: 86,
 		ahrefsTraffic: 197332,
 		status: "active",
+		checkedAt: "2026-11-16",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -152,12 +154,15 @@ export const competitors: Competitor[] = [
 			brandMentionTracking: true,
 			sentimentAnalysis: true,
 			crawlerAnalytics: true,
+			geographicTracking: true,
+			multiLanguage: true,
 			actionRecommendations: true,
 			contentGapAnalysis: true,
 			emailAlerts: true,
 			dataExportApi: true,
 			mcpServer: true,
 			biConnectors: true,
+			contentGeneration: true,
 		},
 		pricing: { hasFree: true, hasEnterprise: true },
 		highlights: [
@@ -171,20 +176,20 @@ export const competitors: Competitor[] = [
 		name: "SE Visible",
 		domain: "visible.seranking.com",
 		url: "https://visible.seranking.com/",
-		tagline: "All-in-one SEO platform with AI Overviews and ChatGPT tracking",
+		tagline: "SE Ranking's standalone AI visibility tracker for ChatGPT, Gemini, and Google's AI results",
 		description:
-			"SE Visible is SE Ranking's AI visibility product, built alongside their comprehensive SEO toolkit, offering both an AI Overviews Tracker and a ChatGPT Visibility Tracker. Monitors how your brand appears in Google's AI-generated results and ChatGPT responses, with integration into their keyword tracking and competitive analysis tools.",
+			"SE Visible is SE Ranking's standalone AI visibility product. It tracks how brands appear in ChatGPT, Gemini, Google AI Overviews and AI Mode by collecting answers through a browser interface. It reports visibility, average position, net sentiment, and citations by domain and URL against tracked competitors, labels prompts by market and language, and exposes its data through an API, a Data Studio connector, and the SE Ranking MCP server. Its own FAQ says the agency white-label pack does not cover SE Visible.",
 		category: "seo-traditional",
 		ahrefsDR: 85,
 		ahrefsTraffic: 809093,
 		status: "active",
+		checkedAt: "2026-11-16",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
 			googleAiOverviews: true,
 			googleAiMode: true,
 			gemini: true,
-			perplexity: true,
 			uiCapture: true,
 			visibilityScore: true,
 			citationAnalytics: true,
@@ -197,13 +202,13 @@ export const competitors: Competitor[] = [
 			emailAlerts: true,
 			dataExportApi: true,
 			mcpServer: true,
-			whiteLabelAgency: true,
+			biConnectors: true,
 		},
-		pricing: { hasFree: false, startingPrice: "$99/mo", hasEnterprise: true },
+		pricing: { hasFree: false, startingPrice: "$89/mo", hasEnterprise: true },
 		highlights: [
-			"AI Overviews + ChatGPT tracking in one platform",
-			"Integrated with comprehensive SEO toolkit",
-			"White-label available for agencies",
+			"Answers collected through a browser interface rather than model APIs",
+			"API, MCP, and Data Studio connector included on every plan",
+			"Unlimited user seats and competitors on all plans",
 		],
 	},
 	{
@@ -211,14 +216,14 @@ export const competitors: Competitor[] = [
 		name: "Writesonic",
 		domain: "writesonic.com",
 		url: "https://writesonic.com/",
-		tagline:
-			"AI search growth engine combining visibility tracking, a 2B+ conversation dataset, and content generation",
+		tagline: "Content generation platform with AI visibility tracking, prompt volumes, and crawler analytics",
 		description:
-			"Writesonic combines AI content generation with AI search visibility tracking, built on a dataset it says covers more than 2 billion AI conversations. The platform tracks how AI platforms mention a brand, estimates prompt volumes, audits sites, reports AI crawler traffic, and generates content aimed at closing visibility gaps.",
+			"Writesonic combines AI content generation with AI search visibility tracking, built on a dataset it says covers more than 2 billion AI conversations. The platform tracks how AI platforms mention a brand, estimates prompt volumes, audits sites, reports AI crawler traffic, and generates content aimed at closing visibility gaps. Self-serve plans track ChatGPT, Gemini, and Google AI Overviews; AI Mode, Perplexity, Claude, Grok, and Meta's Muse Spark are Enterprise-only.",
 		category: "content",
 		ahrefsDR: 84,
 		ahrefsTraffic: 129581,
 		status: "active",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -226,7 +231,7 @@ export const competitors: Competitor[] = [
 			googleAiMode: true,
 			gemini: true,
 			perplexity: true,
-			copilot: true,
+			bingAi: true,
 			claude: true,
 			grok: true,
 			metaAi: true,
@@ -248,11 +253,11 @@ export const competitors: Competitor[] = [
 			biConnectors: true,
 			contentGeneration: true,
 		},
-		pricing: { hasFree: false, startingPrice: "$79/mo", hasEnterprise: true },
+		pricing: { hasFree: false, startingPrice: "$99/mo", hasEnterprise: true },
 		highlights: [
-			"Prompt volumes from a 2B+ AI conversation dataset",
+			"Prompt volume estimates from its own AI conversation dataset",
 			"Tracking, site audits, crawler analytics, and content generation in one platform",
-			"Looker Studio connector and MCP server",
+			"Five of its eight engines are Enterprise-only",
 		],
 	},
 	{
@@ -260,20 +265,24 @@ export const competitors: Competitor[] = [
 		name: "Frase",
 		domain: "frase.io",
 		url: "https://www.frase.io/",
-		tagline: "Agentic SEO and GEO platform with 80+ AI tools",
+		tagline: "SEO and GEO content platform with AI visibility tracking",
 		description:
-			"Frase has evolved from a content optimization platform into an Agentic SEO and GEO platform with over 80 AI-powered tools. Their approach includes content atomization, programmatic SEO from data, and AI crawler analytics. Covers both content creation and AI visibility tracking.",
+			"Frase is a content platform for SEO and GEO that covers research, AI drafting in a brand voice, optimization, site audits, and CMS publishing. Its AI Visibility module tracks mentions, citations, share of voice, and sentiment across up to eight AI engines depending on plan, with country targeting and AI crawler logs. It offers a REST API and MCP server on all plans, with white-label client portals on Enterprise.",
 		category: "content",
 		ahrefsDR: 80,
 		ahrefsTraffic: 15355,
 		status: "active",
+		checkedAt: "2026-11-16",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
 			googleAiOverviews: true,
 			gemini: true,
 			perplexity: true,
+			copilot: true,
 			claude: true,
+			grok: true,
+			deepseek: true,
 			visibilityScore: true,
 			citationAnalytics: true,
 			competitorBenchmarking: true,
@@ -294,9 +303,9 @@ export const competitors: Competitor[] = [
 		},
 		pricing: { hasFree: false, startingPrice: "$39/mo", hasEnterprise: true },
 		highlights: [
-			"80+ AI-powered SEO and GEO tools",
+			"AI visibility tracking across up to eight engines, gated by plan",
 			"Content atomization and programmatic SEO",
-			"Agentic AI workflows for content creation",
+			"REST API, MCP server, and CLI on every plan",
 		],
 	},
 	{
@@ -304,13 +313,14 @@ export const competitors: Competitor[] = [
 		name: "BabyLoveGrowth",
 		domain: "babylovegrowth.ai",
 		url: "https://www.babylovegrowth.ai/",
-		tagline: "Autopilot AI content, backlinks, and Reddit agent",
+		tagline: "Automated AI content, backlinks, and Reddit and Quora agents",
 		description:
-			"BabyLoveGrowth offers a fully automated approach to AI visibility, combining content creation, backlink exchange through a network of 2,500+ partner sites, and a Reddit engagement agent. Positioned as an all-in-one autopilot for increasing AI citations through content distribution and link building.",
+			"BabyLoveGrowth automates content production and distribution for SEO and AI search: it writes and publishes articles, exchanges backlinks through a network of 5,000+ partner sites, and runs an agent that finds Reddit and Quora threads to engage in. Its AI visibility tracking covers ChatGPT, Claude, and Gemini, and a white-label dashboard is available for agencies.",
 		category: "content",
 		ahrefsDR: 80,
 		ahrefsTraffic: 1457,
 		status: "active",
+		checkedAt: "2026-11-30",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -318,15 +328,19 @@ export const competitors: Competitor[] = [
 			claude: true,
 			visibilityScore: true,
 			citationAnalytics: true,
+			competitorBenchmarking: true,
 			brandMentionTracking: true,
+			sentimentAnalysis: true,
 			socialMediaTracking: true,
 			siteAudits: true,
+			mcpServer: true,
+			whiteLabelAgency: true,
 			contentGeneration: true,
 		},
-		pricing: { hasFree: false, startingPrice: "$49/mo", hasEnterprise: false },
+		pricing: { hasFree: false, startingPrice: "$99/mo", hasEnterprise: false },
 		highlights: [
-			"2,500+ partner site backlink network",
-			"Automated Reddit engagement agent",
+			"5,000+ partner site backlink network",
+			"Agent that finds Reddit and Quora threads to engage in",
 			"Full autopilot content + links approach",
 		],
 	},
@@ -335,13 +349,14 @@ export const competitors: Competitor[] = [
 		name: "Profound",
 		domain: "tryprofound.com",
 		url: "https://www.tryprofound.com/",
-		tagline: "G2 AEO Leader with prompt volumes and Agent Analytics",
+		tagline: "AI marketing suite with answer engine tracking, prompt volumes, and agents",
 		description:
-			"Profound was named the G2 AEO Leader in the inaugural G2 Grid report. They offer prompt volume estimates, Agent Analytics for tracking AI crawler behavior, and count enterprise customers including MongoDB, Figma, Zapier, and Ramp among their users. Featured in Fortune, WSJ, NYT, TechCrunch, and Financial Times.",
+			"Profound is an AI marketing platform that raised a $180M Series D at a $1.8B valuation in September 2026. It tracks brand visibility across up to ten answer engines by querying their consumer interfaces, and adds Prompt Volumes, Agent Analytics for AI crawler traffic, ChatGPT Shopping tracking, and an agent builder for content workflows. Since retiring its Starter and Growth plans in September 2026, it sells only custom Enterprise contracts.",
 		category: "tracking",
 		ahrefsDR: 79,
 		ahrefsTraffic: 23237,
 		status: "active",
+		checkedAt: "2026-12-07",
 		soundbite:
 			"Profound has grown into a sprawling enterprise suite — agents, content, shopping, ads — with enterprise pricing to match. If what you need is AI visibility tracking you can trust, Elmo does that one job well and is free to self-host.",
 		features: {
@@ -351,10 +366,10 @@ export const competitors: Competitor[] = [
 			googleAiMode: true,
 			gemini: true,
 			perplexity: true,
-			copilot: true,
 			claude: true,
-			grok: true,
 			deepseek: true,
+			metaAi: true,
+			uiCapture: true,
 			visibilityScore: true,
 			citationAnalytics: true,
 			competitorBenchmarking: true,
@@ -363,22 +378,25 @@ export const competitors: Competitor[] = [
 			sentimentAnalysis: true,
 			queryFanOut: true,
 			crawlerAnalytics: true,
+			geographicTracking: true,
 			shoppingTracking: true,
+			multiLanguage: true,
 			actionRecommendations: true,
+			keywordResearch: true,
 			emailAlerts: true,
 			dataExportApi: true,
 			typescriptSdk: true,
 			pythonSdk: true,
 			mcpServer: true,
-			whiteLabelAgency: true,
+			biConnectors: true,
 			contentGeneration: true,
 		},
 		pricing: { hasFree: false, hasEnterprise: true },
 		highlights: [
-			"G2 AEO Leader",
+			"$180M Series D at a $1.8B valuation (Sept 2026)",
 			"Agent Analytics for AI crawler tracking",
-			"Enterprise: MongoDB, Figma, Zapier, Ramp, US Bank",
-			"Featured in Fortune, WSJ, NYT, TechCrunch",
+			"Captures answers from engines' consumer interfaces, not APIs",
+			"Python and TypeScript SDKs, MCP server, and Tableau connector",
 		],
 		switching: {
 			reasons: [
@@ -386,7 +404,7 @@ export const competitors: Competitor[] = [
 					headline: "It grew into a suite",
 					detail:
 						"Profound has expanded well past visibility tracking, and people switching to us describe the result as heavy: a lot of surface area to move through to reach the handful of numbers they check each week.",
-					elmo: "Elmo does one job. Visibility, share of voice, citations, query fan-out, and the opportunities that follow from them. There is no content generation, no shopping tracker, and no crawler suite to navigate around.",
+					elmo: "Elmo does one job. Visibility, share of voice, citations, query fan-out, and the opportunities that follow from them. There is no content generation and no crawler suite to navigate around.",
 				},
 				{
 					headline: "The day-to-day use gets tiring",
@@ -397,13 +415,13 @@ export const competitors: Competitor[] = [
 				{
 					headline: "Enterprise pricing for a weekly number",
 					detail:
-						"Profound sells to enterprises and prices accordingly, with no public entry tier. That is a real mismatch for teams who want to watch a few dozen prompts and are not running a procurement cycle to do it.",
+						"Profound sells to enterprises and prices accordingly: every plan is a custom Enterprise contract, with no public paid tier. That is a real mismatch for teams who want to watch a few dozen prompts and are not running a procurement cycle to do it.",
 					elmo: "Self-host Elmo for free with unlimited prompts and pay only for your own infrastructure and model API keys. Managed cloud starts at $29/mo if you would rather not run it. Same data either way.",
 				},
 				{
 					headline: "You cannot check the numbers",
 					detail:
-						"Profound is closed and hosted, so the scoring is a black box. When a visibility number moves, you cannot see what moved it, and when it lands in a board deck, you are vouching for a figure you cannot audit.",
+						"Profound is closed and hosted. It documents the formulas behind its metrics, but answer collection and brand parsing run on its servers, so when a visibility number lands in a board deck you are vouching for a pipeline you cannot inspect or rerun.",
 					elmo: "Every Elmo metric is computed by code you can read, under the MIT license. Your prompts and history stay on your infrastructure, and you can export all of it at any time.",
 				},
 			],
@@ -421,6 +439,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 75,
 		ahrefsTraffic: 39908,
 		status: "active",
+		checkedAt: "2026-10-20",
 		soundbite:
 			"DataForSEO is a raw data API you build on, not a tracker. Elmo can use DataForSEO as its data source and turns it into tracking, reporting, and recommendations.",
 		features: {
@@ -456,13 +475,14 @@ export const competitors: Competitor[] = [
 		name: "Rankability",
 		domain: "rankability.com",
 		url: "https://www.rankability.com/",
-		tagline: "AI Search Analyzer with NLP and entity focus",
+		tagline: "SEO content and audit platform with daily AI search visibility tracking",
 		description:
-			"Rankability combines traditional SEO expertise with AI search analysis, using NLP and entity extraction to understand how AI platforms interpret and recommend content. Their AI Search Analyzer evaluates content against AI ranking factors and provides optimization recommendations. Primarily agency-focused.",
+			"Rankability combines SEO research, content creation and optimization, and technical site audits with daily AI visibility tracking across 11 AI platforms on every paid plan. Tracking reports brand mentions, share of voice against competitors, citation rate, and sentiment, and API and MCP access come with every plan. The company also sells agency services and training alongside the software.",
 		category: "content",
 		ahrefsDR: 74,
 		ahrefsTraffic: 39532,
 		status: "active",
+		checkedAt: "2026-11-30",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -477,6 +497,7 @@ export const competitors: Competitor[] = [
 			metaAi: true,
 			visibilityScore: true,
 			citationAnalytics: true,
+			competitorBenchmarking: true,
 			brandMentionTracking: true,
 			sentimentAnalysis: true,
 			siteAudits: true,
@@ -488,9 +509,9 @@ export const competitors: Competitor[] = [
 		},
 		pricing: { hasFree: false, startingPrice: "$97/mo", hasEnterprise: true },
 		highlights: [
-			"NLP and entity-focused analysis",
-			"AI Search Analyzer tool",
-			"Agency-focused with white-label options",
+			"Tracks 11 AI platforms daily on every paid plan, including Brave AI",
+			"Content creation, optimization, and technical site audits alongside AI tracking",
+			"API, MCP access, and branded reports on every plan",
 		],
 	},
 	{
@@ -498,58 +519,16 @@ export const competitors: Competitor[] = [
 		name: "AirOps",
 		domain: "airops.com",
 		url: "https://www.airops.com/",
-		tagline: "Content Engineering platform with AI workflows and Page360",
+		tagline: "AI search content platform with tracking, content agents, and strategy services",
 		description:
-			"AirOps is a Content Engineering platform that helps enterprises create AI-optimized content at scale. Their Page360 feature analyzes content performance in AI search, while their workflow automation handles content refresh, creation, and optimization. Focused on enterprise content operations with brand kits and team collaboration.",
+			"AirOps is a content platform for AI search that raised a $40M Series B led by Greylock. It tracks brand visibility across nine answer engines, plus coding agents such as Codex and Claude Code, and pairs that with Playbooks and Workflows for creating and refreshing content, sold alongside hands-on strategy services. Plan prices are not published, and the entry Solo plan's tracking covers ChatGPT only.",
 		category: "content",
 		ahrefsDR: 76,
 		ahrefsTraffic: 10127,
 		status: "active",
+		checkedAt: "2026-11-09",
 		soundbite:
 			"AirOps is a content-operations platform first, and visibility tracking is one piece of it. Elmo is built only for AI visibility, and it's free to self-host.",
-		features: {
-			multiLlmTracking: true,
-			chatgpt: true,
-			gemini: true,
-			perplexity: true,
-			copilot: true,
-			claude: true,
-			grok: true,
-			byoKeys: true,
-			visibilityScore: true,
-			citationAnalytics: true,
-			competitorBenchmarking: true,
-			brandMentionTracking: true,
-			promptVolumeEstimates: true,
-			sentimentAnalysis: true,
-			queryFanOut: true,
-			crawlerAnalytics: true,
-			contentGapAnalysis: true,
-			dataExportApi: true,
-			mcpServer: true,
-			contentGeneration: true,
-		},
-		pricing: { hasFree: true, hasEnterprise: true },
-		highlights: [
-			"Page360 content performance analysis",
-			"Enterprise content engineering workflows",
-			"Brand kits and collaboration tools",
-		],
-	},
-	{
-		slug: "peec-ai",
-		name: "Peec AI",
-		domain: "peec.ai",
-		url: "https://peec.ai/",
-		tagline: "$21M-funded Berlin AI visibility platform with Looker Studio integration",
-		description:
-			"Peec AI is a Berlin-based AI visibility tracker that raised a $21M Series A led by Singular and reports more than 3,500 brands and agencies on the platform. It collects answers from the engines' consumer interfaces across ten engines, with prompt volume estimates, sentiment, shopping and regional tracking, and a Looker Studio connector.",
-		category: "tracking",
-		ahrefsDR: 74,
-		ahrefsTraffic: 1055,
-		status: "active",
-		soundbite:
-			"Peec AI is a capable hosted tracker, but it's closed: your prompts and history live in its cloud, and you can't check how a number was produced. Elmo gives you the code, the data, and the method, free to self-host.",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -560,7 +539,59 @@ export const competitors: Competitor[] = [
 			copilot: true,
 			claude: true,
 			grok: true,
+			metaAi: true,
+			byoKeys: true,
+			visibilityScore: true,
+			citationAnalytics: true,
+			competitorBenchmarking: true,
+			brandMentionTracking: true,
+			promptVolumeEstimates: true,
+			sentimentAnalysis: true,
+			queryFanOut: true,
+			crawlerAnalytics: true,
+			geographicTracking: true,
+			shoppingTracking: true,
+			actionRecommendations: true,
+			contentGapAnalysis: true,
+			keywordResearch: true,
+			dataExportApi: true,
+			mcpServer: true,
+			contentGeneration: true,
+		},
+		pricing: { hasFree: true, hasEnterprise: true },
+		highlights: [
+			"Tracks nine answer engines plus Codex and Claude Code",
+			"Playbooks and Workflows for content creation and refresh",
+			"Insights API, MCP server, and Agent Analytics",
+		],
+	},
+	{
+		slug: "peec-ai",
+		name: "Peec AI",
+		domain: "peec.ai",
+		url: "https://peec.ai/",
+		tagline: "$21M-funded Berlin AI visibility tracker with actions, an agent, and a Data Studio connector",
+		description:
+			"Peec AI is a Berlin-based AI visibility tracker that raised a $21M Series A led by Singular and reports more than 4,000 brands and agencies on the platform. Self-serve plans run three models at a time, picked from nine collected from consumer interfaces, including ChatGPT, Perplexity, Gemini, and Google AI Mode and AI Overviews; API-collected models such as Claude, Grok, and DeepSeek are Enterprise-only. It adds prompt volume scores, sentiment, shopping and regional tracking, AI crawler analytics, and a Data Studio connector.",
+		category: "tracking",
+		ahrefsDR: 74,
+		ahrefsTraffic: 1055,
+		status: "active",
+		checkedAt: "2026-12-07",
+		soundbite:
+			"Peec AI is a closed, hosted tracker. Elmo is the open-source option: your prompts and history can live in your own database, you can read how every number is produced, and it's free to self-host.",
+		features: {
+			multiLlmTracking: true,
+			chatgpt: true,
+			googleAiOverviews: true,
+			googleAiMode: true,
+			gemini: true,
+			perplexity: true,
+			bingAi: true,
+			claude: true,
+			grok: true,
 			deepseek: true,
+			metaAi: true,
 			uiCapture: true,
 			visibilityScore: true,
 			citationAnalytics: true,
@@ -575,16 +606,19 @@ export const competitors: Competitor[] = [
 			multiLanguage: true,
 			actionRecommendations: true,
 			contentGapAnalysis: true,
+			siteAudits: true,
+			keywordResearch: true,
 			emailAlerts: true,
 			dataExportApi: true,
 			mcpServer: true,
 			biConnectors: true,
+			contentGeneration: true,
 		},
 		pricing: { hasFree: false, startingPrice: "$95/mo", hasEnterprise: true },
 		highlights: [
-			"$21M Series A led by Singular, 3,500+ brands",
-			"Ten engines, collected from the real consumer interfaces",
-			"Looker Studio connector, API, and MCP server",
+			"$21M Series A led by Singular, 4,000+ brands",
+			"Three models per self-serve plan; Claude, Grok, and other API models on Enterprise",
+			"Data Studio connector, API, and MCP server",
 		],
 	},
 	{
@@ -592,13 +626,14 @@ export const competitors: Competitor[] = [
 		name: "Nightwatch",
 		domain: "nightwatch.io",
 		url: "https://nightwatch.io/ai-tracking/",
-		tagline: "Traditional SEO rank tracker with 190K locations + AI tracking",
+		tagline: "Traditional SEO rank tracker with 107K+ locations + AI tracking",
 		description:
-			"Nightwatch is an established SEO rank tracking platform that has added AI visibility tracking to their toolkit. With 190,000 tracking locations worldwide, they offer unified traditional SEO + AI search monitoring. Their Prompt Research feature helps discover relevant AI search queries.",
+			"Nightwatch is an established SEO rank tracking platform that has added AI visibility tracking to their toolkit. With 107,000+ tracking locations worldwide, they offer unified traditional SEO + AI search monitoring. Their Prompt Research feature helps discover relevant AI search queries.",
 		category: "seo-traditional",
 		ahrefsDR: 72,
 		ahrefsTraffic: 75823,
 		status: "active",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -606,7 +641,6 @@ export const competitors: Competitor[] = [
 			googleAiMode: true,
 			gemini: true,
 			perplexity: true,
-			copilot: true,
 			claude: true,
 			visibilityScore: true,
 			citationAnalytics: true,
@@ -622,9 +656,9 @@ export const competitors: Competitor[] = [
 			biConnectors: true,
 			whiteLabelAgency: true,
 		},
-		pricing: { hasFree: false, startingPrice: "€79/mo", hasEnterprise: true },
+		pricing: { hasFree: false, startingPrice: "€99/mo", hasEnterprise: true },
 		highlights: [
-			"190,000 tracking locations worldwide",
+			"107,000+ tracking locations worldwide",
 			"Unified traditional SEO + AI tracking",
 			"Prompt Research feature for AI query discovery",
 		],
@@ -634,13 +668,14 @@ export const competitors: Competitor[] = [
 		name: "Local Falcon",
 		domain: "localfalcon.com",
 		url: "https://www.localfalcon.com/",
-		tagline: "First local SEO platform with AI visibility (SAIV metric)",
+		tagline: "Local SEO geo-grid rank tracker with AI visibility scans",
 		description:
-			"Local Falcon was an early entrant in local SEO + AI visibility tracking, introducing the SAIV (Share of AI Visibility) metric. They combine geo-grid rank tracking for local search with AI visibility monitoring, targeting local businesses and multi-location brands. Available for purchase on Microns.",
+			"Local Falcon is a local SEO rank tracker that runs geo-grid scans of Google Maps and AI answers from points around a business location. Its AI scans report Share of AI Voice (SAIV), the share of grid points where the brand is mentioned, alongside cited sources, competitor mentions, and a sentiment-style Buyer Persuasion Score. Plans are credit-based, and data is available through an API, an MCP server, and Looker Studio.",
 		category: "tracking",
 		ahrefsDR: 72,
 		ahrefsTraffic: 10792,
 		status: "active",
+		checkedAt: "2026-11-16",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -654,6 +689,8 @@ export const competitors: Competitor[] = [
 			brandMentionTracking: true,
 			sentimentAnalysis: true,
 			geographicTracking: true,
+			actionRecommendations: true,
+			keywordResearch: true,
 			dataExportApi: true,
 			mcpServer: true,
 			biConnectors: true,
@@ -661,24 +698,24 @@ export const competitors: Competitor[] = [
 		},
 		pricing: { hasFree: false, startingPrice: "$24.99/mo", hasEnterprise: true },
 		highlights: [
-			"Early entrant in local SEO + AI visibility",
-			"SAIV (Share of AI Visibility) metric",
-			"Looker Studio integration for agencies",
+			"Geo-grid AI visibility scans per location",
+			"Share of AI Voice (SAIV) metric",
+			"API, MCP server, and Looker Studio integration",
 		],
-		notes: "Possibly for sale on Microns marketplace",
 	},
 	{
 		slug: "otterly-ai",
 		name: "OtterlyAI",
 		domain: "otterly.ai",
 		url: "https://otterly.ai/",
-		tagline: "Gartner Cool Vendor 2025 with GEO Audit (25+ factors)",
+		tagline: "Credit-based AI search monitoring from €29/mo, sized for four engines per plan",
 		description:
-			"OtterlyAI was named a Gartner Cool Vendor 2025, won a 2026 European Search Award, and reports more than 30,000 users. It tracks ChatGPT, Perplexity, Google AI Overviews, and Copilot, with Gemini, AI Mode, and Claude as paid add-ons. Its GEO Audit checks 25+ on-page factors for AI readability, and it offers AI keyword research and a Looker Studio connector.",
+			"OtterlyAI sells plans in credits, where one credit is one prompt checked once on one engine, and every plan can track any of its eleven engines, including ChatGPT, Perplexity, Google AI Overviews and AI Mode, Gemini, Bing AI Mode, and Claude. It collects answers through each engine's public web interface, except Claude, Grok, and DeepSeek, which it queries by API. Prompts are tracked daily, and the €29/mo Lite plan covers about 16 of them on four engines. API, MCP, Looker Studio, and AI crawler analytics start on the €189/mo Standard plan.",
 		category: "tracking",
 		ahrefsDR: 75,
 		ahrefsTraffic: 1726,
 		status: "active",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -686,30 +723,35 @@ export const competitors: Competitor[] = [
 			googleAiMode: true,
 			gemini: true,
 			perplexity: true,
-			copilot: true,
+			bingAi: true,
 			claude: true,
+			grok: true,
+			deepseek: true,
+			metaAi: true,
+			uiCapture: true,
 			visibilityScore: true,
 			citationAnalytics: true,
 			competitorBenchmarking: true,
 			brandMentionTracking: true,
+			promptVolumeEstimates: true,
 			sentimentAnalysis: true,
 			crawlerAnalytics: true,
 			geographicTracking: true,
 			multiLanguage: true,
 			actionRecommendations: true,
+			contentGapAnalysis: true,
 			siteAudits: true,
 			keywordResearch: true,
 			emailAlerts: true,
 			dataExportApi: true,
 			mcpServer: true,
 			biConnectors: true,
-			whiteLabelAgency: true,
 		},
-		pricing: { hasFree: false, startingPrice: "$29/mo", hasEnterprise: true },
+		pricing: { hasFree: false, startingPrice: "€29/mo", hasEnterprise: true },
 		highlights: [
-			"Gartner Cool Vendor 2025, 30,000+ users",
-			"Gemini, AI Mode, and Claude are paid add-ons",
-			"GEO Audit evaluating 25+ on-page factors",
+			"Captures answers from engines' public web interfaces; Claude, Grok, and DeepSeek via API",
+			"Credits are shared across engines, and Claude answers cost three",
+			"Content Audit scores pages on 15 structural and 13 AI readiness checks",
 		],
 	},
 	{
@@ -724,6 +766,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 72,
 		ahrefsTraffic: 1513,
 		status: "acquired",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -765,13 +808,14 @@ export const competitors: Competitor[] = [
 		name: "AthenaHQ",
 		domain: "athenahq.ai",
 		url: "https://www.athenahq.ai/",
-		tagline: "Action-focused AI blindspot detection with content workflows",
+		tagline: "Credit-based AI search tracking with content, site health, and shopping tools",
 		description:
-			"AthenaHQ focuses on detecting AI blindspots and turning visibility data into content workflows. Their conversation explorer lets you browse AI responses, while their persona-based auto-tagging and action recommendations help teams prioritize content creation.",
+			"AthenaHQ bills by credits, one per AI response, and tracks five engines on its free plan and eleven on the $295/mo Starter plan. Alongside tracking it offers content generation, Site Health audits, shopping and ChatGPT ad tracking, and a knowledge base it checks AI answers against for inaccurate claims. It has a REST API and MCP server, but API access is a paid add-on below Enterprise.",
 		category: "tracking",
 		ahrefsDR: 67,
 		ahrefsTraffic: 464,
 		status: "active",
+		checkedAt: "2026-11-09",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -790,12 +834,15 @@ export const competitors: Competitor[] = [
 			brandMentionTracking: true,
 			promptVolumeEstimates: true,
 			sentimentAnalysis: true,
+			queryFanOut: true,
 			geographicTracking: true,
 			shoppingTracking: true,
 			multiLanguage: true,
 			actionRecommendations: true,
 			contentGapAnalysis: true,
 			siteAudits: true,
+			keywordResearch: true,
+			emailAlerts: true,
 			dataExportApi: true,
 			mcpServer: true,
 			biConnectors: true,
@@ -803,9 +850,9 @@ export const competitors: Competitor[] = [
 		},
 		pricing: { hasFree: true, startingPrice: "$295/mo", hasEnterprise: true },
 		highlights: [
-			"AI blindspot detection methodology",
-			"Persona-based auto-tagging",
-			"Action-focused content workflows",
+			"Free plan covers five engines; Starter adds six more for $295/mo",
+			"API access is a paid add-on on Starter and included on Enterprise",
+			"Oracle checks AI answers against a brand knowledge base",
 		],
 	},
 	{
@@ -813,13 +860,14 @@ export const competitors: Competitor[] = [
 		name: "Promptwatch",
 		domain: "promptwatch.com",
 		url: "https://promptwatch.com/",
-		tagline: "Real UI scraping with 630M+ citations tracked",
+		tagline: "AI visibility tracker that collects answers from the live consumer apps",
 		description:
-			"Promptwatch collects answers by scraping the AI user interfaces rather than calling model APIs, which it says reflects what real users see. It raised a €6M seed round in July 2026 and reports more than 1,780 brands. Alongside tracking it offers shopping and geographic tracking, content gap analysis, content generation, and a Looker Studio connector.",
+			"Promptwatch collects ChatGPT, Gemini, Perplexity, Copilot, Meta AI, and Google AI Overviews and AI Mode answers from the live consumer products, and queries Claude, DeepSeek, Grok, and Mistral through their APIs. It raised a €6M seed round in July 2026 and reports more than 1,780 brands. Beyond tracking it covers shopping, ads, crawler logs, site audits, content generation, and a Looker Studio connector. Its free Explore tier tracks ChatGPT only.",
 		category: "tracking",
 		ahrefsDR: 59,
 		ahrefsTraffic: 0,
 		status: "active",
+		checkedAt: "2026-11-09",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -827,9 +875,12 @@ export const competitors: Competitor[] = [
 			googleAiMode: true,
 			gemini: true,
 			perplexity: true,
+			copilot: true,
+			bingAi: true,
 			claude: true,
 			grok: true,
 			deepseek: true,
+			metaAi: true,
 			uiCapture: true,
 			visibilityScore: true,
 			citationAnalytics: true,
@@ -842,17 +893,20 @@ export const competitors: Competitor[] = [
 			geographicTracking: true,
 			socialMediaTracking: true,
 			shoppingTracking: true,
+			multiLanguage: true,
 			actionRecommendations: true,
 			contentGapAnalysis: true,
+			siteAudits: true,
+			keywordResearch: true,
 			emailAlerts: true,
 			dataExportApi: true,
 			mcpServer: true,
 			biConnectors: true,
 			contentGeneration: true,
 		},
-		pricing: { hasFree: false, startingPrice: "$95/mo", hasEnterprise: true },
+		pricing: { hasFree: true, startingPrice: "$95/mo", hasEnterprise: true },
 		highlights: [
-			"Scrapes the real AI interfaces rather than using APIs",
+			"Collects live-search engines from the consumer apps; Claude, DeepSeek, and Grok via API",
 			"€6M seed round in July 2026, 1,780+ brands",
 			"Featured in WSJ and Axios",
 		],
@@ -864,11 +918,12 @@ export const competitors: Competitor[] = [
 		url: "https://llmrefs.com/",
 		tagline: "Keyword-based tracking with auto fan-out prompts",
 		description:
-			"LLMrefs takes a keyword-first approach to AI visibility tracking, automatically generating relevant prompts from your keywords (fan-out). This makes it more familiar for SEO professionals transitioning to AEO. Lists eBay, HubSpot, and NVIDIA among its users.",
+			"LLMrefs takes a keyword-first approach to AI visibility tracking, automatically generating relevant prompts from your keywords (fan-out). This makes it more familiar for SEO professionals transitioning to AEO. A single $79/mo plan, marked as limited-time pricing, covers all supported engines, 500 prompts, and geo-targeting in 50+ countries.",
 		category: "tracking",
 		ahrefsDR: 63,
 		ahrefsTraffic: 9988,
 		status: "active",
+		checkedAt: "2026-11-16",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -892,6 +947,7 @@ export const competitors: Competitor[] = [
 			multiLanguage: true,
 			contentGapAnalysis: true,
 			siteAudits: true,
+			emailAlerts: true,
 			dataExportApi: true,
 			typescriptSdk: true,
 			biConnectors: true,
@@ -900,7 +956,7 @@ export const competitors: Competitor[] = [
 		highlights: [
 			"Keyword-based tracking — familiar for SEO pros",
 			"Auto fan-out prompt generation from keywords",
-			"Trusted by eBay, HubSpot, NVIDIA",
+			"Single plan with all engines, CSV export, and API",
 		],
 	},
 	{
@@ -915,6 +971,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 56,
 		ahrefsTraffic: 155,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -946,6 +1003,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 67,
 		ahrefsTraffic: 4149,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			visibilityScore: true,
@@ -962,13 +1020,14 @@ export const competitors: Competitor[] = [
 		name: "Goodie",
 		domain: "higoodie.com",
 		url: "https://higoodie.com/",
-		tagline: "AI visibility tracking with Amazon Rufus tracking and training course",
+		tagline: "AI visibility tracking with AI shopping assistant coverage",
 		description:
-			"Goodie (HiGoodie) offers AI visibility tracking with a focus on Amazon Rufus tracking for e-commerce brands. They also offer educational courses on AEO methodology.",
+			"Goodie (HiGoodie) tracks brand visibility across up to 14 AI models, including shopping assistants such as ChatGPT Shopping and Amazon's Alexa for Shopping (formerly Rufus). The self-serve Core plan covers 5 models; Gemini, Claude, Meta AI, Grok, and DeepSeek require higher tiers. It also offers AI crawler analytics, prompt research, and an AEO content writer.",
 		category: "tracking",
 		ahrefsDR: 61,
 		ahrefsTraffic: 1030,
 		status: "active",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -992,16 +1051,19 @@ export const competitors: Competitor[] = [
 			shoppingTracking: true,
 			multiLanguage: true,
 			actionRecommendations: true,
+			contentGapAnalysis: true,
+			siteAudits: true,
+			keywordResearch: true,
 			dataExportApi: true,
 			mcpServer: true,
 			whiteLabelAgency: true,
 			contentGeneration: true,
 		},
-		pricing: { hasFree: false, startingPrice: "$295/mo", hasEnterprise: true },
+		pricing: { hasFree: false, startingPrice: "$295/mo, billed annually", hasEnterprise: true },
 		highlights: [
-			"Educational courses on AEO methodology",
-			"Amazon Rufus shopping tracking",
-			"Thought leadership content",
+			"Tracks Amazon Alexa for Shopping (formerly Rufus) and ChatGPT Shopping",
+			"Up to 14 models on Enterprise; 5 on the Core plan ($295/mo billed annually)",
+			"AI crawler analytics and technical site audit",
 		],
 	},
 	{
@@ -1016,6 +1078,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 64,
 		ahrefsTraffic: 4766,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -1047,6 +1110,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 55,
 		ahrefsTraffic: 254,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -1074,13 +1138,14 @@ export const competitors: Competitor[] = [
 		name: "Knowatoa",
 		domain: "knowatoa.com",
 		url: "https://knowatoa.com/",
-		tagline: "BISCUIT Framework methodology with multi-language tracking",
+		tagline: "Seven-engine AI visibility tracking with writer agents and MCP",
 		description:
-			"Knowatoa offers AI visibility tracking built around their proprietary BISCUIT Framework methodology for understanding AI rankings. They provide multi-language and multi-location tracking, sentiment analysis, and Looker Studio / NinjaCat integrations.",
+			"Knowatoa tracks brand visibility across ChatGPT, Claude, Perplexity, Gemini, Meta AI, Google AI Overviews, and AI Mode, with citation, competitor, and sentiment reporting by language and location. It also includes agents that research content gaps and draft articles, plus an API, MCP server, and Looker Studio and NinjaCat connectors. The $59/mo Starter plan covers only ChatGPT, AI Overviews, and AI Mode.",
 		category: "tracking",
 		ahrefsDR: 58,
 		ahrefsTraffic: 37,
 		status: "active",
+		checkedAt: "2026-11-16",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -1097,7 +1162,9 @@ export const competitors: Competitor[] = [
 			sentimentAnalysis: true,
 			geographicTracking: true,
 			multiLanguage: true,
+			actionRecommendations: true,
 			contentGapAnalysis: true,
+			keywordResearch: true,
 			emailAlerts: true,
 			dataExportApi: true,
 			mcpServer: true,
@@ -1106,7 +1173,7 @@ export const competitors: Competitor[] = [
 		},
 		pricing: { hasFree: false, startingPrice: "$59/mo", hasEnterprise: true },
 		highlights: [
-			"Proprietary BISCUIT Framework methodology",
+			"Tracks seven AI engines, three on Starter",
 			"Multi-language and multi-location tracking",
 			"Looker Studio and NinjaCat integrations",
 		],
@@ -1116,32 +1183,37 @@ export const competitors: Competitor[] = [
 		name: "AISEOTracker",
 		domain: "aiseotracker.com",
 		url: "https://aiseotracker.com/",
-		tagline: "249K+ brands tracked with Page Inspector feature",
+		tagline: "One-off AI visibility audits with optional weekly tracking",
 		description:
-			"AISEOTracker monitors how AI engines mention brands and includes a Page Inspector that shows how AI crawlers see your content (stripped HTML view), helping identify invisible content like dynamic pricing or JS-heavy elements. It offers a free visibility report.",
+			"AISEOTracker sells a $49 one-time report that scans up to 50 prompts daily for seven days across ChatGPT, Perplexity, Gemini, Bing AI Mode (which it calls Copilot), Google AI Overviews, and Bing AI Overviews, then adds competitor gaps, cited sources, and an action plan. Ongoing tracking is a separate subscription with weekly rescans, and an MCP server lets agents read project data. It does not scan Claude or Grok, and there is no free plan beyond a one-question ChatGPT check and free tools like the Page Inspector.",
 		category: "tracking",
 		ahrefsDR: 52,
 		ahrefsTraffic: 213,
 		status: "active",
+		checkedAt: "2026-11-23",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
 			googleAiOverviews: true,
 			gemini: true,
 			perplexity: true,
-			copilot: true,
+			bingAi: true,
 			visibilityScore: true,
 			citationAnalytics: true,
 			competitorBenchmarking: true,
 			brandMentionTracking: true,
+			actionRecommendations: true,
+			contentGapAnalysis: true,
 			siteAudits: true,
+			keywordResearch: true,
+			emailAlerts: true,
 			mcpServer: true,
 		},
-		pricing: { hasFree: true, startingPrice: "$49 one-off report; $79/mo", hasEnterprise: false },
+		pricing: { hasFree: false, startingPrice: "$49 one-off report; $79/mo", hasEnterprise: false },
 		highlights: [
-			"Page Inspector — see how AI crawlers view your content",
-			"Free visibility report available",
-			"Dedicated AI visibility tracker",
+			"Pay-once $49 audit with seven days of daily scans, no subscription required",
+			"Page Inspector shows what AI crawlers can read on a page",
+			"Weekly rescans only on paid tracking plans",
 		],
 	},
 	{
@@ -1156,6 +1228,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 39,
 		ahrefsTraffic: 19,
 		status: "acquired",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -1197,6 +1270,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 48,
 		ahrefsTraffic: 0,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -1225,6 +1299,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 52,
 		ahrefsTraffic: 0,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -1260,6 +1335,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 48,
 		ahrefsTraffic: 0,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -1288,20 +1364,21 @@ export const competitors: Competitor[] = [
 		name: "Limy",
 		domain: "limy.ai",
 		url: "https://www.limy.ai/",
-		tagline: "B2A (Business to Agents) with AI revenue tracking",
+		tagline: "AI visibility tracking with AI traffic and revenue attribution",
 		description:
-			"Limy introduces the B2A (Business to Agents) concept, focusing on tracking revenue from AI referrals rather than just visibility. Their platform measures AI traffic attribution, conversion tracking, and provides optimization steps to improve AI-driven revenue. Unique in tying visibility directly to business outcomes.",
+			"Limy tracks how AI engines mention, cite, and rank a brand against competitors, with sentiment scoring and prompt-level source analysis. A site pixel and CDN log integrations report AI bot crawls and AI-referred human visits, and an attribution layer assigns monetary value to conversions from those visits. It also generates recommendations with content drafts, and offers a REST API and a read-only MCP server.",
 		category: "tracking",
 		ahrefsDR: 51,
 		ahrefsTraffic: 14,
 		status: "active",
+		checkedAt: "2026-11-16",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
 			googleAiOverviews: true,
+			googleAiMode: true,
 			gemini: true,
 			perplexity: true,
-			copilot: true,
 			claude: true,
 			grok: true,
 			deepseek: true,
@@ -1311,14 +1388,18 @@ export const competitors: Competitor[] = [
 			brandMentionTracking: true,
 			sentimentAnalysis: true,
 			crawlerAnalytics: true,
+			geographicTracking: true,
+			multiLanguage: true,
 			actionRecommendations: true,
+			dataExportApi: true,
 			mcpServer: true,
+			contentGeneration: true,
 		},
-		pricing: { hasFree: false, hasEnterprise: true },
+		pricing: { hasFree: false, startingPrice: "$449/mo", hasEnterprise: true },
 		highlights: [
-			"B2A (Business to Agents) concept",
-			"AI revenue and conversion tracking",
-			"Ties visibility to business outcomes",
+			"AI revenue and conversion attribution from AI-referred visits",
+			"AI bot and AI user traffic via pixel or CDN log integrations",
+			"REST API and read-only MCP server",
 		],
 	},
 	{
@@ -1333,6 +1414,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 49,
 		ahrefsTraffic: 792,
 		status: "pivoted",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2026",
 			summary: "Pivoted away from AI visibility to building workflow datasets for AI labs and agent builders.",
@@ -1355,11 +1437,12 @@ export const competitors: Competitor[] = [
 		tagline:
 			"AI visibility and agent-preference platform tracking AI answers, coding-agent recommendations, and content generation",
 		description:
-			"Gauge tracks how AI answers and AI coding agents recommend brands across ChatGPT, Google AI Mode, Copilot, and more on higher plans. It combines prompt tracking, citation and competitor analysis, a content engine, and an Action Center with prioritized recommendations. Plans start at $599 a month, and customers can bring their own model keys.",
+			"Gauge tracks how AI answers and AI coding agents recommend brands across ChatGPT, Google AI Mode, Bing, and more on higher plans. It combines prompt tracking, citation and competitor analysis, a content engine, and an Action Center with prioritized recommendations. Plans start at $599 a month, and customers can bring their own model keys.",
 		category: "tracking",
 		ahrefsDR: 51,
 		ahrefsTraffic: 165,
 		status: "active",
+		checkedAt: "2026-11-30",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -1367,9 +1450,10 @@ export const competitors: Competitor[] = [
 			googleAiMode: true,
 			gemini: true,
 			perplexity: true,
-			copilot: true,
+			bingAi: true,
 			claude: true,
 			grok: true,
+			uiCapture: true,
 			byoKeys: true,
 			visibilityScore: true,
 			citationAnalytics: true,
@@ -1377,6 +1461,8 @@ export const competitors: Competitor[] = [
 			brandMentionTracking: true,
 			promptVolumeEstimates: true,
 			sentimentAnalysis: true,
+			queryFanOut: true,
+			crawlerAnalytics: true,
 			socialMediaTracking: true,
 			actionRecommendations: true,
 			contentGapAnalysis: true,
@@ -1391,7 +1477,7 @@ export const competitors: Competitor[] = [
 		highlights: [
 			"Tracks AI answers and coding-agent recommendations",
 			"Content engine and Action Center",
-			"Integrates with GA4, Google Search Console, Slack, and S3",
+			"Integrates with GA4, Google Search Console, PostHog, and Slack, and publishes to Webflow, Framer, and Sanity",
 		],
 	},
 	{
@@ -1406,6 +1492,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 38,
 		ahrefsTraffic: 96,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -1443,6 +1530,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 49,
 		ahrefsTraffic: 5718,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -1478,6 +1566,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 46,
 		ahrefsTraffic: 5,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -1509,11 +1598,12 @@ export const competitors: Competitor[] = [
 		url: "https://www.searchable.com/",
 		tagline: "AI search visibility platform",
 		description:
-			"Searchable offers an AI search visibility platform that monitors how brands appear across AI-powered search engines. Their platform tracks mentions, citations, and competitive positioning in AI search results.",
+			"Searchable tracks brand mentions, citations, sentiment, and share of voice across nine AI engines. ChatGPT, Google AI Overviews, and Perplexity are included on every plan; Google AI Mode, Gemini, Claude, Copilot, Grok, and DeepSeek are paid add-ons. It also reports AI crawler visits, shows the searches engines ran behind each answer, runs site audits, and includes a content studio, an API, and an MCP server.",
 		category: "tracking",
 		ahrefsDR: 53,
 		ahrefsTraffic: 420,
 		status: "active",
+		checkedAt: "2026-11-16",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -1522,6 +1612,7 @@ export const competitors: Competitor[] = [
 			gemini: true,
 			perplexity: true,
 			copilot: true,
+			bingAi: true,
 			claude: true,
 			grok: true,
 			deepseek: true,
@@ -1529,11 +1620,17 @@ export const competitors: Competitor[] = [
 			citationAnalytics: true,
 			competitorBenchmarking: true,
 			brandMentionTracking: true,
+			sentimentAnalysis: true,
+			queryFanOut: true,
 			crawlerAnalytics: true,
 			geographicTracking: true,
 			shoppingTracking: true,
+			multiLanguage: true,
 			actionRecommendations: true,
+			contentGapAnalysis: true,
 			siteAudits: true,
+			keywordResearch: true,
+			emailAlerts: true,
 			dataExportApi: true,
 			mcpServer: true,
 			biConnectors: true,
@@ -1541,7 +1638,11 @@ export const competitors: Competitor[] = [
 			contentGeneration: true,
 		},
 		pricing: { hasFree: false, startingPrice: "$125/mo", hasEnterprise: true },
-		highlights: ["AI search visibility monitoring"],
+		highlights: [
+			"Six of its nine engines are paid add-ons",
+			"AI crawler analytics alongside answer tracking",
+			"White-label reports on your own domain on higher plans",
+		],
 	},
 	{
 		slug: "llm-pulse",
@@ -1555,6 +1656,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 48,
 		ahrefsTraffic: 3587,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -1563,6 +1665,7 @@ export const competitors: Competitor[] = [
 			gemini: true,
 			perplexity: true,
 			copilot: true,
+			bingAi: true,
 			claude: true,
 			grok: true,
 			deepseek: true,
@@ -1601,6 +1704,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 45,
 		ahrefsTraffic: 567,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -1636,6 +1740,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 60,
 		ahrefsTraffic: 5139,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -1664,22 +1769,35 @@ export const competitors: Competitor[] = [
 		url: "https://www.bluefishai.com/",
 		tagline: "Agentic marketing platform for how AI describes Fortune 500 brands",
 		description:
-			"BluefishAI focuses on enterprise AI commerce, helping Fortune 500 brands optimize their presence in AI-powered shopping experiences. Their platform monitors product visibility in AI shopping features and helps optimize product data for AI consumption.",
+			"Bluefish is an enterprise AI visibility platform for large brands, sold through demos with no public pricing. It tracks ChatGPT, Gemini, Google AI Overviews, Claude, Perplexity, and Amazon's Rufus and Alexa for Shopping, and scores visibility, favorability, safety, and factual accuracy against brand-supplied facts. It uses a fixed set of synthetic prompts and added paid-media briefs for Google and ChatGPT ads in October 2026.",
 		category: "ecommerce",
 		ahrefsDR: 46,
 		ahrefsTraffic: 445,
 		status: "active",
+		checkedAt: "2026-11-09",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
+			googleAiOverviews: true,
+			gemini: true,
+			perplexity: true,
+			claude: true,
 			visibilityScore: true,
+			citationAnalytics: true,
 			competitorBenchmarking: true,
 			brandMentionTracking: true,
+			sentimentAnalysis: true,
 			shoppingTracking: true,
+			actionRecommendations: true,
 			dataExportApi: true,
+			mcpServer: true,
 		},
 		pricing: { hasFree: false, hasEnterprise: true },
-		highlights: ["Enterprise Fortune 500 focus", "AI Commerce optimization"],
+		highlights: [
+			"Sold to enterprise brands; claims about 10% of the Fortune 500",
+			"$43M Series B in April 2026, $68M raised in total",
+			"Checks AI claims against brand-verified facts (AI Accuracy)",
+		],
 	},
 	{
 		slug: "parse",
@@ -1693,6 +1811,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 39,
 		ahrefsTraffic: 213,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -1723,6 +1842,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 37,
 		ahrefsTraffic: 2,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -1758,6 +1878,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 33,
 		ahrefsTraffic: 814,
 		status: "defunct",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2025-10-31",
 			summary:
@@ -1784,6 +1905,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 40,
 		ahrefsTraffic: 0,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			siteAudits: true,
 		},
@@ -1806,6 +1928,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 45,
 		ahrefsTraffic: 1162,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -1813,7 +1936,7 @@ export const competitors: Competitor[] = [
 			googleAiMode: true,
 			gemini: true,
 			perplexity: true,
-			copilot: true,
+			bingAi: true,
 			claude: true,
 			uiCapture: true,
 			visibilityScore: true,
@@ -1844,15 +1967,17 @@ export const competitors: Competitor[] = [
 		name: "GetCito",
 		domain: "getcito.com",
 		url: "https://getcito.com/",
-		tagline: "A fork of Elmo — if you are considering GetCito, use Elmo instead",
+		tagline: "Two vibe-coded codebases with an Elmo fork in between — use Elmo instead",
 		description:
-			"If you are considering GetCito, use Elmo instead: GetCito is a fork of Elmo. It launched in November 2025 as its own Next.js and Firebase application, then on July 10, 2026 replaced that codebase with Elmo's — 847 files, +131,716/-50,931 lines — in a single pull request. Its feature set was Elmo's as of the fork date, and it has shipped less since — 17 commits to Elmo's 98 in the following month — so it is falling further behind rather than diverging into something competitive.",
+			"If you are considering GetCito, use Elmo instead. GetCito has never had a mature codebase. It launched in November 2025 as a minimal vibe-coded tracker, dumped into the repository in one commit with leftover backup files and test endpoints. On July 10, 2026 it replaced that with a fork of Elmo, and on November 4, 2026 it threw the fork away for another vibe-coded project built from scratch: a single commit of 4,354 files and 923,787 added lines, with no description and no review. What GetCito ships today is a new Next.js, Express, and Supabase codebase with no track record.",
 		category: "open-source",
 		ahrefsDR: 34,
 		ahrefsTraffic: 34,
 		status: "active",
+		checkedAt: "2026-11-04",
 		license: "MIT",
-		soundbite: "GetCito is a fork of Elmo. Elmo is the original, and it's shipping faster.",
+		soundbite:
+			"GetCito went from a vibe-coded tracker to an Elmo fork to a vibe-coded rewrite. Elmo is the mature one.",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -1878,11 +2003,12 @@ export const competitors: Competitor[] = [
 		},
 		pricing: { hasFree: true, startingPrice: "$599/mo", hasEnterprise: true },
 		highlights: [
-			"If you are considering GetCito, use Elmo instead — GetCito is a fork of it",
-			"Codebase replaced with Elmo's on July 10, 2026",
-			"Ships less than the project it forked — 17 commits to Elmo's 98 in the first month after",
+			"If you are considering GetCito, use Elmo instead",
+			"Third codebase in a year: a minimal vibe-coded tracker, then a fork of Elmo, now a vibe-coded rewrite",
+			"Current code landed on November 4, 2026 as one unreviewed 923,787-line commit",
 		],
-		notes: "Fork of Elmo's codebase since July 2026.",
+		notes:
+			"Started as a minimal vibe-coded tracker, forked Elmo, then replaced the fork with a from-scratch vibe-coded rewrite in November 2026.",
 	},
 	{
 		slug: "meridian",
@@ -1896,6 +2022,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 28,
 		ahrefsTraffic: 194,
 		status: "acquired",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2026-09",
 			summary: "Acquired by Searchable; customers are being moved to Searchable.",
@@ -1937,6 +2064,7 @@ export const competitors: Competitor[] = [
 		ahrefsTraffic: 1,
 		darkScreenshot: true,
 		status: "defunct",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2026-10",
 			summary: "The domain registration expired and the site shows a parking page.",
@@ -1964,7 +2092,12 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 17,
 		ahrefsTraffic: 0,
-		status: "active",
+		status: "defunct",
+		checkedAt: "2026-12-07",
+		fate: {
+			date: "2026",
+			summary: "Shut down; flipaeo.com now serves a web host's placeholder page.",
+		},
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -1994,6 +2127,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 27,
 		ahrefsTraffic: 0,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -2036,6 +2170,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 11,
 		ahrefsTraffic: 0,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLanguage: true,
 			siteAudits: true,
@@ -2061,6 +2196,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 39,
 		ahrefsTraffic: 13,
 		status: "defunct",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2026-10",
 			summary: "The website is gone and returns a 'Site not found' page.",
@@ -2085,24 +2221,32 @@ export const competitors: Competitor[] = [
 		url: "https://www.petralabs.com/",
 		tagline: "Enterprise AEO with an embedded team and revenue attribution",
 		description:
-			"Petra Labs pairs AEO software with an embedded team that runs strategy and execution for enterprise brands. It sources query demand from a proprietary panel, tracks brand presence, sentiment, and competitive threat broken out by customer persona and product line, and builds marketing mix and multi-touch attribution models linking AI search activity to pipeline and closed revenue. Founded in 2025 and raised a $5.2M seed round led by Work-Bench in July 2026.",
+			"Petra Labs pairs AEO software with an embedded team that runs strategy and execution for enterprise brands. It builds prompt sets from opt-in panel data and forum scraping, tracks visibility, sentiment, citations, and fan-out queries by persona and product line, and samples ChatGPT logged-in, logged-out, and via the API. It also builds custom attribution models linking AI search to pipeline and revenue. Engagements start at $15,000 per month. It raised a $5.2M seed round led by Work-Bench in July 2026.",
 		category: "tracking",
 		ahrefsDR: 16,
 		ahrefsTraffic: 0,
 		status: "active",
+		checkedAt: "2026-11-09",
 		features: {
 			multiLlmTracking: true,
+			chatgpt: true,
+			googleAiOverviews: true,
+			claude: true,
+			uiCapture: true,
 			visibilityScore: true,
+			citationAnalytics: true,
 			competitorBenchmarking: true,
 			brandMentionTracking: true,
 			promptVolumeEstimates: true,
 			sentimentAnalysis: true,
+			queryFanOut: true,
 			actionRecommendations: true,
+			keywordResearch: true,
 		},
-		pricing: { hasFree: false, hasEnterprise: true },
+		pricing: { hasFree: false, startingPrice: "$15,000/mo", hasEnterprise: true },
 		highlights: [
 			"$5.2M seed led by Work-Bench, with Afore and Pathlight",
-			"Proprietary panel data for real user query demand",
+			"Samples ChatGPT logged-in, logged-out, and API answers separately",
 			"Custom MMM and multi-touch attribution to pipeline and revenue",
 		],
 	},
@@ -2118,13 +2262,13 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 3.1,
 		ahrefsTraffic: 0,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
 			googleAiOverviews: true,
 			gemini: true,
 			perplexity: true,
-			copilot: true,
 			claude: true,
 			visibilityScore: true,
 			citationAnalytics: true,
@@ -2147,7 +2291,13 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 6,
 		ahrefsTraffic: 0,
-		status: "active",
+		status: "pivoted",
+		checkedAt: "2026-12-07",
+		fate: {
+			date: "2026",
+			summary: "Pivoted away from AI visibility; datagum.ai now redirects to DataToRAG, a Google Workspace MCP server.",
+			source: "https://datatorag.com/",
+		},
 		features: {
 			chatgpt: true,
 			visibilityScore: true,
@@ -2170,6 +2320,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 3.3,
 		ahrefsTraffic: 21,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -2193,6 +2344,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 37,
 		ahrefsTraffic: 0,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -2229,6 +2381,7 @@ export const competitors: Competitor[] = [
 		ahrefsTraffic: 0,
 		darkScreenshot: true,
 		status: "defunct",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2026-10",
 			summary: "The website is gone and returns a 'Site not found' page.",
@@ -2263,6 +2416,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 2.6,
 		ahrefsTraffic: 0,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -2298,6 +2452,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 3.2,
 		ahrefsTraffic: 0,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			visibilityScore: true,
@@ -2320,6 +2475,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 0.8,
 		ahrefsTraffic: 1,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -2354,6 +2510,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 3.7,
 		ahrefsTraffic: 0,
 		status: "defunct",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2026-10",
 			summary: "The domain now shows a parked, for-sale page.",
@@ -2380,6 +2537,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 0.1,
 		ahrefsTraffic: 0,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -2410,6 +2568,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 42,
 		ahrefsTraffic: 1,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -2439,6 +2598,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 0,
 		ahrefsTraffic: 0,
 		status: "defunct",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2026-10",
 			summary: "The app's deployment no longer exists and the site returns a 404.",
@@ -2466,6 +2626,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 1,
 		ahrefsTraffic: 1,
 		status: "defunct",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2026-10",
 			summary: "The hosted app has been paused and the product has no remaining web presence.",
@@ -2493,6 +2654,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 4.5,
 		ahrefsTraffic: 0,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -2522,6 +2684,7 @@ export const competitors: Competitor[] = [
 		ahrefsTraffic: 6,
 		darkScreenshot: true,
 		status: "defunct",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2026-10",
 			summary: "The application is offline and the site returns a 404.",
@@ -2548,6 +2711,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 1.5,
 		ahrefsTraffic: 0,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -2581,6 +2745,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 2.4,
 		ahrefsTraffic: 0,
 		status: "active",
+		checkedAt: "2026-10-20",
 		license: "GPL-3.0",
 		features: {
 			multiLlmTracking: true,
@@ -2616,6 +2781,7 @@ export const competitors: Competitor[] = [
 		category: "open-source",
 		ahrefsDR: 0,
 		status: "active",
+		checkedAt: "2026-10-20",
 		license: "MIT",
 		features: {
 			multiLlmTracking: true,
@@ -2650,6 +2816,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 7,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -2693,6 +2860,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 0,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -2731,6 +2899,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 24,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -2770,6 +2939,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 22,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -2803,13 +2973,14 @@ export const competitors: Competitor[] = [
 		url: "https://about.ads.microsoft.com/en/blog/post/october-2025/optimizing-your-content-for-inclusion-in-ai-search-answers",
 		tagline: "Microsoft's official guidance on optimizing for AI search answers",
 		description:
-			"Microsoft Ads has published official guidance on optimizing content for inclusion in AI search answers, covering Copilot and Bing AI. While not a standalone product, their recommendations carry weight as they directly control the AI search engine that powers multiple AI assistants.",
+			"A Microsoft Advertising blog post, written by a Bing product manager in October 2025, on structuring content so AI assistants such as Copilot can parse and cite it: aligned titles and headings, Q&A and list formats, JSON-LD schema, and avoiding information locked in PDFs or images. It is guidance rather than a product, from the company whose Bing index grounds Copilot's answers.",
 		category: "other",
 		ahrefsDR: 96,
 		ahrefsTraffic: 23238,
 		status: "active",
+		checkedAt: "2026-11-09",
 		features: {},
-		highlights: ["Official Microsoft guidance for Copilot/Bing AI", "Not a standalone product"],
+		highlights: ["Microsoft guidance on content structure for Copilot answers", "Not a standalone product"],
 		notes: "Blog post with official optimization guidance, not a competitor product",
 	},
 	{
@@ -2819,11 +2990,12 @@ export const competitors: Competitor[] = [
 		url: "https://github.com/danishashko/geo-aeo-tracker",
 		tagline: "Open-source, self-hosted AI visibility dashboard",
 		description:
-			"GEO/AEO Tracker is an open-source, local-first dashboard for monitoring brand visibility across six AI platforms: ChatGPT, Perplexity, Gemini, Copilot, Google AI Overview, and Grok. It stores data client-side in IndexedDB with no external database required. Users provide their own API keys for data fetching (Bright Data) and LLM inference (OpenRouter/Gemini).",
+			"GEO/AEO Tracker is an open-source, local-first dashboard for monitoring brand visibility across five AI platforms: ChatGPT, Perplexity, Gemini, Google AI Overview, and Grok. It stores data client-side in IndexedDB with no external database required. Users provide their own API keys for data fetching (Bright Data) and LLM inference (OpenRouter/Gemini).",
 		category: "open-source",
 		ahrefsDR: 97,
 		ahrefsTraffic: 37615600,
 		status: "active",
+		checkedAt: "2026-10-20",
 		license: "MIT",
 		features: {
 			multiLlmTracking: true,
@@ -2831,7 +3003,6 @@ export const competitors: Competitor[] = [
 			googleAiMode: true,
 			gemini: true,
 			perplexity: true,
-			copilot: true,
 			uiCapture: true,
 			byoKeys: true,
 			visibilityScore: true,
@@ -2861,11 +3032,12 @@ export const competitors: Competitor[] = [
 		url: "https://evertune.ai/",
 		tagline: "AI visibility and GEO platform with consumer panel data",
 		description:
-			"Evertune tracks brand visibility across ChatGPT, Google AI Mode, Claude, Gemini, Perplexity, Meta, DeepSeek, and Copilot, and combines AI search monitoring with first-party consumer panel data from EverPanel. Offers content activation, AI advertising (Visibility Boost Ad Agent), and prompt volume monitoring across 150M+ prompts.",
+			"Evertune tracks brand visibility across ChatGPT, Google AI Overviews and AI Mode, Gemini, Claude, Perplexity, Copilot, Meta's Llama, and DeepSeek. It samples each prompt up to 100 times per model and measures through the model API and, where it can, the consumer app. Prompts come from EverPanel, its panel of 150M+ real user prompts. It has moved into AI advertising: an Ads Agent builds ChatGPT ad campaigns from visibility gaps, and AI Retargeting reaches users after they leave the chat.",
 		category: "tracking",
 		ahrefsDR: 59,
 		ahrefsTraffic: 784,
 		status: "active",
+		checkedAt: "2026-11-09",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -2877,18 +3049,21 @@ export const competitors: Competitor[] = [
 			claude: true,
 			deepseek: true,
 			metaAi: true,
+			uiCapture: true,
 			visibilityScore: true,
 			citationAnalytics: true,
 			competitorBenchmarking: true,
 			brandMentionTracking: true,
 			promptVolumeEstimates: true,
 			sentimentAnalysis: true,
+			crawlerAnalytics: true,
 			geographicTracking: true,
 			shoppingTracking: true,
+			multiLanguage: true,
 			actionRecommendations: true,
 			contentGapAnalysis: true,
 			siteAudits: true,
-			emailAlerts: true,
+			keywordResearch: true,
 			dataExportApi: true,
 			mcpServer: true,
 			contentGeneration: true,
@@ -2896,8 +3071,8 @@ export const competitors: Competitor[] = [
 		pricing: { hasFree: false, startingPrice: "$60/mo", hasEnterprise: true },
 		highlights: [
 			"EverPanel first-party consumer panel data across 150M+ prompts",
-			"Customers include Athenahealth, Miro, Roku, Virgin Voyages, WPP, HexClad",
-			"$4M seed round and coverage in NYT, WSJ, Forbes, Adweek, Business Insider",
+			"Customers shown include athenahealth, Roku, WPP, Absolute Collagen, Halo Collar",
+			"$20M raised from adtech and martech investors",
 		],
 	},
 	{
@@ -2912,6 +3087,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 65,
 		ahrefsTraffic: 6412,
 		status: "active",
+		checkedAt: "2026-11-30",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -2929,6 +3105,7 @@ export const competitors: Competitor[] = [
 			contentGapAnalysis: true,
 			siteAudits: true,
 			emailAlerts: true,
+			dataExportApi: true,
 			whiteLabelAgency: true,
 			contentGeneration: true,
 		},
@@ -2936,7 +3113,7 @@ export const competitors: Competitor[] = [
 		highlights: [
 			"Published research analyzing 485K+ citations across 38K+ domains",
 			"Answer-volume pricing from $29/mo",
-			"Structured briefs, semantic modeling, and query fanout analysis for content",
+			"Unlimited prompts, engines, projects, and seats on every plan; tiers differ by monthly AI-answer balance",
 		],
 	},
 	{
@@ -2944,15 +3121,21 @@ export const competitors: Competitor[] = [
 		name: "Passionfruit",
 		domain: "getpassionfruit.com",
 		url: "https://getpassionfruit.com/",
-		tagline: "SEO + AEO platform with human-in-the-loop execution",
+		tagline: "Managed SEO and GEO service run on its own AI visibility tracker",
 		description:
-			"Passionfruit unifies SEO, GEO, and AEO into a single platform with managed-service execution. Features include the Algorithmic Marketing System, Page360 URL diagnostic, Reddit thread tracking, and analytics across 100+ signals per URL. Founded by Stanford and CMU alumni.",
+			"Passionfruit sells SEO and GEO as a managed service. Its in-house software tracks prompts across ChatGPT, Gemini, Perplexity, Claude, and Google AI Overviews by location, ties queries to revenue through Search Console and GA4, and runs a daily 49-check technical audit. Its staff then write and ship the content and fixes. Pricing is custom and quoted after a sales call. Founded in 2024 by Stanford and Carnegie Mellon alumni.",
 		category: "tracking",
 		ahrefsDR: 64,
 		ahrefsTraffic: 9919,
 		status: "active",
+		checkedAt: "2026-11-09",
 		features: {
 			multiLlmTracking: true,
+			chatgpt: true,
+			googleAiOverviews: true,
+			gemini: true,
+			perplexity: true,
+			claude: true,
 			visibilityScore: true,
 			citationAnalytics: true,
 			competitorBenchmarking: true,
@@ -2963,13 +3146,12 @@ export const competitors: Competitor[] = [
 			actionRecommendations: true,
 			contentGapAnalysis: true,
 			siteAudits: true,
-			contentGeneration: true,
 		},
 		pricing: { hasFree: false, hasEnterprise: true },
 		highlights: [
-			"Unified SEO + GEO + AEO platform rather than AEO-only",
-			"Page360 diagnostic surfaces 100+ signals per URL",
-			"Hybrid software + human execution managed service model",
+			"Bundles AI visibility tracking with staff who ship the content and fixes",
+			"Daily 49-check technical audit plus a competitor page-change feed",
+			"Ties queries and AI referrals to revenue via Search Console and GA4",
 		],
 	},
 	{
@@ -2984,6 +3166,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 41,
 		ahrefsTraffic: 58,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -3027,6 +3210,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 35,
 		ahrefsTraffic: 8,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -3065,11 +3249,12 @@ export const competitors: Competitor[] = [
 		url: "https://gracker.ai/",
 		tagline: "AEO and GEO platform focused on cybersecurity and B2B SaaS",
 		description:
-			"GrackerAI tracks AI search citations across ChatGPT, Perplexity, Claude, Gemini, Copilot, DeepSeek, Grok, and Google, with a Content Engine that autopilots thought leadership articles, listicles, and comparison pages. Vertical focus on cybersecurity and B2B SaaS, with multi-brand workspaces and SSO for agencies.",
+			"GrackerAI tracks AI citations, mentions, and sentiment across up to ten engines — ChatGPT, Perplexity, Google AI Overviews and AI Mode, Gemini, Bing AI Mode, DeepSeek, Grok, Claude, and Brave Leo — but Individual covers three and Team four, so the full set needs Enterprise. A Content Engine drafts articles, listicles, and comparison pages and publishes to WordPress, HubSpot, and headless CMSs from the Team plan up. It targets cybersecurity and other technical B2B SaaS, with white-label reporting and the REST API reserved for Enterprise and its agency program.",
 		category: "tracking",
 		ahrefsDR: 58,
 		ahrefsTraffic: 3889,
 		status: "active",
+		checkedAt: "2026-11-23",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -3077,7 +3262,7 @@ export const competitors: Competitor[] = [
 			googleAiMode: true,
 			gemini: true,
 			perplexity: true,
-			copilot: true,
+			bingAi: true,
 			claude: true,
 			grok: true,
 			deepseek: true,
@@ -3090,6 +3275,7 @@ export const competitors: Competitor[] = [
 			actionRecommendations: true,
 			contentGapAnalysis: true,
 			siteAudits: true,
+			keywordResearch: true,
 			emailAlerts: true,
 			dataExportApi: true,
 			mcpServer: true,
@@ -3098,9 +3284,9 @@ export const competitors: Competitor[] = [
 		},
 		pricing: { hasFree: false, startingPrice: "$99/mo", hasEnterprise: true },
 		highlights: [
-			"Vertical focus on cybersecurity and B2B SaaS",
-			"50% startup discount for cybersecurity and DevTools companies",
-			"Customer case studies: Gopher.security 73% visibility uplift, MojoAuth +52% pipeline",
+			"Vertical focus on cybersecurity and technical B2B SaaS",
+			"Engines gated by plan: 3 on Individual, 4 on Team, all 10 on Enterprise",
+			"50% off the Team plan for 12 months for qualifying cybersecurity, DevTools, and DevOps startups",
 		],
 	},
 	{
@@ -3108,13 +3294,14 @@ export const competitors: Competitor[] = [
 		name: "Topify",
 		domain: "topify.ai",
 		url: "https://topify.ai/",
-		tagline: "GEO platform with AI crawler analytics",
+		tagline: "Five-engine tracker with an AI agent that drafts and publishes content",
 		description:
-			"Topify tracks AI visibility across ChatGPT, Gemini, Perplexity, and Google AI Overview, with prompt volume discovery, sentiment analysis, an AI Robots Checker for crawler analytics, and GEO score by region. Used by 200+ brands including Zoom, TCL, Midea, and Fish Audio.",
+			"Topify tracks visibility, sentiment, and position across ChatGPT, Perplexity, Gemini, and Google AI Overviews, with Claude on the Enterprise plan, plus an AI Volume estimate of prompt demand per topic and per-country prompt targeting. Its AI agent turns gaps into queued tasks (articles, page rewrites, and Reddit reply drafts) and publishes approved content to WordPress, Shopify, or Framer. A public API with webhooks is documented, with API access listed on the Enterprise plan.",
 		category: "tracking",
 		ahrefsDR: 29,
 		ahrefsTraffic: 4926,
 		status: "active",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -3129,18 +3316,21 @@ export const competitors: Competitor[] = [
 			brandMentionTracking: true,
 			promptVolumeEstimates: true,
 			sentimentAnalysis: true,
-			crawlerAnalytics: true,
 			geographicTracking: true,
+			socialMediaTracking: true,
+			multiLanguage: true,
 			actionRecommendations: true,
 			contentGapAnalysis: true,
+			siteAudits: true,
+			keywordResearch: true,
 			dataExportApi: true,
 			contentGeneration: true,
 		},
 		pricing: { hasFree: false, startingPrice: "$99/mo", hasEnterprise: true },
 		highlights: [
-			"Customer list includes Zoom, TCL, Midea, and Fish Audio",
-			"AI Robots Checker for crawler analytics",
-			"One-click execution for content optimization tasks",
+			"AI agent publishes approved content to WordPress, Shopify, or Framer",
+			"AI Volume estimate of prompt demand alongside visibility, sentiment, and position",
+			"Unused research and article credits roll over and don't expire",
 		],
 	},
 	{
@@ -3156,6 +3346,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 29,
 		ahrefsTraffic: 0,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -3187,11 +3378,12 @@ export const competitors: Competitor[] = [
 		url: "https://airanklab.com/",
 		tagline: "Unified SEO, GEO, and AEO platform",
 		description:
-			"AI Rank Lab tracks brand visibility across ChatGPT, Gemini, Perplexity, Claude, Grok, and Bing Copilot, with an AI Content Writer, keyword planner with LLM citation scoring, Core Web Vitals automation, and GA4 traffic attribution. Includes WordPress auto-publish and white-label reports.",
+			"AI Rank Lab tracks brand visibility across ChatGPT, Gemini, Perplexity, Claude, and Grok, with an AI Content Writer, keyword planner with LLM citation scoring, Core Web Vitals automation, and GA4 traffic attribution. Includes WordPress auto-publish and white-label reports.",
 		category: "tracking",
 		ahrefsDR: 26,
 		ahrefsTraffic: 0,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -3199,7 +3391,6 @@ export const competitors: Competitor[] = [
 			googleAiMode: true,
 			gemini: true,
 			perplexity: true,
-			copilot: true,
 			claude: true,
 			grok: true,
 			visibilityScore: true,
@@ -3236,6 +3427,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 27,
 		ahrefsTraffic: 0,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -3276,6 +3468,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 49,
 		ahrefsTraffic: 7221,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -3313,6 +3506,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 43,
 		ahrefsTraffic: 3627,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -3358,12 +3552,12 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 7,
 		ahrefsTraffic: 0,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
 			gemini: true,
 			perplexity: true,
-			copilot: true,
 			claude: true,
 			grok: true,
 			visibilityScore: true,
@@ -3392,6 +3586,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 40,
 		ahrefsTraffic: 2,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -3436,6 +3631,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 1.5,
 		ahrefsTraffic: 607,
 		status: "defunct",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2026-10",
 			summary: "The domain now shows a parked, for-sale page.",
@@ -3461,11 +3657,12 @@ export const competitors: Competitor[] = [
 		url: "https://omniseo.com/",
 		tagline: "AI search visibility platform backed by WebFX",
 		description:
-			"OmniSEO tracks brand visibility across ChatGPT, Perplexity, Gemini, Claude, Copilot, Grok, Meta AI, and AI Overviews, with citation tracking, prompt volume analysis, competitor benchmarking, and content strategy recommendations. Built by SEOs from SEO.com and backed by WebFX, with enterprise customers including Darktrace, Fujifilm, Tealium, and Caterpillar.",
+			"OmniSEO tracks brand visibility across ten engines on every plan (ChatGPT, Perplexity, Gemini, Claude, Copilot, Grok, DeepSeek, Meta AI, Google AI Overviews, and AI Mode) with citation tracking, sentiment, competitor share of voice, and placement recommendations. Prompt Research shows prompt query volume and flags content gaps where competitors are cited and the brand is not, and AI Bot Analytics reads server logs for crawler activity. It is built by the agency WebFX, which also sells done-for-you GEO services on top of the platform.",
 		category: "tracking",
 		ahrefsDR: 37,
 		ahrefsTraffic: 0,
 		status: "active",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -3483,17 +3680,20 @@ export const competitors: Competitor[] = [
 			competitorBenchmarking: true,
 			brandMentionTracking: true,
 			promptVolumeEstimates: true,
+			sentimentAnalysis: true,
 			queryFanOut: true,
 			crawlerAnalytics: true,
+			geographicTracking: true,
 			actionRecommendations: true,
 			contentGapAnalysis: true,
+			keywordResearch: true,
 			emailAlerts: true,
 			dataExportApi: true,
 		},
-		pricing: { hasFree: true, startingPrice: "$89/mo", hasEnterprise: true },
+		pricing: { hasFree: false, startingPrice: "$45/mo", hasEnterprise: true },
 		highlights: [
-			"Backed by WebFX (650+ experts) and built by SEOs from SEO.com",
-			"Enterprise customers include Darktrace, Fujifilm, Tealium, Caterpillar",
+			"All ten engines on every plan, including Meta AI, DeepSeek, and Google AI Mode",
+			"Built by the agency WebFX, which sells managed GEO services alongside the platform",
 			"Free standalone tools available without signup",
 		],
 	},
@@ -3502,13 +3702,14 @@ export const competitors: Competitor[] = [
 		name: "Trakkr",
 		domain: "trakkr.ai",
 		url: "https://trakkr.ai/",
-		tagline: "AI search analytics across 8 models with prioritized actions",
+		tagline: "Eight-model AI search tracking that ships approved fixes to your site",
 		description:
-			"Trakkr tracks brand visibility, citations, and rankings across ChatGPT, Claude, Perplexity, Gemini, Grok, Meta AI, DeepSeek, and Google AI Overviews. Surfaces weekly prioritized actions with ROI scoring rather than raw dashboards, and integrates with Google Analytics for AI-sourced revenue attribution.",
+			"Trakkr tracks brand visibility, citations, and rankings across ChatGPT, Claude, Perplexity, Gemini, Grok, Meta AI, DeepSeek, and Google AI Overviews on every plan, and states that it does not track Google AI Mode answers. Beyond reporting, it drafts content and schema fixes and, once approved, ships them to WordPress, Shopify, Webflow, or GitHub, and connects Google Analytics to attribute AI-referred visits and revenue. A Perception view reports how each model describes a brand, ChatGPT shopping tracking is a $49/month add-on, and REST API access and white-label client portals start on the $500/month Scale plan.",
 		category: "tracking",
 		ahrefsDR: 50,
 		ahrefsTraffic: 333,
 		status: "active",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -3524,21 +3725,28 @@ export const competitors: Competitor[] = [
 			competitorBenchmarking: true,
 			brandMentionTracking: true,
 			promptVolumeEstimates: true,
+			sentimentAnalysis: true,
+			queryFanOut: true,
 			crawlerAnalytics: true,
+			geographicTracking: true,
+			socialMediaTracking: true,
 			shoppingTracking: true,
+			multiLanguage: true,
 			actionRecommendations: true,
 			contentGapAnalysis: true,
 			siteAudits: true,
+			keywordResearch: true,
 			emailAlerts: true,
 			dataExportApi: true,
 			mcpServer: true,
+			biConnectors: true,
 			whiteLabelAgency: true,
 			contentGeneration: true,
 		},
 		pricing: { hasFree: false, startingPrice: "$100/mo", hasEnterprise: true },
 		highlights: [
-			"Tracks 8 AI models simultaneously including Meta AI and DeepSeek",
-			"Weekly prioritized actions with ROI scoring rather than raw dashboards",
+			"Drafts content and schema fixes and ships them to WordPress, Shopify, Webflow, or GitHub on approval",
+			"Tracks 8 AI models on every plan, including Meta AI and DeepSeek",
 			"Google Analytics integration for AI-sourced revenue attribution",
 		],
 	},
@@ -3554,6 +3762,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 29,
 		ahrefsTraffic: 449,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -3599,6 +3808,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 28,
 		ahrefsTraffic: 13,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -3647,6 +3857,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 30,
 		ahrefsTraffic: 0,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -3690,6 +3901,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 7,
 		ahrefsTraffic: 5,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -3727,6 +3939,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 2.4,
 		ahrefsTraffic: 0,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -3757,6 +3970,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 2.3,
 		ahrefsTraffic: 1659,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -3797,6 +4011,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 35,
 		ahrefsTraffic: 45,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -3840,6 +4055,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 26,
 		ahrefsTraffic: 0,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -3876,6 +4092,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 3.2,
 		ahrefsTraffic: 0,
 		status: "active",
+		checkedAt: "2026-10-20",
 		license: "MIT",
 		features: {
 			multiLlmTracking: true,
@@ -3912,6 +4129,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 0.4,
 		ahrefsTraffic: 0,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -3949,6 +4167,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 17,
 		ahrefsTraffic: 0,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -3988,6 +4207,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 30,
 		ahrefsTraffic: 202,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -4026,6 +4246,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 0.6,
 		ahrefsTraffic: 0,
 		status: "pivoted",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2026",
 			summary: "Pivoted to analytics for how AI coding agents move through a company's docs, API, and checkout.",
@@ -4046,11 +4267,12 @@ export const competitors: Competitor[] = [
 		url: "https://www.superlines.io/",
 		tagline: "AI search intelligence platform for brands and agencies",
 		description:
-			"Superlines is a GEO platform that monitors brand visibility, citations, and mentions across ChatGPT, Gemini, Google AI Overviews, Perplexity, Claude, Copilot, DeepSeek, Grok, and Mistral. It captures responses from AI front-end interfaces rather than APIs, and provides share-of-voice metrics, sentiment analysis, competitive benchmarking across markets and languages, and an MCP server for integration.",
+			"Superlines is a GEO platform that monitors brand visibility, citations, and mentions across ChatGPT, Gemini, Google AI Overviews, Google AI Mode, Perplexity, Claude, Copilot, DeepSeek, Grok, and Mistral, with three engines per plan below Enterprise. It captures responses from AI front-end interfaces rather than APIs, and provides share-of-voice metrics, sentiment analysis, competitive benchmarking across markets and languages, and an MCP server for integration.",
 		category: "tracking",
 		ahrefsDR: 59,
 		ahrefsTraffic: 649,
 		status: "active",
+		checkedAt: "2026-11-30",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -4067,20 +4289,26 @@ export const competitors: Competitor[] = [
 			citationAnalytics: true,
 			competitorBenchmarking: true,
 			brandMentionTracking: true,
+			promptVolumeEstimates: true,
 			sentimentAnalysis: true,
+			queryFanOut: true,
 			crawlerAnalytics: true,
 			geographicTracking: true,
 			multiLanguage: true,
+			actionRecommendations: true,
+			contentGapAnalysis: true,
+			siteAudits: true,
+			keywordResearch: true,
+			emailAlerts: true,
 			dataExportApi: true,
 			mcpServer: true,
-			whiteLabelAgency: true,
 			contentGeneration: true,
 		},
 		pricing: { hasFree: false, startingPrice: "€79/mo", hasEnterprise: true },
 		highlights: [
-			"Tracks 9 AI platforms including DeepSeek, Grok, and Mistral",
+			"Tracks 10 AI engines including DeepSeek, Grok, and Mistral; self-serve plans pick any three",
 			"Captures responses from AI front-end interfaces rather than API calls",
-			"Customers include Supabase, Tallink Silja, and Tietoevry; part of the Google for AI Startups Cloud Program",
+			"Customers include Supabase and Tietoevry; part of the Google for AI Startups Cloud Program",
 		],
 	},
 	{
@@ -4095,6 +4323,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 29,
 		ahrefsTraffic: 33,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -4141,6 +4370,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 3.3,
 		ahrefsTraffic: 0,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -4175,6 +4405,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 34,
 		ahrefsTraffic: 47619730,
 		status: "active",
+		checkedAt: "2026-10-20",
 		license: "MIT",
 		features: {
 			multiLlmTracking: true,
@@ -4218,6 +4449,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 0,
 		status: "beta",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -4264,6 +4496,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 18,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -4304,6 +4537,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 0.9,
 		darkScreenshot: true,
 		status: "defunct",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2026-10",
 			summary:
@@ -4343,6 +4577,7 @@ export const competitors: Competitor[] = [
 		category: "open-source",
 		ahrefsDR: 0,
 		status: "active",
+		checkedAt: "2026-10-20",
 		license: "MIT",
 		features: {
 			multiLlmTracking: true,
@@ -4374,10 +4609,11 @@ export const competitors: Competitor[] = [
 		url: "https://www.atomicagi.com/",
 		tagline: "Combined AI search and Google analytics with vertical agents on top",
 		description:
-			"Atomic tracks prompts across ChatGPT, Claude, Perplexity, Gemini, Grok, AI Mode, and AI Overviews alongside conventional SEO analytics, so AI-search and Google performance sit in one place. It layers agents and workflows over that data — grounded in a self-updating company knowledge base — for opportunity triage, technical audits, and content refreshes, and exposes the whole thing over MCP so it can be driven from Claude, Cursor, Codex, or Slack. Free, $40, and $100 per-project tiers are self-serve; a managed tier adds done-for-you service and log analysis.",
+			"Atomic tracks prompts across ChatGPT, Claude, Perplexity, Gemini, Grok, AI Mode, and AI Overviews alongside conventional SEO analytics, so AI-search and Google performance sit in one place. It layers agents and workflows over that data — grounded in a self-updating company knowledge base — for opportunity triage, technical audits, and content refreshes, and exposes the whole thing over MCP so it can be driven from Claude, Cursor, Codex, or Slack. A free tier and a $100 Team tier, both priced per project, are self-serve, and Team adds AI crawler logs and query fan-out; a custom-priced tier adds daily tracking, up to 14 engines including Copilot, Meta AI, and DeepSeek, and a managed service.",
 		category: "tracking",
 		ahrefsDR: 39,
 		status: "active",
+		checkedAt: "2026-11-30",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -4385,13 +4621,18 @@ export const competitors: Competitor[] = [
 			googleAiMode: true,
 			gemini: true,
 			perplexity: true,
+			copilot: true,
+			bingAi: true,
 			claude: true,
+			grok: true,
 			deepseek: true,
+			metaAi: true,
 			visibilityScore: true,
 			citationAnalytics: true,
 			competitorBenchmarking: true,
 			brandMentionTracking: true,
 			sentimentAnalysis: true,
+			queryFanOut: true,
 			crawlerAnalytics: true,
 			actionRecommendations: true,
 			contentGapAnalysis: true,
@@ -4402,7 +4643,7 @@ export const competitors: Competitor[] = [
 			whiteLabelAgency: true,
 			contentGeneration: true,
 		},
-		pricing: { hasFree: true, startingPrice: "$40/mo", hasEnterprise: true },
+		pricing: { hasFree: true, startingPrice: "$100/mo", hasEnterprise: true },
 		highlights: [
 			"Names MIT, Samsung, Salesforce, Publicis Groupe, Trustpilot, and Slite as customers",
 			"MCP server plus Slack, Cursor, and Codex integrations, so queries run outside the dashboard",
@@ -4414,12 +4655,13 @@ export const competitors: Competitor[] = [
 		name: "friction AI",
 		domain: "frictionai.co",
 		url: "https://www.frictionai.co/",
-		tagline: "Recommendation tracking on purchase-intent prompts, with A/B experiments",
+		tagline: "Recommendation tracking with buyer Personas and A/B prompt experiments",
 		description:
-			"friction AI runs prompts daily against ChatGPT, Claude, Gemini, Perplexity, and Google AI Overviews and reports visibility, sentiment, share of voice, purchase intent, and recognition, distinguishing being mentioned from being recommended. An Entity Recognition layer attributes a visibility gap to foundation knowledge, training data, or web search, which determines the fix. It also runs controlled A/B prompt experiments with reported statistical significance, and tracks ChatGPT shopping prompts on the higher tiers.",
+			"friction AI runs prompts daily against ChatGPT, Claude, Gemini, Perplexity, and Google AI Overviews and reports visibility, recommendation rate, share of voice, sentiment, and average position, separating being mentioned from being recommended. Personas run the same prompts through provider web-app accounts prepared with a customer profile's history, to show how answers differ by buyer. A Brand Identity score splits recognition into foundation, training-data, and web-search components, and the top tier adds controlled A/B prompt experiments reported with statistical evidence. The entry plan covers only ChatGPT and Gemini, and Claude is limited to the top self-serve tier.",
 		category: "tracking",
 		ahrefsDR: 13,
 		status: "active",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -4427,11 +4669,13 @@ export const competitors: Competitor[] = [
 			gemini: true,
 			perplexity: true,
 			claude: true,
+			uiCapture: true,
 			visibilityScore: true,
 			citationAnalytics: true,
 			competitorBenchmarking: true,
 			brandMentionTracking: true,
 			sentimentAnalysis: true,
+			queryFanOut: true,
 			geographicTracking: true,
 			shoppingTracking: true,
 			multiLanguage: true,
@@ -4444,9 +4688,9 @@ export const competitors: Competitor[] = [
 		},
 		pricing: { hasFree: false, startingPrice: "$69/mo", hasEnterprise: true },
 		highlights: [
-			"Controlled A/B prompt experiments reported with statistical significance",
-			"Entity Recognition layer attributes a gap to foundation, training data, or web search",
-			"Separates being recommended from being mentioned, scored on purchase-intent prompts",
+			"Personas run tracked prompts through prepared web-app accounts with different buyer histories",
+			"Controlled A/B prompt experiments reported with uncertainty and statistical evidence",
+			"Brand Identity score splits recognition into foundation, training data, and web search",
 		],
 	},
 	{
@@ -4460,6 +4704,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 18,
 		status: "active",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -4497,6 +4742,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 35,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -4536,6 +4782,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 3.2,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -4574,6 +4821,7 @@ export const competitors: Competitor[] = [
 		category: "ecommerce",
 		ahrefsDR: 33,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -4609,20 +4857,29 @@ export const competitors: Competitor[] = [
 		url: "https://generativepulse.ai/",
 		tagline: "GEO built around earned media, tracing AI citations to individual journalists",
 		description:
-			"Generative Pulse is Muck Rack's GEO product, aimed at PR and communications teams rather than SEO teams. It reports a visibility score across ChatGPT, Claude, and Gemini for up to ten companies at once, tracks sentiment and narrative risk, and — unlike domain-level citation tools — identifies the individual journalists and outlets whose coverage AI systems cite. Because it sits inside Muck Rack, pitching, earned coverage, and AI visibility are tracked in one workflow, so a pitch can be followed through to coverage to an AI citation. It ships with Muck Rack Premier and pricing is not published.",
+			"Generative Pulse is Muck Rack's GEO product, aimed at PR and communications teams rather than SEO teams. It tracks how ChatGPT, Claude, Gemini, Perplexity, Grok, Google AI Overviews, and Google AI Mode describe a brand against named competitors, scoring share of answers, evaluation, factual errors, and adoption of chosen messages. Unlike domain-level citation tools, it ties cited sources to the journalists and outlets behind them using Muck Rack's media data. It is included with Muck Rack Premier and also sold separately through a demo; pricing is not published.",
 		category: "tracking",
 		ahrefsDR: 46,
 		status: "active",
+		checkedAt: "2026-11-16",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
+			googleAiOverviews: true,
+			googleAiMode: true,
 			gemini: true,
+			perplexity: true,
 			claude: true,
+			grok: true,
+			uiCapture: true,
 			visibilityScore: true,
 			citationAnalytics: true,
 			competitorBenchmarking: true,
 			brandMentionTracking: true,
 			sentimentAnalysis: true,
+			geographicTracking: true,
+			multiLanguage: true,
+			actionRecommendations: true,
 			contentGapAnalysis: true,
 			keywordResearch: true,
 			dataExportApi: true,
@@ -4630,7 +4887,7 @@ export const competitors: Competitor[] = [
 		pricing: { hasFree: false, hasEnterprise: true },
 		highlights: [
 			"Attributes AI citations to named journalists and outlets, not just source domains",
-			"Prompt set drawn from AI systems prompted over 25 million times since July 2025",
+			"Suggests prompts to monitor from an opt-in panel of real AI conversations",
 			"Pitch, earned coverage, and AI citation tracked in one workflow inside Muck Rack",
 		],
 	},
@@ -4645,6 +4902,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 40,
 		status: "active",
+		checkedAt: "2026-11-23",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -4686,6 +4944,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 33,
 		status: "active",
+		checkedAt: "2026-11-30",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -4712,7 +4971,7 @@ export const competitors: Competitor[] = [
 		highlights: [
 			"Query Fan-Out reporting on how assistants expand a question into related queries",
 			"Tracks AI index status and accelerates crawler discovery, not just answers",
-			"Rated 4.8/5 on OMR Reviews",
+			"AI Page Index checks whether specific URLs are indexed in ChatGPT and Perplexity",
 		],
 	},
 	{
@@ -4726,6 +4985,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 41,
 		status: "active",
+		checkedAt: "2026-11-30",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -4745,6 +5005,7 @@ export const competitors: Competitor[] = [
 			contentGapAnalysis: true,
 			siteAudits: true,
 			keywordResearch: true,
+			emailAlerts: true,
 			mcpServer: true,
 			contentGeneration: true,
 		},
@@ -4766,6 +5027,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 38,
 		status: "active",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -4783,6 +5045,7 @@ export const competitors: Competitor[] = [
 			actionRecommendations: true,
 			contentGapAnalysis: true,
 			keywordResearch: true,
+			dataExportApi: true,
 			whiteLabelAgency: true,
 			contentGeneration: true,
 		},
@@ -4804,6 +5067,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 36,
 		status: "acquired",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2026",
 			summary: "Acquired by Cognizo; its pay-as-you-go wallet was retired in favor of Cognizo's plans.",
@@ -4848,6 +5112,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 9,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -4856,6 +5121,7 @@ export const competitors: Competitor[] = [
 			gemini: true,
 			perplexity: true,
 			copilot: true,
+			bingAi: true,
 			claude: true,
 			grok: true,
 			uiCapture: true,
@@ -4892,6 +5158,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 9,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -4929,6 +5196,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 0.8,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -4972,11 +5240,11 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 0.1,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
 			perplexity: true,
-			copilot: true,
 			visibilityScore: true,
 			competitorBenchmarking: true,
 			crawlerAnalytics: true,
@@ -4996,19 +5264,24 @@ export const competitors: Competitor[] = [
 		name: "Brandlight",
 		domain: "brandlight.ai",
 		url: "https://www.brandlight.ai/",
-		tagline: "Enterprise AI visibility spanning content, commerce, partnerships, and AI ads",
+		tagline: "Managed enterprise AI visibility with content, shopping, and AI ads modules",
 		description:
-			"Brandlight sells to Fortune 500 marketing organizations and splits its platform into seeing (visibility and insights, technical health) and acting (content, agentic commerce, partnerships, and a newer module for measuring and optimizing AI ads). It is SOC 2 Type 2 compliant, runs a separate agency program, publishes an AI Visibility Index, and has attribution tying AI visibility to revenue listed as coming soon.",
+			"Brandlight sells to enterprise marketing teams as a platform plus a dedicated strategist, and builds the prompt set for customers rather than letting them write it. It tracks 12 engines across 10 markets, but runs every question weekly rather than daily. Modules cover page fixes, drafted content, AI shopping placement, and ChatGPT ads. Impact tracking measures each change's contribution to citations and visibility, not revenue. Pricing is not public.",
 		category: "tracking",
 		ahrefsDR: 53,
 		status: "active",
+		checkedAt: "2026-11-09",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
+			googleAiOverviews: true,
+			googleAiMode: true,
 			gemini: true,
 			perplexity: true,
 			copilot: true,
+			claude: true,
 			grok: true,
+			deepseek: true,
 			visibilityScore: true,
 			citationAnalytics: true,
 			competitorBenchmarking: true,
@@ -5022,14 +5295,13 @@ export const competitors: Competitor[] = [
 			contentGapAnalysis: true,
 			siteAudits: true,
 			keywordResearch: true,
-			whiteLabelAgency: true,
 			contentGeneration: true,
 		},
 		pricing: { hasFree: false, hasEnterprise: true },
 		highlights: [
 			"Enterprise-only positioning with Fortune 500 customers and SOC 2 Type 2",
 			"Measures and optimizes AI ads as a distinct module",
-			"Partnerships module treats earned placement as a channel to invest in",
+			"Weekly runs across 12 engines and 10 local-language markets",
 		],
 	},
 	{
@@ -5039,10 +5311,11 @@ export const competitors: Competitor[] = [
 		url: "https://www.brandrank.ai/",
 		tagline: "Recommendation Share tracking with an explicit defensive monitoring side",
 		description:
-			"BrandRank measures Recommendation Share — how often engines recommend a brand when buyers ask, question by question across ChatGPT, Gemini, Perplexity, and Copilot, benchmarked against every competitor in the category. Its offense side finds buying questions a competitor wins and maps the sources to take them; its defense side watches for engines repeating outdated claims, resurfacing old controversies, or confusing a brand's products with a rival's. It also scores existing content for AI readiness and produces the missing pages and third-party signals.",
+			"BrandRank measures Recommendation Share — how often engines recommend a brand when buyers ask, question by question across ChatGPT, Gemini, Perplexity, Claude, Grok, Meta AI, and DeepSeek, benchmarked against competitors in the category. Its offense side finds buying questions a competitor wins and maps the sources to take them; its defense side, the Brand Risk Monitor, watches for engines repeating outdated claims, resurfacing old controversies, or attributing a rival's flaws to the brand. It also scores existing content for AI readiness, and its team builds the missing pages and third-party signals as part of a software-plus-service engagement.",
 		category: "tracking",
 		ahrefsDR: 44,
 		status: "active",
+		checkedAt: "2026-11-23",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -5068,7 +5341,7 @@ export const competitors: Competitor[] = [
 		highlights: [
 			"Flags outdated claims, revived controversies, and product mix-ups as a first-class defensive feature",
 			"Reports Recommendation Share per buying question rather than a blended visibility number",
-			"Publishes category whitepapers and runs recurring webinars",
+			"Sold as software plus service, with a named strategist reviewing findings each quarter",
 		],
 	},
 	{
@@ -5078,10 +5351,11 @@ export const competitors: Competitor[] = [
 		url: "https://www.cognizo.ai/",
 		tagline: "AEO platform with prompt volumes, AI traffic analytics, and a ChatGPT Ads module",
 		description:
-			"Cognizo covers buyer-question discovery with prompt volume estimates, mention, citation and sentiment monitoring, automated AI-optimized content creation, and analytics on how AI interacts with a site and drives human traffic. It adds a ChatGPT Ads module, an agency marketplace for hiring AEO specialists, and a done-for-you tier that runs lead generation from AI on the customer's behalf.",
+			"Cognizo covers buyer-question discovery with prompt volume estimates, mention, citation and sentiment monitoring, automated AI-optimized content creation, and analytics on how AI interacts with a site and drives human traffic. It adds a ChatGPT Ads module, a directory of AEO agencies, and an Enterprise tier with managed, done-for-you execution.",
 		category: "tracking",
 		ahrefsDR: 40,
 		status: "active",
+		checkedAt: "2026-11-30",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -5114,9 +5388,9 @@ export const competitors: Competitor[] = [
 		},
 		pricing: { hasFree: false, startingPrice: "$499/mo", hasEnterprise: true },
 		highlights: [
-			"Prompt volume estimates for what people actually ask AI, not keyword volumes",
+			"Prompt volume estimates for AI conversations, separate from keyword search volume",
 			"ChatGPT Ads module alongside organic visibility",
-			"Agency marketplace for hiring vetted AEO specialists",
+			"Directory of AEO agencies that Cognizo says it verifies",
 		],
 	},
 	{
@@ -5126,22 +5400,27 @@ export const competitors: Competitor[] = [
 		url: "https://www.azoma.ai/",
 		tagline: "Agentic commerce optimization measured in revenue rather than mentions",
 		description:
-			"Azoma targets enterprise retail and argues that generative engine optimization measures the wrong things: where GEO reports mentions, citations, and share of voice across LLM apps, Azoma reports revenue, conversion rate, and SKU-level discoverability across both LLM apps and retailer shopping agents — Amazon Rufus, Walmart Sparky, and Alexa for Shopping alongside ChatGPT, Gemini, Meta AI, and Claude. It supports the Agentic Merchant, Universal Commerce, and Agentic Commerce protocols, and sources tracked prompts from digital twin technology, public Q&A, and marketplace data.",
+			"Azoma targets enterprise retail and argues that generative engine optimization measures the wrong things: where GEO reports mentions, citations, and share of voice across LLM apps, Azoma reports revenue, conversion rate, and SKU-level discoverability across both LLM apps and retailer shopping agents — Amazon's Alexa for Shopping (formerly Rufus), Walmart Sparky, and assistants from Instacart, Target, and Lazada alongside ChatGPT, Gemini, Google AI Overviews, Perplexity, and Claude. It supports the Agentic Merchant, Universal Commerce, and Agentic Commerce protocols, and sources tracked prompts from digital twin technology, public Q&A, and marketplace data.",
 		category: "ecommerce",
 		ahrefsDR: 37,
 		status: "active",
+		checkedAt: "2026-11-30",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
+			googleAiOverviews: true,
 			googleAiMode: true,
 			gemini: true,
 			perplexity: true,
+			claude: true,
 			visibilityScore: true,
 			citationAnalytics: true,
 			competitorBenchmarking: true,
 			brandMentionTracking: true,
 			sentimentAnalysis: true,
+			geographicTracking: true,
 			shoppingTracking: true,
+			multiLanguage: true,
 			actionRecommendations: true,
 			contentGapAnalysis: true,
 			siteAudits: true,
@@ -5151,7 +5430,7 @@ export const competitors: Competitor[] = [
 		},
 		pricing: { hasFree: false, hasEnterprise: true },
 		highlights: [
-			"Tracks retailer shopping agents — Rufus, Sparky, Alexa — not just LLM apps",
+			"Tracks retailer shopping agents such as Alexa for Shopping, Walmart Sparky, and Instacart, not just LLM apps",
 			"Reports SKU-level discoverability, conversion, and revenue instead of share of voice",
 			"Supports the Agentic Merchant, Universal Commerce, and Agentic Commerce protocols",
 		],
@@ -5167,6 +5446,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 35,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -5207,6 +5487,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 31,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -5246,6 +5527,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 13,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -5279,6 +5561,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 27,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -5315,6 +5598,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 10,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -5344,6 +5628,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 10,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -5386,6 +5671,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 52,
 		status: "active",
+		checkedAt: "2026-11-30",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -5415,10 +5701,11 @@ export const competitors: Competitor[] = [
 		url: "https://www.finseo.ai/",
 		tagline: "AI visibility stack with query fan-outs, bot traffic, and an agent",
 		description:
-			"Finseo covers visibility tracking, prompt research, AI bot traffic, query fan-outs, and a report builder across ChatGPT, Claude, Perplexity, Gemini, and Google AI Mode, with competitor views that name each rival's top cited source and citation share. It exposes an API and MCP server alongside integrations, ships an agent plus attribution, generates expert-backed content, and runs in English and German with per-region prompt checks. It claims 500+ teams across brands and agencies.",
+			"Finseo covers visibility tracking, prompt research, AI bot traffic, query fan-outs, and a report builder, with competitor views that name each rival's top cited source and citation share. Self-serve plans track any three of ten engines (ChatGPT, Gemini, Google AI Overviews, AI Mode, Claude, Perplexity, Copilot, Grok, DeepSeek, Mistral); regional engines such as Meta AI, Qwen, and Naver are add-ons set up through sales. It exposes an API (from the Growth plan) and an MCP server, ships a CMS-editing agent plus CRM attribution, and tracks prompts across 40+ countries and languages.",
 		category: "tracking",
 		ahrefsDR: 31,
 		status: "active",
+		checkedAt: "2026-11-23",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -5454,7 +5741,7 @@ export const competitors: Competitor[] = [
 		pricing: { hasFree: false, startingPrice: "€84/mo", hasEnterprise: true },
 		highlights: [
 			"Query fan-out reporting plus AI bot traffic in the same product",
-			"API and MCP server, with an agent and attribution layer",
+			"Three engines per self-serve plan, chosen from ten; regional engines are sales-led add-ons",
 			"Claims 500+ teams; separate tracks for AEO, content, PR, and agency users",
 		],
 	},
@@ -5465,10 +5752,11 @@ export const competitors: Competitor[] = [
 		url: "https://www.erlin.ai/",
 		tagline: "Unified AI search, SEO, and analytics with Reddit and YouTube citation tracking",
 		description:
-			"Erlin pulls AI visibility, sentiment, share of voice, prompt and keyword performance, GA traffic, and Search Console data into one view instead of separate tools, and tracks citations from Reddit and YouTube specifically. An Opportunities layer surfaces content, entity, and coverage gaps plus citation openings on those communities, and an Action Center turns them into trackable team tasks with automated research, brief, and draft workflows kept human-in-the-loop.",
+			"Erlin pulls AI visibility, sentiment, share of voice, GA traffic, and Search Console data into one view and tracks citations from Reddit and YouTube specifically. An Opportunities layer surfaces content, source, and community gaps, and an Action Center turns them into team tasks, with research, brief, and draft workflows on Standard and above. Engines are gated by plan: Starter covers ChatGPT and Perplexity, Gemini starts on Standard, and Claude and API access on the $397 Pro plan; the company also sells a lead-qualification chatbot and CRM add-on, in beta.",
 		category: "tracking",
 		ahrefsDR: 38,
 		status: "active",
+		checkedAt: "2026-11-23",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -5507,10 +5795,11 @@ export const competitors: Competitor[] = [
 		url: "https://www.emberos.ai/",
 		tagline: "Five-module agentic platform built around a Share-of-Prompt metric",
 		description:
-			"emberos splits into five products — Scout for detection and monitoring, Pilot for fixes and prediction, Flow for closed-loop orchestration, Merchant for commerce, and Echo for audit and governance — coordinated by a multi-agent architecture that turns monitoring into automated action. It reports on its own metrics, Share-of-Prompt and TAVI, and covers paid, owned, and earned surfaces rather than organic answers alone.",
+			"emberos splits into five products — Scout for detection and monitoring, Pilot for fixes and prediction, Flow for closed-loop orchestration, Merchant for commerce, and Echo for audit and governance — coordinated by a multi-agent architecture that turns monitoring into automated action. It reports on its own metrics, Share-of-Prompt and TAVI, and is sold as managed plans priced by monthly fix packs and strategist time rather than by prompt count.",
 		category: "tracking",
 		ahrefsDR: 27,
 		status: "active",
+		checkedAt: "2026-11-30",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -5519,6 +5808,7 @@ export const competitors: Competitor[] = [
 			perplexity: true,
 			claude: true,
 			grok: true,
+			byoKeys: true,
 			visibilityScore: true,
 			citationAnalytics: true,
 			competitorBenchmarking: true,
@@ -5535,7 +5825,7 @@ export const competitors: Competitor[] = [
 		highlights: [
 			"Five named modules spanning detection, prediction, orchestration, commerce, and governance",
 			"Proprietary Share-of-Prompt and TAVI metrics",
-			"Covers paid, owned, and earned AI surfaces rather than organic answers alone",
+			"Priced by monthly fix packs and strategist time, not by prompts tracked; customers can use their own API keys",
 		],
 	},
 	{
@@ -5545,10 +5835,11 @@ export const competitors: Competitor[] = [
 		url: "https://askdoppler.com/",
 		tagline: "Search Console for AI traffic — impressions, clicks, position, and CTR",
 		description:
-			"Doppler models itself on Search Console rather than a visibility dashboard, reporting real-time impressions, clicks, average position, and click-through rate from Google AI Mode, ChatGPT, and Perplexity. Views split into analytics, context, chats, and sources, and it publishes free tools including an LLMs.txt generator and an AI agent compatibility test. It is GDPR compliant with a seven-day trial and no card required.",
+			"Doppler models itself on Search Console rather than a visibility dashboard. An on-site SDK (a Nuxt module or a manual integration) logs AI agent fetches and AI-referred clicks, which Doppler reports as impressions, clicks, average position, and click-through rate across Google AI Mode, ChatGPT, and Perplexity. Separately, it simulates daily chats on ChatGPT and Perplexity from personas and locations in 50+ countries, shows a replica of each chat, and compares sources against competitors. It publishes free tools including an LLMs.txt generator and an AI agent compatibility test, and offers a seven-day trial with no card required.",
 		category: "tracking",
 		ahrefsDR: 28,
 		status: "active",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -5564,11 +5855,11 @@ export const competitors: Competitor[] = [
 			siteAudits: true,
 			dataExportApi: true,
 		},
-		pricing: { hasFree: false, startingPrice: "$33/mo", hasEnterprise: true },
+		pricing: { hasFree: false, startingPrice: "$39/mo", hasEnterprise: true },
 		highlights: [
 			"Reports impressions, clicks, position, and CTR rather than a composite visibility score",
 			"Free LLMs.txt generator and AI agent compatibility test",
-			"GDPR compliant, trial without a credit card",
+			"Simulates chats from ICP personas and locations in 50+ countries",
 		],
 	},
 	{
@@ -5582,6 +5873,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 14,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -5618,6 +5910,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 27,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -5626,6 +5919,7 @@ export const competitors: Competitor[] = [
 			gemini: true,
 			perplexity: true,
 			copilot: true,
+			bingAi: true,
 			claude: true,
 			grok: true,
 			visibilityScore: true,
@@ -5657,7 +5951,12 @@ export const competitors: Competitor[] = [
 			"Essio positions as an AI search optimization agency managing visibility, branding, and ads across ChatGPT, Perplexity, Gemini, Claude, and Grok. Its distinguishing emphasis is source link-building: it notes that only about half the sources AI engines use rank well on Google, and its Link Tracking and Prompt Explorer are built to find influential sources to earn placement on. It reports tracking over a million prompts across 200+ companies analyzed.",
 		category: "tracking",
 		ahrefsDR: 8,
-		status: "active",
+		status: "defunct",
+		checkedAt: "2026-12-07",
+		fate: {
+			date: "2026",
+			summary: "Shut down; essio.ai now returns a site-not-found page.",
+		},
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -5690,6 +5989,7 @@ export const competitors: Competitor[] = [
 		category: "content",
 		ahrefsDR: 22,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -5721,6 +6021,7 @@ export const competitors: Competitor[] = [
 		category: "other",
 		ahrefsDR: 15,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -5751,6 +6052,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 47,
 		status: "acquired",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2026-07-21",
 			summary: "Acquired by Tracksuit; new signups go to Tracksuit's waitlist.",
@@ -5779,10 +6081,11 @@ export const competitors: Competitor[] = [
 		url: "https://siteline.ai/",
 		tagline: "Agent traffic analytics — where bots get stuck, and what to fix",
 		description:
-			"Siteline, previously GPTrends, measures how AI agents, bots, and crawlers move through a site: visit counts by provider, which content they prefer, where they get stuck, and human visits arriving from AI. A log explorer sits alongside visibility tracking and citation counts, plus an agent readiness check and a continuously updated directory of AI agents, bots, and crawlers. It was voted #1 Product of the Day on Product Hunt and has a free tier.",
+			"Siteline, previously GPTrends, reads server and CDN data to measure how AI agents, bots, and crawlers move through a site: visits by provider, which pages they fetch, where they get stuck, and human visits arriving from AI. A log explorer sits alongside prompt tracking across ChatGPT, Google AI Mode, Perplexity, and Gemini, with citations, sentiment, and competitor visibility in 32 countries and 23 languages. It also offers an agent readiness check, a continuously updated directory of AI agents, bots, and crawlers, and a Mentions Building service for ordering publisher placements. Agent analytics is free; paid plans add prompt tracking, exports, a reporting API, and MCP access.",
 		category: "tracking",
 		ahrefsDR: 39,
 		status: "active",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -5793,17 +6096,21 @@ export const competitors: Competitor[] = [
 			citationAnalytics: true,
 			competitorBenchmarking: true,
 			brandMentionTracking: true,
+			sentimentAnalysis: true,
 			crawlerAnalytics: true,
+			geographicTracking: true,
+			multiLanguage: true,
 			actionRecommendations: true,
+			contentGapAnalysis: true,
 			siteAudits: true,
 			dataExportApi: true,
 			mcpServer: true,
 		},
-		pricing: { hasFree: true, hasEnterprise: false },
+		pricing: { hasFree: true, startingPrice: "$49/mo", hasEnterprise: true },
 		highlights: [
 			"Log explorer for raw agent and crawler behaviour, not just aggregate counts",
 			"Publishes a maintained public directory of AI agents, bots, and crawlers",
-			"Rebranded from GPTrends; voted #1 Product of the Day on Product Hunt",
+			"Rebranded from GPTrends, which began as a ChatGPT mention tracker",
 		],
 	},
 	{
@@ -5811,12 +6118,13 @@ export const competitors: Competitor[] = [
 		name: "GEO Metrics",
 		domain: "trygeometrics.com",
 		url: "https://www.trygeometrics.com/",
-		tagline: "Nine-engine Share of Model tracking with hallucination correction",
+		tagline: "Nine-engine Share of Model tracking with inaccurate-answer monitoring",
 		description:
-			"GEO Metrics, formerly LLMO Metrics, measures how ChatGPT, Gemini, Perplexity, Copilot, Grok, and four more engines answer a category, reporting Share of Model against competitors and flagging hallucinations to fix. It claims 3,000+ users, runs an MCP server and an affiliate program, and has a dedicated agency track alongside free resources.",
+			"GEO Metrics, formerly LLMO Metrics, checks daily how ChatGPT, Google AI Overviews, AI Mode, Gemini, Perplexity, Copilot, DeepSeek, and Grok answer a brand's prompts, with Claude added from the Pro plan, and reports position, sentiment, and Share of Model against competitors alongside flags for inaccurate answers. Plans cap tracked prompts (20 on Freelance, 100 on Pro), and Pro adds API access, ChatGPT and AI Mode ad tracking, and shopping cards. The Spain-based team focuses on Spanish-speaking markets and offers an MCP server, a Looker Studio template, and an agency program with white-label delivery.",
 		category: "tracking",
 		ahrefsDR: 32,
 		status: "active",
+		checkedAt: "2026-11-23",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -5838,16 +6146,18 @@ export const competitors: Competitor[] = [
 			multiLanguage: true,
 			actionRecommendations: true,
 			contentGapAnalysis: true,
+			siteAudits: true,
 			keywordResearch: true,
 			dataExportApi: true,
 			mcpServer: true,
+			biConnectors: true,
 			whiteLabelAgency: true,
 		},
 		pricing: { hasFree: false, startingPrice: "EUR80/mo", hasEnterprise: true },
 		highlights: [
-			"Nine tracked engines, one of the broader coverage claims in the category",
-			"Treats hallucination detection and correction as a headline use case",
-			"Claims 3,000+ users; MCP server and agency program",
+			"Nine tracked engines, with Claude reserved for Pro and above",
+			"Treats inaccurate-answer detection as a headline use case",
+			"Spanish-language focus, with an MCP server, Looker Studio template, and agency program",
 		],
 	},
 	{
@@ -5855,12 +6165,13 @@ export const competitors: Competitor[] = [
 		name: "Geoptie",
 		domain: "geoptie.com",
 		url: "https://geoptie.com/",
-		tagline: "GEO tool suite in eleven languages, including a cannibalization checker",
+		tagline: "AI visibility tracker for any four of seven engines, with free standalone GEO tools",
 		description:
-			"Geoptie bundles separate tools rather than one dashboard: a GEO audit, content checker, keyword finder, rank tracker, GEO checklist, cannibalization checker, and backlink finder, reporting visibility score, detection rate, top-3 visibility, and average position against named competitors. The interface ships in eleven languages including French, German, Korean, Malay, Portuguese, Russian, and Turkish.",
+			"Geoptie tracks brand visibility across seven AI engines, any four per brand on every plan, with daily prompt runs in 123 countries, cited sources, sentiment, competitor share of voice, ranked action items, and content drafts. Professional and Business plans add white-label PDF reports, a REST API, and an MCP server. It also publishes free standalone tools, including a GEO audit, cannibalization checker, and backlink finder.",
 		category: "tracking",
 		ahrefsDR: 39,
 		status: "active",
+		checkedAt: "2026-11-30",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -5876,6 +6187,7 @@ export const competitors: Competitor[] = [
 			brandMentionTracking: true,
 			promptVolumeEstimates: true,
 			sentimentAnalysis: true,
+			geographicTracking: true,
 			multiLanguage: true,
 			actionRecommendations: true,
 			contentGapAnalysis: true,
@@ -5884,12 +6196,13 @@ export const competitors: Competitor[] = [
 			dataExportApi: true,
 			mcpServer: true,
 			whiteLabelAgency: true,
+			contentGeneration: true,
 		},
-		pricing: { hasFree: false, startingPrice: "$49/mo", hasEnterprise: true },
+		pricing: { hasFree: false, startingPrice: "$49/mo", hasEnterprise: false },
 		highlights: [
-			"Eleven-language interface, unusually broad for the category",
+			"Country-level tracking in 123 markets on every plan",
 			"Includes a content cannibalization checker and backlink finder",
-			"Sold as discrete tools rather than a single dashboard",
+			"Engine choice capped at any four of seven per brand, on every plan",
 		],
 	},
 	{
@@ -5897,14 +6210,14 @@ export const competitors: Competitor[] = [
 		name: "Genrank",
 		domain: "genrank.io",
 		url: "https://genrank.io/",
-		tagline: "Conversational-funnel visibility with advertising and social monitoring",
+		tagline: "ChatGPT tracking with ad insights, retrieval simulation, and off-site sentiment",
 		description:
-			"Genrank frames AI mentions as only half the conversational funnel — the other half being whether positioning matches user intent well enough to convert — and reports both. Alongside content optimization it monitors brand sentiment across the wider internet and reports advertising insights showing which ads appear for which prompts and which competitors are paying for them.",
+			"Genrank tracks brand mentions, citations, competitor share of voice, and the qualities attributed to a brand in ChatGPT only (its docs list other LLMs as roadmap), running tracked prompts daily and storing the full responses. The Pro tier adds a Content Optimizer that simulates how pages are chunked and retrieved against prompts, entity-clarity monitoring, query fan-outs, a Brand Radar for sentiment across reviews, news, and social platforms, and Ad Insights showing which brands appear in sponsored placements for which prompts. API access is limited to the custom-priced tier.",
 		category: "tracking",
 		ahrefsDR: 34,
 		status: "active",
+		checkedAt: "2026-12-07",
 		features: {
-			multiLlmTracking: true,
 			chatgpt: true,
 			visibilityScore: true,
 			citationAnalytics: true,
@@ -5912,10 +6225,12 @@ export const competitors: Competitor[] = [
 			brandMentionTracking: true,
 			sentimentAnalysis: true,
 			queryFanOut: true,
+			geographicTracking: true,
 			socialMediaTracking: true,
 			actionRecommendations: true,
 			contentGapAnalysis: true,
 			siteAudits: true,
+			keywordResearch: true,
 			dataExportApi: true,
 			contentGeneration: true,
 		},
@@ -5923,7 +6238,7 @@ export const competitors: Competitor[] = [
 		highlights: [
 			"Reports which competitors are buying ads against which prompts",
 			"Social sentiment monitoring bundled with answer tracking",
-			"Frames mentions as half the funnel, positioning as the other half",
+			"Retrieval simulation scores a page chunk by chunk against tracked prompts",
 		],
 	},
 	{
@@ -5937,6 +6252,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 32,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -5960,12 +6276,13 @@ export const competitors: Competitor[] = [
 		name: "Geostar",
 		domain: "geostar.ai",
 		url: "https://www.geostar.ai/",
-		tagline: "Managed GEO agency for Shopify and DTC brands",
+		tagline: "Managed GEO service for Shopify brands, built on its own visibility tracker",
 		description:
-			"Geostar is a managed service rather than software: it runs catalog optimization, content, schema, citations, and monthly reporting for Shopify and DTC brands, with playbooks split by vertical — apparel, beauty, health and supplements, home, pet, food and beverage. It runs Geostar University and a certified agency directory, and publishes research on AI writing patterns and their detection.",
+			"Geostar sells a managed GEO engagement aimed mainly at Shopify and DTC brands: PDP and catalog rewrites, schema and llms.txt, content, off-site citation placement, and monthly reporting that reconciles GA4 sessions with Shopify orders to estimate AI-attributed revenue. The tracking platform underneath is also sold on its own from $299/month, covering Google AI Overviews, ChatGPT, and Perplexity on the entry plan (Claude and custom platforms on Enterprise) with citation, competitor, sentiment, and AI bot-activity reporting. It also runs Geostar University and publishes research on AI writing patterns and their detection.",
 		category: "ecommerce",
 		ahrefsDR: 31,
 		status: "active",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -5977,18 +6294,22 @@ export const competitors: Competitor[] = [
 			citationAnalytics: true,
 			competitorBenchmarking: true,
 			brandMentionTracking: true,
+			sentimentAnalysis: true,
+			crawlerAnalytics: true,
+			geographicTracking: true,
 			shoppingTracking: true,
 			actionRecommendations: true,
 			contentGapAnalysis: true,
 			siteAudits: true,
+			dataExportApi: true,
 			whiteLabelAgency: true,
 			contentGeneration: true,
 		},
-		pricing: { hasFree: false, hasEnterprise: true },
+		pricing: { hasFree: false, startingPrice: "$299/mo", hasEnterprise: true },
 		highlights: [
-			"Delivered as a managed retainer, not a self-serve dashboard",
-			"Vertical playbooks for apparel, beauty, supplements, pet, and food brands",
-			"Runs a certification program and directory for partner agencies",
+			"Managed engagement ships PDP rewrites, content, and off-site citations, not only a dashboard",
+			"Estimates AI-attributed revenue by reconciling GA4 sessions with Shopify orders",
+			"Agency partners can white-label the service or the reports",
 		],
 	},
 	{
@@ -6002,6 +6323,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 22,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -6041,6 +6363,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 14,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -6069,6 +6392,7 @@ export const competitors: Competitor[] = [
 		category: "api-developer",
 		ahrefsDR: 25,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -6105,6 +6429,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 5,
 		darkScreenshot: true,
 		status: "defunct",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2026-05-04",
 			summary: "Acquired by AI Trust Signals, then shut down; the operating company went into liquidation.",
@@ -6130,12 +6455,13 @@ export const competitors: Competitor[] = [
 		name: "Minddex",
 		domain: "minddex.ai",
 		url: "https://minddex.ai/",
-		tagline: "French-market GEO platform with a query fan-out tool and GEO academy",
+		tagline: "French GEO platform with six-engine tracking and content generation",
 		description:
-			"Minddex measures and works on visibility in AI-generated answers for the French market, with the interface and academy in French and English. Rossel Advertising selected it as its reference GEO technology in Europe, and its published work includes named client engagements with Carglass and Ionos. It ships a fan-out query tool and an orchestrator alongside the tracking product.",
+			"Minddex is a Paris-based GEO platform, hosted in France, that tracks ChatGPT, Gemini, Perplexity, Claude, Google AI Overviews, and AI Mode in any country or language, grouping prompts into purchase-decision territories and reporting share of voice, sentiment, and the sources cited. Beyond tracking it generates FAQs, product pages, and briefs, sends weekly email alerts on mention changes, detects product carousels in answers, and exposes data to AI assistants through an MCP connector. Rossel Advertising selected it as its reference GEO technology in Europe, and publishers such as Prisma Media use it to sell sponsored GEO to advertisers.",
 		category: "tracking",
 		ahrefsDR: 33,
 		status: "active",
+		checkedAt: "2026-11-23",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -6150,18 +6476,20 @@ export const competitors: Competitor[] = [
 			brandMentionTracking: true,
 			sentimentAnalysis: true,
 			geographicTracking: true,
+			shoppingTracking: true,
 			multiLanguage: true,
 			actionRecommendations: true,
 			contentGapAnalysis: true,
 			keywordResearch: true,
 			emailAlerts: true,
+			mcpServer: true,
 			contentGeneration: true,
 		},
 		pricing: { hasFree: false, hasEnterprise: true },
 		highlights: [
 			"Selected by Rossel Advertising as its European reference GEO technology",
+			"Publisher-side use: media groups such as Prisma Media sell sponsored GEO with it",
 			"French-first product with a French-language GEO academy",
-			"Named client work including Carglass and Ionos",
 		],
 	},
 	{
@@ -6169,16 +6497,18 @@ export const competitors: Competitor[] = [
 		name: "Mentions",
 		domain: "mentions.so",
 		url: "https://mentions.so/",
-		tagline: "Eight-model tracking including Llama, with crawler analytics",
+		tagline: "Nine-engine tracking including Llama and AI Mode, with crawler analytics",
 		description:
-			"Mentions tracks brand presence across ChatGPT, Perplexity, Claude, Grok, Gemini, DeepSeek, AI Overview, and Llama, comparing visibility per model and reporting what each one actually says about a brand. It adds sentiment analysis, real-time competitor comparison, and a crawler view, with an agent that handles repetitive follow-up work.",
+			"Mentions tracks brand presence across ChatGPT, Perplexity, Claude, Grok, Gemini, DeepSeek, Llama, AI Overview, and AI Mode, comparing visibility per model and reporting what each one says about a brand, including how answers differ by country and language. Recommendations land on a Kanban-style Insights Board, and it adds sentiment analysis, competitor comparison, AI traffic and crawler analytics, and an agent for plain-English questions and reports. The entry plan covers three LLMs; all models unlock from the Pro tier.",
 		category: "tracking",
 		ahrefsDR: 34,
 		status: "active",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
 			googleAiOverviews: true,
+			googleAiMode: true,
 			gemini: true,
 			perplexity: true,
 			claude: true,
@@ -6191,13 +6521,15 @@ export const competitors: Competitor[] = [
 			brandMentionTracking: true,
 			sentimentAnalysis: true,
 			crawlerAnalytics: true,
+			geographicTracking: true,
+			multiLanguage: true,
 			actionRecommendations: true,
 			contentGapAnalysis: true,
 			whiteLabelAgency: true,
 		},
 		pricing: { hasFree: false, startingPrice: "$49/mo", hasEnterprise: false },
 		highlights: [
-			"Tracks Llama alongside the usual seven engines",
+			"Tracks Llama and Google AI Mode alongside the usual seven engines",
 			"Per-model view of what each assistant says, not just whether it mentions you",
 			"Crawler analytics bundled with answer tracking",
 		],
@@ -6207,12 +6539,13 @@ export const competitors: Competitor[] = [
 		name: "Open Forge",
 		domain: "openforge.ai",
 		url: "https://www.openforge.ai/",
-		tagline: "Bootstrapped AEO platform sold on attributed traffic gains",
+		tagline: "AI visibility tracking bundled with content, refresh, and citation agents",
 		description:
-			"Open Forge tracks visibility for a brand and its competitors, turns it into plain-English next steps, and includes the tools to ship the fixes. It states plainly that it is backed by customers rather than venture capital, and leans on named marketing leaders with specific numbers — one director reports a 243% increase in ChatGPT-attributable direct traffic in the first month, growing to 468% at three months. It also runs an AEO newsletter with a claimed 10,000+ readers.",
+			"Open Forge tracks brand mentions, sentiment, citations, and competitor share of voice in AI answers, then pairs the data with ranked recommendations and named agents that write new content, refresh old pages, pursue third-party citations, and target competitive queries. Workflows can publish content directly into a CMS, and the core plans include an API, MCP support, social listening, Google Analytics insights, and multi-location tracking. ChatGPT is the only engine its site names. Pricing is per location for local businesses and per brand for online ones, with a separate $3,999/mo data platform for auditing prospects in bulk and a $4,999/mo managed service. It says it is backed by customers rather than venture capital.",
 		category: "tracking",
 		ahrefsDR: 25,
 		status: "active",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -6234,9 +6567,9 @@ export const competitors: Competitor[] = [
 		},
 		pricing: { hasFree: false, startingPrice: "$149/mo", hasEnterprise: true },
 		highlights: [
-			"Explicitly bootstrapped — states it is backed by customers, not venture capital",
-			"Named customers give attributed traffic figures rather than generic praise",
-			"Runs a 10,000+ reader AEO newsletter as its top-of-funnel",
+			"Named agents for new content, content refreshes, and third-party citation outreach",
+			"Workflows that publish generated content straight into a CMS",
+			"Priced per location for local businesses and per brand for online ones",
 		],
 	},
 	{
@@ -6250,12 +6583,14 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 11,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
 			googleAiMode: true,
 			gemini: true,
 			perplexity: true,
+			bingAi: true,
 			visibilityScore: true,
 			citationAnalytics: true,
 			competitorBenchmarking: true,
@@ -6291,6 +6626,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 21,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -6299,6 +6635,7 @@ export const competitors: Competitor[] = [
 			gemini: true,
 			perplexity: true,
 			copilot: true,
+			bingAi: true,
 			claude: true,
 			visibilityScore: true,
 			citationAnalytics: true,
@@ -6336,6 +6673,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 20,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -6372,6 +6710,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 16,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -6404,6 +6743,7 @@ export const competitors: Competitor[] = [
 		category: "seo-traditional",
 		ahrefsDR: 21,
 		status: "beta",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -6435,6 +6775,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 3.3,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -6470,6 +6811,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 6,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -6500,6 +6842,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 4.7,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -6532,6 +6875,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 2.4,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -6567,6 +6911,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 1.4,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -6598,6 +6943,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 0.4,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -6624,10 +6970,11 @@ export const competitors: Competitor[] = [
 		url: "https://rankscale.ai/",
 		tagline: "Seventeen engines and 94 technical checkpoints with no per-engine upsell",
 		description:
-			"Rankscale tracks rankings across 17+ engines — Google AI Overviews and AI Mode, ChatGPT, Perplexity, Gemini, Claude, Copilot, DeepSeek and more — in one plan rather than charging per engine, covering 240+ countries and all languages. It monitors both chat interfaces and raw models, does intent-based prompt research, and runs 94 automatic technical checkpoints on the structural and authority signals engines use to verify and cite content. It publishes case studies, a partner program, and recurring live sessions.",
+			"Rankscale tracks rankings across 17+ engines and models — Google AI Overviews and AI Mode, ChatGPT, Gemini, Claude, DeepSeek, Meta's Muse Spark, Bing AI Mode and more — in one plan rather than charging per engine, with all regions available on every plan. It monitors both chat interfaces and raw models, does intent-based prompt research, and runs 94 automatic technical checkpoints on the structural and authority signals engines use to verify and cite content. It publishes case studies, a partner program, and recurring live sessions.",
 		category: "tracking",
 		ahrefsDR: 63,
 		status: "active",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -6635,9 +6982,8 @@ export const competitors: Competitor[] = [
 			googleAiMode: true,
 			gemini: true,
 			perplexity: true,
-			copilot: true,
+			bingAi: true,
 			claude: true,
-			grok: true,
 			deepseek: true,
 			metaAi: true,
 			uiCapture: true,
@@ -6648,6 +6994,7 @@ export const competitors: Competitor[] = [
 			promptVolumeEstimates: true,
 			sentimentAnalysis: true,
 			queryFanOut: true,
+			crawlerAnalytics: true,
 			geographicTracking: true,
 			shoppingTracking: true,
 			multiLanguage: true,
@@ -6661,7 +7008,7 @@ export const competitors: Competitor[] = [
 			biConnectors: true,
 			whiteLabelAgency: true,
 		},
-		pricing: { hasFree: false, startingPrice: "$20/mo", hasEnterprise: true },
+		pricing: { hasFree: false, startingPrice: "$99/mo", hasEnterprise: true },
 		highlights: [
 			"All 17+ engines in one plan, explicitly with no per-engine upsell",
 			"94 automated technical checkpoints on citation and authority signals",
@@ -6673,16 +7020,18 @@ export const competitors: Competitor[] = [
 		name: "Relixir",
 		domain: "relixir.ai",
 		url: "https://www.relixir.ai/",
-		tagline: "Autonomous GEO agent that monitors, writes, and deploys",
+		tagline: "Managed GEO agent that tracks prompts, then writes and deploys content",
 		description:
-			"Relixir sells Rex, framed as an autonomous GEO employee rather than a dashboard: it monitors visibility across ChatGPT, Perplexity, Claude, and Google AI Overviews, then generates and deploys GEO-optimized content to close the gaps, running citation optimization and content ops on a continuous loop. It connects into the rest of the marketing stack and reports 400+ fast-growing B2B teams as users.",
+			"Relixir sells Rex, an agent that Relixir's own team configures and runs for each customer: it tracks buyer prompts across ChatGPT, Perplexity, Gemini, Claude, and Google AI Overviews, then drafts, publishes, and refreshes content through a connected or Relixir-hosted CMS. Weekly reports cover mentions, citations, rankings, and sentiment, with optional per-country and per-state tracking and a Visitor ID snippet that attributes AI-referred visits. Pricing is credit-based and quote-only, and it claims 400+ B2B teams.",
 		category: "tracking",
 		ahrefsDR: 45,
 		status: "active",
+		checkedAt: "2026-11-23",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
 			googleAiOverviews: true,
+			gemini: true,
 			perplexity: true,
 			claude: true,
 			visibilityScore: true,
@@ -6690,16 +7039,18 @@ export const competitors: Competitor[] = [
 			competitorBenchmarking: true,
 			brandMentionTracking: true,
 			sentimentAnalysis: true,
+			geographicTracking: true,
 			actionRecommendations: true,
 			contentGapAnalysis: true,
 			siteAudits: true,
 			keywordResearch: true,
+			emailAlerts: true,
 			contentGeneration: true,
 		},
 		pricing: { hasFree: false, hasEnterprise: true },
 		highlights: [
 			"Deploys the content it generates rather than handing back a task list",
-			"Sold as an autonomous employee, hireable alongside other agents",
+			"Set up and run by Relixir's team rather than self-serve",
 			"Claims 400+ B2B teams",
 		],
 	},
@@ -6710,10 +7061,11 @@ export const competitors: Competitor[] = [
 		url: "https://www.qwairy.co/",
 		tagline: "French GEO platform that distinguishes API from UI results per engine",
 		description:
-			"Qwairy tracks ten engines and labels each by how it is queried — ChatGPT, Perplexity, Gemini, and Grok via both API and UI, AI Overview and AI Mode via UI, Claude, Mistral, and DeepSeek via API — which matters because API answers and what users actually see diverge. The platform runs cockpit, monitor, analyze, act, optimize, measure, and explore stages, with API reference, MCP documentation, playbooks, and an agency track. It is French, GDPR aligned, and hosts data in the EU.",
+			"Qwairy tracks 18 engines and model families and labels each by how it is queried: most, including ChatGPT, Google AI Overviews and AI Mode, Gemini, Perplexity, Copilot, Grok, and Meta AI, are read in their consumer interface, while Mistral, Qwen, Kimi, and others are compared through the API, and several (Claude's interface, Meta AI, Muse Spark) are labeled beta. Paid plans are credit-based; the REST API starts on Growth, crawler analytics and Looker Studio on Business, and white-label on Enterprise, with MCP on every paid plan. It is French, ISO 27001 certified, and hosts data in the EU.",
 		category: "tracking",
 		ahrefsDR: 43,
 		status: "active",
+		checkedAt: "2026-11-23",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -6722,6 +7074,7 @@ export const competitors: Competitor[] = [
 			gemini: true,
 			perplexity: true,
 			copilot: true,
+			bingAi: true,
 			claude: true,
 			grok: true,
 			metaAi: true,
@@ -6740,6 +7093,7 @@ export const competitors: Competitor[] = [
 			contentGapAnalysis: true,
 			siteAudits: true,
 			keywordResearch: true,
+			emailAlerts: true,
 			dataExportApi: true,
 			mcpServer: true,
 			biConnectors: true,
@@ -6749,8 +7103,8 @@ export const competitors: Competitor[] = [
 		pricing: { hasFree: true, startingPrice: "€79/mo", hasEnterprise: true },
 		highlights: [
 			"Labels every engine as API or UI sourced, since the two disagree",
-			"EU data hosting and GDPR alignment, built in France",
-			"Documented API and MCP server alongside the dashboard",
+			"Covers Chinese and Korean engines (Qwen, Wenxin, Kimi, GLM, MiniMax, Naver) alongside the US assistants",
+			"EU data hosting and ISO 27001 certification, built in France",
 		],
 	},
 	{
@@ -6758,12 +7112,13 @@ export const competitors: Competitor[] = [
 		name: "PromptRush",
 		domain: "promptrush.ai",
 		url: "https://www.promptrush.ai/",
-		tagline: "Five-surface visibility tracking with a 5.0 G2 rating",
+		tagline: "Daily AI visibility tracking across five engines, with Claude as an add-on",
 		description:
-			"PromptRush monitors brand mentions across ChatGPT, Gemini, Perplexity, Google AI Overviews, and AI Mode, with region selection on the free visibility report. It holds a 5.0 rating on G2, reports 100+ brands, and names customers including Renderforest, EasyDMARC, CloudTalk, Powtoon, Aikido, 10Web, and Fliki.",
+			"PromptRush runs daily scans of ChatGPT, Gemini, Perplexity, Google AI Overviews, and AI Mode, with Claude available as a paid add-on. Projects are set to a country, and reports cover a visibility score, cited sources, competitor rankings, and prompts where competitors appear but the brand does not. Paid plans include a read-only MCP server, and Enterprise adds reports with custom branding.",
 		category: "tracking",
 		ahrefsDR: 36,
 		status: "active",
+		checkedAt: "2026-11-16",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -6771,6 +7126,7 @@ export const competitors: Competitor[] = [
 			googleAiMode: true,
 			gemini: true,
 			perplexity: true,
+			bingAi: true,
 			claude: true,
 			visibilityScore: true,
 			citationAnalytics: true,
@@ -6780,11 +7136,12 @@ export const competitors: Competitor[] = [
 			actionRecommendations: true,
 			contentGapAnalysis: true,
 			keywordResearch: true,
+			mcpServer: true,
 			whiteLabelAgency: true,
 		},
 		pricing: { hasFree: false, startingPrice: "$19/mo", hasEnterprise: true },
 		highlights: [
-			"5.0 rating on G2 with named SaaS customers",
+			"Claude tracking as a paid add-on",
 			"Free visibility report with country selection, no card",
 			"Covers Google AI Overviews and AI Mode as separate surfaces",
 		],
@@ -6794,12 +7151,13 @@ export const competitors: Competitor[] = [
 		name: "Riff Analytics",
 		domain: "riffanalytics.ai",
 		url: "https://www.riffanalytics.ai/",
-		tagline: "Seven-engine tracking framed around answer share and citation gaps",
+		tagline: "Multi-engine tracking framed around answer share and citation gaps",
 		description:
-			"Riff Analytics tracks brand visibility across ChatGPT, Google AI Mode, Perplexity, Claude, Grok, DeepSeek, and Llama, reporting answer share and identifying top-cited sources so citation gaps can be closed. It scans a site for AI readiness — what engines see when they crawl the content — and returns a free report in about five minutes, with a seven-day trial.",
+			"Riff Analytics tracks brand visibility across ChatGPT, Google AI Overviews and AI Mode, Gemini, Perplexity, Claude, Grok, DeepSeek, and Llama, reporting answer share, position, sentiment, and top-cited sources so citation gaps can be closed. It scans a site for AI readiness — what engines see when they crawl the content — and returns a free report in about five minutes, with a seven-day trial on the Starter plan and CSV export.",
 		category: "tracking",
 		ahrefsDR: 37,
 		status: "active",
+		checkedAt: "2026-11-23",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -6818,10 +7176,11 @@ export const competitors: Competitor[] = [
 			actionRecommendations: true,
 			contentGapAnalysis: true,
 			siteAudits: true,
+			dataExportApi: true,
 		},
 		pricing: { hasFree: false, startingPrice: "$49/mo", hasEnterprise: false },
 		highlights: [
-			"Tracks Llama and DeepSeek alongside the mainstream five",
+			"Tracks Llama and DeepSeek alongside the mainstream engines",
 			"Free report in about five minutes before any signup",
 			"AI readiness scan reports what crawlers actually see",
 		],
@@ -6831,12 +7190,13 @@ export const competitors: Competitor[] = [
 		name: "RankLens",
 		domain: "ranklens.seovendor.co",
 		url: "https://ranklens.seovendor.co/",
-		tagline: "Public sector leaderboards of AI brand visibility, from SEO Vendor",
+		tagline: "Public AI visibility leaderboards plus free scheduled reports, from SEO Vendor",
 		description:
-			"RankLens, built by white-label agency SEO Vendor, is structured as public research rather than a subscription dashboard: sector leaderboards across retailing, technology, health care, energy, financials and more let anyone compare brand discovery, average rank, and a Visibility Index. Full AI visibility reports are published for named large companies including Dell, Johnson & Johnson, Fannie Mae, and Valero.",
+			"RankLens, built by white-label agency platform SEO Vendor, publishes public sector leaderboards across retailing, technology, health care, energy, financials and more that compare brand discovery, average rank, and a Visibility Index, along with AI visibility reports for named large companies. A free SEO Vendor account adds scheduled reports by engine, language, and location, repeated sampling of each answer (4×, 8×, or 16×), and CSV or PDF exports.",
 		category: "tracking",
 		ahrefsDR: 53,
 		status: "active",
+		checkedAt: "2026-11-30",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -6849,6 +7209,9 @@ export const competitors: Competitor[] = [
 			visibilityScore: true,
 			competitorBenchmarking: true,
 			brandMentionTracking: true,
+			geographicTracking: true,
+			multiLanguage: true,
+			dataExportApi: true,
 			whiteLabelAgency: true,
 		},
 		pricing: { hasFree: true, hasEnterprise: true },
@@ -6865,10 +7228,11 @@ export const competitors: Competitor[] = [
 		url: "https://www.rivalsee.com/",
 		tagline: "Persona-driven prompts instead of keyword lists, plus an API sister product",
 		description:
-			"RivalSee generates dynamic customer personas that ask questions the way real segments would, rather than tracking a generic keyword list, and reports brand mentions, citations, and competitor share of voice across ChatGPT, Perplexity, Claude, and Google AI. It serves both businesses and agencies, and ships an API-first sister product, BotSee.io, aimed at giving Claude Code and other agents access to visibility data.",
+			"RivalSee generates customer personas from a site's content and has each one ask questions the way that segment would, rather than tracking a fixed keyword list, then reports brand mentions, citations, and competitor share of voice across ChatGPT (standard and Search mode), Google AI Overviews, Claude, Perplexity, and Gemini. Scans run weekly on Startup and twice weekly on Pro, and Agency Mode adds multi-client management, co-branded report URLs, and view-only client access. A sister product, BotSee.io, exposes visibility analyses to Claude Code, Codex, and other agents through an MCP connector and a REST API.",
 		category: "tracking",
 		ahrefsDR: 23,
 		status: "active",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -6886,10 +7250,10 @@ export const competitors: Competitor[] = [
 			dataExportApi: true,
 			whiteLabelAgency: true,
 		},
-		pricing: { hasFree: true, startingPrice: "$69.99/mo", hasEnterprise: true },
+		pricing: { hasFree: false, startingPrice: "$69.99/mo", hasEnterprise: true },
 		highlights: [
 			"Auto-generated personas drive the prompt set instead of keywords",
-			"Sister product BotSee.io exposes the same data API-first to coding agents",
+			"Sister product BotSee.io offers an MCP connector and REST API for coding agents",
 			"Returns the specific content moves, not just the gap",
 		],
 	},
@@ -6903,7 +7267,12 @@ export const competitors: Competitor[] = [
 			"Rank++ bundles nine AEO tools — visibility audits, schema builders, content optimization and more — explicitly for indie hackers, founders, and solopreneurs rather than marketing teams. Several tools are free to use standalone, and paid access starts with a 14-day trial.",
 		category: "tracking",
 		ahrefsDR: 22,
-		status: "active",
+		status: "defunct",
+		checkedAt: "2026-12-07",
+		fate: {
+			date: "2026",
+			summary: "Shut down; the rankplusplus.com domain has expired.",
+		},
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -6935,6 +7304,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 27,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -6963,6 +7333,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 17,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -6996,6 +7367,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 1,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -7028,6 +7400,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 5,
 		status: "beta",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -7062,6 +7435,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 61,
 		darkScreenshot: true,
 		status: "acquired",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2025-10-30",
 			summary:
@@ -7102,19 +7476,22 @@ export const competitors: Competitor[] = [
 		url: "https://waikay.io/",
 		tagline: "Entity-led AI analytics from the InLinks team, with a fact tracker",
 		description:
-			"Waikay, built by the team behind InLinks, tracks brand visibility in prompts against competitors and adds a fact tracker for spotting hallucinations and knowledge gaps in what models believe about a brand. It reports topical presence, source tracking, an entity map, and GEO action plans, exposes APIs, and covers over 40 countries and 13 languages. It publishes white papers on topical presence alongside an academy.",
+			"Waikay, built by the team behind InLinks, tracks brand visibility in prompts against competitors and adds a fact tracker for spotting hallucinations and knowledge gaps in what models believe about a brand. It reports topical presence, source tracking, an entity map, and GEO action plans, exposes APIs and MCP access, and runs prompts in over 100 countries and 40+ languages. It publishes white papers on topical presence alongside an academy.",
 		category: "tracking",
 		ahrefsDR: 59,
 		status: "active",
+		checkedAt: "2026-11-16",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
+			gemini: true,
 			perplexity: true,
 			claude: true,
 			visibilityScore: true,
 			citationAnalytics: true,
 			competitorBenchmarking: true,
 			brandMentionTracking: true,
+			sentimentAnalysis: true,
 			geographicTracking: true,
 			multiLanguage: true,
 			actionRecommendations: true,
@@ -7127,7 +7504,7 @@ export const competitors: Competitor[] = [
 		highlights: [
 			"Fact tracker surfaces hallucinations and knowledge gaps, not just mentions",
 			"Entity map and topical presence rooted in InLinks' entity SEO work",
-			"40+ countries and 13 languages, with public APIs",
+			"100+ countries and 40+ languages, with public APIs",
 		],
 	},
 	{
@@ -7135,12 +7512,13 @@ export const competitors: Competitor[] = [
 		name: "Sight AI",
 		domain: "trysight.ai",
 		url: "https://www.trysight.ai/",
-		tagline: "Agent that tracks weekly, then writes and ships the content",
+		tagline: "SEO content agent with AI visibility tracking and CMS publishing",
 		description:
-			"Sight AI, previously IndexPilot, runs an agent that tracks where a brand appears in ChatGPT, Perplexity, and Google — reporting visibility, sentiment, position, and models per prompt on a weekly check — then writes and publishes the content meant to put it in those answers. It includes website indexing tools and operates from Slack.",
+			"Sight AI, previously IndexPilot, checks tracked prompts on ChatGPT, Claude, Gemini, and Perplexity on a schedule the customer sets, with Grok as an opt-in that answers without web search, and reports mentions, citations, position, and sentiment. Google AI Mode and AI Overviews tracking start on the Pro plan. Its agents write articles, publish them to the CMS, and submit them for indexing, alongside an SEO suite with rank tracking, site audits, and backlinks, all drawing on one pool of credits and reachable from Slack or an MCP server.",
 		category: "tracking",
 		ahrefsDR: 55,
 		status: "active",
+		checkedAt: "2026-11-23",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -7167,22 +7545,23 @@ export const competitors: Competitor[] = [
 		},
 		pricing: { hasFree: false, startingPrice: "$99/mo", hasEnterprise: true },
 		highlights: [
-			"Writes and ships content rather than stopping at recommendations",
-			"Runs from Slack with weekly prompt checks",
-			"Includes indexing tools; rebranded from IndexPilot",
+			"Writes and publishes content rather than stopping at recommendations",
+			"Google AI Mode, AI Overviews, and the REST API start at the $199 Pro plan",
+			"Every visibility check, article, and agent action draws from one credit pool",
 		],
 	},
 	{
-		slug: "share-of-model",
-		name: "Share of Model",
-		domain: "shareofmodel.ai",
-		url: "https://shareofmodel.ai/",
-		tagline: "Brand-marketing framing — perception, visibility, creative testing, activation",
+		slug: "rankspot",
+		name: "RankSpot",
+		domain: "rankspot.ai",
+		url: "https://www.rankspot.ai/",
+		tagline: "SEO and AI search actions run from your own AI agent, billed per action",
 		description:
-			"Share of Model is built for brand marketers rather than SEO teams, with four modules: how AI perceives a brand, AI search visibility, asset evaluation for testing and optimizing creative against AI, and activation that turns the insight into campaigns. It runs a partner program with other platforms powered by its data, plus a community with events and named experts.",
+			"RankSpot connects to Claude, ChatGPT, Cursor, n8n, and other agents through an MCP server, checks prompts across ChatGPT, Claude, Perplexity, Gemini, Google AI Overviews, and AI Mode, and reports visibility score, share of voice, sentiment, and cited sources next to Search Console data. The agent then carries out approved work: writing and publishing articles, finding editors and sending backlink pitches, and drafting forum replies for pages AI answers cite. There is no subscription; each check, article, and email is billed from prepaid credit.",
 		category: "tracking",
-		ahrefsDR: 46,
+		ahrefsDR: 31,
 		status: "active",
+		checkedAt: "2026-11-18",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -7191,21 +7570,66 @@ export const competitors: Competitor[] = [
 			gemini: true,
 			perplexity: true,
 			claude: true,
+			visibilityScore: true,
+			citationAnalytics: true,
+			competitorBenchmarking: true,
+			brandMentionTracking: true,
+			sentimentAnalysis: true,
+			geographicTracking: true,
+			actionRecommendations: true,
+			contentGapAnalysis: true,
+			keywordResearch: true,
+			dataExportApi: true,
+			mcpServer: true,
+			contentGeneration: true,
+		},
+		pricing: { hasFree: true, startingPrice: "$10 credit top-up", hasEnterprise: false },
+		highlights: [
+			"Runs inside the user's own AI agent through an MCP server",
+			"Pay-per-action pricing with prepaid credit and no subscription",
+			"Executes backlink outreach and forum replies after approval",
+		],
+	},
+	{
+		slug: "share-of-model",
+		name: "Share of Model",
+		domain: "shareofmodel.ai",
+		url: "https://shareofmodel.ai/",
+		tagline: "AI perception and search visibility platform aimed at brand marketers",
+		description:
+			"Share of Model, launched by the agency Jellyfish, is aimed at brand marketers rather than SEO teams, with modules for how AI describes a brand, AI search visibility, shopping visibility, creative asset testing against AI models, and activation through Pencil and Google Ads. The $799/mo self-serve plan collects 500 queries weekly or monthly across ChatGPT, Perplexity, Gemini, Claude, Google AI Mode, and Google and Bing AI Overviews. Copilot, DeepSeek, Llama, Mistral, the API, and the Looker Studio integration are reserved for the custom-priced Strategic Suite.",
+		category: "tracking",
+		ahrefsDR: 46,
+		status: "active",
+		checkedAt: "2026-11-23",
+		features: {
+			multiLlmTracking: true,
+			chatgpt: true,
+			googleAiOverviews: true,
+			googleAiMode: true,
+			gemini: true,
+			perplexity: true,
+			copilot: true,
+			bingAi: true,
+			claude: true,
 			deepseek: true,
 			visibilityScore: true,
 			citationAnalytics: true,
 			competitorBenchmarking: true,
 			brandMentionTracking: true,
 			sentimentAnalysis: true,
+			shoppingTracking: true,
 			actionRecommendations: true,
 			contentGapAnalysis: true,
+			dataExportApi: true,
+			biConnectors: true,
 			contentGeneration: true,
 		},
-		pricing: { hasFree: false, hasEnterprise: true },
+		pricing: { hasFree: false, startingPrice: "$799/mo", hasEnterprise: true },
 		highlights: [
-			"Evaluates creative assets against AI, not just pages and prompts",
-			"Powers partner platforms under its own brand",
-			"Framed for brand and campaign teams rather than SEO",
+			"Evaluates text, image, and video assets against AI models, not just pages and prompts",
+			"Search visibility is collected weekly or monthly, not daily",
+			"API, integrations, and Copilot and DeepSeek tracking are limited to the custom-priced tier",
 		],
 	},
 	{
@@ -7215,10 +7639,11 @@ export const competitors: Competitor[] = [
 		url: "https://tesseract.adlift.com/",
 		tagline: "AI Mode versus AI Overview tracking, from the AdLift agency",
 		description:
-			"Tesseract, built by agency AdLift, tracks visibility across Google AI Overviews, AI Mode, ChatGPT, Gemini, Perplexity, Claude, and DeepSeek, with a recent focus on comparing AI Mode and AI Overview side by side for visibility, competitor gaps, and citations. It combines that with conventional SEO ranking data and sells AEO and LLM SEO services alongside, with playbooks by vertical including healthcare, hospitality, retail, FMCG, and D2C.",
+			"Tesseract, built by agency AdLift, tracks visibility across Google AI Overviews, AI Mode, ChatGPT, Gemini, Perplexity, Claude, and DeepSeek, including a side-by-side comparison of AI Mode and AI Overview for visibility, competitor gaps, and citations. Claude, AI Mode, and sentiment analysis start on the $399/mo Pro plan, and Grok is listed as coming soon. It combines that with conventional SEO ranking data and sells AEO and LLM SEO services alongside, with playbooks by vertical including healthcare, hospitality, retail, FMCG, and D2C.",
 		category: "tracking",
 		ahrefsDR: 53,
 		status: "active",
+		checkedAt: "2026-11-23",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -7237,9 +7662,10 @@ export const competitors: Competitor[] = [
 			contentGapAnalysis: true,
 			siteAudits: true,
 			keywordResearch: true,
+			dataExportApi: true,
 			whiteLabelAgency: true,
 		},
-		pricing: { hasFree: true, hasEnterprise: true },
+		pricing: { hasFree: false, startingPrice: "$249/mo", hasEnterprise: true },
 		highlights: [
 			"Side-by-side AI Mode versus AI Overview comparison",
 			"Agency-built, with AEO and LLM SEO services sold alongside the tool",
@@ -7253,10 +7679,11 @@ export const competitors: Competitor[] = [
 		url: "https://xofu.com/",
 		tagline: "Bottom-of-funnel prompt tracking with entity audits",
 		description:
-			"Xofu deliberately narrows to the prompts buyers use when shortlisting vendors — best X for Y, vendor comparisons, solution evaluations — across ChatGPT, Google AI Overviews, AI Mode, and Gemini, tracking recommendations over time. Citation gap analysis shows which sources get cited when competitors appear and the brand does not, prioritizing pages to improve and publishers to target. It ships a snapshot report and an entity audit, free to start with no card.",
+			"Xofu deliberately narrows to the prompts buyers use when shortlisting vendors — best X for Y, vendor comparisons, solution evaluations — across ChatGPT, Google AI Overviews, AI Mode, and Gemini, tracking recommendations over time. Citation gap analysis shows which sources get cited when competitors appear and the brand does not, prioritizing pages to improve and publishers to target. ChatGPT answers come from OpenAI API models rather than the ChatGPT app, and every plan, including Free, includes a remote MCP server.",
 		category: "tracking",
 		ahrefsDR: 32,
 		status: "active",
+		checkedAt: "2026-11-23",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -7268,10 +7695,15 @@ export const competitors: Competitor[] = [
 			competitorBenchmarking: true,
 			brandMentionTracking: true,
 			sentimentAnalysis: true,
+			queryFanOut: true,
+			geographicTracking: true,
 			actionRecommendations: true,
 			contentGapAnalysis: true,
 			siteAudits: true,
 			keywordResearch: true,
+			emailAlerts: true,
+			dataExportApi: true,
+			mcpServer: true,
 		},
 		pricing: { hasFree: true, startingPrice: "$99/mo", hasEnterprise: false },
 		highlights: [
@@ -7285,17 +7717,21 @@ export const competitors: Competitor[] = [
 		name: "Sellm",
 		domain: "sellm.io",
 		url: "https://sellm.io/",
-		tagline: "Five-engine tracking paired with SEO and AI SEO scores",
+		tagline: "Repeated-sample AI search tracking paired with SEO and AI SEO scores",
 		description:
-			"Sellm tracks brand visibility and mentions across ChatGPT, Perplexity, Claude, Gemini, and Grok, then produces guides based on paired SEO and AI SEO scores for lifting brand mentions in those engines. Pricing is presented as a single flat structure covering monitoring and the optimization guides.",
+			"Sellm tracks brand mentions, link citations, position, and sentiment across ChatGPT, Google AI Overviews, Perplexity, Gemini, Grok, and Microsoft Copilot, with Google AI Mode also available through its API, running each prompt ten times per engine and region on a weekly schedule rather than once. It splits a brand's chances into a consideration phase driven by conventional SEO and a citation phase driven by AI-specific signals, scores both, and turns them into per-prompt action guides. Paid plans include a REST API and a remote MCP server, and pricing is metered per prompt.",
 		category: "tracking",
 		ahrefsDR: 32,
 		status: "active",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
+			googleAiOverviews: true,
+			googleAiMode: true,
 			gemini: true,
 			perplexity: true,
+			copilot: true,
 			claude: true,
 			grok: true,
 			visibilityScore: true,
@@ -7309,14 +7745,16 @@ export const competitors: Competitor[] = [
 			actionRecommendations: true,
 			contentGapAnalysis: true,
 			siteAudits: true,
+			keywordResearch: true,
 			dataExportApi: true,
+			mcpServer: true,
 			whiteLabelAgency: true,
 		},
 		pricing: { hasFree: false, startingPrice: "$89/mo", hasEnterprise: true },
 		highlights: [
 			"Pairs a conventional SEO score with an AI SEO score",
-			"Five engines including Grok",
-			"Actionable guides rather than a raw dashboard",
+			"Each prompt is run ten times per engine and region to smooth answer variance",
+			"REST API and remote MCP server included from the entry plan",
 		],
 	},
 	{
@@ -7324,12 +7762,13 @@ export const competitors: Competitor[] = [
 		name: "Trackerly",
 		domain: "trackerly.ai",
 		url: "https://trackerly.ai/",
-		tagline: "High prompt limits, every language, connected to external agents",
+		tagline: "High prompt limits, per-group model and country settings, and a REST API",
 		description:
-			"Trackerly competes on volume and customization — it claims higher prompt limits than comparable tools — tracking daily across models and languages with per-model frequency control and localization settings. Workflow runs from defining what to track through citation analysis, customized reports, and connections out to other tools and agents.",
+			"Trackerly is a credit-based tracker that claims more than twice the prompt limits of competing tools. Each prompt group gets its own models, run frequency, and country (over 60 supported), and prompts can be written in nearly any language. Reports cover mentions, share of voice, position of first mention, sentiment, and citations, split into in-line citations and sources retrieved but not cited, and an AI Search Queries report records the web searches ChatGPT, Claude, and Perplexity ran before answering. A REST API is included from the $97/mo Growth plan; an MCP server is announced but not yet available.",
 		category: "tracking",
 		ahrefsDR: 30,
 		status: "active",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -7344,6 +7783,7 @@ export const competitors: Competitor[] = [
 			competitorBenchmarking: true,
 			brandMentionTracking: true,
 			sentimentAnalysis: true,
+			queryFanOut: true,
 			geographicTracking: true,
 			multiLanguage: true,
 			actionRecommendations: true,
@@ -7352,8 +7792,8 @@ export const competitors: Competitor[] = [
 		pricing: { hasFree: false, startingPrice: "$27/mo", hasEnterprise: false },
 		highlights: [
 			"Competes explicitly on prompt limits being higher than rivals",
-			"Per-model tracking frequency rather than one global cadence",
-			"Connects out to other tools and agents",
+			"Model selection and run frequency set per prompt group rather than one global cadence",
+			"Records the fan-out web searches ChatGPT, Claude, and Perplexity run behind each answer",
 		],
 	},
 	{
@@ -7367,6 +7807,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 28,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -7411,6 +7852,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 18,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -7418,7 +7860,7 @@ export const competitors: Competitor[] = [
 			googleAiMode: true,
 			gemini: true,
 			perplexity: true,
-			copilot: true,
+			bingAi: true,
 			claude: true,
 			visibilityScore: true,
 			citationAnalytics: true,
@@ -7446,6 +7888,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 17,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -7453,7 +7896,7 @@ export const competitors: Competitor[] = [
 			googleAiMode: true,
 			gemini: true,
 			perplexity: true,
-			copilot: true,
+			bingAi: true,
 			uiCapture: true,
 			visibilityScore: true,
 			citationAnalytics: true,
@@ -7484,12 +7927,13 @@ export const competitors: Competitor[] = [
 		name: "rocketblue",
 		domain: "rocketblue.ai",
 		url: "https://rocketblue.ai/",
-		tagline: "Monitoring, citation-winning content, and publishing on autopilot",
+		tagline: "AI visibility tracking paired with automated articles, videos, and outreach",
 		description:
-			"rocketblue, formerly Spotlight, runs the loop from finding the prompts that matter to publishing the content that wins them, with the user approving each step. It reports brand presence, average position, citation share, and per-model sentiment, and its named features include prompt volumes, source reverse engineering, fan-out queries, and citation tracking. Free tools include a readability checker, schema wizard, and a query fan-out browser extension, plus an MCP server. Customer logos include Samsung, monday.com, Lloyds Bank, Papa John's, Delsey Paris, and Publicis Groupe.",
+			"rocketblue, formerly Spotlight, pairs prompt tracking with weekly articles that it can draft for review or publish automatically, plus YouTube videos, offsite outreach, drafted Reddit replies, and LinkedIn posts. Tracking runs from local IPs in each market and language, and a Cloudflare connection shows AI crawler visits. It reports brand presence, average position, citation share, and per-model sentiment, and its named features include prompt volumes, source reverse engineering, fan-out queries, and citation tracking. Free tools include a readability checker, schema wizard, and a query fan-out browser extension; the MCP server comes with paid plans. Customer logos include Samsung, monday.com, Lloyds Bank, Papa John's, Delsey Paris, and Publicis Groupe.",
 		category: "tracking",
 		ahrefsDR: 11,
 		status: "active",
+		checkedAt: "2026-11-30",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -7507,6 +7951,9 @@ export const competitors: Competitor[] = [
 			promptVolumeEstimates: true,
 			sentimentAnalysis: true,
 			queryFanOut: true,
+			crawlerAnalytics: true,
+			geographicTracking: true,
+			multiLanguage: true,
 			actionRecommendations: true,
 			contentGapAnalysis: true,
 			siteAudits: true,
@@ -7516,11 +7963,11 @@ export const competitors: Competitor[] = [
 			whiteLabelAgency: true,
 			contentGeneration: true,
 		},
-		pricing: { hasFree: false, startingPrice: "$199/mo", hasEnterprise: true },
+		pricing: { hasFree: false, startingPrice: "$99/mo", hasEnterprise: true },
 		highlights: [
 			"Enterprise logos — Samsung, monday.com, Lloyds Bank, Publicis Groupe — on a DR 11 domain",
-			"Publishes on autopilot with an approval step rather than only recommending",
-			"Free query fan-out browser extension, schema wizard, and MCP server",
+			"Publishes content itself, with review optional, rather than only recommending",
+			"Free query fan-out Chrome extension, schema wizard, and readability checker",
 		],
 		notes: "Rebranded from Spotlight; get-spotlight.com redirects here",
 	},
@@ -7535,6 +7982,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 17,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -7569,6 +8017,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 5,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -7606,6 +8055,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 5,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -7634,26 +8084,33 @@ export const competitors: Competitor[] = [
 		name: "Revere",
 		domain: "revere-ai.com",
 		url: "https://revere-ai.com/",
-		tagline: "Brand intelligence built on the gap between mentioned and recommended",
+		tagline: "AI brand perception audits and monitoring by persona and market",
 		description:
-			"Revere argues AI is an intermediary you market to rather than optimize for, and measures how leading models perceive, rank, and represent a brand. Its brand audit reports separate visibility, sentiment, and a brand pillar average, with per-competitor visibility bars alongside. It is organized by industry and sold through demos rather than self-serve signup.",
+			"Revere measures how AI models perceive, rank, and represent a brand, sold as a one-off Discovery snapshot, customized brand audits, or ongoing monitoring with alerts. Reports score visibility, sentiment, and brand pillars against competitors, and can be cut by buyer persona and geographic market. A separate employer-brand product applies the same method to how models describe a company to job candidates. Pricing is not published and access is through demos.",
 		category: "tracking",
 		ahrefsDR: 24,
 		status: "active",
+		checkedAt: "2026-11-09",
 		features: {
 			multiLlmTracking: true,
+			chatgpt: true,
+			gemini: true,
+			claude: true,
 			visibilityScore: true,
 			citationAnalytics: true,
 			competitorBenchmarking: true,
 			brandMentionTracking: true,
 			sentimentAnalysis: true,
+			geographicTracking: true,
+			socialMediaTracking: true,
 			actionRecommendations: true,
+			emailAlerts: true,
 		},
 		pricing: { hasFree: false, hasEnterprise: true },
 		highlights: [
 			"Separates a brand pillar score from raw visibility and sentiment",
 			"Frames AI as an intermediary to market to, not a channel to optimize",
-			"Demo-led with industry-specific positioning",
+			"Breaks results out by buyer persona and geographic market",
 		],
 	},
 	{
@@ -7661,14 +8118,19 @@ export const competitors: Competitor[] = [
 		name: "Algomizer",
 		domain: "algomizer.com",
 		url: "https://algomizer.com/",
-		tagline: "Audit-led GEO and AEO optimization services",
+		tagline: "Performance-priced, done-for-you GEO and AEO agency",
 		description:
-			"Algomizer sells AI search optimization as a service rather than a subscription dashboard: the entry point is a free audit or a booked call, and the site is organized around projects and pricing for engagement work. The stated aim is improving how ChatGPT and other AI platforms represent a brand, its products, and its services.",
+			"Algomizer is a done-for-you AI search agency, not software: its team handles content, PR, outreach, and technical fixes aimed at getting ChatGPT, Claude, Gemini, and Perplexity to recommend a brand. Fees are performance-based, either tied to a visibility-score threshold or a share of new revenue, and engagements start with a partner application. A free, no-signup audit tool and several free page graders sit alongside the service.",
 		category: "tracking",
 		ahrefsDR: 33,
 		status: "active",
+		checkedAt: "2026-11-09",
 		features: {
 			multiLlmTracking: true,
+			chatgpt: true,
+			gemini: true,
+			perplexity: true,
+			claude: true,
 			visibilityScore: true,
 			competitorBenchmarking: true,
 			brandMentionTracking: true,
@@ -7678,9 +8140,9 @@ export const competitors: Competitor[] = [
 		},
 		pricing: { hasFree: true, hasEnterprise: true },
 		highlights: [
-			"Service engagement rather than self-serve software",
-			"Free audit is the only entry point short of a call",
-			"Publishes completed client projects rather than product screenshots",
+			"Performance-based fees tied to visibility score or new revenue",
+			"Free no-signup audit queries ChatGPT, Claude, Gemini, and Perplexity",
+			"Done-for-you service, not a dashboard customers log into",
 		],
 	},
 	{
@@ -7694,6 +8156,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 0.2,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -7729,6 +8192,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 5,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -7762,10 +8226,15 @@ export const competitors: Competitor[] = [
 		url: "https://rankwithleverage.com/",
 		tagline: "Five-engine visibility reports with public documentation",
 		description:
-			"Leverage reports how a brand appears across ChatGPT, Gemini, Perplexity, Claude, and Google AI Overviews, pairing detailed visibility reports with optimization strategies for outranking competitors in AI results. Entry is a free visibility report or a demo request, and it publishes developer-facing documentation alongside the marketing site.",
+			"Leverage reports how a brand appears across ChatGPT, Gemini, Perplexity, Claude, and Google AI Overviews, pairing visibility reports with optimization recommendations against competitors. Entry is a free visibility report or a demo request, and it publishes developer-facing documentation alongside the marketing site.",
 		category: "tracking",
 		ahrefsDR: 0.1,
-		status: "active",
+		status: "defunct",
+		checkedAt: "2026-11-09",
+		fate: {
+			date: "2026-11",
+			summary: "The marketing site no longer loads, returning only a Cloudflare error.",
+		},
 		features: {
 			multiLlmTracking: true,
 			visibilityScore: true,
@@ -7777,7 +8246,7 @@ export const competitors: Competitor[] = [
 		pricing: { hasFree: true, hasEnterprise: true },
 		highlights: [
 			"Free visibility report before any signup",
-			"Public documentation unusual at this size",
+			"Publishes developer-facing documentation",
 			"Five engines including both Claude and Google AI Overviews",
 		],
 	},
@@ -7792,6 +8261,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 0.7,
 		status: "active",
+		checkedAt: "2026-10-20",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -7818,6 +8288,7 @@ export const competitors: Competitor[] = [
 		category: "open-source",
 		ahrefsDR: 14,
 		status: "active",
+		checkedAt: "2026-10-20",
 		license: "MIT",
 		features: {
 			multiLlmTracking: true,
@@ -7827,6 +8298,7 @@ export const competitors: Competitor[] = [
 			gemini: true,
 			perplexity: true,
 			copilot: true,
+			bingAi: true,
 			claude: true,
 			grok: true,
 			visibilityScore: true,
@@ -7867,6 +8339,7 @@ export const competitors: Competitor[] = [
 		category: "open-source",
 		ahrefsDR: 1.6,
 		status: "active",
+		checkedAt: "2026-10-20",
 		license: "Apache-2.0",
 		features: {
 			multiLlmTracking: true,
@@ -7913,6 +8386,7 @@ export const competitors: Competitor[] = [
 		category: "open-source",
 		ahrefsDR: 1.5,
 		status: "active",
+		checkedAt: "2026-10-20",
 		license: "AGPL-3.0",
 		features: {
 			multiLlmTracking: true,
@@ -7949,6 +8423,7 @@ export const competitors: Competitor[] = [
 		category: "open-source",
 		ahrefsDR: 2.8,
 		status: "active",
+		checkedAt: "2026-10-20",
 		license: "MIT",
 		features: {
 			multiLlmTracking: true,
@@ -7985,22 +8460,23 @@ export const competitors: Competitor[] = [
 		url: "https://www.usenotra.com/",
 		tagline: "AI content engine turned AI visibility platform, formerly open source",
 		description:
-			"Notra started in January 2026 as an AI content engine that drafts changelogs and launch posts from GitHub, Linear, and Slack, and added AI visibility tracking in August 2026. It tracks ChatGPT, Claude, Gemini, Perplexity, and Google AI Overviews with web search, and queries Grok, DeepSeek, and Meta's models without it. Its code was public under the AGPL-3.0 license until mid-October 2026, when the repository was taken private.",
+			"Notra started in January 2026 as an AI content engine that drafts changelogs and launch posts from GitHub, Linear, and Slack, and added AI visibility tracking in August 2026. It tracks ChatGPT, Gemini, Microsoft Copilot, Google AI Overviews, and Google AI Mode with web search, and queries Claude, Grok, Kimi, GLM, and DeepSeek without it. Visibility tracking requires a paid plan; the free plan covers AI traffic analytics. Its code was public under the AGPL-3.0 license until mid-October 2026, when the repository was taken private.",
 		category: "tracking",
 		ahrefsDR: 51,
 		status: "active",
+		checkedAt: "2026-11-25",
 		soundbite:
-			"Notra was open source until October 2026, then took its code private. Elmo is MIT-licensed, so that can't happen to you.",
+			"Notra was open source until October 2026, then took its code private. Elmo is committed to staying open-source.",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
 			googleAiOverviews: true,
+			googleAiMode: true,
 			gemini: true,
-			perplexity: true,
+			copilot: true,
 			claude: true,
 			grok: true,
 			deepseek: true,
-			metaAi: true,
 			citationAnalytics: true,
 			competitorBenchmarking: true,
 			brandMentionTracking: true,
@@ -8010,6 +8486,7 @@ export const competitors: Competitor[] = [
 			contentGapAnalysis: true,
 			siteAudits: true,
 			dataExportApi: true,
+			typescriptSdk: true,
 			mcpServer: true,
 			contentGeneration: true,
 		},
@@ -8033,6 +8510,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 42,
 		status: "acquired",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2026-10-01",
 			summary:
@@ -8053,6 +8531,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 26,
 		status: "acquired",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2025-12-11",
 			summary:
@@ -8073,6 +8552,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 0.7,
 		status: "pivoted",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2026",
 			summary:
@@ -8092,6 +8572,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 0.6,
 		status: "defunct",
+		checkedAt: "2026-10-20",
 		noScreenshot: true,
 		fate: {
 			date: "2025",
@@ -8112,6 +8593,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 1.8,
 		status: "defunct",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2026",
 			summary: "Went offline after February 2026; the domain no longer resolves.",
@@ -8130,6 +8612,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 2.7,
 		status: "defunct",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2026",
 			summary: "Went offline after April 2026; the site now returns a 404 page.",
@@ -8148,6 +8631,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 0.3,
 		status: "defunct",
+		checkedAt: "2026-10-20",
 		noScreenshot: true,
 		fate: {
 			date: "2026",
@@ -8167,6 +8651,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 0,
 		status: "defunct",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2025",
 			summary: "Went offline after July 2025, and the domain registration has lapsed.",
@@ -8185,6 +8670,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 0,
 		status: "defunct",
+		checkedAt: "2026-10-20",
 		noScreenshot: true,
 		fate: {
 			date: "2025",
@@ -8206,6 +8692,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 0,
 		status: "defunct",
+		checkedAt: "2026-10-20",
 		noScreenshot: true,
 		fate: {
 			date: "2026",
@@ -8227,6 +8714,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 15,
 		status: "defunct",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2026-09-01",
 			summary:
@@ -8247,6 +8735,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 17,
 		status: "pivoted",
+		checkedAt: "2026-10-20",
 		noScreenshot: true,
 		fate: {
 			date: "2025-11",
@@ -8265,6 +8754,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 18,
 		status: "pivoted",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2026-05",
 			summary:
@@ -8284,6 +8774,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 33,
 		darkScreenshot: true,
 		status: "pivoted",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2026-04",
 			summary:
@@ -8302,6 +8793,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 13,
 		status: "defunct",
+		checkedAt: "2026-10-20",
 		noScreenshot: true,
 		fate: {
 			date: "2026-10",
@@ -8322,6 +8814,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 1.4,
 		darkScreenshot: true,
 		status: "defunct",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2026-10",
 			summary:
@@ -8340,6 +8833,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 8,
 		status: "defunct",
+		checkedAt: "2026-10-20",
 		noScreenshot: true,
 		fate: {
 			date: "2025-09",
@@ -8360,6 +8854,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 0.2,
 		status: "defunct",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2025-11",
 			summary:
@@ -8379,6 +8874,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 0.1,
 		status: "defunct",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2025-08",
 			summary: "The tool launched on Show HN in May 2025, and its site now no longer loads.",
@@ -8397,6 +8893,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 0,
 		status: "defunct",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2025-12",
 			summary:
@@ -8416,6 +8913,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 0,
 		status: "defunct",
+		checkedAt: "2026-10-20",
 		noScreenshot: true,
 		fate: {
 			date: "2025-12",
@@ -8437,6 +8935,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 1.6,
 		darkScreenshot: true,
 		status: "pivoted",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2025-12",
 			summary:
@@ -8456,6 +8955,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 0,
 		status: "defunct",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2025-04",
 			summary:
@@ -8475,6 +8975,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 4.2,
 		darkScreenshot: true,
 		status: "pivoted",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2026-10",
 			summary:
@@ -8494,6 +8995,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 0.1,
 		darkScreenshot: true,
 		status: "defunct",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2025",
 			summary: "The domain no longer resolves; the site was last archived live in April 2025.",
@@ -8512,6 +9014,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 0.2,
 		darkScreenshot: true,
 		status: "defunct",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2026",
 			summary: "The site no longer loads; it was last archived live in December 2025.",
@@ -8529,6 +9032,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 0.4,
 		status: "defunct",
+		checkedAt: "2026-10-20",
 		noScreenshot: true,
 		fate: {
 			date: "2026",
@@ -8548,6 +9052,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 7,
 		status: "defunct",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2026",
 			summary: "The site now returns Framer's 'Site Not Found' page; it was last archived live in January 2026.",
@@ -8565,6 +9070,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 0.7,
 		status: "defunct",
+		checkedAt: "2026-10-20",
 		noScreenshot: true,
 		fate: {
 			date: "2026",
@@ -8584,6 +9090,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 6,
 		status: "defunct",
+		checkedAt: "2026-10-20",
 		noScreenshot: true,
 		fate: {
 			date: "2026",
@@ -8603,6 +9110,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 0,
 		darkScreenshot: true,
 		status: "pivoted",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2026",
 			summary:
@@ -8621,6 +9129,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 32,
 		status: "pivoted",
+		checkedAt: "2026-10-20",
 		fate: {
 			date: "2026-02",
 			summary:
@@ -8662,18 +9171,18 @@ export function getComparisonSlug(competitor: Competitor): string {
  */
 const aeoPopularityRanking: string[] = [
 	// --- Tier A: Category leaders with major funding, customers, and recognition ---
-	"profound", // Category leader: $96M Series C at a $1B valuation (Feb 2026), enterprise roster, G2 AEO Leader
-	"peec-ai", // $21M Series A (Singular), 3,500+ brands, ten engines scraped from the real UIs
+	"profound", // Category leader: $180M Series D at a $1.8B valuation (Sept 2026), enterprise roster
+	"peec-ai", // $21M Series A (Singular), 4,000+ brands, up to 13 models on Enterprise
 	"airops", // $40M Series B / $225M val (Greylock), Ramp/Chime/Wiz/Carta, repositioned as AI-search platform
 	"scrunch", // $19M (Mayfield/Decibel), G2 category leader, broadest engine coverage, SOC2+HIPAA
 	"athenahq", // Broad engine coverage incl. all ten tracked engines, API + MCP, widely listed in best-AEO roundups
-	"otterly-ai", // Gartner Cool Vendor 2025, 30k+ users, 2026 European Search Award
+	"otterly-ai", // Gartner Cool Vendor 2025, 40k+ users, 2026 European Search Award
 
 	// --- Tier B: Well-funded or widely adopted AEO tools ---
 	"brandlight", // $30M Series A (Feb 2026, Pelion); Kimberly-Clark, LG, Estée Lauder
 	"bluefish-ai", // $43M Series B (Apr 2026), ~$68M raised, claims ~10% of the Fortune 500
-	"evertune", // $15M Series A, 700+ advertisers and agencies, EverPanel consumer data, self-serve plans
-	"promptwatch", // €6M seed (Jul 2026), ~€2M ARR, 1,780+ brands, UI scraping
+	"evertune", // $20M raised, 700+ advertisers and agencies, EverPanel consumer data, self-serve plans
+	"promptwatch", // €6M seed (Jul 2026), ~€2M ARR, 1,780+ brands, UI scraping for live-search engines
 	"writesonic", // 120M AI conversation dataset, major brand, combined tracking + content
 	"rankscale", // 17+ engines in one plan, 240+ countries, 94 technical checks, DR 63 with case studies + partners
 	"se-ranking", // Large established platform with dedicated AI Overviews + ChatGPT trackers
@@ -8694,57 +9203,58 @@ const aeoPopularityRanking: string[] = [
 	"promptrush", // 5.0 on G2 with named SaaS customers, 100+ brands
 	"xofu", // Bottom-of-funnel prompt scope with publisher target lists
 	"hall", // Acquired by Tracksuit Jul 2026; no longer independently sold
-	"aiseotracker", // Dedicated AEO tracker, claims 249K brands, Page Inspector
+	"aiseotracker", // Dedicated AEO tracker sold as a $49 one-off audit plus weekly rescans, Page Inspector
 	"gracker", // Cybersecurity/B2B-SaaS vertical with documented customer case studies
 	"aiso", // Clients incl. H&M, Uber, Wise, Dentsu, IHG; official Claude connector; publishes own conversation research
-	"brandrank", // Recommendation Share metric + defensive misinformation monitoring, whitepapers/webinars, DR 44
-	"finseo", // Query fan-outs + bot traffic + API/MCP, claims 500+ teams, EN/DE
-	"relixir", // Autonomous agent that deploys content, claims 400+ B2B teams, DR 45
-	"sight-ai", // Agent writes and ships content, Slack-native, DR 55; rebranded from IndexPilot
-	"share-of-model", // Brand-marketing framing with creative asset evaluation; powers partner platforms
-	"qwairy", // Ten engines split API vs UI, EU hosting, documented API + MCP; French market leader
+	"brandrank", // Recommendation Share metric + defensive misinformation monitoring, software plus service, DR 44
+	"finseo", // Query fan-outs + bot traffic + API/MCP, three of ten engines per self-serve plan
+	"relixir", // Managed agent that deploys content, claims 400+ B2B teams, DR 45
+	"sight-ai", // Agent writes and ships content, MCP + Slack, DR 55; rebranded from IndexPilot
+	"share-of-model", // Jellyfish-launched, brand-marketing framing with creative asset evaluation; from $799/mo
+	"qwairy", // 18 engines split API vs UI, EU hosting, documented API + MCP; French market leader
 	"erlin", // Unified AI+SEO+GA/GSC with Reddit/YouTube citation tracking and task workflows
-	"geo-metrics", // Nine engines, Share of Model, claims 3,000+ users, MCP + agency program
-	"minddex", // French-market leader — Rossel Advertising reference tech, named Carglass/Ionos work
-	"riff-analytics", // Seven engines incl. Llama, citation gaps + AI readiness scan, DR 37
+	"geo-metrics", // Nine engines, Share of Model, Spanish-market focus, MCP + agency program
+	"minddex", // French-market leader — Rossel Advertising reference tech, publisher partnerships
+	"riff-analytics", // Nine engines incl. Llama, citation gaps + AI readiness scan, DR 37
 	"tesseract", // AdLift-built, AI Mode vs AIO comparison, vertical playbooks, DR 53
 	"cognizo", // Full platform incl. prompt volumes, AI traffic analytics, ChatGPT Ads, agency marketplace
-	"rankability", // AI Search Analyzer with NLP/entity focus, agency-oriented
+	"rankability", // SEO content/audit suite with 11-engine AI tracking on every paid plan, agency services
 	"analyze", // AI search console with governance/risk-term monitoring, DR 41
-	"allmo", // Query Fan-Out + crawler indexing + citation intelligence, 4.8/5 OMR Reviews
+	"allmo", // Query Fan-Out + AI index status + citation intelligence
 	"gauge", // End-to-end tracking + analysis + content platform
-	"azoma", // Enterprise agentic commerce — Rufus/Sparky/Alexa coverage and SKU-level revenue metrics
-	"passionfruit", // Stanford/CMU founders, unified SEO+GEO+AEO + managed service
+	"azoma", // Enterprise agentic commerce — Alexa for Shopping/Sparky/Instacart coverage and SKU-level revenue metrics
+	"passionfruit", // Stanford/CMU founders, managed SEO/GEO service on its own tracker
+	"babylovegrowth", // DR 76, autopilot content + backlink network for AI citations
 	"daydream", // 12% of Forbes AI 50 as clients, a16z citation, Shorty Award; managed service not software
 
 	// --- Tier D: Niche / emerging AEO tools with some traction ---
 	"atomic-agi", // Named enterprise logos (MIT, Samsung, Salesforce, Publicis), unified AI-search + SEO analytics, MCP
 	"wellows", // DR 62 / 6K traffic, published citation research; no disclosed funding/customers
 	"ranklens", // Public sector leaderboards and Fortune 500 reports; agency-built research play
-	"geoptie", // Broad tool suite in 11 languages, DR 39; no disclosed customers
+	"geoptie", // Seven-engine tracker plus free GEO tools, DR 39; no disclosed customers
 	"petra-labs", // $5.2M seed (Work-Bench) + press, but services-heavy and no public product traction yet
-	"superlines", // 9-platform GEO tracker, customers incl. Supabase/Publicis, Google for AI Startups
-	"rocketblue", // Samsung/monday.com/Lloyds/Publicis logos despite DR 11; autopilot publishing + MCP
+	"superlines", // 10-engine GEO tracker, customers incl. Supabase/Tietoevry, Google for AI Startups
+	"rocketblue", // Samsung/monday.com/Lloyds/Publicis logos despite DR 11; automated publishing + MCP
 	"emberos", // Five-module agentic platform, Share-of-Prompt/TAVI metrics; no disclosed customers
-	"babylovegrowth", // DR 76, autopilot content + backlink network for AI citations
-	"genrank", // Ad-spend visibility per prompt plus social sentiment; no disclosed traction
-	"mentions", // Eight models incl. Llama, crawler analytics, DR 34
-	"sellm", // Five engines with paired SEO/AI SEO scores; thin public detail
+	"genrank", // ChatGPT-only; ad-spend visibility per prompt plus social sentiment; no disclosed traction
+	"mentions", // Nine engines incl. Llama and AI Mode, crawler analytics, DR 34
+	"sellm", // Six engines plus AI Mode via API, paired SEO/AI SEO scores
 	"topify", // 200+ brands incl. Zoom/TCL/Midea, full GEO feature set
-	"geostar", // Managed Shopify/DTC GEO agency with certification program, not software
+	"geostar", // Managed Shopify/DTC GEO service plus a standalone tracker from $299/mo
 	"getmentioned", // Claims 150+ brands, seven-module product, topic-level aggregation
-	"friction-ai", // A/B prompt experiments and entity-recognition diagnosis; customer quotes are small agencies only
-	"omniseo", // WebFX-backed, enterprise customers (Darktrace, Fujifilm, Caterpillar)
-	"trakkr", // 8-model tracker, weekly ROI-scored actions + GA revenue attribution
-	"rivalsee", // Persona-generated prompts + API-first sister product for coding agents
+	"friction-ai", // A/B prompt experiments, Personas, and Brand Identity diagnosis; customer quotes are small agencies only
+	"omniseo", // WebFX-backed, ten engines on every plan
+	"trakkr", // 8-model tracker that ships approved fixes + GA revenue attribution
+	"rivalsee", // Persona-generated prompts + MCP/API sister product for coding agents
 	"trackerly", // Competes on prompt limits and language coverage; no disclosed customers
 	"open-forge", // Bootstrapped, named customers with attributed traffic numbers, 10k newsletter
 	"doppler", // Search-Console model reporting impressions/clicks/CTR; narrower than a full tracker
-	"siteline", // Agent-traffic analytics with log explorer and public bot directory; #1 on Product Hunt
+	"siteline", // Agent-traffic analytics with log explorer and public bot directory
 	"aeo-vision", // Six engines with Reddit citation breakdown and sponsored-placement tracking, from $9/mo
 	"attensira", // Deliberately narrow 10-20 prompt sets with prioritized fixes; YC-backed startups cited
 	"indexly", // Unified Google + AI tracker, broad feature set
 	"llm-seo-monitor", // Keyword-ranking model, part of the Findable toolkit, 5.0 on Product Hunt
+	"ai-peekaboo", // White-label GEO reports for agencies and brand+agency partnerships, DR 45
 	"highlighted", // Narrow AI Overviews + ChatGPT tracker sold white-label to SEO agencies
 	"rankshift", // 850+ brands, BI connectors (Looker/BigQuery/Power BI)
 	"opttab", // Very broad suite (bot pages, commerce, ads) but DR 11 and no disclosed customers
@@ -8764,13 +9274,14 @@ const aeoPopularityRanking: string[] = [
 	"geovector", // Six engines incl. AI Overview and AI Mode separately, GSC/Ads/GA integrations; no disclosed customers
 	"gushwork", // $9M raised, AI agents for end-to-end SEO workflows
 	"keytomic", // Agent-run SEO+AEO automation at $99, claims 300+ users
+	"rankspot", // Agent-run SEO+AEO through MCP, pay-per-action pricing, DR 31; no disclosed customers
 	"quattr", // GIGA AI agent, unified SEO + AEO + GEO
 	"maxeo", // Claims 200+ brands and an investor, but thin public detail
 	"ziptie", // Three-signal AI Success Score; also runs ziptie.dev (DR 71)
 	"essio", // Agency-delivered, link-building emphasis; DR 8
 
 	// --- Tier F: Early, small, or minimal-traction tools ---
-	"algomizer", // Service engagement rather than software; DR 33 but no product access
+	"algomizer", // Performance-priced agency rather than software; DR 33 but no product access
 	"rank-ai", // AI content creation + rank tracking
 	"rank-plus-plus", // Nine tools for solo founders; free tier, narrow scope
 	"engenius", // Page-level GEO optimizer with a light monitor attached
@@ -8813,7 +9324,7 @@ const aeoPopularityRanking: string[] = [
 	"seen-by-ai", // Pay-per-report UK checker from £4.99; narrow scope, DR 1
 	"sorn", // Sales-led audit into a managed engagement; DR 5
 	"llmwatcher", // Polish-language tracker with full response history; DR 2.4
-	"getcito", // Fork of Elmo's codebase since Jul 2026
+	"getcito", // Third codebase in a year; vibe-coded rewrite landed Nov 2026
 	"geo-aeo-tracker", // Open-source self-hosted AEO dashboard, ~295 GitHub stars
 	"canonry", // MIT self-hosted AEO platform, server-log ingestion + MCP, ~186 stars
 	"gego", // GPL-3.0 self-hosted GEO tracker, Docker + CLI + REST API, ~106 stars
@@ -8823,7 +9334,6 @@ const aeoPopularityRanking: string[] = [
 	"local-glyph", // Local SEO platform first; AI visibility is one module. Beta, 70+ agencies
 	"flip-aeo", // AEO tracking + optimization
 	"llmeo", // Four models, unlimited competitors, 30-day trial; DR 1.4
-	"leverage", // Five engines with free report; DR 0.1, minimal public detail
 	"llmclicks", // Search-Console-for-AI positioning — GSC integration + 120-point audit
 	"foglift", // Free no-signup technical audit + 5-engine monitoring, CLI/API/MCP; DR 18 but only ~100 sites analyzed
 	"prominara", // Complete audit/generate/validate loop and a candid methodology page, but no disclosed customers
@@ -8905,6 +9415,7 @@ export const graveyardRanking: string[] = [
 	"peasy",
 	"allsearch",
 	"anvil",
+	"leverage",
 	"chatgeo",
 	"searchone",
 	"genrankengine",

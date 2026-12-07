@@ -1,12 +1,13 @@
 import type { FaqItem } from "@/lib/faqs";
+import { newest } from "@/lib/page-dates";
 import { CATEGORY_NOUN, indefiniteArticle, isOpenSource } from "./content";
-import { competitors, getComparisonSlug, getPopularityRank, graveyardRanking } from "./data";
+import { competitors, getPopularityRank, graveyardRanking } from "./data";
 import {
 	CATEGORY_LABELS,
 	type Competitor,
 	type CompetitorCategory,
 	ELMO_FEATURES,
-	FEATURE_CATEGORIES,
+	elmoDeclines,
 	type FeatureKey,
 	getFeatureDescription,
 	getFeatureLabel,
@@ -56,23 +57,29 @@ export function hasOwnPages(c: Competitor): boolean {
 
 export const competitorsWithOwnPages: Competitor[] = competitors.filter(hasOwnPages);
 
+export function lastChecked(tools: Competitor[]): string | undefined {
+	return newest(tools.map((tool) => tool.checkedAt));
+}
+
 const byPopularity = (a: Competitor, b: Competitor) => getPopularityRank(a) - getPopularityRank(b);
 
+const PINNED_ALTERNATIVES: Record<string, string[]> = {
+	"sight-ai": ["rankspot"],
+};
+
 /**
- * Up to `limit` alternatives to `competitor`: same category first (sorted by
+ * Up to `limit` alternatives to `competitor`: the same category (sorted by
  * popularity), then the most prominent trackers from other categories to fill
- * the list out. Excludes the tool itself and anything we don't index.
+ * the list out, with any pinned tools taking the final spots. Excludes the tool
+ * itself and anything we don't index.
  */
 export function getAlternatives(competitor: Competitor, limit = 6): Competitor[] {
-	const sameCategory = indexedCompetitors
-		.filter((c) => c.slug !== competitor.slug && c.category === competitor.category)
-		.sort(byPopularity);
-	if (sameCategory.length >= limit) return sameCategory.slice(0, limit);
-
-	const backfill = indexedCompetitors
-		.filter((c) => c.slug !== competitor.slug && c.category !== competitor.category)
-		.sort(byPopularity);
-	return [...sameCategory, ...backfill].slice(0, limit);
+	const pinnedSlugs = new Set(PINNED_ALTERNATIVES[competitor.slug]);
+	const pinned = indexedCompetitors.filter((c) => pinnedSlugs.has(c.slug)).slice(0, limit);
+	const candidates = indexedCompetitors.filter((c) => c.slug !== competitor.slug && !pinnedSlugs.has(c.slug));
+	const sameCategory = candidates.filter((c) => c.category === competitor.category).sort(byPopularity);
+	const backfill = candidates.filter((c) => c.category !== competitor.category).sort(byPopularity);
+	return [...[...sameCategory, ...backfill].slice(0, limit - pinned.length), ...pinned];
 }
 
 // --- Competitor-vs-competitor pairs ------------------------------------------
@@ -132,6 +139,7 @@ export const FEATURE_SLUGS: Record<FeatureKey, string> = {
 	gemini: "gemini",
 	perplexity: "perplexity",
 	copilot: "microsoft-copilot",
+	bingAi: "bing-ai",
 	claude: "claude",
 	grok: "grok",
 	deepseek: "deepseek",
@@ -227,6 +235,11 @@ export function formatFateDate(date: string): string {
 
 // --- Category slices ---------------------------------------------------------
 
+/** A category label mid-sentence: title-cased words drop to lowercase, acronyms like AI and API stay. */
+function categoryPhrase(category: CompetitorCategory): string {
+	return CATEGORY_LABELS[category].replace(/\b[A-Z][a-z]*\b/g, (word) => word.toLowerCase());
+}
+
 export const CATEGORY_SLUGS: Partial<Record<CompetitorCategory, string>> = {
 	tracking: "tracking",
 	content: "content-generation",
@@ -236,15 +249,15 @@ export const CATEGORY_SLUGS: Partial<Record<CompetitorCategory, string>> = {
 	"open-source": "open-source",
 };
 
-/** Reader-friendly H1/title phrasing per category (better than the bare label). */
+/** Reader-friendly H1/title phrasing per category (better than the bare label), in title case. */
 export const CATEGORY_HEADINGS: Record<CompetitorCategory, string> = {
-	tracking: "AI visibility tracking tools",
-	content: "AI content optimization tools",
-	"api-developer": "AI visibility APIs for developers",
-	ecommerce: "AI visibility tools for e-commerce",
-	"seo-traditional": "SEO platforms with AI search tracking",
-	"open-source": "Open-source AI visibility tools",
-	other: "AI visibility tools",
+	tracking: "AI Visibility Tracking Tools",
+	content: "AI Content Optimization Tools",
+	"api-developer": "API-Only AI Visibility Tools for Developers",
+	ecommerce: "AI Visibility Tools for E-Commerce",
+	"seo-traditional": "SEO Platforms With AI Search Tracking",
+	"open-source": "Open-Source AI Visibility Tools",
+	other: "AI Visibility Tools",
 };
 
 const categoryBySlug = new Map<string, CompetitorCategory>(
@@ -320,6 +333,15 @@ const CATEGORY_BLURB: Record<CompetitorCategory, string> = {
 
 // --- Alternatives ------------------------------------------------------------
 
+const MOST_REPLACED = new Set(["profound", "peec-ai", "otterly-ai"]);
+
+const MOST_REPLACED_LINE =
+	"Elmo is an open-source alternative to Profound, Peec AI, and OtterlyAI, so the same setup replaces whichever of the three you use today.";
+
+export function isMostReplaced(c: Competitor): boolean {
+	return MOST_REPLACED.has(c.slug);
+}
+
 export function getAlternativesVerdict(c: Competitor): string {
 	const noun = CATEGORY_NOUN[c.category];
 	const fate = graveyardFate(c);
@@ -330,9 +352,10 @@ export function getAlternativesVerdict(c: Competitor): string {
 	}
 	const open = isOpenSource(c);
 	if (open) {
-		return `The best open-source alternative to ${c.name} is Elmo: a free, self-hostable AI visibility platform you can read, run, and audit. Like ${c.name} it is open source, and it focuses on transparent, independently verifiable tracking of how ChatGPT, Claude, Perplexity, Gemini, and Google AI Overviews mention and cite your brand, with white-label support for agencies.`;
+		return `The best open-source alternative to ${c.name} is Elmo: a free, self-hostable AI visibility platform you can read, run, and audit. Like ${c.name} it is open source, and it focuses on transparent, independently verifiable tracking of how ChatGPT, Google AI Overviews and AI Mode, Gemini, Perplexity, Bing AI Mode, and Claude mention and cite your brand, with white-label support for agencies.`;
 	}
-	return `The best free, open-source alternative to ${c.name} is Elmo. ${c.name} is ${indefiniteArticle(noun)} ${noun} tool, and like most of the field it is closed-source and hosted. Elmo you self-host for free: no license fee and no per-seat pricing, and you can audit exactly how every visibility metric is built while keeping your prompts and data in-house.`;
+	const verdict = `The best free, open-source alternative to ${c.name} is Elmo. ${c.name} is ${indefiniteArticle(noun)} ${noun} tool, and like most of the field it is closed-source and hosted. Elmo you self-host for free: no license fee and no per-seat pricing, and you can audit exactly how every visibility metric is built while keeping your prompts and data in-house.`;
+	return MOST_REPLACED.has(c.slug) ? `${verdict} ${MOST_REPLACED_LINE}` : verdict;
 }
 
 export function getAlternativesFaqs(c: Competitor, alts: Competitor[]): FaqItem[] {
@@ -341,7 +364,7 @@ export function getAlternativesFaqs(c: Competitor, alts: Competitor[]): FaqItem[
 	return [
 		{
 			question: `What are the best alternatives to ${c.name}?`,
-			answer: `The closest alternatives to ${c.name} are other ${CATEGORY_LABELS[c.category].toLowerCase()} tools such as ${formatList(names)}. Elmo is the open-source pick: you self-host it for free and track how every major AI answer engine mentions and cites your brand.`,
+			answer: `The closest alternatives to ${c.name} are other ${categoryPhrase(c.category)} tools such as ${formatList(names)}. Elmo is the open-source pick: you self-host it for free and track how every major AI answer engine mentions and cites your brand.`,
 		},
 		{
 			question: `Is there a free alternative to ${c.name}?`,
@@ -351,7 +374,7 @@ export function getAlternativesFaqs(c: Competitor, alts: Competitor[]): FaqItem[
 			question: `Is there an open-source alternative to ${c.name}?`,
 			answer: open
 				? `${c.name} is itself open source, and so is Elmo. Elmo is built specifically for self-hosted, independently verifiable AI visibility tracking, so you can audit how each metric is calculated and run it on your own infrastructure.`
-				: `Yes. Elmo is an open-source, self-hostable AI visibility platform. You can read every line of code, run it on your own infrastructure, and verify each metric, which a closed product like ${c.name} cannot offer.`,
+				: `Yes. Elmo is an open-source, self-hostable AI visibility platform. You can read every line of code, run it on your own infrastructure, and verify each metric, which a closed product like ${c.name} cannot offer.${MOST_REPLACED.has(c.slug) ? ` ${MOST_REPLACED_LINE}` : ""}`,
 		},
 		{
 			question: `Why switch from ${c.name} to Elmo?`,
@@ -362,7 +385,66 @@ export function getAlternativesFaqs(c: Competitor, alts: Competitor[]): FaqItem[
 
 // --- Competitor-vs-competitor pairs ------------------------------------------
 
+const PAIR_CONTENT: Record<string, { verdict: string; faqs: FaqItem[] }> = {
+	"profound-vs-athenahq": {
+		verdict:
+			"Pick AthenaHQ if you want to start without a sales call: it has a free tier and a $295/mo Starter plan with 3,600 AI responses a month across 11 engines. Pick Profound if you are buying for an enterprise: it is sold only on custom Enterprise contracts, with daily tracking on up to 10 engines, Agent Analytics for AI crawler traffic, API access, and SSO. Both are closed and hosted. Elmo is the open-source option, free to self-host or from $29/mo on Elmo Cloud.",
+		faqs: [
+			{
+				question: "Which has better citation tracking, Profound or AthenaHQ?",
+				answer:
+					"Both track which sources AI answers cite, so the difference is mostly access. Profound's tracking and API come with its custom Enterprise contract. AthenaHQ meters everything in credits, one per AI response, so how much citation data you collect depends on how many credits you buy. Elmo records every cited domain and URL for each answer on every plan, and the data is yours to query.",
+			},
+			{
+				question: "Is Profound or AthenaHQ better for agencies?",
+				answer:
+					"Profound has a separate agency track on its pricing page, quoted through sales like its brand plans. AthenaHQ's published plans are per account with unlimited seats, so agencies should confirm how it handles multiple clients. Elmo tracks several brands per account on its Pro and Business plans and can be white-labeled for agencies.",
+			},
+		],
+	},
+	"profound-vs-ahrefs-brand-radar": {
+		verdict:
+			"Ahrefs Brand Radar suits teams already paying for Ahrefs: it estimates AI visibility from an index of more than 611 million prompts built on Ahrefs' keyword data, so you get a market-wide view without writing prompts, and you can add custom-prompt checks in packs from $50/mo. Profound tracks your own prompt set daily from the engines' real interfaces and is sold only on custom Enterprise contracts. Choose Brand Radar for breadth and SEO context, Profound for depth on prompts you define, or Elmo to track your own prompts with open-source code from $29/mo.",
+		faqs: [
+			{
+				question: "Who has better prompt volume data, Ahrefs or Profound?",
+				answer:
+					"They are built differently. Profound's Prompt Volumes come from licensed opt-in consumer panels, covering ChatGPT, Gemini, Claude, and Perplexity in the US, refreshed weekly. Ahrefs models its AI prompt index from its own keyword database. Neither publishes an accuracy measure you can check, so treat both as directional estimates rather than counts.",
+			},
+			{
+				question: "Is Ahrefs Brand Radar cheaper than Profound?",
+				answer:
+					"Usually, if you already pay for Ahrefs. Paid Ahrefs plans from Lite up include a small number of custom-prompt checks, and add-on packs start at $50/mo. Profound publishes no paid price: since it retired its Starter and Growth plans in September 2026, every plan is a custom Enterprise quote.",
+			},
+		],
+	},
+	"peec-ai-vs-otterly-ai": {
+		verdict:
+			"OtterlyAI is the cheaper way in: €29/mo for 2,000 credits, enough for 16 prompts tracked daily on four engines you choose. Peec AI starts at $95/mo for 50 prompts on three models you choose, about 4,500 answers a month. Per answer they land close together. Pick Otterly for a small prompt set plus its GEO audits, Peec for larger prompt sets tracked across several countries and projects. Elmo is the open-source alternative to both, free to self-host or from $29/mo.",
+		faqs: [
+			{
+				question: "Is Peec AI or OtterlyAI better for a small team?",
+				answer:
+					"OtterlyAI has the lower entry price, at €29/mo for 16 prompts on four engines. Peec AI starts at $95/mo but includes 50 prompts. If you need more than 16 prompts, Otterly's next plan is €189/mo, so Peec's Starter plan is often the better value for a team tracking a few dozen questions.",
+			},
+		],
+	},
+	"airops-vs-scrunch": {
+		verdict:
+			"AirOps and Scrunch solve different halves of the problem. AirOps is a content workflow platform for creating and refreshing pages, with an Insights module that tracks AI visibility across 10+ engines, on plans it does not publish prices for. Scrunch is a monitoring platform with a published price: $250/mo for its Core plan, 15,000 AI responses a month across eight engines, plus an Agent Experience Platform that serves AI-readable versions of your pages. Sitecore acquired Scrunch in June 2026. Elmo is the open-source tracker if you only need the measurement.",
+		faqs: [
+			{
+				question: "How does Scrunch AI compare to AirOps?",
+				answer:
+					"Scrunch is built around monitoring how AI engines describe your brand, with personas, page optimization, and an Agent Experience Platform that serves AI-readable versions of your pages. AirOps is built around producing content, with workflows and brand kits, and treats visibility tracking as one module. Scrunch publishes a self-serve price; AirOps does not publish plan prices.",
+			},
+		],
+	},
+};
+
 function getPairVerdict(a: Competitor, b: Competitor): string {
+	const content = PAIR_CONTENT[comparePairSlug(a, b)];
+	if (content) return content.verdict;
 	const sameCat = a.category === b.category;
 	const clause = sameCat ? `${CATEGORY_NOUN[a.category]} tools` : "AI visibility tools";
 	return `${a.name} and ${b.name} are both ${clause} that measure how AI answer engines describe your brand. ${a.name} is pitched as "${a.tagline}". ${b.name} leans on "${b.tagline}". Both are closed and hosted, so neither lets you see how its scores are built. Elmo tracks the same engines as an open-source tool you run yourself, which makes it the third option worth weighing here.`;
@@ -385,6 +467,7 @@ function getPairFaqs(a: Competitor, b: Competitor): FaqItem[] {
 	const featureSentence = featureBits.length ? ` On features, ${featureBits.join(", while ")}.` : "";
 
 	return [
+		...(PAIR_CONTENT[comparePairSlug(a, b)]?.faqs ?? []),
 		{
 			question: `What is the difference between ${a.name} and ${b.name}?`,
 			answer: `${overlap}${featureSentence} Both are closed-source and hosted.`,
@@ -395,7 +478,7 @@ function getPairFaqs(a: Competitor, b: Competitor): FaqItem[] {
 		},
 		{
 			question: `Is there an open-source alternative to ${a.name} and ${b.name}?`,
-			answer: `Yes. Elmo is an open-source AI visibility platform you can self-host for free. It tracks mentions, citations, and competitor share across ChatGPT, Claude, Perplexity, Gemini, and Google AI Overviews, and every metric is auditable in the code.`,
+			answer: `Yes. Elmo is an open-source AI visibility platform you can self-host for free. It tracks mentions, citations, and competitor share across ChatGPT, Google AI Overviews and AI Mode, Gemini, Perplexity, Bing AI Mode, and Claude, and every metric is auditable in the code.`,
 		},
 	];
 }
@@ -497,7 +580,9 @@ export function getFeatureVerdict(key: FeatureKey, tools: Competitor[]): string 
 	const elmoHas = ELMO_FEATURES[key] === true;
 	const elmoLine = elmoHas
 		? `Elmo includes it too, as an open-source tool you can self-host for free.`
-		: `Elmo concentrates on core, verifiable tracking and does not include this, so if it is essential the tools below are the better fit.`;
+		: elmoDeclines(key)
+			? `Elmo leaves it out on purpose: the platform's terms don't permit collecting this data, so read the caveat below before relying on it.`
+			: `Elmo concentrates on core, verifiable tracking and does not include this, so if it is essential the tools below are the better fit.`;
 	return `${tools.length} of the AI visibility tools we track offer ${label}, including ${formatList(names)}. ${desc}. ${elmoLine}`;
 }
 
@@ -518,7 +603,9 @@ export function getFeatureFaqs(key: FeatureKey, tools: Competitor[]): FaqItem[] 
 			question: `Does Elmo support ${label}?`,
 			answer: elmoHas
 				? `Yes. Elmo supports ${label}, and because it is open source you can verify exactly how it works and self-host it for free.`
-				: `Not currently. Elmo focuses on transparent, independently verifiable tracking of mentions, citations, and competitor share. If ${label} is a hard requirement, the tools listed here cover it.`,
+				: elmoDeclines(key)
+					? `No, on purpose. The platform only answers signed-in users and its terms prohibit scraping, so Elmo doesn't collect this data. Ask any vendor that offers ${label} how it is collected and whether it is authorized.`
+					: `Not currently. Elmo focuses on transparent, independently verifiable tracking of mentions, citations, and competitor share. If ${label} is a hard requirement, the tools listed here cover it.`,
 		},
 	];
 }
@@ -527,12 +614,12 @@ export function getFeatureFaqs(key: FeatureKey, tools: Competitor[]): FaqItem[] 
 
 export function getCategoryVerdict(category: CompetitorCategory, tools: Competitor[]): string {
 	const names = tools.map((t) => t.name);
-	return `The ${CATEGORY_LABELS[category].toLowerCase()} category covers ${tools.length} of the tools we track, including ${formatList(names)}. ${CATEGORY_BLURB[category]} Elmo is the open-source option in this space: self-host it for free and audit how every number is built.`;
+	return `The ${categoryPhrase(category)} category covers ${tools.length} of the tools we track, including ${formatList(names)}. ${CATEGORY_BLURB[category]} Elmo is the open-source option in this space: self-host it for free and audit how every number is built.`;
 }
 
 export function getCategoryFaqs(category: CompetitorCategory, tools: Competitor[]): FaqItem[] {
 	const names = tools.map((t) => t.name);
-	const label = CATEGORY_LABELS[category].toLowerCase();
+	const label = categoryPhrase(category);
 	return [
 		{
 			question: `What are the best ${label} tools for AI visibility?`,
@@ -540,7 +627,7 @@ export function getCategoryFaqs(category: CompetitorCategory, tools: Competitor[
 		},
 		{
 			question: `Is there an open-source ${label} tool?`,
-			answer: `Elmo is an open-source AI visibility platform you can self-host for free. It tracks how ChatGPT, Claude, Perplexity, Gemini, and Google AI Overviews mention and cite your brand, with every metric open to inspection.`,
+			answer: `Elmo is an open-source AI visibility platform you can self-host for free. It tracks how ChatGPT, Google AI Overviews and AI Mode, Gemini, Perplexity, Bing AI Mode, and Claude mention and cite your brand, with every metric open to inspection.`,
 		},
 	];
 }
@@ -558,11 +645,11 @@ const CATEGORY_ELMO_PITCH: Record<CompetitorCategory, string> = {
 	"api-developer":
 		"The tools here are API-first. Elmo gives you the data and the code: self-host the whole platform, read how every metric is produced, and pull mentions and citations into your own dashboards without paying per call or depending on a pipeline you cannot see.",
 	ecommerce:
-		"Elmo tracks how ChatGPT, Claude, Perplexity, Gemini, and Google AI Overviews describe your brand across the major engines. It is the open-source choice in this space, so you run it yourself for free and verify every number rather than trusting a hosted score.",
+		"Elmo tracks how ChatGPT, Google AI Overviews and AI Mode, Gemini, Perplexity, Bing AI Mode, and Claude describe your brand across the major engines. It is the open-source choice in this space, so you run it yourself for free and verify every number rather than trusting a hosted score.",
 	"seo-traditional":
 		"The platforms in this category bolted AI search tracking onto an existing SEO suite. Elmo was built for the AI layer from the start, and it is open source, so you can self-host it for free and confirm how each visibility metric is calculated instead of taking a bundled feature on faith.",
 	"open-source":
-		"Like the other projects here, Elmo is open source, so you can read the code and run it yourself. It is built specifically for verifiable AI visibility tracking across ChatGPT, Claude, Perplexity, Gemini, and Google AI Overviews, and it adds white-label support for agencies with no per-seat pricing.",
+		"Like the other projects here, Elmo is open source, so you can read the code and run it yourself. It is built specifically for verifiable AI visibility tracking across ChatGPT, Google AI Overviews and AI Mode, Gemini, Perplexity, Bing AI Mode, and Claude, and it adds white-label support for agencies with no per-seat pricing.",
 	other:
 		"Elmo is the open-source AI visibility platform in this directory. Self-host it for free, keep your data in-house, and verify how it tracks the way AI engines mention and cite your brand.",
 };
