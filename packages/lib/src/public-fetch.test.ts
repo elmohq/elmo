@@ -43,6 +43,13 @@ describe("isPublicAddress", () => {
 		"::ffff:127.0.0.1",
 		"fd00::1",
 		"fe80::1",
+		"64:ff9b::7f00:1",
+		"2002:7f00:1::",
+		"2001:0:7f00:1::",
+		"2001:db8::1",
+		"198.18.0.1",
+		"224.0.0.1",
+		"255.255.255.255",
 		"not-an-ip",
 	])("refuses %s", (address) => {
 		expect(isPublicAddress(address)).toBe(false);
