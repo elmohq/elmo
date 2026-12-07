@@ -130,21 +130,6 @@ export const ENV_REGISTRY: EnvVarSpec[] = [
 			"Set to 1 to serve canned AI answers from the www checker (local development; the default there when OPENAI_API_KEY is unset).",
 	},
 	{
-		name: "TURNSTILE_SECRET_KEY",
-		scope: "server",
-		requiredBy: "optional",
-		wwwOnly: true,
-		description:
-			"Cloudflare Turnstile secret for the www AI visibility checker. Required in production, where checks are refused without it.",
-	},
-	{
-		name: "VITE_TURNSTILE_SITE_KEY",
-		scope: "client",
-		requiredBy: "optional",
-		wwwOnly: true,
-		description: "Cloudflare Turnstile site key for the www AI visibility checker widget.",
-	},
-	{
 		name: "DATAFORSEO_LOGIN",
 		scope: "server",
 		requiredBy: "dynamic-scrape-targets",
@@ -494,13 +479,14 @@ export const ENV_REGISTRY: EnvVarSpec[] = [
 		scope: "server",
 		requiredBy: "optional",
 		description:
-			"Cloud only: Cloudflare Turnstile secret key. When set, email sign-up, sign-in, password reset, and verification resend require a Turnstile token.",
+			"Cloud only: Cloudflare Turnstile secret key. When set, email sign-up, sign-in, password reset, and verification resend require a Turnstile token. Also used by the www AI visibility checker, which refuses every check in production without it.",
 	},
 	{
 		name: "VITE_TURNSTILE_SITE_KEY",
 		scope: "client",
 		requiredBy: "optional",
-		description: "Cloud only: Cloudflare Turnstile site key for the widget on the email auth forms.",
+		description:
+			"Cloud only: Cloudflare Turnstile site key for the widget on the email auth forms. Also used by the www AI visibility checker widget.",
 	},
 ];
 
