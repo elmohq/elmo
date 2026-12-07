@@ -1,0 +1,58 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+	subscription: null as { stripeSubscriptionId: string | null; status: string; plan: string } | null,
+	changeSubscriptionPlan: vi.fn(async () => {}),
+}));
+
+vi.mock("@workspace/deployment/billing", () => ({ changeSubscriptionPlan: mocks.changeSubscriptionPlan }));
+vi.mock("@workspace/lib/entitlements", () => ({
+	getOrgBillingState: async () => ({ subscription: mocks.subscription }),
+}));
+
+const { changeOrganizationPlan } = await import("../plan-change");
+
+const admin = { id: "org_1", role: "admin" };
+
+describe("changeOrganizationPlan", () => {
+	beforeEach(() => {
+		mocks.changeSubscriptionPlan.mockClear();
+		mocks.subscription = { stripeSubscriptionId: "sub_1", status: "active", plan: "pro" };
+	});
+
+	it("switches an active subscription to the requested plan", async () => {
+		await changeOrganizationPlan(admin, "business");
+		expect(mocks.changeSubscriptionPlan).toHaveBeenCalledWith({
+			stripeSubscriptionId: "sub_1",
+			organizationId: "org_1",
+			plan: "business",
+		});
+	});
+
+	it("switches a subscription that is still in its trial", async () => {
+		mocks.subscription = { stripeSubscriptionId: "sub_1", status: "trialing", plan: "pro" };
+		await changeOrganizationPlan(admin, "basic");
+		expect(mocks.changeSubscriptionPlan).toHaveBeenCalledOnce();
+	});
+
+	it("refuses members who aren't admins", async () => {
+		await expect(changeOrganizationPlan({ id: "org_1", role: "member" }, "business")).rejects.toThrow(/admins/);
+		expect(mocks.changeSubscriptionPlan).not.toHaveBeenCalled();
+	});
+
+	it.each(["past_due", "canceled", "incomplete"])("refuses a %s subscription", async (status) => {
+		mocks.subscription = { stripeSubscriptionId: "sub_1", status, plan: "pro" };
+		await expect(changeOrganizationPlan(admin, "business")).rejects.toThrow(/active subscription/);
+		expect(mocks.changeSubscriptionPlan).not.toHaveBeenCalled();
+	});
+
+	it("refuses an org with no subscription", async () => {
+		mocks.subscription = null;
+		await expect(changeOrganizationPlan(admin, "business")).rejects.toThrow(/active subscription/);
+	});
+
+	it("leaves Stripe alone when the org is already on the plan", async () => {
+		await changeOrganizationPlan(admin, "pro");
+		expect(mocks.changeSubscriptionPlan).not.toHaveBeenCalled();
+	});
+});

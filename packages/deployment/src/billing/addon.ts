@@ -16,7 +16,11 @@ const ADDON_LOOKUP_KEY_SET = new Set<string>(Object.values(PREMIUM_ADDON_LOOKUP_
 export interface SubscriptionItemLike {
 	id: string;
 	quantity?: number | undefined;
-	price: { lookup_key?: string | null; recurring?: { interval?: string | null } | null };
+	price: {
+		lookup_key?: string | null;
+		unit_amount?: number | null;
+		recurring?: { interval?: string | null } | null;
+	};
 }
 
 export function isPremiumAddonItem(item: SubscriptionItemLike): boolean {
