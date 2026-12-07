@@ -195,8 +195,8 @@ export const Countries: StoryObj = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const countries = canvas.getAllByRole("combobox", { name: "Country" });
-		await expect(countries.some((field) => field.textContent?.includes("Germany"))).toBe(true);
-		await expect(countries.some((field) => field.textContent?.includes("United States"))).toBe(true);
+		await expect(countries.some((field) => field.textContent?.includes("DE"))).toBe(true);
+		await expect(countries.some((field) => field.textContent?.includes("US"))).toBe(true);
 		const languages = canvas.getAllByRole("combobox", { name: "Language" });
 		await expect(languages.some((field) => field.textContent?.includes("German"))).toBe(true);
 		await expect(canvas.queryByText(/New prompts are asked from/)).toBeNull();
@@ -249,7 +249,7 @@ export const ChooseACountry: StoryObj = {
 		const page = within(document.body);
 		await userEvent.click(canvas.getAllByRole("combobox", { name: "Country" }).at(-1)!);
 		await userEvent.click(await page.findByRole("option", { name: /Japan/ }));
-		await expect(canvas.getAllByRole("combobox", { name: "Country" }).at(-1)!).toHaveTextContent("Japan");
+		await expect(canvas.getAllByRole("combobox", { name: "Country" }).at(-1)!).toHaveTextContent("JP");
 	},
 };
 
