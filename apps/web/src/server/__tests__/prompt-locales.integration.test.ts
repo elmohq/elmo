@@ -128,7 +128,10 @@ describe("detecting a prompt's language on save", () => {
 	it("detects the language of prompts saved by the onboarding wizard", async () => {
 		await saveWizardOnboarding({
 			brandId: englishBrandId,
-			prompts: [{ value: "beste Buchhaltungssoftware für Freiberufler" }, { value: "best accounting software" }],
+			prompts: [
+				{ value: "beste Buchhaltungssoftware für Freiberufler", tags: [], enabled: true },
+				{ value: "best accounting software", tags: [], enabled: true },
+			],
 		});
 		const saved = await db
 			.select({ value: prompts.value, language: prompts.language })
