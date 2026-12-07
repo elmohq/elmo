@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
-import { describeLanguageForMarket, type Market, marketId } from "@workspace/config/markets";
+import { countryName, describeLanguageForMarket, type Market, marketId } from "@workspace/config/markets";
 import { and, eq, gt, inArray, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import type { PoolClient } from "pg";
@@ -53,7 +53,7 @@ function buildTranslationPrompt(texts: string[], market: Market, keepAsWritten: 
 	const names = keepAsWritten.filter(Boolean);
 	const keep =
 		names.length > 0 ? `\nLeave these names exactly as written, whatever the language: ${names.join(", ")}.` : "";
-	return `Translate each prompt below into ${describeLanguageForMarket(market)}.
+	return `Translate each prompt below into ${describeLanguageForMarket(market)}, as someone in ${countryName(market.country)} would ask it.
 
 Each one is a question a person types into an AI assistant such as ChatGPT. Phrase it the way a native speaker would naturally ask it rather than word for word, and keep its meaning, length, and tone. Do not answer the question, and do not add or drop details.${keep}
 

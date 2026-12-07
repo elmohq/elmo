@@ -53,8 +53,8 @@ describe("suggestPrompts", () => {
 		await suggestPrompts(base);
 		const [brazil, unset] = vi.mocked(runStructuredResearchPrompt).mock.calls.map((call) => call[0]);
 
-		expect(brazil).toContain("Portuguese as written in Brazil");
-		expect(unset).not.toContain("as written in");
+		expect(brazil).toContain("Brazilian Portuguese, as someone in Brazil would ask it");
+		expect(unset).not.toContain("would ask it");
 	});
 
 	it("returns at most the requested number of prompts", async () => {

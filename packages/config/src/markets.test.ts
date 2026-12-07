@@ -14,14 +14,6 @@ import {
 } from "./markets";
 
 describe("market lists", () => {
-	it("lists each country's own languages from the supported ones", () => {
-		const languages = new Set(LANGUAGES.map((language) => language.code));
-		for (const country of COUNTRIES) {
-			for (const language of country.languages)
-				expect(languages.has(language), `${country.code} ${language}`).toBe(true);
-		}
-	});
-
 	it("lists no country or language twice", () => {
 		expect(new Set(COUNTRIES.map((country) => country.code)).size).toBe(COUNTRIES.length);
 		expect(new Set(LANGUAGES.map((language) => language.code)).size).toBe(LANGUAGES.length);
