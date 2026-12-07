@@ -1,6 +1,7 @@
 import { getModelMeta } from "@workspace/config/models";
 import { cn } from "@workspace/ui/lib/utils";
 import { type ReactNode, useMemo, useState } from "react";
+import { RichMessage } from "@/components/rich-message";
 import type { CitationFlow, CitationFlowNode } from "@/lib/citation-flow";
 import {
 	type FlowLayout,
@@ -8,8 +9,8 @@ import {
 	type PositionedLink,
 	type PositionedNode,
 } from "@/lib/citation-flow-layout";
-import { m } from "@/paraglide/messages.js";
-import { getLocale } from "@/paraglide/runtime.js";
+import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 
 /** Below this width three columns of labels can't share a row, so the flow becomes a ranked list. */
 export const MIN_CHART_WIDTH = 640;
@@ -174,9 +175,11 @@ function FlowTooltip({
 					{source.kind === "engine" ? nodeHeading(target) : `${source.name} → ${nodeHeading(target)}`}
 				</div>
 				<div className="tabular-nums">
-					<span className="font-medium">{link.value.toLocaleString(getLocale())}</span>{" "}
-					{m.citation_flow_chart_citations_2()} {pct(link.value, target.value)} {m.citation_flow_chart_of_this()}{" "}
-					{target.kind === "section" ? m.citation_flow_chart_section() : m.citation_flow_chart_page()}
+					<RichMessage
+						message={target.kind === "section" ? m.citations_share_of_section : m.count_citations_share_of_this_page}
+						inputs={{ count: link.value.toLocaleString(getLocale()), share: pct(link.value, target.value) }}
+						tags={{ count: (children) => <span className="font-medium">{children}</span> }}
+					/>
 				</div>
 			</>
 		);
@@ -191,24 +194,16 @@ function FlowTooltip({
 			<div className="font-medium break-words">{nodeHeading(node)}</div>
 			{node.url && <div className="text-muted-foreground break-all">{node.url.replace(/^https?:\/\//, "")}</div>}
 			{node.kind === "section" && node.hiddenCount && (
-				<div className="text-muted-foreground">
-					{m.citation_flow_chart_smaller_sections({ hiddenCount: node.hiddenCount })}
-				</div>
+				<div className="text-muted-foreground">{m.smaller_sections({ hiddenCount: node.hiddenCount })}</div>
 			)}
 			<div className="tabular-nums">
 				<span className="font-medium">{node.value.toLocaleString(getLocale())}</span>{" "}
-				{m.citation_flow_chart_citations_of({ share: pct(node.value, flow.totalCitations), domain: flow.domain })}
+				{m.citations_share_of_domain({ share: pct(node.value, flow.totalCitations), domain: flow.domain })}
 			</div>
 			{node.kind !== "engine" && <EngineBreakdown byModel={node.byModel} engines={flow.engines} colors={colors} />}
-			{node.kind === "page" && (
-				<div className="text-muted-foreground">{m.citation_flow_chart_click_to_open_the_page()}</div>
-			)}
-			{node.kind === "engine" && (
-				<div className="text-muted-foreground">{m.citation_flow_chart_click_to_highlight_its_citations()}</div>
-			)}
-			{node.kind === "more" && canExpand && (
-				<div className="text-muted-foreground">{m.citation_flow_chart_click_to_show_all_pages()}</div>
-			)}
+			{node.kind === "page" && <div className="text-muted-foreground">{m.click_to_open_page()}</div>}
+			{node.kind === "engine" && <div className="text-muted-foreground">{m.click_to_highlight_its()}</div>}
+			{node.kind === "more" && canExpand && <div className="text-muted-foreground">{m.click_to_show_all()}</div>}
 		</>
 	);
 }
@@ -358,7 +353,7 @@ function FlowNodeMark({
 			<NodeGroup
 				index={index}
 				lit={lit}
-				button={{ label: m.citation_flow_chart_highlight({ node: nodeHeading(node) }), pressed: pinned === node.model }}
+				button={{ label: m.highlight_node({ node: nodeHeading(node) }), pressed: pinned === node.model }}
 			>
 				<EngineMark
 					positioned={positioned}
@@ -379,7 +374,7 @@ function FlowNodeMark({
 		<NodeGroup
 			index={index}
 			lit={lit}
-			button={node.kind === "more" && canExpand ? { label: m.citation_flow_chart_show_all_pages() } : undefined}
+			button={node.kind === "more" && canExpand ? { label: m.show_all_pages() } : undefined}
 		>
 			<PageMark positioned={positioned} labelWidth={pageLabelWidth} />
 		</NodeGroup>
@@ -391,7 +386,7 @@ function FlowNodeMark({
 			target="_blank"
 			rel="noreferrer"
 			className="group focus-visible:outline-2 focus-visible:outline-ring"
-			aria-label={m.citation_flow_chart_citations({
+			aria-label={m.label_count_citations({
 				label: node.title || node.name,
 				count: node.value.toLocaleString(getLocale()),
 			})}
@@ -558,10 +553,10 @@ export function FlowChart({
 				}}
 			>
 				<title>
-					{m.citation_flow_chart_citations_to_from_engines_across_pages({
+					{m.domain_citations_summary({
 						totalCitations: flow.totalCitations,
 						domain: flow.domain,
-						length: flow.engines.length,
+						engineCount: flow.engines.length,
 						pageCount: flow.pageCount,
 					})}
 				</title>

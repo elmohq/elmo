@@ -9,11 +9,11 @@ import { WriteErrorMessage } from "@/components/write-error-message";
 import { useOrganization, useOrganizationsChanged } from "@/hooks/use-organizations";
 import { pageHead } from "@/lib/route-head";
 import { useWriteErrorMessage } from "@/lib/write-errors";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 import { updateOrganizationFn } from "@/server/organizations";
 
 export const Route = createFileRoute("/_authed/app/org/$org/settings/")({
-	head: pageHead({ title: m.common_organization, description: m.settings_the_organizations_name_and_url }),
+	head: pageHead({ title: m.organization, description: m.the_organizations_name_and }),
 	component: OrganizationSettingsPage,
 });
 
@@ -50,7 +50,7 @@ function OrganizationSettingsPage() {
 					: undefined,
 			);
 		} catch (err) {
-			setError(writeError(err, m.settings_failed_to_save_the_organization()));
+			setError(writeError(err, m.failed_to_save_organization()));
 		} finally {
 			setSaving(false);
 		}
@@ -58,11 +58,11 @@ function OrganizationSettingsPage() {
 
 	return (
 		<div className="max-w-2xl space-y-6">
-			<h1 className="text-3xl font-bold">{m.common_organization()}</h1>
+			<h1 className="text-3xl font-bold">{m.organization()}</h1>
 
 			<form onSubmit={handleSave} className="space-y-4">
 				<div className="space-y-2">
-					<Label htmlFor="organization-name">{m.common_organization_name()}</Label>
+					<Label htmlFor="organization-name">{m.organization_name()}</Label>
 					<Input
 						id="organization-name"
 						value={name}
@@ -74,7 +74,7 @@ function OrganizationSettingsPage() {
 
 				<SlugField
 					id="organization-slug"
-					label={m.settings_organization_slug()}
+					label={m.organization_slug()}
 					prefix={ORG_URL_PREFIX}
 					value={slug}
 					onChange={setSlug}
@@ -88,7 +88,7 @@ function OrganizationSettingsPage() {
 				)}
 
 				<Button type="submit" disabled={saving || !isDirty || !isComplete}>
-					{saving ? m.settings_saving() : m.settings_save()}
+					{saving ? m.saving() : m.save()}
 				</Button>
 			</form>
 		</div>

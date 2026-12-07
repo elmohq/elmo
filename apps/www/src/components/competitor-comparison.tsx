@@ -6,6 +6,7 @@ import {
 	CATEGORY_LABELS,
 	type Competitor,
 	ELMO_FEATURES,
+	elmoDeclines,
 	FEATURE_CATEGORIES,
 	type FeatureKey,
 	formatFateDate,
@@ -19,18 +20,29 @@ import {
 	isLowDR,
 } from "@/lib/competitors";
 import { SELF_HOST_LINK } from "@/lib/self-host-link";
+import { CopilotRiskNotice } from "./copilot-risk-notice";
 import { DataProvenance } from "./data-provenance";
 import { Faq } from "./faq";
 import { FeatureMark } from "./feature-mark";
 
-function FeatureRow({ label, elmo, competitor }: { label: string; elmo: boolean; competitor: boolean }) {
+function FeatureRow({
+	label,
+	elmo,
+	declined,
+	competitor,
+}: {
+	label: string;
+	elmo: boolean;
+	declined: boolean;
+	competitor: boolean;
+}) {
 	const elmoWins = elmo && !competitor;
-	const competitorWins = !elmo && competitor;
+	const competitorWins = !elmo && !declined && competitor;
 	return (
 		<tr className="border-b border-dashed border-zinc-200 last:border-solid">
 			<td className="py-3 pr-4 text-sm text-zinc-600">{label}</td>
 			<td className={`px-4 py-3 text-center ${elmoWins ? "bg-blue-50" : ""}`}>
-				<FeatureMark has={elmo} />
+				<FeatureMark has={elmo} declined={declined} />
 			</td>
 			<td className={`px-4 py-3 text-center ${competitorWins ? "bg-blue-50" : ""}`}>
 				<FeatureMark has={competitor} />
@@ -64,6 +76,10 @@ function FateNotice({ competitor }: { competitor: Competitor }) {
 	);
 }
 
+function countsForCompetitor(competitor: Competitor, key: FeatureKey): boolean {
+	return competitor.features[key] === true && !elmoDeclines(key);
+}
+
 function diffFeatures(competitor: Competitor): {
 	elmoOnlyFeatures: string[];
 	competitorOnlyFeatures: string[];
@@ -78,7 +94,7 @@ function diffFeatures(competitor: Competitor): {
 			const key = featureKey as FeatureKey;
 			const label = category.features[key].label;
 			const elmoHas = ELMO_FEATURES[key] ?? false;
-			const competitorHas = competitor.features[key] ?? false;
+			const competitorHas = countsForCompetitor(competitor, key);
 			if (elmoHas && competitorHas) sharedFeatures.push(label);
 			else if (elmoHas) elmoOnlyFeatures.push(label);
 			else if (competitorHas) competitorOnlyFeatures.push(label);
@@ -114,6 +130,7 @@ export function CompetitorComparison({ competitor }: { competitor: Competitor })
 						<p className="mt-1 text-lg font-medium text-balance text-zinc-950">{getSoundbite(competitor)}</p>
 					</div>
 					<FateNotice competitor={competitor} />
+					<CopilotRiskNotice tools={[competitor]} className="mt-6" />
 					{isLowDR(competitor) && !graveyardFate(competitor) && (
 						<p className="mt-8 inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-50 px-3 py-1 text-sm text-amber-900 dark:bg-amber-950/20 dark:text-amber-200">
 							<AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-500" />
@@ -231,6 +248,7 @@ export function CompetitorComparison({ competitor }: { competitor: Competitor })
 											key={featureKey}
 											label={featureDef.label}
 											elmo={ELMO_FEATURES[featureKey as FeatureKey] ?? false}
+											declined={elmoDeclines(featureKey as FeatureKey)}
 											competitor={competitor.features[featureKey as FeatureKey] ?? false}
 										/>
 									)),

@@ -5,7 +5,7 @@ import { ModelIcon } from "@workspace/ui/brand/model-icon";
 import { Checkbox } from "@workspace/ui/components/checkbox";
 import { cn } from "@workspace/ui/lib/utils";
 import { type ReactNode, useId } from "react";
-import { getLocale } from "@/paraglide/runtime.js";
+import { getLocale } from "@/paraglide/runtime";
 
 export type PlatformOption = {
 	model: string;

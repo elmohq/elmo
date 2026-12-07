@@ -9,15 +9,15 @@ import { Label } from "@workspace/ui/components/label";
 import { useState } from "react";
 import FullPageCard from "@/components/full-page-card";
 import { buildTitle, getAppName } from "@/lib/route-head";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export const Route = createFileRoute("/_authed/change-password")({
 	head: ({ match }) => {
 		const appName = getAppName(match);
 		return {
 			meta: [
-				{ title: buildTitle(m.common_change_password(), { appName }) },
-				{ name: "description", content: m.change_password_change_the_password_for_your_account() },
+				{ title: buildTitle(m.change_password(), { appName }) },
+				{ name: "description", content: m.change_password_for_your() },
 			],
 		};
 	},
@@ -30,12 +30,8 @@ function ChangePasswordPage() {
 	if (clientConfig?.mode === "demo" || clientConfig?.mode === "whitelabel") {
 		return (
 			<FullPageCard
-				title={m.common_change_password()}
-				subtitle={
-					clientConfig.mode === "demo"
-						? m.change_password_password_changes_are_disabled_for_the()
-						: m.change_password_change_your_password_with_your_provider()
-				}
+				title={m.change_password()}
+				subtitle={clientConfig.mode === "demo" ? m.password_changes_are_disabled() : m.change_your_password_with()}
 				showBackButton
 			/>
 		);
@@ -58,13 +54,9 @@ function PasswordAccountGate() {
 
 	if (accounts.data && !accounts.data.some((account) => account.providerId === "credential")) {
 		return (
-			<FullPageCard
-				title={m.common_change_password()}
-				subtitle={m.change_password_you_dont_have_a_password_yet()}
-				showBackButton
-			>
+			<FullPageCard title={m.change_password()} subtitle={m.you_dont_have_password()} showBackButton>
 				<Link to="/auth/forgot-password" className={buttonVariants({ className: "w-full" })}>
-					{m.change_password_set_a_password()}
+					{m.set_password()}
 				</Link>
 			</FullPageCard>
 		);
@@ -85,7 +77,7 @@ function ChangePasswordForm() {
 		e.preventDefault();
 		setError(null);
 		if (newPassword !== confirmPassword) {
-			setError(m.common_passwords_do_not_match());
+			setError(m.passwords_do_not_match());
 			return;
 		}
 		setLoading(true);
@@ -93,35 +85,29 @@ function ChangePasswordForm() {
 		try {
 			const result = await authClient.changePassword({ currentPassword, newPassword, revokeOtherSessions: true });
 			if (result.error) {
-				setError(result.error.message ?? m.change_password_failed_to_change_password());
+				setError(result.error.message ?? m.failed_to_change_password());
 				setLoading(false);
 				return;
 			}
 			setUpdated(true);
 		} catch {
-			setError(m.auth_login_something_went_wrong_please_try_again());
+			setError(m.something_went_wrong_please());
 			setLoading(false);
 		}
 	}
 
 	if (updated) {
 		return (
-			<FullPageCard
-				title={m.change_password_password_updated()}
-				subtitle={m.change_password_your_password_has_been_changed()}
-			>
+			<FullPageCard title={m.password_updated()} subtitle={m.your_password_has_been()}>
 				<Link to="/app" className={buttonVariants({ className: "w-full" })}>
-					{m.common_continue()}
+					{m.continue_action()}
 				</Link>
 			</FullPageCard>
 		);
 	}
 
 	return (
-		<FullPageCard
-			title={m.common_change_password()}
-			subtitle={m.change_password_enter_your_current_password_and_choose()}
-		>
+		<FullPageCard title={m.change_password()} subtitle={m.enter_your_current_password()}>
 			<form onSubmit={handleSubmit} className="space-y-4 w-full">
 				{error && (
 					<Alert variant="destructive">
@@ -129,11 +115,11 @@ function ChangePasswordForm() {
 					</Alert>
 				)}
 				<div className="space-y-2">
-					<Label htmlFor="current-password">{m.change_password_current_password_2()}</Label>
+					<Label htmlFor="current-password">{m.current_password()}</Label>
 					<Input
 						id="current-password"
 						type="password"
-						placeholder={m.change_password_current_password()}
+						placeholder={m.current_password_placeholder()}
 						value={currentPassword}
 						onChange={(e) => setCurrentPassword(e.target.value)}
 						required
@@ -142,11 +128,11 @@ function ChangePasswordForm() {
 					/>
 				</div>
 				<div className="space-y-2">
-					<Label htmlFor="new-password">{m.change_password_new_password()}</Label>
+					<Label htmlFor="new-password">{m.new_password()}</Label>
 					<Input
 						id="new-password"
 						type="password"
-						placeholder={m.common_new_password()}
+						placeholder={m.new_password()}
 						value={newPassword}
 						onChange={(e) => setNewPassword(e.target.value)}
 						required
@@ -155,11 +141,11 @@ function ChangePasswordForm() {
 					/>
 				</div>
 				<div className="space-y-2">
-					<Label htmlFor="confirm-password">{m.change_password_confirm_new_password_2()}</Label>
+					<Label htmlFor="confirm-password">{m.confirm_new_password()}</Label>
 					<Input
 						id="confirm-password"
 						type="password"
-						placeholder={m.change_password_confirm_new_password()}
+						placeholder={m.confirm_new_password_placeholder()}
 						value={confirmPassword}
 						onChange={(e) => setConfirmPassword(e.target.value)}
 						required
@@ -168,7 +154,7 @@ function ChangePasswordForm() {
 					/>
 				</div>
 				<Button type="submit" className="w-full" disabled={loading}>
-					{loading ? m.change_password_changing() : m.common_change_password()}
+					{loading ? m.changing() : m.change_password()}
 				</Button>
 			</form>
 		</FullPageCard>

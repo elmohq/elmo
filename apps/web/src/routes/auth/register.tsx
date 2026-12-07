@@ -21,11 +21,12 @@ import { AuthSplitLayout } from "@/components/auth/auth-split-layout";
 import { SalesFooterLinks, SalesPanel } from "@/components/auth/sales-panel";
 import FullPageCard from "@/components/full-page-card";
 import { LegalConsentNotice } from "@/components/legal-consent-notice";
+import { RichMessage } from "@/components/rich-message";
 import { CaptchaError, captchaFailedMessage, isCaptchaRejection, useTurnstile } from "@/hooks/use-turnstile";
 import { type AttributionParams, attributionParams } from "@/lib/attribution";
 import { safeReturnTo } from "@/lib/return-to";
 import { buildTitle, getAppName } from "@/lib/route-head";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export const Route = createFileRoute("/auth/register")({
 	validateSearch: (search: Record<string, unknown>): { returnTo?: string } & AttributionParams => ({
@@ -36,8 +37,8 @@ export const Route = createFileRoute("/auth/register")({
 		const appName = getAppName(match);
 		return {
 			meta: [
-				{ title: buildTitle(m.auth_register_sign_up(), { appName }) },
-				{ name: "description", content: m.auth_register_create_an_account() },
+				{ title: buildTitle(m.sign_up(), { appName }) },
+				{ name: "description", content: m.create_an_account_description() },
 			],
 		};
 	},
@@ -103,9 +104,7 @@ export function RegisterForm({
 
 			if (result.error) {
 				setError(
-					isCaptchaRejection(result.error)
-						? captchaFailedMessage()
-						: (result.error.message ?? m.auth_register_registration_failed()),
+					isCaptchaRejection(result.error) ? captchaFailedMessage() : (result.error.message ?? m.registration_failed()),
 				);
 				setLoading(false);
 				return;
@@ -119,7 +118,7 @@ export function RegisterForm({
 
 			navigate({ to: returnTo ?? "/app" });
 		} catch (err) {
-			setError(err instanceof CaptchaError ? err.message : m.auth_login_something_went_wrong_please_try_again());
+			setError(err instanceof CaptchaError ? err.message : m.something_went_wrong_please());
 			setLoading(false);
 		}
 	}
@@ -130,14 +129,8 @@ export function RegisterForm({
 
 	return (
 		<AuthSplitLayout
-			title={
-				isCloud ? m.auth_register_start_tracking_your_ai_visibility() : m.auth_register_create_your_admin_account()
-			}
-			subtitle={
-				isCloud
-					? m.auth_register_plans_start_at_mo_cancel_any({ CLOUD_ENTRY_PRICE_USD })
-					: m.auth_register_this_is_the_owner_account_for()
-			}
+			title={isCloud ? m.start_tracking_your_ai() : m.create_your_admin_account()}
+			subtitle={isCloud ? m.plans_start_at_cloud({ price: CLOUD_ENTRY_PRICE_USD }) : m.this_is_owner_account()}
 			pitch={<SalesPanel variant={isCloud ? "cloud" : "self-hosted"} source={source} />}
 			footer={<SalesFooterLinks source={source} />}
 		>
@@ -150,12 +143,12 @@ export function RegisterForm({
 						onClick={() => authClient.signIn.social({ provider: "google", callbackURL: safeReturnTo(returnTo) })}
 					>
 						<IconBrandGoogle className="size-4" />
-						{m.common_continue_with_google()}
+						{m.continue_with_google()}
 					</Button>
 					<LegalConsentNotice action="continuing with Google" />
 					<div className="flex items-center gap-3">
 						<Separator className="flex-1" />
-						<span className="text-xs text-muted-foreground">{m.common_or()}</span>
+						<span className="text-xs text-muted-foreground">{m.or_divider()}</span>
 						<Separator className="flex-1" />
 					</div>
 				</div>
@@ -167,11 +160,11 @@ export function RegisterForm({
 					</Alert>
 				)}
 				<div className="space-y-2">
-					<Label htmlFor="name">{m.common_name()}</Label>
+					<Label htmlFor="name">{m.name()}</Label>
 					<Input
 						id="name"
 						type="text"
-						placeholder={m.auth_register_your_name()}
+						placeholder={m.your_name()}
 						value={name}
 						onChange={(e) => setName(e.target.value)}
 						required
@@ -180,7 +173,7 @@ export function RegisterForm({
 					/>
 				</div>
 				<div className="space-y-2">
-					<Label htmlFor="email">{m.common_email()}</Label>
+					<Label htmlFor="email">{m.email()}</Label>
 					<Input
 						id="email"
 						type="email"
@@ -192,11 +185,11 @@ export function RegisterForm({
 					/>
 				</div>
 				<div className="space-y-2">
-					<Label htmlFor="password">{m.common_password()}</Label>
+					<Label htmlFor="password">{m.password()}</Label>
 					<Input
 						id="password"
 						type="password"
-						placeholder={m.auth_register_create_a_password()}
+						placeholder={m.create_password()}
 						value={password}
 						onChange={(e) => setPassword(e.target.value)}
 						required
@@ -206,20 +199,26 @@ export function RegisterForm({
 				</div>
 				{turnstile.widget}
 				<Button type="submit" className="w-full" disabled={loading}>
-					{loading ? m.auth_register_creating_account() : m.auth_register_create_account()}
+					{loading ? m.creating_account() : m.create_account()}
 				</Button>
 				<LegalConsentNotice action="creating an account" />
 			</form>
 			{hasUsers && (
 				<p className="text-sm text-muted-foreground pt-4">
-					{m.auth_register_already_have_an_account()}{" "}
-					<Link
-						to="/auth/login"
-						search={{ ...(returnTo ? { returnTo } : {}), ...attribution }}
-						className="text-primary hover:underline font-medium"
-					>
-						{m.common_sign_in()}
-					</Link>
+					<RichMessage
+						message={m.already_have_account_sign}
+						tags={{
+							login: (children) => (
+								<Link
+									to="/auth/login"
+									search={{ ...(returnTo ? { returnTo } : {}), ...attribution }}
+									className="text-primary hover:underline font-medium"
+								>
+									{children}
+								</Link>
+							),
+						}}
+					/>
 				</p>
 			)}
 		</AuthSplitLayout>
@@ -250,12 +249,9 @@ function CheckYourEmail({ email, returnTo }: { email: string; returnTo?: string 
 	}
 
 	return (
-		<FullPageCard
-			title={m.common_check_your_email()}
-			subtitle={m.auth_register_we_sent_a_verification_link_to({ email })}
-		>
+		<FullPageCard title={m.check_your_email()} subtitle={m.we_sent_verification_link({ email })}>
 			<div className="space-y-4 w-full">
-				<p className="text-sm text-muted-foreground text-center">{m.auth_register_click_the_link_in_the_email()}</p>
+				<p className="text-sm text-muted-foreground text-center">{m.click_link_in_email()}</p>
 				{resendError && (
 					<Alert variant="destructive">
 						<AlertDescription>{resendError}</AlertDescription>
@@ -263,7 +259,7 @@ function CheckYourEmail({ email, returnTo }: { email: string; returnTo?: string 
 				)}
 				{turnstile.widget}
 				<Button type="button" variant="outline" className="w-full" onClick={handleResend} disabled={resending}>
-					{resending ? m.common_sending() : m.auth_register_resend_verification_email()}
+					{resending ? m.sending() : m.resend_verification_email()}
 				</Button>
 			</div>
 		</FullPageCard>

@@ -7,7 +7,7 @@ import { Separator } from "@workspace/ui/components/separator";
 import { Download } from "lucide-react";
 import { useCallback } from "react";
 import { isLookbackPeriod, type LookbackPeriod } from "@/lib/lookback";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 import { getPromptWebQueryFn } from "@/server/prompts";
 import { HistoryButton } from "./history-button";
 
@@ -33,12 +33,10 @@ function DownloadButton({ onDownload, isDownloading }: { onDownload: () => void;
 			size="sm"
 			variant="secondary"
 			className="text-xs cursor-pointer h-6 flex items-center px-2"
-			title={m.chart_footer_download_chart_as_png()}
+			title={m.download_chart_as_png()}
 		>
 			<Download className="size-3 mr-0.5" />
-			<span className="text-xs font-normal">
-				{isDownloading ? m.chart_footer_exporting() : m.chart_footer_export_png()}
-			</span>
+			<span className="text-xs font-normal">{isDownloading ? m.exporting() : m.export_png()}</span>
 		</Button>
 	);
 }

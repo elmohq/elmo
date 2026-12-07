@@ -1,5 +1,5 @@
 import type { LandscapeMetric } from "@/lib/landscape";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export type Grade = "good" | "fair" | "poor";
 
@@ -27,13 +27,13 @@ const score = (value: number) => `${Math.round(value * 100)}`;
 export const METRIC_META: Record<LandscapeMetric, MetricMeta> = {
 	visibility: {
 		get label() {
-			return m.overview_metrics_ai_visibility();
+			return m.ai_visibility();
 		},
 		get short() {
-			return m.common_visibility();
+			return m.visibility();
 		},
 		get info() {
-			return m.overview_metrics_the_share_of_ai_answers_to();
+			return m.the_share_of_ai();
 		},
 		format: percent,
 		formatChange: points,
@@ -42,14 +42,14 @@ export const METRIC_META: Record<LandscapeMetric, MetricMeta> = {
 	},
 	share: {
 		get label() {
-			return m.common_share_of_voice();
+			return m.share_of_voice();
 		},
 		get short() {
-			return m.common_share_of_voice();
+			return m.share_of_voice();
 		},
 		abbr: "SoV",
 		get info() {
-			return m.overview_metrics_your_brands_share_of_every_mention();
+			return m.your_brands_share_of();
 		},
 		format: percent,
 		formatChange: points,
@@ -59,13 +59,13 @@ export const METRIC_META: Record<LandscapeMetric, MetricMeta> = {
 	},
 	sentiment: {
 		get label() {
-			return m.common_sentiment();
+			return m.sentiment();
 		},
 		get short() {
-			return m.common_sentiment();
+			return m.sentiment();
 		},
 		get info() {
-			return m.overview_metrics_how_favorably_ai_talks_about_your();
+			return m.how_favorably_ai_talks();
 		},
 		format: score,
 		formatChange: (change) => `${Math.abs(Math.round(change * 100))}`,
@@ -75,13 +75,13 @@ export const METRIC_META: Record<LandscapeMetric, MetricMeta> = {
 	},
 	position: {
 		get label() {
-			return m.overview_metrics_position();
+			return m.position();
 		},
 		get short() {
-			return m.overview_metrics_position();
+			return m.position();
 		},
 		get info() {
-			return m.overview_metrics_where_your_brand_comes_among_the();
+			return m.where_your_brand_comes();
 		},
 		format: (value) => value.toFixed(1),
 		formatChange: (change) => Math.abs(change).toFixed(1),

@@ -17,7 +17,7 @@ import { z } from "zod";
 import { AuthSplitLayout } from "@/components/auth/auth-split-layout";
 import { SalesFooterLinks, SalesPanel } from "@/components/auth/sales-panel";
 import { buildTitle, getAppName } from "@/lib/route-head";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export const Route = createFileRoute("/auth/reset-password")({
 	validateSearch: z.object({
@@ -28,8 +28,8 @@ export const Route = createFileRoute("/auth/reset-password")({
 		const appName = getAppName(match);
 		return {
 			meta: [
-				{ title: buildTitle(m.auth_reset_password_choose_a_new_password(), { appName }) },
-				{ name: "description", content: m.auth_reset_password_set_a_new_password_for_your() },
+				{ title: buildTitle(m.choose_new_password(), { appName }) },
+				{ name: "description", content: m.set_new_password_for() },
 			],
 		};
 	},
@@ -70,7 +70,7 @@ export function ResetPasswordForm({
 		e.preventDefault();
 		setError(null);
 		if (newPassword !== confirmPassword) {
-			setError(m.common_passwords_do_not_match());
+			setError(m.passwords_do_not_match());
 			return;
 		}
 		setLoading(true);
@@ -78,13 +78,13 @@ export function ResetPasswordForm({
 		try {
 			const result = await authClient.resetPassword({ newPassword, token: token as string });
 			if (result.error) {
-				setError(result.error.message ?? m.auth_reset_password_failed_to_reset_password());
+				setError(result.error.message ?? m.failed_to_reset_password());
 				setLoading(false);
 				return;
 			}
 			navigate({ to: "/auth/login" });
 		} catch {
-			setError(m.auth_login_something_went_wrong_please_try_again());
+			setError(m.something_went_wrong_please());
 			setLoading(false);
 		}
 	}
@@ -95,22 +95,22 @@ export function ResetPasswordForm({
 	if (linkError || !token) {
 		return (
 			<AuthSplitLayout
-				title={m.auth_reset_password_reset_link_invalid_or_expired()}
-				subtitle={m.auth_reset_password_reset_links_are_single_use_and()}
+				title={m.reset_link_invalid_or()}
+				subtitle={m.reset_links_are_single()}
 				pitch={panel}
 				footer={footer}
 			>
 				{/* The only thing to do from here, so it carries the weight the other
 				    pages give their submit button. */}
 				<Link to="/auth/forgot-password" className={buttonVariants({ className: "w-full" })}>
-					{m.auth_reset_password_request_a_new_reset_link()}
+					{m.request_new_reset_link()}
 				</Link>
 			</AuthSplitLayout>
 		);
 	}
 
 	return (
-		<AuthSplitLayout title={m.auth_reset_password_choose_a_new_password()} pitch={panel} footer={footer}>
+		<AuthSplitLayout title={m.choose_new_password()} pitch={panel} footer={footer}>
 			<form onSubmit={handleSubmit} className="space-y-4 w-full">
 				{error && (
 					<Alert variant="destructive">
@@ -118,11 +118,11 @@ export function ResetPasswordForm({
 					</Alert>
 				)}
 				<div className="space-y-2">
-					<Label htmlFor="new-password">{m.common_new_password()}</Label>
+					<Label htmlFor="new-password">{m.new_password()}</Label>
 					<Input
 						id="new-password"
 						type="password"
-						placeholder={m.common_new_password()}
+						placeholder={m.new_password()}
 						value={newPassword}
 						onChange={(e) => setNewPassword(e.target.value)}
 						required
@@ -132,11 +132,11 @@ export function ResetPasswordForm({
 					/>
 				</div>
 				<div className="space-y-2">
-					<Label htmlFor="confirm-password">{m.auth_reset_password_confirm_password()}</Label>
+					<Label htmlFor="confirm-password">{m.confirm_password()}</Label>
 					<Input
 						id="confirm-password"
 						type="password"
-						placeholder={m.auth_reset_password_confirm_password()}
+						placeholder={m.confirm_password()}
 						value={confirmPassword}
 						onChange={(e) => setConfirmPassword(e.target.value)}
 						required
@@ -145,7 +145,7 @@ export function ResetPasswordForm({
 					/>
 				</div>
 				<Button type="submit" className="w-full" disabled={loading}>
-					{loading ? m.auth_reset_password_resetting() : m.common_reset_password()}
+					{loading ? m.resetting() : m.reset_password()}
 				</Button>
 			</form>
 		</AuthSplitLayout>

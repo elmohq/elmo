@@ -1,5 +1,38 @@
 # @workspace/www
 
+## 0.8.1
+
+### Patch Changes
+
+- @workspace/api-spec@0.8.1
+  - @workspace/config@0.8.1
+  - @workspace/docs@0.8.1
+  - @workspace/og@0.8.1
+  - @workspace/ui@0.8.1
+
+## 0.8.0
+
+### Patch Changes
+
+- Updated dependencies [506eea6]
+- Updated dependencies [1b29482]
+  - @workspace/api-spec@0.8.0
+  - @workspace/docs@0.8.0
+  - @workspace/config@0.8.0
+  - @workspace/og@0.8.0
+  - @workspace/ui@0.8.0
+
+## 0.7.13
+
+### Patch Changes
+
+- Updated dependencies [61b902b]
+  - @workspace/api-spec@0.7.13
+  - @workspace/config@0.7.13
+  - @workspace/docs@0.7.13
+  - @workspace/og@0.7.13
+  - @workspace/ui@0.7.13
+
 ## 0.7.12
 
 ### Patch Changes

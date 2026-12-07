@@ -23,18 +23,20 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@work
 import { cn } from "@workspace/ui/lib/utils";
 import { Fragment, type ReactNode, useState } from "react";
 import { formatUsd, PlatformList, PlatformPicker, projectSelectionCostUsd } from "@/components/platform-picker";
+import { RichMessage } from "@/components/rich-message";
 import { UnsavedChangesBar } from "@/components/unsaved-changes-bar";
 import { useBrandId } from "@/hooks/use-brand-id";
 import { useBrandParams, useOrganizationParams } from "@/hooks/use-route-params";
 import { groupPlatformOptions, type PlatformGroup, platformGroupCopy } from "@/lib/platform-groups";
 import { pageHead } from "@/lib/route-head";
 import { useWriteErrorMessage } from "@/lib/write-errors";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 import { getModelPickerStateFn, type ModelPickerState, updateEnabledModelsFn } from "@/server/platform-picks";
 import { getPremiumPoolFn, type PremiumPool } from "@/server/premium-tracking";
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/settings/llms")({
-	staticData: { crumb: m.common_llms },
+	staticData: { crumb: m.llms },
 	loader: async ({ context }): Promise<{ picker: ModelPickerState; premium: PremiumPool }> => {
 		const [picker, premium] = await Promise.all([
 			getModelPickerStateFn({ data: { brandId: context.brandId } }),
@@ -42,7 +44,7 @@ export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/setting
 		]);
 		return { picker, premium };
 	},
-	head: pageHead({ description: m.settings_llms_choose_which_ai_models_this_brand }),
+	head: pageHead({ description: m.choose_which_ai_models }),
 	component: LlmsSettingsPage,
 });
 
@@ -52,8 +54,8 @@ function LlmsSettingsPage() {
 	return (
 		<div className="max-w-6xl space-y-8">
 			<div>
-				<h1 className="text-3xl font-bold">{m.common_llms()}</h1>
-				<p className="text-muted-foreground">{m.settings_llms_your_prompts_are_evaluated_against_these()}</p>
+				<h1 className="text-3xl font-bold">{m.llms()}</h1>
+				<p className="text-muted-foreground">{m.your_prompts_are_evaluated()}</p>
 			</div>
 
 			{picker.retiredTargets.length > 0 && <RetiredTargetsAlert targets={picker.retiredTargets} />}
@@ -66,32 +68,45 @@ function LlmsSettingsPage() {
 	);
 }
 
+function AlternativesList({ items }: { items: readonly string[] }) {
+	const parts = new Intl.ListFormat(getLocale(), { type: "disjunction" }).formatToParts(items);
+	return parts.map((part, index) =>
+		part.type === "element" ? (
+			<code key={part.value} className="font-mono text-xs">
+				{part.value}
+			</code>
+		) : (
+			<Fragment key={`${index}-literal`}>{part.value}</Fragment>
+		),
+	);
+}
+
 function RetiredTargetsAlert({ targets }: { targets: ModelPickerState["retiredTargets"] }) {
 	return (
 		<Alert>
 			<IconAlertTriangle />
-			<AlertTitle>{m.settings_llms_some_scrape_targets_no_longer_run()}</AlertTitle>
+			<AlertTitle>{m.some_scrape_targets_no()}</AlertTitle>
 			<AlertDescription>
 				<p>
-					{m.settings_llms_elmo_skips_these()} <code className="font-mono text-xs">SCRAPE_TARGETS</code>{" "}
-					{m.settings_llms_entries_so_they_collect_no_new()}
+					<RichMessage
+						message={m.elmo_skips_these_variable}
+						inputs={{ variable: "SCRAPE_TARGETS" }}
+						tags={{ code: (children) => <code className="font-mono text-xs">{children}</code> }}
+					/>
 				</p>
 				<ul className="list-disc space-y-1 pl-5">
 					{targets.map(({ target, reason, replacements }) => (
 						<li key={target}>
-							<code className="font-mono text-xs">{target}</code>: {reason} {m.settings_llms_replace_it_with()}{" "}
-							{replacements.map((replacement, index) => (
-								<Fragment key={replacement}>
-									{index > 0 && m.settings_llms_or()}
-									<code className="font-mono text-xs">{replacement}</code>
-								</Fragment>
-							))}
-							.
+							<code className="font-mono text-xs">{target}</code>: {reason}{" "}
+							<RichMessage
+								message={m.replace_it_with}
+								tags={{ options: () => <AlternativesList items={replacements} /> }}
+							/>
 						</li>
 					))}
 				</ul>
 				<a href={PROVIDERS_DOCS_URL} target="_blank" rel="noopener noreferrer" className="underline">
-					{m.settings_llms_provider_setup_guide()}
+					{m.provider_setup_guide()}
 				</a>
 			</AlertDescription>
 		</Alert>
@@ -102,10 +117,10 @@ function NoPlatformsCard() {
 	return (
 		<Card>
 			<CardHeader>
-				<CardTitle>{m.settings_llms_tracked_platforms()}</CardTitle>
+				<CardTitle>{m.tracked_platforms()}</CardTitle>
 			</CardHeader>
 			<CardContent>
-				<p className="text-sm text-muted-foreground">{m.settings_llms_this_brand_is_not_tracked_on()}</p>
+				<p className="text-sm text-muted-foreground">{m.this_brand_is_not()}</p>
 			</CardContent>
 		</Card>
 	);
@@ -179,7 +194,7 @@ function PlatformGroups({ picker }: { picker: ModelPickerState }) {
 			await updateEnabledModelsFn({ data: { brandId, models: [...selected] } });
 			await router.invalidate();
 		} catch (err) {
-			setError(writeError(err, m.settings_llms_could_not_save_platform_picks()));
+			setError(writeError(err, m.could_not_save_platform()));
 		} finally {
 			setSaving(false);
 		}
@@ -192,22 +207,22 @@ function PlatformGroups({ picker }: { picker: ModelPickerState }) {
 			{spend && costBasis && (
 				<div className="flex flex-wrap items-center justify-between gap-3 rounded-md border bg-muted/30 px-4 py-3">
 					<p className="text-sm text-muted-foreground">
-						{m.settings_llms_estimated_provider_spend({
+						{m.estimated_provider_spend_for({
 							enabledPrompts: costBasis.enabledPrompts,
 							runsPerDay: costBasis.runsPerDay,
 						})}
 					</p>
 					<Badge variant="secondary" className="font-mono tabular-nums">
-						{m.settings_llms_mo({ saved: formatUsd(spend.saved) })}
+						{m.monthly_cost({ saved: formatUsd(spend.saved) })}
 					</Badge>
 				</div>
 			)}
 
 			{limit !== null && (
 				<div className="flex items-center justify-between gap-3 rounded-md border bg-muted/30 px-4 py-3">
-					<p className="text-sm text-muted-foreground">{m.settings_llms_your_plan_tracks_up_to_platforms({ limit })}</p>
+					<p className="text-sm text-muted-foreground">{m.plan_platform_limit_any_combination({ limit })}</p>
 					<Badge variant={overLimit ? "destructive" : "secondary"}>
-						{m.settings_llms_picks({ size: selected.size, limit })}
+						{m.picks_used({ selected: selected.size, limit })}
 					</Badge>
 				</div>
 			)}
@@ -229,14 +244,12 @@ function PlatformGroups({ picker }: { picker: ModelPickerState }) {
 
 			{selected.size === 0 && (
 				<Alert variant="destructive">
-					<AlertDescription>{m.settings_llms_pick_at_least_one_platform_a()}</AlertDescription>
+					<AlertDescription>{m.pick_at_least_one_platform_brand()}</AlertDescription>
 				</Alert>
 			)}
 			{overLimit && (
 				<Alert variant="destructive">
-					<AlertDescription>
-						{m.settings_llms_that_is_more_than_your_plan({ excess: selected.size - (limit ?? 0) })}
-					</AlertDescription>
+					<AlertDescription>{m.over_plan_limit({ excess: selected.size - (limit ?? 0) })}</AlertDescription>
 				</Alert>
 			)}
 
@@ -257,12 +270,12 @@ function PlatformGroups({ picker }: { picker: ModelPickerState }) {
 
 /** What the bar says: how many platforms, and where saving leaves the bill. */
 function summarizeSelection(count: number, spend: { saved: number; next: number } | null): string {
-	const platforms = m.settings_llms_platform_selected({ count });
+	const platforms = m.count_platforms_selected({ count });
 	if (!spend) return platforms;
 	const amounts = { platforms, next: formatUsd(spend.next), saved: formatUsd(spend.saved) };
-	if (spend.next > spend.saved) return m.settings_llms_spend_up(amounts);
-	if (spend.next < spend.saved) return m.settings_llms_spend_down(amounts);
-	return m.settings_llms_spend_unchanged(amounts);
+	if (spend.next > spend.saved) return m.platform_cost_up(amounts);
+	if (spend.next < spend.saved) return m.platform_cost_down(amounts);
+	return m.platform_cost_unchanged(amounts);
 }
 
 /**
@@ -274,7 +287,7 @@ function UpgradePanel({ options }: { options: ModelPickerState["upgradeOptions"]
 	const organizationParams = useOrganizationParams();
 	return (
 		<div className="space-y-3 rounded-md border border-dashed p-4">
-			<p className="text-sm font-medium">{m.settings_llms_upgrade_to_track_more_platforms()}</p>
+			<p className="text-sm font-medium">{m.upgrade_to_track_more()}</p>
 			<div className="space-y-2.5">
 				{groupPlatformOptions(options).map((group) => (
 					<div key={group.id} className="space-y-1.5">
@@ -298,7 +311,7 @@ function UpgradePanel({ options }: { options: ModelPickerState["upgradeOptions"]
 				params={organizationParams}
 				className={buttonVariants({ variant: "outline", size: "sm" })}
 			>
-				{m.settings_llms_compare_plans()}
+				{m.compare_plans()}
 				<IconArrowUpRight className="h-4 w-4" />
 			</Link>
 		</div>
@@ -323,7 +336,7 @@ function PremiumApiPool({ premium }: { premium: PremiumPool }) {
 				<CardTitle className="flex items-center justify-between gap-3">
 					<span>{copy.title}</span>
 					<Badge variant={remaining === 0 ? "destructive" : "secondary"}>
-						{m.settings_llms_pairings({ assigned: premium.assigned, total: premium.total })}
+						{m.assigned_total_pairings({ assigned: premium.assigned, total: premium.total })}
 					</Badge>
 				</CardTitle>
 				<CardDescription>{copy.description}</CardDescription>
@@ -335,7 +348,7 @@ function PremiumApiPool({ premium }: { premium: PremiumPool }) {
 							<ModelIcon iconId={getModelMeta(model).iconId} className="size-5" />
 							<span className="flex-1 text-sm font-medium">{premiumModelLabel(model)}</span>
 							<span className="font-mono text-[10px] text-muted-foreground tabular-nums">
-								{m.common_day({ PREMIUM_RUNS_PER_DAY })}
+								{m.premium_runs_per_day({ runsPerDay: PREMIUM_RUNS_PER_DAY })}
 							</span>
 						</div>
 					))}
@@ -343,8 +356,8 @@ function PremiumApiPool({ premium }: { premium: PremiumPool }) {
 
 				<p className="text-sm text-muted-foreground">
 					{remaining > 0
-						? m.settings_llms_of_pairings_still_available_shared_across({ remaining, total: premium.total })
-						: m.settings_llms_all_pairings_are_in_use_free({ total: premium.total })}
+						? m.remaining_of_total_pairings({ remaining, total: premium.total })
+						: m.all_total_pairings_are({ total: premium.total })}
 				</p>
 
 				<div className="flex flex-wrap gap-2">
@@ -353,14 +366,14 @@ function PremiumApiPool({ premium }: { premium: PremiumPool }) {
 						params={brandParams}
 						className={buttonVariants({ variant: "outline", size: "sm" })}
 					>
-						{m.settings_llms_choose_prompts()}
+						{m.choose_prompts()}
 					</Link>
 					<Link
 						to="/app/org/$org/settings/billing"
 						params={organizationParams}
 						className={buttonVariants({ variant: "ghost", size: "sm" })}
 					>
-						{m.settings_llms_change_how_many()}
+						{m.change_how_many()}
 						<IconArrowUpRight className="h-4 w-4" />
 					</Link>
 				</div>
@@ -382,13 +395,13 @@ const PROVIDER_COLUMNS = [
 	{
 		access: "scraped",
 		get header() {
-			return m.settings_llms_scrapers();
+			return m.scrapers();
 		},
 	},
 	{
 		access: "api",
 		get header() {
-			return m.settings_llms_direct_apis();
+			return m.direct_apis();
 		},
 	},
 ] as const;
@@ -399,15 +412,18 @@ function AddPlatformsCard({ platforms }: { platforms: ModelPickerState["unconfig
 	return (
 		<Card>
 			<CardHeader>
-				<CardTitle>{m.settings_llms_track_more_platforms()}</CardTitle>
+				<CardTitle>{m.track_more_platforms()}</CardTitle>
 				<CardDescription>
-					{m.settings_llms_add_these_to()} <code className="font-mono text-xs">SCRAPE_TARGETS</code>{" "}
-					{m.settings_llms_to_start_tracking_them_one_account()}
+					<RichMessage
+						message={m.add_these_to_variable}
+						inputs={{ variable: "SCRAPE_TARGETS" }}
+						tags={{ code: (children) => <code className="font-mono text-xs">{children}</code> }}
+					/>
 				</CardDescription>
 			</CardHeader>
 			<CardContent className="space-y-3">
 				<div className={`${PROVIDER_GRID} gap-y-2 border-b pb-2 text-xs font-medium text-muted-foreground`}>
-					<span>{m.settings_llms_platform_2()}</span>
+					<span>{m.platform()}</span>
 					{PROVIDER_COLUMNS.map((column) => (
 						<span key={column.access}>{column.header}</span>
 					))}
@@ -434,7 +450,7 @@ function AddPlatformsCard({ platforms }: { platforms: ModelPickerState["unconfig
 					rel="noopener noreferrer"
 					className={buttonVariants({ variant: "outline", size: "sm" })}
 				>
-					{m.settings_llms_provider_setup_guide()}
+					{m.provider_setup_guide()}
 					<IconExternalLink className="h-4 w-4" />
 				</a>
 			</CardContent>

@@ -1,4 +1,4 @@
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 /** Ordering options for the prompts list. "Default" keeps the server's
  *  smart order (visibility priority → weighted mentions → A–Z); the rest
  *  re-sort the already-fetched summaries client-side, each with an ascending
@@ -10,43 +10,43 @@ export const PROMPT_ORDER_OPTIONS = [
 	{
 		value: "default",
 		get label() {
-			return m.prompt_order_default();
+			return m.default_order();
 		},
 	},
 	{
 		value: "brand-desc",
 		get label() {
-			return m.prompt_order_brand_visibility_2();
+			return m.brand_visibility_descending();
 		},
 	},
 	{
 		value: "brand-asc",
 		get label() {
-			return m.prompt_order_brand_visibility();
+			return m.brand_visibility_ascending();
 		},
 	},
 	{
 		value: "competitor-desc",
 		get label() {
-			return m.prompt_order_competitor_visibility_2();
+			return m.competitor_visibility_descending();
 		},
 	},
 	{
 		value: "competitor-asc",
 		get label() {
-			return m.prompt_order_competitor_visibility();
+			return m.competitor_visibility_ascending();
 		},
 	},
 	{
 		value: "prompt-asc",
 		get label() {
-			return m.prompt_order_prompt_a_z();
+			return m.prompt_az();
 		},
 	},
 	{
 		value: "prompt-desc",
 		get label() {
-			return m.prompt_order_prompt_z_a();
+			return m.prompt_za();
 		},
 	},
 ] as const;

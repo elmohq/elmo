@@ -6,44 +6,44 @@
  */
 import { useState } from "react";
 import { BrandPromptLink } from "@/components/brand-prompt-link";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 import type { CitedPage, OpportunitiesReport as OpportunitiesReportData, ReportPrompt } from "@/server/opportunities";
 
 const CATEGORY_META = [
 	{
 		key: "creation",
 		get label() {
-			return m.opportunities_report_creation();
+			return m.creation();
 		},
 		get desc() {
-			return m.opportunities_report_net_new_content_to_publish_or();
+			return m.net_new_content_to();
 		},
 	},
 	{
 		key: "existing-content",
 		get label() {
-			return m.opportunities_report_existing_content();
+			return m.existing_content();
 		},
 		get desc() {
-			return m.opportunities_report_pages_already_getting_cited_that_are();
+			return m.pages_already_getting_cited();
 		},
 	},
 	{
 		key: "outreach",
 		get label() {
-			return m.opportunities_report_outreach();
+			return m.outreach();
 		},
 		get desc() {
-			return m.opportunities_report_earn_placements_on_the_third_party();
+			return m.earn_placements_on_third();
 		},
 	},
 	{
 		key: "social",
 		get label() {
-			return m.opportunities_report_social();
+			return m.social();
 		},
 		get desc() {
-			return m.opportunities_report_show_up_in_the_community_conversations();
+			return m.show_up_in_community();
 		},
 	},
 ] as const;
@@ -94,9 +94,9 @@ function Panel({ children }: { children: React.ReactNode }) {
 function OpportunityCard({ o }: { o: Opportunity }) {
 	const [open, setOpen] = useState<Tab | null>(null);
 	const tabs: { key: Tab; label: string; count: number }[] = [
-		{ key: "prompts", label: m.common_prompts_2(), count: o.relatedPrompts.length },
-		{ key: "your", label: m.opportunities_report_your_citations(), count: o.yourCitations.length },
-		{ key: "comp", label: m.opportunities_report_competitor_citations(), count: o.competitorCitations.length },
+		{ key: "prompts", label: m.prompts(), count: o.relatedPrompts.length },
+		{ key: "your", label: m.your_citations(), count: o.yourCitations.length },
+		{ key: "comp", label: m.competitor_citations(), count: o.competitorCitations.length },
 	];
 	return (
 		<div className="rounded-xl border border-border p-4">
@@ -121,9 +121,7 @@ function OpportunityCard({ o }: { o: Opportunity }) {
 				{open === "prompts" && (
 					<Panel>
 						{o.relatedPrompts.length === 0 ? (
-							<p className="px-1.5 py-1 text-xs text-muted-foreground">
-								{m.opportunities_report_no_specific_prompts_linked()}
-							</p>
+							<p className="px-1.5 py-1 text-xs text-muted-foreground">{m.no_specific_prompts_linked()}</p>
 						) : (
 							o.relatedPrompts.map((p) => <PromptLink key={p.text} prompt={p} />)
 						)}
@@ -132,9 +130,7 @@ function OpportunityCard({ o }: { o: Opportunity }) {
 				{open === "your" && (
 					<Panel>
 						{o.yourCitations.length === 0 ? (
-							<p className="px-1.5 py-1 text-xs text-muted-foreground">
-								{m.opportunities_report_youre_not_cited_for_these_prompts()}
-							</p>
+							<p className="px-1.5 py-1 text-xs text-muted-foreground">{m.youre_not_cited_for()}</p>
 						) : (
 							o.yourCitations.map((c) => <CiteLink key={c.url} page={c} />)
 						)}
@@ -143,9 +139,7 @@ function OpportunityCard({ o }: { o: Opportunity }) {
 				{open === "comp" && (
 					<Panel>
 						{o.competitorCitations.length === 0 ? (
-							<p className="px-1.5 py-1 text-xs text-muted-foreground">
-								{m.opportunities_report_no_competitor_pages_cited_for_these()}
-							</p>
+							<p className="px-1.5 py-1 text-xs text-muted-foreground">{m.no_competitor_pages_cited()}</p>
 						) : (
 							o.competitorCitations.map((c) => <CiteLink key={c.url} page={c} />)
 						)}
@@ -161,7 +155,7 @@ export function OpportunitiesReport({ report }: { report: OpportunitiesReportDat
 		<div className="space-y-8">
 			{report.summary.length > 0 && (
 				<section className="rounded-xl border border-border bg-muted/30 p-5">
-					<h2 className="text-sm font-semibold text-muted-foreground">{m.opportunities_report_summary()}</h2>
+					<h2 className="text-sm font-semibold text-muted-foreground">{m.summary()}</h2>
 					<div className="mt-2.5">
 						<BulletList items={report.summary} />
 					</div>
@@ -190,12 +184,12 @@ export function OpportunitiesReport({ report }: { report: OpportunitiesReportDat
 
 			{report.risks.length > 0 && (
 				<section className="space-y-3">
-					<h2 className="text-base font-semibold">{m.opportunities_report_reality_check()}</h2>
+					<h2 className="text-base font-semibold">{m.reality_check()}</h2>
 					<BulletList items={report.risks} />
 				</section>
 			)}
 
-			<p className="text-xs text-muted-foreground">{m.opportunities_report_generated_by_ai_from_your_tracked()}</p>
+			<p className="text-xs text-muted-foreground">{m.generated_by_ai_from()}</p>
 		</div>
 	);
 }

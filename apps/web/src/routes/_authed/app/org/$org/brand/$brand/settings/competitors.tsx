@@ -12,12 +12,12 @@ import { citationKeys } from "@/hooks/use-citations";
 import { dashboardKeys } from "@/hooks/use-dashboard-summary";
 import { pageHead } from "@/lib/route-head";
 import { useWriteErrorMessage } from "@/lib/write-errors";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 import { updateCompetitors } from "@/server/brands";
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/settings/competitors")({
-	staticData: { crumb: m.common_competitors_2 },
-	head: pageHead({ description: m.settings_competitors_manage_your_tracked_competitors }),
+	staticData: { crumb: m.competitors },
+	head: pageHead({ description: m.manage_your_tracked_competitors }),
 	component: CompetitorsSettingsPage,
 });
 
@@ -75,8 +75,8 @@ function CompetitorsSettingsPage() {
 	if (isLoading || competitorsLoading) {
 		return (
 			<div className="space-y-6">
-				<h1 className="text-3xl font-bold">{m.common_competitors_2()}</h1>
-				<p className="text-muted-foreground">{m.common_loading()}</p>
+				<h1 className="text-3xl font-bold">{m.competitors()}</h1>
+				<p className="text-muted-foreground">{m.loading()}</p>
 			</div>
 		);
 	}
@@ -84,8 +84,8 @@ function CompetitorsSettingsPage() {
 	if (!brand) {
 		return (
 			<div className="space-y-6">
-				<h1 className="text-3xl font-bold">{m.common_competitors_2()}</h1>
-				<p className="text-destructive">{m.common_brand_not_found()}</p>
+				<h1 className="text-3xl font-bold">{m.competitors()}</h1>
+				<p className="text-destructive">{m.brand_not_found()}</p>
 			</div>
 		);
 	}
@@ -100,7 +100,7 @@ function CompetitorsSettingsPage() {
 			queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
 			await refetchCompetitors();
 		} catch (err) {
-			setError(writeError(err, m.settings_competitors_failed_to_save_competitors()));
+			setError(writeError(err, m.failed_to_save_competitors()));
 		} finally {
 			setIsSaving(false);
 		}
@@ -109,18 +109,14 @@ function CompetitorsSettingsPage() {
 	return (
 		<div className="max-w-2xl space-y-6">
 			<div>
-				<h1 className="text-3xl font-bold">{m.common_competitors_2()}</h1>
-				<p className="text-muted-foreground">
-					{m.settings_competitors_manage_your_competitive_landscape_for_reputation()}
-				</p>
+				<h1 className="text-3xl font-bold">{m.competitors()}</h1>
+				<p className="text-muted-foreground">{m.manage_your_competitive_landscape()}</p>
 			</div>
 
 			<Alert variant="default" className="border-yellow-200 bg-yellow-50 text-yellow-800">
 				<AlertTriangle className="h-4 w-4 text-yellow-600" />
-				<AlertTitle>{m.settings_competitors_warning()}</AlertTitle>
-				<AlertDescription className="text-yellow-700">
-					{m.settings_competitors_updating_competitors_will_only_apply_to()}
-				</AlertDescription>
+				<AlertTitle>{m.warning()}</AlertTitle>
+				<AlertDescription className="text-yellow-700">{m.updating_competitors_will_only()}</AlertDescription>
 			</Alert>
 
 			<CompetitorsEditor competitors={competitors} onChange={setCompetitors} disabled={isSaving} />

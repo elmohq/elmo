@@ -2,7 +2,7 @@ import { IconCheck, IconCopy } from "@tabler/icons-react";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@workspace/ui/components/input-group";
 import { cn } from "@workspace/ui/lib/utils";
 import { useEffect, useState } from "react";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export function CopyButton({ value, label, className }: { value: string; label?: string; className?: string }) {
 	const [copied, setCopied] = useState(false);
@@ -17,7 +17,7 @@ export function CopyButton({ value, label, className }: { value: string; label?:
 		<InputGroupButton
 			size="icon-xs"
 			className={className}
-			aria-label={copied ? m.copy_button_copied() : label ? m.copy_button_copy_2({ label }) : m.copy_button_copy()}
+			aria-label={copied ? m.copied() : label ? m.copy_label({ label }) : m.copy()}
 			onClick={() => {
 				navigator.clipboard.writeText(value);
 				setCopied(true);

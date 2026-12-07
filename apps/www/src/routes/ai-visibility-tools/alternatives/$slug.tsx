@@ -1,4 +1,5 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { CopilotRiskNotice } from "@/components/copilot-risk-notice";
 import { DataProvenance } from "@/components/data-provenance";
 import {
 	DirectoryBackLink,
@@ -20,6 +21,7 @@ import {
 	getCompetitorBySlug,
 	hasOwnPages,
 	isMostReplaced,
+	tracksCopilot,
 } from "@/lib/competitors";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, ogMeta } from "@/lib/seo";
 
@@ -62,7 +64,9 @@ function AlternativesPage() {
 			<Navbar />
 			<main>
 				<DirectoryBackLink />
-				<DirectoryHero title={`${competitor.name} alternatives`} lead={getAlternativesVerdict(competitor)} />
+				<DirectoryHero title={`${competitor.name} alternatives`} lead={getAlternativesVerdict(competitor)}>
+					{tracksCopilot(competitor) ? <CopilotRiskNotice tools={[competitor]} /> : null}
+				</DirectoryHero>
 
 				<DirectoryElmoBanner
 					pitch="Elmo tracks how ChatGPT, Google AI Overviews and AI Mode, Gemini, Perplexity, Bing AI Mode, and Claude mention and cite your brand. It is open source, so you self-host it for free, keep your data in-house, and verify exactly how each metric is calculated. No per-seat pricing, no black-box scores, no lock-in."

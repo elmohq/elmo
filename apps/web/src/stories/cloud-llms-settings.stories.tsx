@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { PROVIDERS_DOCS_URL } from "@workspace/config/constants";
-import { PLATFORM_TIER_LABELS, STANDARD_PLATFORM_MENU } from "@workspace/config/plans";
+import { STANDARD_PLATFORM_MENU } from "@workspace/config/plans";
 import { parseScrapeTargets, retiredScrapeTargets } from "@workspace/config/scrape-targets";
 import { TooltipProvider } from "@workspace/ui/components/tooltip";
 import type { ComponentType, ReactNode } from "react";
 import { expect, userEvent, within } from "storybook/test";
-import { platformGroupCopy } from "@/lib/platform-groups";
+import { platformGroupCopy, platformTierLabel } from "@/lib/platform-groups";
 import { Route } from "@/routes/_authed/app/org/$org/brand/$brand/settings/llms";
 import type { ModelPickerState, PlatformOption } from "@/server/platform-picks";
 import type { PremiumPool } from "@/server/premium-tracking";
@@ -98,9 +98,6 @@ function menuOptions(menu: readonly string[]): PlatformOption[] {
 	return PICKABLE.filter((option) => allowed.has(option.model));
 }
 
-// From the catalog, so a renamed tier fails here rather than drifting.
-const CARD_TITLES = PLATFORM_TIER_LABELS;
-
 const NO_PREMIUM_POOL: PremiumPool = { available: false, assigned: 0, total: 0 };
 
 function loader(picker: ModelPickerState, premium: PremiumPool = NO_PREMIUM_POOL) {
@@ -175,8 +172,8 @@ export const CloudAtPickLimit: Story = {
 		const canvas = within(canvasElement);
 		await expect(await canvas.findByText("4 / 4 picks")).toBeVisible();
 		// Scraped engines and API models are separate cards, not pills in one grid.
-		await expect(await canvas.findByText(CARD_TITLES.scraped)).toBeVisible();
-		await expect(await canvas.findByText(CARD_TITLES.api)).toBeVisible();
+		await expect(await canvas.findByText(platformTierLabel("scraped"))).toBeVisible();
+		await expect(await canvas.findByText(platformTierLabel("api"))).toBeVisible();
 		await expect(await canvas.findByRole("checkbox", { name: /claude/i })).toBeChecked();
 		await expect(await canvas.findByRole("checkbox", { name: /mistral/i })).toHaveAttribute("aria-disabled", "true");
 	},
@@ -245,7 +242,7 @@ export const StarterSinglePlatform: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		// The tier names the card and also groups the upgrade options below it.
-		await expect((await canvas.findAllByText(CARD_TITLES.scraped)).length).toBeGreaterThan(0);
+		await expect((await canvas.findAllByText(platformTierLabel("scraped"))).length).toBeGreaterThan(0);
 		await expect(await canvas.findByText("ChatGPT")).toBeVisible();
 		await expect(canvas.queryByRole("checkbox")).toBeNull();
 		await expect(await canvas.findByText(/upgrade to track more platforms/i)).toBeVisible();
@@ -294,7 +291,7 @@ export const UnlimitedPicks: Story = {
 		await expect(canvas.queryByText(/upgrade to track more platforms/i)).toBeNull();
 		// Both cards render; picks are stored by model name, so Claude appears once
 		// even when the instance configures a grounded target too.
-		await expect(await canvas.findByText(CARD_TITLES.scraped)).toBeVisible();
+		await expect(await canvas.findByText(platformTierLabel("scraped"))).toBeVisible();
 		await expect(await canvas.findAllByRole("checkbox", { name: /claude/i })).toHaveLength(1);
 	},
 };
@@ -320,7 +317,7 @@ export const PremiumPoolWithRoom: Story = {
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(await canvas.findByText(CARD_TITLES.premium)).toBeVisible();
+		await expect(await canvas.findByText(platformTierLabel("premium"))).toBeVisible();
 		await expect(await canvas.findByText("6 / 20 pairings")).toBeVisible();
 		await expect(await canvas.findByText(/14 of 20 pairings still available/i)).toBeVisible();
 		// Assignment happens in the prompts editor, not here.
@@ -351,7 +348,7 @@ export const NoClaudeAllowance: Story = {
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvas.queryByText(CARD_TITLES.premium)).toBeNull();
+		await expect(canvas.queryByText(platformTierLabel("premium"))).toBeNull();
 		// Ungrounded Claude is still pickable as a platform.
 		await expect(await canvas.findByRole("checkbox", { name: /claude/i })).toBeChecked();
 	},
@@ -566,7 +563,7 @@ export const Whitelabel: Story = {
 		const canvas = within(canvasElement);
 		await expect(canvas.queryByRole("checkbox")).toBeNull();
 		await expect(canvas.queryByRole("button", { name: /save changes/i })).toBeNull();
-		await expect(await canvas.findByText(CARD_TITLES.scraped)).toBeVisible();
+		await expect(await canvas.findByText(platformTierLabel("scraped"))).toBeVisible();
 		await expect(await canvas.findByText("ChatGPT")).toBeVisible();
 
 		// Operator detail withheld, like cloud.
@@ -575,7 +572,7 @@ export const Whitelabel: Story = {
 		await expect(canvas.queryByText(/brightdata/i)).toBeNull();
 
 		// No plan means no grounded Claude pool to report.
-		await expect(canvas.queryByText(CARD_TITLES.premium)).toBeNull();
+		await expect(canvas.queryByText(platformTierLabel("premium"))).toBeNull();
 	},
 };
 

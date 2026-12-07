@@ -1,5 +1,19 @@
 # @elmohq/cli
 
+## 0.8.1
+
+No changes in this release.
+
+## 0.8.0
+
+No changes in this release.
+
+## 0.7.13
+
+### Patch Changes
+
+- b307dc1: Meta can now be tracked through Cloro with the `meta:cloro:online` scrape target, which reads the answer that signed-out visitors get at meta.ai.
+
 ## 0.7.12
 
 No changes in this release.

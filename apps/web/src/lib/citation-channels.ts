@@ -8,7 +8,7 @@
  */
 import { extractDomain, inDomainSet } from "@workspace/lib/citations/domain-categories";
 import type { StaticCategory } from "@workspace/lib/citations/page-classification";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 const BRAND_SUBJECT_ID = "brand";
 export const OWNED_CHANNEL = "owned";
@@ -37,21 +37,22 @@ const PLATFORM_BY_DOMAIN = new Map(
 const PLATFORM_DOMAINS = new Set(PLATFORM_BY_DOMAIN.keys());
 
 const CATEGORY_CHANNEL_LABELS: Record<string, () => string> = {
-	reviews: m.citation_channels_review_sites,
-	editorial: m.citation_channels_editorial,
-	pr: m.citation_channels_pr_wires,
-	ecommerce: m.citation_channels_marketplaces_retail,
-	social: m.citation_channels_forums_communities,
-	developer: m.citation_channels_developer_sites,
-	reference: m.citation_channels_reference,
-	institutional: m.citation_channels_institutional,
-	other: m.citation_channels_other_websites,
+	reviews: m.review_sites,
+	editorial: m.editorial,
+	pr: m.pr_wires,
+	ecommerce: m.marketplaces_retail,
+	social: m.forums_communities,
+	developer: m.developer_sites,
+	reference: m.reference,
+	institutional: m.institutional,
+	other: m.other_websites,
 };
 
 const PLATFORM_LABELS = new Map(PLATFORM_CHANNELS.map((channel) => [channel.key, channel.label]));
 
-function channelLabel(key: string): string {
-	if (key === OWNED_CHANNEL) return m.citation_channels_own_website();
+/** Looked up where the channel is shown, so the name follows the reader's locale rather than the server's. */
+export function channelLabel(key: string): string {
+	if (key === OWNED_CHANNEL) return m.own_website();
 	return PLATFORM_LABELS.get(key) ?? CATEGORY_CHANNEL_LABELS[key]?.() ?? key;
 }
 
@@ -97,7 +98,6 @@ export interface ChannelMix {
 	overall: SubjectCounts;
 	channels: {
 		key: string;
-		label: string;
 		citations: number;
 		bySubject: SubjectCounts;
 	}[];
@@ -120,7 +120,7 @@ function channelTally() {
 			const key = owner ? OWNED_CHANNEL : channelFor(row.domain, row.static_category);
 			let entry = channels.get(key);
 			if (!entry) {
-				entry = { key, label: channelLabel(key), citations: 0, bySubject: {} };
+				entry = { key, citations: 0, bySubject: {} };
 				channels.set(key, entry);
 			}
 			return entry;
@@ -185,7 +185,7 @@ function shapeChannelMix(
 		overall: only(overall, shown),
 		channels: channels
 			.filter((entry) => entry.citations > 0)
-			.sort((a, b) => b.citations - a.citations || a.label.localeCompare(b.label))
+			.sort((a, b) => b.citations - a.citations || channelLabel(a.key).localeCompare(channelLabel(b.key)))
 			.slice(0, MAX_CHANNELS)
 			.map((entry) => ({ ...entry, bySubject: only(entry.bySubject, shown) })),
 	};

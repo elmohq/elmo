@@ -1,29 +1,25 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { orgLinkParams } from "@workspace/lib/app-urls";
 import { CodeBlock, InlineCode } from "@/components/code-block";
+import { RichMessage } from "@/components/rich-message";
 import { useOrganization } from "@/hooks/use-organizations";
 import { pageHead } from "@/lib/route-head";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 const INSTALL_COMMAND = "npx skills add elmohq/elmo";
 const SKILL_URL = "https://github.com/elmohq/elmo/tree/main/skills/aeo";
 const LAUNCH_POST_URL = "https://www.elmohq.com/blog/aeo-skill";
 
-const EXAMPLE_ASKS = [
-	m.settings_skill_hows_our_brand_doing_in_ai,
-	m.settings_skill_why_did_our_google_ai_overviews,
-	m.settings_skill_audit_our_sites_access_for_ai,
-	m.settings_skill_which_pages_do_the_engines_cite,
-];
+const EXAMPLE_ASKS = [m.hows_our_brand_doing, m.why_did_our_google, m.audit_our_sites_access, m.which_pages_do_engines];
 
 export const Route = createFileRoute("/_authed/app/org/$org/settings/skill")({
-	staticData: { crumb: m.common_skill },
+	staticData: { crumb: m.skill },
 	beforeLoad: ({ context }) => {
 		if (context.clientConfig?.mode === "whitelabel") {
 			throw notFound();
 		}
 	},
-	head: pageHead({ description: m.settings_skill_install_the_aeo_skill_for_claude }),
+	head: pageHead({ description: m.install_aeo_skill_for }),
 	component: SkillPage,
 });
 
@@ -33,38 +29,52 @@ function SkillPage() {
 	return (
 		<div className="max-w-4xl space-y-8">
 			<header className="space-y-1">
-				<h1 className="text-3xl font-bold">{m.common_skill()}</h1>
+				<h1 className="text-3xl font-bold">{m.skill()}</h1>
 				<p className="max-w-2xl text-muted-foreground">
-					{m.settings_skill_the()} <InlineCode>aeo</InlineCode>{" "}
-					{m.settings_skill_skill_teaches_claude_code_cursor_codex()}
+					<RichMessage
+						message={m.the_name_skill_teaches}
+						inputs={{ name: "aeo" }}
+						tags={{ code: (children) => <InlineCode>{children}</InlineCode> }}
+					/>
 				</p>
 			</header>
 
 			<section className="space-y-3">
-				<h2 className="text-lg font-semibold">{m.settings_skill_install()}</h2>
+				<h2 className="text-lg font-semibold">{m.install()}</h2>
 				<CodeBlock code={INSTALL_COMMAND} />
 				<p className="text-sm text-muted-foreground">
-					{m.settings_skill_the_skills_cli_finds_the_agents()}{" "}
-					<a href={SKILL_URL} target="_blank" rel="noreferrer" className="underline underline-offset-4">
-						{"skills/aeo"}
-					</a>{" "}
-					{m.settings_skill_into_your_agents_skills_directory()}
+					<RichMessage
+						message={m.the_skills_cli_finds}
+						inputs={{ path: "skills/aeo" }}
+						tags={{
+							link: (children) => (
+								<a href={SKILL_URL} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+									{children}
+								</a>
+							),
+						}}
+					/>
 				</p>
 			</section>
 
 			<section className="space-y-3">
-				<h2 className="text-lg font-semibold">{m.settings_skill_connect_it_to_your_data()}</h2>
+				<h2 className="text-lg font-semibold">{m.connect_it_to_your()}</h2>
 				<p className="text-sm text-muted-foreground">
-					{m.settings_skill_with_this_deployment_connected_over()}{" "}
-					<Link to="/app/org/$org/settings/mcp" params={linkParams} className="underline underline-offset-4">
-						MCP
-					</Link>
-					{m.settings_skill_the_agent_reads_your_tracked_visibility()}
+					<RichMessage
+						message={m.with_this_deployment_connected}
+						tags={{
+							mcp: (children) => (
+								<Link to="/app/org/$org/settings/mcp" params={linkParams} className="underline underline-offset-4">
+									{children}
+								</Link>
+							),
+						}}
+					/>
 				</p>
 			</section>
 
 			<section className="space-y-3">
-				<h2 className="text-lg font-semibold">{m.settings_skill_try_asking()}</h2>
+				<h2 className="text-lg font-semibold">{m.try_asking()}</h2>
 				<ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
 					{EXAMPLE_ASKS.map((ask) => (
 						<li key={ask.name}>{ask()}</li>
@@ -73,9 +83,9 @@ function SkillPage() {
 			</section>
 
 			<p className="text-sm text-muted-foreground">
-				{m.settings_skill_the_skill_is_mit_licensed()}{" "}
+				{m.the_skill_is_mit()}{" "}
 				<a href={LAUNCH_POST_URL} target="_blank" rel="noreferrer" className="underline underline-offset-4">
-					{m.settings_skill_read_how_it_compares_with_other()}
+					{m.read_how_it_compares()}
 				</a>
 				.
 			</p>

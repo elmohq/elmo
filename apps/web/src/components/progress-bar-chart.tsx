@@ -1,7 +1,7 @@
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { cn } from "@workspace/ui/lib/utils";
 import React from "react";
-import { getLocale } from "@/paraglide/runtime.js";
+import { getLocale } from "@/paraglide/runtime";
 
 export type ProgressBarItem = {
 	label: string;

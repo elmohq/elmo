@@ -42,14 +42,15 @@ import { cn } from "@workspace/ui/lib/utils";
 import { useState } from "react";
 import { CopyField } from "@/components/copy-button";
 import { DemoModeAlert } from "@/components/demo-mode-alert";
+import { RichMessage } from "@/components/rich-message";
 import { useDeploymentFeatures } from "@/hooks/use-deployment-features";
 import { useIsTruncated } from "@/hooks/use-is-truncated";
 import { useOrganization } from "@/hooks/use-organizations";
 import { API_SCOPES } from "@/lib/api/scopes";
 import { trackEvent } from "@/lib/posthog";
 import { pageHead } from "@/lib/route-head";
-import { m } from "@/paraglide/messages.js";
-import { getLocale } from "@/paraglide/runtime.js";
+import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 import {
 	type ApiKeyAccess,
 	type ApiKeySummary,
@@ -62,17 +63,17 @@ import {
 export const Route = createFileRoute("/_authed/app/org/$org/settings/api-keys")({
 	loader: ({ context }): Promise<ApiKeysPageData> =>
 		listApiKeysFn({ data: { organizationId: context.organization.id } }),
-	staticData: { crumb: m.common_api_keys },
-	head: pageHead({ description: m.settings_api_keys_issue_and_revoke_api_keys_for }),
+	staticData: { crumb: m.api_keys },
+	head: pageHead({ description: m.issue_and_revoke_api }),
 	component: ApiKeysSettingsPage,
 });
 
 const ACCESS_LABELS: Record<ApiKeyAccess, string> = {
 	get read() {
-		return m.settings_api_keys_read();
+		return m.read();
 	},
 	get write() {
-		return m.settings_api_keys_read_write();
+		return m.read_write();
 	},
 };
 
@@ -91,7 +92,7 @@ function isActive(key: ApiKeySummary): boolean {
 /** Why it stopped authenticating: the act somebody took if there was one, the
  * expiry that overtook it otherwise. */
 function inactiveReason(key: ApiKeySummary): string {
-	return key.enabled ? `Expired ${formatDate(key.expiresAt)}` : "Revoked";
+	return key.enabled ? m.expired_date({ date: formatDate(key.expiresAt) }) : m.revoked();
 }
 
 function ApiKeysSettingsPage() {
@@ -122,7 +123,7 @@ function ApiKeysSettingsPage() {
 			setRevokeTarget(null);
 			await router.invalidate();
 		} catch (err) {
-			setRevokeError(err instanceof Error ? err.message : "Failed to revoke the API key");
+			setRevokeError(err instanceof Error ? err.message : m.failed_to_revoke_api());
 		} finally {
 			setRevoking(false);
 		}
@@ -135,41 +136,45 @@ function ApiKeysSettingsPage() {
 	return (
 		<div className="max-w-6xl space-y-8">
 			<header className="space-y-1">
-				<h1 className="text-3xl font-bold">{m.common_api_keys()}</h1>
+				<h1 className="text-3xl font-bold">{m.api_keys()}</h1>
 				<p className="max-w-2xl text-muted-foreground">
-					{m.settings_api_keys_keys_authenticate_the()}{" "}
-					<Link to="/app/org/$org/settings/api" params={linkParams} className="underline underline-offset-4">
-						{m.settings_api_keys_rest_api()}
-					</Link>{" "}
-					{m.common_and()}{" "}
-					<Link to="/app/org/$org/settings/mcp" params={linkParams} className="underline underline-offset-4">
-						MCP
-					</Link>{" "}
-					{m.settings_api_keys_connections_for_this_organization()}
+					<RichMessage
+						message={m.keys_authenticate_rest_api}
+						tags={{
+							api: (children) => (
+								<Link to="/app/org/$org/settings/api" params={linkParams} className="underline underline-offset-4">
+									{children}
+								</Link>
+							),
+							mcp: (children) => (
+								<Link to="/app/org/$org/settings/mcp" params={linkParams} className="underline underline-offset-4">
+									{children}
+								</Link>
+							),
+						}}
+					/>
 				</p>
 			</header>
 
 			{issuedKey && <IssuedKeyCard value={issuedKey} />}
 
-			<DemoModeAlert>{m.settings_api_api_access_is_disabled_in_demo()}</DemoModeAlert>
+			<DemoModeAlert>{m.api_access_is_disabled()}</DemoModeAlert>
 
 			{!isKeyAdmin && !readOnly && (
 				<Alert className="border-yellow-200 bg-yellow-50 text-yellow-800">
 					<IconAlertTriangle />
-					<AlertTitle>{m.settings_api_keys_limited_access()}</AlertTitle>
-					<AlertDescription className="text-yellow-700">
-						{m.settings_api_keys_only_organization_admins_can_issue_or()}
-					</AlertDescription>
+					<AlertTitle>{m.limited_access()}</AlertTitle>
+					<AlertDescription className="text-yellow-700">{m.only_organization_admins_can_issue()}</AlertDescription>
 				</Alert>
 			)}
 
 			<section className="space-y-3">
 				<div className="flex flex-wrap items-center justify-between gap-3">
-					<h2 className="text-lg font-semibold">{m.common_active()}</h2>
+					<h2 className="text-lg font-semibold">{m.active()}</h2>
 					{canManage && (
 						<Button type="button" size="sm" onClick={() => setCreatingOpen(true)}>
 							<IconPlus className="size-4" />
-							{m.settings_api_keys_add_key()}
+							{m.add_key()}
 						</Button>
 					)}
 				</div>
@@ -200,8 +205,8 @@ function ApiKeysSettingsPage() {
 			{inactive.length > 0 && (
 				<section className="space-y-3">
 					<div className="space-y-1">
-						<h2 className="text-lg font-semibold text-muted-foreground">{m.settings_api_keys_inactive()}</h2>
-						<p className="text-sm text-muted-foreground">{m.settings_api_keys_revoked_or_expired_they_no_longer()}</p>
+						<h2 className="text-lg font-semibold text-muted-foreground">{m.inactive()}</h2>
+						<p className="text-sm text-muted-foreground">{m.revoked_or_expired_they()}</p>
 					</div>
 					<KeyTable keys={inactive} brandNames={brandNames} inactive />
 				</section>
@@ -210,7 +215,7 @@ function ApiKeysSettingsPage() {
 			<Dialog open={creatingOpen} onOpenChange={setCreatingOpen}>
 				<DialogContent className="flex max-h-[85vh] flex-col gap-4 sm:max-w-2xl">
 					<DialogHeader className="shrink-0">
-						<DialogTitle>{m.settings_api_keys_create_a_key()}</DialogTitle>
+						<DialogTitle>{m.create_key()}</DialogTitle>
 					</DialogHeader>
 					<CreateKeyForm
 						organizationId={organization.id}
@@ -230,11 +235,8 @@ function ApiKeysSettingsPage() {
 			>
 				<DialogContent>
 					<DialogHeader>
-						<DialogTitle>
-							{m.settings_api_keys_revoke_2()}
-							{revokeTarget?.name ?? m.settings_api_keys_untitled_key()}”?
-						</DialogTitle>
-						<DialogDescription>{m.settings_api_keys_this_key_will_immediately_and_permanently()}</DialogDescription>
+						<DialogTitle>{m.revoke_name({ name: revokeTarget?.name ?? m.untitled_key() })}</DialogTitle>
+						<DialogDescription>{m.this_key_will_immediately()}</DialogDescription>
 					</DialogHeader>
 					{revokeError && (
 						<Alert variant="destructive">
@@ -244,7 +246,7 @@ function ApiKeysSettingsPage() {
 					)}
 					<DialogFooter>
 						<Button type="button" variant="outline" disabled={revoking} onClick={() => setRevokeTarget(null)}>
-							{m.common_cancel()}
+							{m.cancel()}
 						</Button>
 						<Button
 							type="button"
@@ -253,7 +255,7 @@ function ApiKeysSettingsPage() {
 							onClick={() => revokeTarget && handleRevoke(revokeTarget.id)}
 						>
 							{revoking ? <Spinner /> : null}
-							{revoking ? m.settings_api_keys_revoking() : m.settings_api_keys_revoke()}
+							{revoking ? m.revoking() : m.revoke()}
 						</Button>
 					</DialogFooter>
 				</DialogContent>
@@ -302,7 +304,7 @@ function CreateKeyForm({
 			trackEvent("api_key_created", { access, restricted: restrictBrands });
 			onCreated(key);
 		} catch (err) {
-			setError(err instanceof Error ? err.message : m.settings_api_keys_failed_to_create_the_api_key());
+			setError(err instanceof Error ? err.message : m.failed_to_create_api());
 		} finally {
 			setCreating(false);
 		}
@@ -320,23 +322,21 @@ function CreateKeyForm({
 
 				<div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_10rem]">
 					<div className="space-y-2">
-						<Label htmlFor="key-name">{m.common_name()}</Label>
+						<Label htmlFor="key-name">{m.name()}</Label>
 						<Input
 							id="key-name"
-							placeholder={m.settings_api_keys_reporting_pipeline()}
+							placeholder={m.reporting_pipeline()}
 							value={name}
 							onChange={(event) => setName(event.target.value)}
 							required
 						/>
 					</div>
 					<div className="space-y-2">
-						<Label htmlFor="key-expiry">{m.settings_api_keys_expires()}</Label>
+						<Label htmlFor="key-expiry">{m.expires()}</Label>
 						<Select
 							items={{
-								never: m.settings_api_keys_never(),
-								...Object.fromEntries(
-									expiryOptions.map((days) => [String(days), m.settings_api_keys_in_days({ days })]),
-								),
+								never: m.never(),
+								...Object.fromEntries(expiryOptions.map((days) => [String(days), m.in_days({ days })])),
 							}}
 							value={expiresInDays}
 							onValueChange={(value) => setExpiresInDays(value ?? "never")}
@@ -345,10 +345,10 @@ function CreateKeyForm({
 								<SelectValue />
 							</SelectTrigger>
 							<SelectContent>
-								<SelectItem value="never">{m.settings_api_keys_never()}</SelectItem>
+								<SelectItem value="never">{m.never()}</SelectItem>
 								{expiryOptions.map((days) => (
 									<SelectItem key={days} value={String(days)}>
-										{m.settings_api_keys_in_days({ days })}
+										{m.in_days({ days })}
 									</SelectItem>
 								))}
 							</SelectContent>
@@ -373,11 +373,11 @@ function CreateKeyForm({
 
 			<DialogFooter className="shrink-0 items-center border-t pt-4">
 				<Button type="button" variant="outline" disabled={creating} onClick={onCancel}>
-					{m.common_cancel()}
+					{m.cancel()}
 				</Button>
 				<Button type="submit" disabled={creating}>
 					{creating && <Spinner />}
-					{creating ? m.settings_api_keys_creating() : m.settings_api_keys_create()}
+					{creating ? m.creating() : m.create()}
 				</Button>
 			</DialogFooter>
 		</form>
@@ -387,7 +387,7 @@ function CreateKeyForm({
 function AccessPicker({ access, onAccess }: { access: ApiKeyAccess; onAccess: (access: ApiKeyAccess) => void }) {
 	return (
 		<section className="space-y-3">
-			<p className="text-sm font-medium">{m.settings_api_keys_access()}</p>
+			<p className="text-sm font-medium">{m.access()}</p>
 			<Tabs value={access} onValueChange={(value) => onAccess((value ?? "read") as ApiKeyAccess)}>
 				<TabsList>
 					<TabsTrigger value="read">{ACCESS_LABELS.read}</TabsTrigger>
@@ -419,18 +419,18 @@ function BrandPicker({
 
 	return (
 		<section className="space-y-3">
-			<p className="text-sm font-medium">{m.settings_api_keys_brand_access()}</p>
+			<p className="text-sm font-medium">{m.brand_access()}</p>
 			<Tabs value={restricted ? "custom" : "all"} onValueChange={(value) => onRestricted(value === "custom")}>
 				<TabsList>
-					<TabsTrigger value="all">{m.settings_api_keys_all_brands_2()}</TabsTrigger>
-					<TabsTrigger value="custom">{m.settings_api_keys_specific_brands()}</TabsTrigger>
+					<TabsTrigger value="all">{m.all_brands()}</TabsTrigger>
+					<TabsTrigger value="custom">{m.specific_brands()}</TabsTrigger>
 				</TabsList>
 				<TabsContent value="all" className="pt-1 text-sm text-muted-foreground">
-					{m.settings_api_keys_every_brand_in_this_organization_including()}
+					{m.every_brand_in_this()}
 				</TabsContent>
 				<TabsContent value="custom" className="pt-1">
 					{brands.length === 0 ? (
-						<p className="text-sm text-muted-foreground">{m.settings_api_keys_this_organization_has_no_brands_yet()}</p>
+						<p className="text-sm text-muted-foreground">{m.this_organization_has_no_brands()}</p>
 					) : (
 						<BrandCombobox brandIds={brandIds} nameOf={nameOf} selected={selected} onSelected={onSelected} />
 					)}
@@ -469,13 +469,13 @@ function BrandCombobox({
 							{ids.map((id) => (
 								<ComboboxChip key={id}>{nameOf(id)}</ComboboxChip>
 							))}
-							<ComboboxChipsInput placeholder={ids.length === 0 ? m.settings_api_keys_search_brands() : undefined} />
+							<ComboboxChipsInput placeholder={ids.length === 0 ? m.search_brands() : undefined} />
 						</>
 					)}
 				</ComboboxValue>
 			</ComboboxChips>
 			<ComboboxContent anchor={anchor}>
-				<ComboboxEmpty>{m.settings_api_keys_no_brands_found()}</ComboboxEmpty>
+				<ComboboxEmpty>{m.no_brands_found()}</ComboboxEmpty>
 				<ComboboxList>
 					{(id: string) => (
 						<ComboboxItem key={id} value={id}>
@@ -493,9 +493,9 @@ function IssuedKeyCard({ value }: { value: string }) {
 		<Card className="flex-row flex-wrap items-center justify-between gap-3 border-emerald-500/40 bg-emerald-50/60 px-4 py-3">
 			<CardTitle className="flex items-center gap-2 text-emerald-700">
 				<IconCircleCheck className="size-5" />
-				{m.settings_api_keys_key_created()}
+				{m.key_created()}
 			</CardTitle>
-			<CopyField value={value} label={m.settings_api_keys_api_key()} className="max-w-md flex-1" />
+			<CopyField value={value} label={m.api_key()} className="max-w-md flex-1" />
 		</Card>
 	);
 }
@@ -504,7 +504,7 @@ function IssuedKeyCard({ value }: { value: string }) {
  * happens to hold them in. */
 function AccessCell({ scopes }: { scopes: readonly string[] }) {
 	const held = API_SCOPES.filter((scope) => scopes.includes(scope));
-	if (held.length === 0) return <span className="text-muted-foreground">{m.settings_api_keys_no_access()}</span>;
+	if (held.length === 0) return <span className="text-muted-foreground">{m.no_access()}</span>;
 
 	return (
 		<div className="flex flex-wrap gap-1">
@@ -534,17 +534,15 @@ function KeyTable({
 			<Table className="min-w-[58rem] table-fixed [&_td]:px-4 [&_th]:px-4">
 				<TableHeader>
 					<TableRow className="hover:bg-transparent">
-						<TableHead className="w-[22%]">{m.common_name()}</TableHead>
-						<TableHead className="w-[10%]">{m.settings_api_keys_key()}</TableHead>
-						<TableHead className="w-[14%]">{m.settings_api_keys_access()}</TableHead>
-						<TableHead className="w-[12%]">{m.common_brands()}</TableHead>
-						<TableHead className="w-[10%]">{m.settings_api_keys_created()}</TableHead>
-						<TableHead className="w-[10%]">{m.common_last_used()}</TableHead>
-						<TableHead className="w-[15%]">
-							{inactive ? m.settings_api_keys_reason() : m.settings_api_keys_expires()}
-						</TableHead>
+						<TableHead className="w-[22%]">{m.name()}</TableHead>
+						<TableHead className="w-[10%]">{m.key()}</TableHead>
+						<TableHead className="w-[14%]">{m.access()}</TableHead>
+						<TableHead className="w-[12%]">{m.brands()}</TableHead>
+						<TableHead className="w-[10%]">{m.created()}</TableHead>
+						<TableHead className="w-[10%]">{m.last_used()}</TableHead>
+						<TableHead className="w-[15%]">{inactive ? m.reason() : m.expires()}</TableHead>
 						<TableHead className="w-[7%] text-right">
-							<span className="sr-only">{m.settings_api_keys_actions()}</span>
+							<span className="sr-only">{m.actions()}</span>
 						</TableHead>
 					</TableRow>
 				</TableHeader>
@@ -552,7 +550,7 @@ function KeyTable({
 					{keys.map((key) => (
 						<TableRow key={key.id}>
 							<TableCell className={cn("truncate font-medium", !inactive && "text-foreground")}>
-								{key.name ?? m.settings_api_keys_untitled_key()}
+								{key.name ?? m.untitled_key()}
 							</TableCell>
 							<TableCell>
 								<KeyCell start={key.start} />
@@ -593,7 +591,7 @@ function KeyCell({ start }: { start: string | null }) {
 			>
 				{start}…
 			</TooltipTrigger>
-			<TooltipContent className="max-w-xs">{m.settings_api_keys_you_cant_view_a_key_after()}</TooltipContent>
+			<TooltipContent className="max-w-xs">{m.you_cant_view_key()}</TooltipContent>
 		</Tooltip>
 	);
 }
@@ -602,7 +600,7 @@ function KeyCell({ start }: { start: string | null }) {
  * hold, so the ones it clips are a hover away rather than lost. */
 function BrandsCell({ names }: { names: string[] | null }) {
 	const { ref, truncated } = useIsTruncated<HTMLSpanElement>();
-	const label = names ? names.join(", ") : m.settings_api_keys_all_brands();
+	const label = names ? names.join(", ") : m.all_brands();
 
 	return (
 		<Tooltip disabled={!truncated}>
@@ -627,11 +625,11 @@ function RevokeButton({ onClick }: { onClick: () => void }) {
 						onClick={onClick}
 					>
 						<IconX className="size-4" />
-						<span className="sr-only">{m.settings_api_keys_revoke()}</span>
+						<span className="sr-only">{m.revoke()}</span>
 					</Button>
 				}
 			/>
-			<TooltipContent>{m.settings_api_keys_revoke_key()}</TooltipContent>
+			<TooltipContent>{m.revoke_key()}</TooltipContent>
 		</Tooltip>
 	);
 }
@@ -647,9 +645,7 @@ function EmptyKeys({
 	hasInactive: boolean;
 	onCreate: () => void;
 }) {
-	const reason = readOnly
-		? m.settings_api_keys_keys_cant_be_issued_in_demo()
-		: m.settings_api_keys_an_organization_admin_can_issue_one();
+	const reason = readOnly ? m.keys_cant_be_issued() : m.an_organization_admin_can();
 
 	return (
 		<div className="flex flex-col items-center gap-3 rounded-md border border-dashed px-6 py-12 text-center">
@@ -657,17 +653,13 @@ function EmptyKeys({
 				<IconKey className="size-5" />
 			</span>
 			<div className="space-y-1">
-				<p className="font-medium">
-					{hasInactive ? m.settings_api_keys_no_active_api_keys() : m.settings_api_keys_no_api_keys_yet()}
-				</p>
-				<p className="max-w-sm text-sm text-muted-foreground">
-					{canManage ? m.settings_api_keys_issue_one_to_call_the_rest() : reason}
-				</p>
+				<p className="font-medium">{hasInactive ? m.no_active_api_keys() : m.no_api_keys_yet()}</p>
+				<p className="max-w-sm text-sm text-muted-foreground">{canManage ? m.issue_one_to_call() : reason}</p>
 			</div>
 			{canManage && (
 				<Button type="button" onClick={onCreate}>
 					<IconPlus className="size-4" />
-					{hasInactive ? m.settings_api_keys_create_a_key() : m.settings_api_keys_create_your_first_key()}
+					{hasInactive ? m.create_key() : m.create_your_first_key()}
 				</Button>
 			)}
 		</div>

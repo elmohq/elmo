@@ -69,17 +69,3 @@ export function parseBulkPrompts(text: string, options: ParseBulkPromptsOptions 
 
 	return { added, skipped };
 }
-
-/** Omits over-capacity lines: they block the paste, so the caller reports them as an error. */
-export function describeSkipped(skipped: SkippedLines): string | null {
-	const parts: string[] = [];
-	const duplicates = skipped.duplicateOfExisting.length + skipped.duplicateInPaste.length;
-	if (duplicates > 0) {
-		parts.push(`${duplicates} duplicate${duplicates === 1 ? "" : "s"}`);
-	}
-	if (skipped.blank > 0) {
-		parts.push(`${skipped.blank} blank line${skipped.blank === 1 ? "" : "s"}`);
-	}
-	if (parts.length === 0) return null;
-	return `Skipped ${parts.join(" and ")}.`;
-}

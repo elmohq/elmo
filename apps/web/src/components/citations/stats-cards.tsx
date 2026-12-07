@@ -2,8 +2,8 @@ import { IconInfoCircle } from "@tabler/icons-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { cn } from "@workspace/ui/lib/utils";
-import { m } from "@/paraglide/messages.js";
-import { getLocale } from "@/paraglide/runtime.js";
+import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 
 function StatCard({
 	title,
@@ -46,14 +46,14 @@ export function CitationStatsCards({
 	return (
 		<div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
 			<StatCard
-				title={m.citations_stats_cards_brand_citation_share()}
+				title={m.brand_citation_share()}
 				className="col-span-2 sm:col-span-1"
-				tooltip={m.citations_stats_cards_the_percentage_of_all_citations_that()}
+				tooltip={m.the_percentage_of_all()}
 				value={`${brandShare}%`}
 			/>
 			<StatCard
-				title={m.citations_stats_cards_unique_domains()}
-				tooltip={m.citations_stats_cards_the_number_of_distinct_domains_cited()}
+				title={m.unique_domains()}
+				tooltip={m.the_number_of_distinct()}
 				value={uniqueDomains.toLocaleString(getLocale())}
 			/>
 			{/* Kept deliberately simple: the user doesn't need the Google AI Mode
@@ -62,8 +62,8 @@ export function CitationStatsCards({
 			    results, not an external domain w.r.t. the model), so they're
 			    excluded from this count and broken out in the Google Shopping card. */}
 			<StatCard
-				title={m.citations_stats_cards_total_citations()}
-				tooltip={m.citations_stats_cards_the_total_external_websites_cited_by()}
+				title={m.total_citations()}
+				tooltip={m.the_total_external_websites()}
 				value={totalCitations.toLocaleString(getLocale())}
 			/>
 		</div>

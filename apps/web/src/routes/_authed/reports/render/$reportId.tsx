@@ -26,8 +26,10 @@ import { isPromptBranded } from "@workspace/lib/tag-utils";
 import { BarChart3, Rocket, Target } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { PromptChartPrint } from "@/components/prompt-chart-print";
+import { RichMessage } from "@/components/rich-message";
 import { hasReportAccess, requireAuthSession } from "@/lib/auth/helpers";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 import { getReportByIdFn } from "@/server/reports";
 
 interface ReportData {
@@ -83,7 +85,7 @@ export const Route = createFileRoute("/_authed/reports/render/$reportId")({
 		return { report };
 	},
 	head: () => ({
-		meta: [{ title: m.report_ai_share_of_voice_report() }, { name: "robots", content: "noindex, nofollow" }],
+		meta: [{ title: m.ai_share_of_voice() }, { name: "robots", content: "noindex, nofollow" }],
 	}),
 	component: ReportRenderPage,
 });
@@ -357,7 +359,7 @@ function OpportunitiesTable({
 	if (opportunities.length === 0) {
 		return (
 			<div className="border border-slate-200 rounded-lg p-6 text-center">
-				<p className="text-slate-500 text-sm">{m.report_leads_or_matches_competitors_across_all({ brandName })}</p>
+				<p className="text-slate-500 text-sm">{m.brand_name_leads_or_matches({ brandName })}</p>
 			</div>
 		);
 	}
@@ -367,11 +369,11 @@ function OpportunitiesTable({
 			<table className="w-full">
 				<thead>
 					<tr className="bg-slate-50 border-b border-slate-200">
-						<TH align="left">{m.common_prompt_2()}</TH>
-						<TH align="center">{m.report_current_sov()}</TH>
-						<TH align="center">{m.report_top_competitor_sov()}</TH>
-						<TH align="center">{m.report_goal_sov()}</TH>
-						<TH align="left">{m.report_recommendation()}</TH>
+						<TH align="left">{m.prompt()}</TH>
+						<TH align="center">{m.current_sov()}</TH>
+						<TH align="center">{m.top_competitor_sov()}</TH>
+						<TH align="center">{m.goal_sov()}</TH>
+						<TH align="left">{m.recommendation()}</TH>
 					</tr>
 				</thead>
 				<tbody className="divide-y divide-slate-100">
@@ -386,7 +388,7 @@ function OpportunitiesTable({
 							<td className="py-2.5 px-4 text-center text-xs font-semibold text-slate-600">{o.maxCompSoV}%</td>
 							<td className="py-2.5 px-4 text-center text-xs font-semibold text-emerald-600">{o.goalSoV}%</td>
 							<td className="py-2.5 px-4 text-xs text-slate-600">
-								{m.report_write_llm_friendly_articles_on({ articleCount: o.articleCount, promptValue: o.promptValue })}
+								{m.write_llm_friendly_articles({ articleCount: o.articleCount, promptValue: o.promptValue })}
 							</td>
 						</tr>
 					))}
@@ -417,13 +419,17 @@ function CoverPage({
 				<div className="flex items-center justify-between mb-16">
 					<Logo iconClassName="!size-5" textClassName="text-sm font-semibold text-slate-400" />
 					<span className="text-xs tracking-wide text-slate-400">
-						{new Date(report.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
+						{new Date(report.createdAt).toLocaleDateString(getLocale(), {
+							year: "numeric",
+							month: "long",
+							day: "numeric",
+						})}
 					</span>
 				</div>
 
 				<div className="flex-1 flex flex-col justify-center">
 					<div className="text-[10px] font-semibold tracking-[0.25em] uppercase text-slate-400 mb-4">
-						{m.report_ai_share_of_voice_report()}
+						{m.ai_share_of_voice()}
 					</div>
 					<h1 className="text-4xl font-bold tracking-tight mb-2">{report.brandName}</h1>
 					<div className="w-16 h-[2px] bg-slate-800 mb-12" />
@@ -434,7 +440,7 @@ function CoverPage({
 								{overallSoV !== null ? `${overallSoV}%` : "N/A"}
 							</span>
 							<div>
-								<div className="text-sm font-semibold">{m.common_share_of_voice()}</div>
+								<div className="text-sm font-semibold">{m.share_of_voice()}</div>
 								<div className="text-xs text-slate-500">
 									{sovLevel.label} &mdash; {sovLevel.description}
 								</div>
@@ -449,9 +455,9 @@ function CoverPage({
 					</div>
 
 					<div className="grid grid-cols-3 gap-6 max-w-lg">
-						<CoverStat value={String(totalPrompts)} label={m.report_prompts_tested()} />
-						<CoverStat value={String(promptsWithMentions)} label={m.report_brand_mentions()} />
-						<CoverStat value={String(filteredCompetitors.length)} label={m.common_competitors_2()} />
+						<CoverStat value={String(totalPrompts)} label={m.prompts_tested()} />
+						<CoverStat value={String(promptsWithMentions)} label={m.brand_mentions()} />
+						<CoverStat value={String(filteredCompetitors.length)} label={m.competitors()} />
 					</div>
 				</div>
 
@@ -488,8 +494,8 @@ function CompetitiveOverviewPage({
 				<RunningHeader brand={report.brandName} />
 
 				<Section
-					title={m.report_ai_engine_performance()}
-					subtitle={m.report_brand_mention_rate_across_evaluations({
+					title={m.ai_engine_performance()}
+					subtitle={m.brand_mention_rate_across({
 						evaluations: engineBreakdown.reduce((s, e) => s + e.totalRuns, 0),
 					})}
 				/>
@@ -499,7 +505,7 @@ function CompetitiveOverviewPage({
 							<div className="text-[11px] font-medium text-slate-500 mb-2">{eng.engine}</div>
 							<div className={`text-3xl font-bold ${getSoVColor(eng.mentionRate)}`}>{eng.mentionRate}%</div>
 							<div className="text-[10px] text-slate-400 mt-1">
-								{m.report_of_runs({ brandMentions: eng.brandMentions, totalRuns: eng.totalRuns })}
+								{m.brand_mentions_of_runs({ brandMentions: eng.brandMentions, totalRuns: eng.totalRuns })}
 							</div>
 							<div className="mt-2.5 w-full bg-slate-100 rounded-full h-1.5">
 								<div
@@ -511,17 +517,17 @@ function CompetitiveOverviewPage({
 					))}
 				</div>
 
-				<Section title={m.common_competitive_landscape()} subtitle={m.report_share_of_voice_comparison_across_all()} />
+				<Section title={m.competitive_landscape()} subtitle={m.share_of_voice_comparison()} />
 				<div className="border border-slate-200 rounded-lg overflow-hidden mb-8 print:pb-px">
 					<table className="w-full">
 						<thead>
 							<tr className="bg-slate-50 border-b border-slate-200">
-								<TH align="left">{m.common_brand()}</TH>
+								<TH align="left">{m.brand()}</TH>
 								<TH align="right" className="w-16">
-									{m.common_sov()}
+									{m.sov()}
 								</TH>
 								<TH align="left" className="w-[40%]">
-									{m.common_share()}
+									{m.share()}
 								</TH>
 							</tr>
 						</thead>
@@ -555,14 +561,14 @@ function CompetitiveOverviewPage({
 
 				{competitorFreq.length > 0 && (
 					<>
-						<Section title={m.report_mention_rate()} subtitle={m.report_each_prompt_is_evaluated_multiple_times()} />
+						<Section title={m.mention_rate()} subtitle={m.each_prompt_is_evaluated()} />
 						<div className="border border-slate-200 rounded-lg overflow-hidden print:pb-px">
 							<table className="w-full">
 								<thead>
 									<tr className="bg-slate-50 border-b border-slate-200">
-										<TH align="left">{m.common_brand()}</TH>
-										<TH align="center">{m.common_mentions()}</TH>
-										<TH align="center">{m.report_unique_prompts()}</TH>
+										<TH align="left">{m.brand()}</TH>
+										<TH align="center">{m.mentions()}</TH>
+										<TH align="center">{m.unique_prompts()}</TH>
 									</tr>
 								</thead>
 								<tbody className="divide-y divide-slate-100">
@@ -631,12 +637,9 @@ function PromptChartPages({
 					<RunningHeader brand={report.brandName} />
 
 					{pageIndex === 0 ? (
-						<Section
-							title={m.report_prompt_analysis()}
-							subtitle={m.report_share_of_voice_for_representative_prompts()}
-						/>
+						<Section title={m.prompt_analysis()} subtitle={m.share_of_voice_for()} />
 					) : (
-						<div className="text-xs text-slate-400 italic mb-4">{m.report_prompt_analysis_continued()}</div>
+						<div className="text-xs text-slate-400 italic mb-4">{m.prompt_analysis_continued()}</div>
 					)}
 
 					<div className="flex-1 flex flex-col gap-5">
@@ -685,8 +688,8 @@ function OpportunitiesPage({
 				<RunningHeader brand={report.brandName} />
 
 				<Section
-					title={m.common_content_gaps()}
-					subtitle={m.report_prompts_where_competitors_appear_but_does({ brandName: report.brandName })}
+					title={m.content_gaps()}
+					subtitle={m.prompts_where_competitors_appear({ brandName: report.brandName })}
 				/>
 
 				{contentGaps.length > 0 ? (
@@ -694,9 +697,9 @@ function OpportunitiesPage({
 						<table className="w-full">
 							<thead>
 								<tr className="bg-slate-50 border-b border-slate-200">
-									<TH align="left">{m.common_prompt_2()}</TH>
+									<TH align="left">{m.prompt()}</TH>
 									<TH align="left" className="w-[50%]">
-										{m.report_competitors_found()}
+										{m.competitors_found()}
 									</TH>
 								</tr>
 							</thead>
@@ -728,28 +731,23 @@ function OpportunitiesPage({
 					</div>
 				) : (
 					<div className="border border-slate-200 rounded-lg p-6 text-center mb-8">
-						<p className="text-slate-500 text-sm">
-							{m.report_appears_in_all_prompts_where_competitors({ brandName: report.brandName })}
-						</p>
+						<p className="text-slate-500 text-sm">{m.brand_name_appears_in_all({ brandName: report.brandName })}</p>
 					</div>
 				)}
 
 				{topSearchQueries.length > 0 && (
 					<>
-						<Section
-							title={m.report_top_ai_search_queries()}
-							subtitle={m.report_common_web_search_queries_ai_models()}
-						/>
+						<Section title={m.top_ai_search_queries()} subtitle={m.common_web_search_queries()} />
 						<div className="border border-slate-200 rounded-lg overflow-hidden">
 							<table className="w-full">
 								<thead>
 									<tr className="bg-slate-50 border-b border-slate-200">
-										<TH align="left">{m.common_query()}</TH>
+										<TH align="left">{m.query()}</TH>
 										<TH align="center" className="w-28">
-											{m.report_competitors_found()}
+											{m.competitors_found()}
 										</TH>
 										<TH align="center" className="w-24">
-											{m.report_brand_mentioned()}
+											{m.brand_mentioned()}
 										</TH>
 									</tr>
 								</thead>
@@ -787,22 +785,22 @@ function sovOpportunity(overallSoV: number | null) {
 	const sov = overallSoV ?? 0;
 	if (sov < 20) {
 		return {
-			label: m.report_high(),
+			label: m.high(),
 			badgeClass: "bg-rose-50 text-rose-700",
-			recommendation: m.report_prioritize_content_creation_to_establish_ai(),
+			recommendation: m.prioritize_content_creation_to(),
 		};
 	}
 	if (sov < 40) {
 		return {
-			label: m.common_medium(),
+			label: m.medium(),
 			badgeClass: "bg-amber-50 text-amber-700",
-			recommendation: m.report_expand_content_to_increase_brand_share(),
+			recommendation: m.expand_content_to_increase(),
 		};
 	}
 	return {
-		label: m.report_low(),
+		label: m.low(),
 		badgeClass: "bg-emerald-50 text-emerald-700",
-		recommendation: m.report_maintain_leadership_and_defend_competitive_position(),
+		recommendation: m.maintain_leadership_and_defend(),
 	};
 }
 
@@ -823,20 +821,17 @@ function NextStepsPage({
 			<div className="print:break-before-page print:h-[9.5in] print:flex print:flex-col p-10 print:p-0">
 				<RunningHeader brand={report.brandName} />
 
-				<Section
-					title={m.report_share_of_voice_opportunity()}
-					subtitle={m.report_overview_of_your_current_ai_share()}
-				/>
+				<Section title={m.share_of_voice_opportunity()} subtitle={m.overview_of_your_current()} />
 
 				<div className="border border-slate-200 rounded-lg overflow-hidden mb-8">
 					<table className="w-full">
 						<thead>
 							<tr className="bg-slate-50 border-b border-slate-200">
-								<TH align="center">{m.report_prompts_with_mentions()}</TH>
-								<TH align="center">{m.report_total_prompts_tested()}</TH>
-								<TH align="center">{m.report_overall_sov()}</TH>
-								<TH align="center">{m.report_opportunity()}</TH>
-								<TH align="left">{m.report_recommendation()}</TH>
+								<TH align="center">{m.prompts_with_mentions()}</TH>
+								<TH align="center">{m.total_prompts_tested()}</TH>
+								<TH align="center">{m.overall_sov()}</TH>
+								<TH align="center">{m.opportunity()}</TH>
+								<TH align="left">{m.recommendation()}</TH>
 							</tr>
 						</thead>
 						<tbody>
@@ -860,8 +855,8 @@ function NextStepsPage({
 				</div>
 
 				<Section
-					title={m.report_what_should_i_do_next()}
-					subtitle={m.report_prompts_where_competitors_outperform_your_biggest({ brandName: report.brandName })}
+					title={m.what_should_i_do()}
+					subtitle={m.prompts_where_competitors_outperform({ brandName: report.brandName })}
 				/>
 
 				<OpportunitiesTable promptSoVs={promptSoVs} promptMap={promptMap} brandName={report.brandName} />
@@ -880,9 +875,9 @@ function CallToActionPage({ branding }: { branding?: ClientConfig["branding"] })
 			{/* ===== CTA ===== */}
 			<div className="print:break-before-page print:h-[9.5in] print:flex print:flex-col print:justify-center p-10 print:p-0">
 				<div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-10 text-center">
-					<h2 className="text-2xl font-bold text-slate-800 mb-2">{m.report_ready_to_optimize_your_ai_visibility()}</h2>
+					<h2 className="text-2xl font-bold text-slate-800 mb-2">{m.ready_to_optimize_your()}</h2>
 					<p className="text-slate-600 text-base mb-8">
-						{m.report_take_your_brands_ai_presence_to()} {branding?.name || m.report_elmo()}
+						{m.take_your_brands_ai({ appName: branding?.name || m.elmo() })}
 					</p>
 
 					<div className="grid grid-cols-3 gap-6 mb-8">
@@ -890,33 +885,35 @@ function CallToActionPage({ branding }: { branding?: ClientConfig["branding"] })
 							<div className="flex justify-center mb-3">
 								<Target className="h-8 w-8 text-slate-600" />
 							</div>
-							<h3 className="font-semibold text-slate-800 mb-2">{m.report_strategic_optimization()}</h3>
-							<p className="text-sm text-slate-600 leading-relaxed">
-								{m.report_develop_content_strategies_that_increase_your()}
-							</p>
+							<h3 className="font-semibold text-slate-800 mb-2">{m.strategic_optimization()}</h3>
+							<p className="text-sm text-slate-600 leading-relaxed">{m.develop_content_strategies_that()}</p>
 						</div>
 						<div className="text-center p-4">
 							<div className="flex justify-center mb-3">
 								<BarChart3 className="h-8 w-8 text-slate-600" />
 							</div>
-							<h3 className="font-semibold text-slate-800 mb-2">{m.report_continuous_monitoring()}</h3>
-							<p className="text-sm text-slate-600 leading-relaxed">{m.report_track_your_ai_share_of_voice()}</p>
+							<h3 className="font-semibold text-slate-800 mb-2">{m.continuous_monitoring()}</h3>
+							<p className="text-sm text-slate-600 leading-relaxed">{m.track_your_ai_share()}</p>
 						</div>
 						<div className="text-center p-4">
 							<div className="flex justify-center mb-3">
 								<Rocket className="h-8 w-8 text-slate-600" />
 							</div>
-							<h3 className="font-semibold text-slate-800 mb-2">{m.report_competitive_advantage()}</h3>
-							<p className="text-sm text-slate-600 leading-relaxed">{m.report_stay_ahead_of_competitors_in_the()}</p>
+							<h3 className="font-semibold text-slate-800 mb-2">{m.competitive_advantage()}</h3>
+							<p className="text-sm text-slate-600 leading-relaxed">{m.stay_ahead_of_competitors()}</p>
 						</div>
 					</div>
 
 					<div className="pt-6 border-t border-blue-200">
 						<p className="text-slate-800 font-medium mb-2">
-							{m.report_get_started_with()} {branding?.name || m.report_elmo()} {m.report_today()}
+							{m.get_started_with_app_name({ appName: branding?.name || m.elmo() })}
 						</p>
 						<p className="text-slate-600 text-sm text-balance">
-							{m.report_visit()} <strong>{branding?.url || "elmo.chat"}</strong> {m.report_to_learn_more_about_our_ai()}
+							<RichMessage
+								message={m.visit_url_to_learn}
+								inputs={{ url: branding?.url || "elmo.chat" }}
+								tags={{ url: (children) => <strong>{children}</strong> }}
+							/>
 						</p>
 					</div>
 				</div>
@@ -934,7 +931,7 @@ function ReportRenderPage() {
 		return (
 			<div className="max-w-3xl mx-auto p-8 text-center">
 				<p className="text-slate-500">
-					{m.report_report_status()} <span className="font-medium">{report.status}</span>
+					{m.report_status()} <span className="font-medium">{report.status}</span>
 				</p>
 			</div>
 		);
@@ -963,7 +960,7 @@ function RunningHeader({ brand }: { brand: string }) {
 	return (
 		<div className="flex items-center justify-between mb-6 pb-3 border-b border-slate-100">
 			<span className="text-[10px] font-semibold tracking-[0.2em] uppercase text-slate-400">
-				{m.report_ai_share_of_voice_report()}
+				{m.ai_share_of_voice()}
 			</span>
 			<span className="text-[10px] font-medium text-slate-400">{brand}</span>
 		</div>

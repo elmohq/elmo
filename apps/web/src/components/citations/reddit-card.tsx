@@ -7,8 +7,8 @@ import { useState } from "react";
 import { formatUrlForDisplay } from "@/components/citations/shared";
 import { ListPagination, usePagedList } from "@/components/list-pagination";
 import type { Subreddit } from "@/lib/subreddits";
-import { m } from "@/paraglide/messages.js";
-import { getLocale } from "@/paraglide/runtime.js";
+import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 
 const SUBREDDITS_PAGE_SIZE = 8;
 
@@ -20,15 +20,15 @@ export function RedditCard({ subreddits }: { subreddits: Subreddit[] }) {
 		<Card>
 			<CardHeader>
 				<CardTitle className="flex items-center gap-1.5">
-					{m.common_reddit()}
+					{m.reddit()}
 					<Tooltip>
 						<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 						<TooltipContent className="max-w-xs text-sm font-normal">
-							{m.citations_reddit_card_reddit_communities_most_frequently_cited_by()}
+							{m.reddit_communities_most_frequently()}
 						</TooltipContent>
 					</Tooltip>
 				</CardTitle>
-				<CardDescription>{m.citations_reddit_card_top_cited_subreddits_which_reddit_communities()}</CardDescription>
+				<CardDescription>{m.top_cited_subreddits_which()}</CardDescription>
 			</CardHeader>
 			<Separator />
 			<CardContent>
@@ -51,18 +51,16 @@ export function RedditCard({ subreddits }: { subreddits: Subreddit[] }) {
 										</span>
 										{sub.allNew && (
 											<Badge className="text-[10px] px-1.5 py-0 h-[18px] border-0 shadow-none bg-green-100 text-green-700">
-												NEW
+												{m.new_badge()}
 											</Badge>
 										)}
 										{!sub.allNew && sub.newPages > 0 && (
 											<span className="text-[10px] text-green-600 whitespace-nowrap">
-												{m.citations_reddit_card_new({ newPages: sub.newPages })}
+												{m.new_pages_count({ newPages: sub.newPages })}
 											</span>
 										)}
 										{sub.hasDropped && (
-											<span className="text-[10px] text-red-500 whitespace-nowrap">
-												{m.citations_reddit_card_some_dropped()}
-											</span>
+											<span className="text-[10px] text-red-500 whitespace-nowrap">{m.some_dropped()}</span>
 										)}
 									</button>
 									<div className="flex items-center gap-2 shrink-0 ml-3">
@@ -92,7 +90,7 @@ export function RedditCard({ subreddits }: { subreddits: Subreddit[] }) {
 													{u.title || formatUrlForDisplay(u.url)}
 													{u.isNew && (
 														<Badge className="text-[9px] px-1 py-0 h-[14px] border-0 shadow-none bg-green-100 text-green-700 shrink-0">
-															NEW
+															{m.new_badge()}
 														</Badge>
 													)}
 												</span>

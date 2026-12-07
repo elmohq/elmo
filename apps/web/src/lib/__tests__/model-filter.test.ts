@@ -4,7 +4,6 @@ import {
 	parseModelFilter,
 	targetFilterValue,
 } from "@workspace/config/model-filter";
-import { PLATFORM_TIER_LABELS } from "@workspace/config/plans";
 import { describe, expect, it } from "vitest";
 import {
 	describeTargetSchedule,
@@ -12,6 +11,7 @@ import {
 	groupTrackedTargets,
 	type TrackedTarget,
 } from "@/lib/model-filter";
+import { platformTierLabel } from "@/lib/platform-groups";
 
 const target = (
 	model: string,
@@ -143,15 +143,15 @@ describe("groupTrackedTargets", () => {
 				target("chatgpt"),
 			]),
 		).toEqual([
-			{ tier: "scraped", label: PLATFORM_TIER_LABELS.scraped, values: ["perplexity", "chatgpt"] },
-			{ tier: "api", label: PLATFORM_TIER_LABELS.api, values: ["claude"] },
-			{ tier: "premium", label: PLATFORM_TIER_LABELS.premium, values: [targetFilterValue("chatgpt", true)] },
+			{ tier: "scraped", label: platformTierLabel("scraped"), values: ["perplexity", "chatgpt"] },
+			{ tier: "api", label: platformTierLabel("api"), values: ["claude"] },
+			{ tier: "premium", label: platformTierLabel("premium"), values: [targetFilterValue("chatgpt", true)] },
 		]);
 	});
 
 	it("leaves out tiers with no targets", () => {
 		expect(groupTrackedTargets([target("claude", false, { tier: "api" })])).toEqual([
-			{ tier: "api", label: PLATFORM_TIER_LABELS.api, values: ["claude"] },
+			{ tier: "api", label: platformTierLabel("api"), values: ["claude"] },
 		]);
 	});
 

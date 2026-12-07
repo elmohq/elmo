@@ -1,7 +1,7 @@
 import type { MissingEnvVar } from "@workspace/config/env";
 import type { DeploymentMode } from "@workspace/config/types";
 import FullPageCard from "@/components/full-page-card";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 interface MissingEnvPageProps {
 	mode: DeploymentMode;
@@ -11,15 +11,12 @@ interface MissingEnvPageProps {
 export default function MissingEnvPage({ mode, missing }: MissingEnvPageProps) {
 	const sortedMissing = [...missing].sort((a, b) => a.label.localeCompare(b.label));
 
-	const localHint =
-		mode === "local"
-			? m.missing_env_page_set_these_via_the_cli()
-			: m.missing_env_page_set_these_in_the_deployment_environment();
+	const localHint = mode === "local" ? m.set_these_via_cli() : m.set_these_in_deployment();
 
 	return (
 		<FullPageCard
-			title={m.missing_env_page_missing_environment_configuration()}
-			subtitle={m.missing_env_page_deployment_mode({ mode })}
+			title={m.missing_environment_configuration()}
+			subtitle={m.deployment_mode({ mode })}
 			className="max-w-2xl"
 		>
 			<div className="space-y-4 text-sm">

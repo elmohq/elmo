@@ -23,13 +23,10 @@ import { initClarity } from "@/lib/clarity";
 import { rootConfigQuery } from "@/lib/config/queries";
 import { initCrisp } from "@/lib/crisp";
 import { initAnalytics } from "@/lib/posthog";
-import { m } from "@/paraglide/messages.js";
-import { getLocale, type Locale } from "@/paraglide/runtime.js";
-import "@/lib/locale-client";
+import { m } from "@/paraglide/messages";
+import { getLocale, type Locale } from "@/paraglide/runtime";
 import type { PublicClientConfig } from "@/server/config";
 import appCss from "../styles.css?url";
-
-const OG_LOCALES: Record<Locale, string> = { en: "en_US", de: "de_DE", "de-CH": "de_CH" };
 
 // clientConfig and envValidation are optional because the router renders against
 // its base context — which has neither — until this route's beforeLoad resolves.
@@ -48,6 +45,8 @@ interface RouterContext {
 // Inside Elmo Cloud only the signup funnel counts as a page view for ads: the
 // rest of the app's URLs name customers' organizations and brands.
 const CLOUD_AD_PAGE_VIEW_PATHS = new Set(["/auth/register", "/choose-plan"]);
+
+const OG_LOCALES: Record<Locale, string> = { en: "en_US" };
 
 export const Route = createRootRouteWithContext<RouterContext>()({
 	notFoundComponent: NotFoundPage,
@@ -70,8 +69,8 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 		const themeColor = hasCustomIcon ? "#000000" : ELMO_THEME_COLOR;
 		const appUrl = branding?.url ? branding.url.replace(/\/$/, "") : undefined;
 
-		const title = m.root_ai_search_optimization({ appName });
-		const description = m.root_track_and_optimize_your_brands_visibility();
+		const title = m.ai_search_optimization({ appName });
+		const description = m.track_and_optimize_your();
 		// Don't pass `title` to /api/og — the renderer already shows the brand
 		// (Elmo logo or whitelabel icon + name), so a "Brand - AI Search Optimization"
 		// title would render redundantly. Pages that override og:image can supply

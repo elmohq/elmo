@@ -17,16 +17,16 @@ import { useResponseSearch, useResponseSentimentCounts } from "@/hooks/use-respo
 import { type SentimentSearch, useSentimentSearch, validateSentimentSearch } from "@/hooks/use-sentiment-search";
 import { useSiteIcons } from "@/hooks/use-site-icons";
 import { pageHead } from "@/lib/route-head";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/responses")({
-	staticData: { crumb: m.common_responses },
+	staticData: { crumb: m.responses },
 	// Comma-joined IDs, like `tags`, so a filtered view stays linkable.
 	validateSearch: (search: Record<string, unknown>): ResponsesSearch => ({
 		prompts: typeof search.prompts === "string" && search.prompts ? search.prompts : undefined,
 		...validateSentimentSearch(search),
 	}),
-	head: pageHead({ description: m.responses_read_and_search_every_ai_answer }),
+	head: pageHead({ description: m.read_and_search_every }),
 	component: ResponsesPage,
 });
 
@@ -36,7 +36,7 @@ interface ResponsesSearch extends SentimentSearch {
 
 function ResponsesPage() {
 	const brandId = useBrandId();
-	const { model, lookback, tags, search: query } = useListFilters();
+	const { model, lookback, tags, countries, languages, search: query } = useListFilters();
 
 	const { data: brand } = useBrand(brandId);
 	const { launcher } = useCrispChat();
@@ -60,7 +60,17 @@ function ResponsesPage() {
 	const { sentiment, sort, setSentiment, setSort } = useSentimentSearch();
 
 	// A new search starts from its first page.
-	const filterKey = JSON.stringify([query, lookback, modelParam, tags, promptIds, sentiment, sort]);
+	const filterKey = JSON.stringify([
+		query,
+		lookback,
+		modelParam,
+		tags,
+		countries,
+		languages,
+		promptIds,
+		sentiment,
+		sort,
+	]);
 	const [paging, setPaging] = useState({ filterKey, page: 0 });
 	const page = paging.filterKey === filterKey ? paging.page : 0;
 	const setPage = (next: number) => {
@@ -69,7 +79,7 @@ function ResponsesPage() {
 	};
 
 	// Placeholder data is the previous page or search, still on screen while the next one loads.
-	const search = { query, lookback, model: modelParam, tags, promptIds };
+	const search = { query, lookback, model: modelParam, tags, countries, languages, promptIds };
 	const { data, isLoading, isPlaceholderData, error } = useResponseSearch(brandId, {
 		...search,
 		sentiment,
@@ -78,7 +88,7 @@ function ResponsesPage() {
 	});
 	const { data: sentimentFilterCounts } = useResponseSentimentCounts(brandId, search);
 
-	const infoContent = <p>{m.responses_every_answer_the_ai_engines_gave()}</p>;
+	const infoContent = <p>{m.every_answer_ai_engines()}</p>;
 
 	const empty = emptyMessage(data, error, sentimentFilterCounts?.all);
 	let content: React.ReactNode;
@@ -109,7 +119,7 @@ function ResponsesPage() {
 								search={{ tab: "responses" }}
 								className="font-medium hover:underline"
 							>
-								{match.promptValue || m.common_untitled_prompt()}
+								{match.promptValue || m.untitled_prompt()}
 							</BrandPromptLink>
 						}
 						brandName={brand?.name}
@@ -122,17 +132,13 @@ function ResponsesPage() {
 	}
 
 	return (
-		<PageHeader
-			title={m.common_responses()}
-			subtitle={m.responses_every_ai_answer_to_your_prompts()}
-			infoContent={infoContent}
-		>
+		<PageHeader title={m.responses()} subtitle={m.every_ai_answer_to()} infoContent={infoContent}>
 			<FilterSection>
 				<FilterBar
 					availableTags={availableTags}
 					trackedTargets={trackedTargets}
 					showSearch
-					searchPlaceholder={m.responses_search_responses()}
+					searchPlaceholder={m.search_responses()}
 					showModelSelector
 					extraControls={
 						<PromptsFilterDropdown
@@ -168,14 +174,14 @@ function emptyMessage(
 	/** Answers the search finds before the sentiment filter; with some, it's the filter that left none. */
 	searchMatches: number | undefined,
 ): string | null {
-	if (error && !data) return m.responses_couldnt_load_responses_right_now_reload();
+	if (error && !data) return m.couldnt_load_responses_right();
 	if (!data || data.totalRuns === 0) {
-		return m.responses_no_responses_for_the_selected_filters();
+		return m.no_responses_for_selected();
 	}
 	if (data.matches.length > 0) return null;
 	return data.query && !searchMatches
-		? m.responses_no_responses_contain_in_this_period({ query: data.query })
-		: m.responses_no_responses_match_the_selected_filters();
+		? m.no_responses_contain_query({ query: data.query })
+		: m.no_responses_match_selected();
 }
 
 function EmptyState({ message }: { message: string }) {

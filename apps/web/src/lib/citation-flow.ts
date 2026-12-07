@@ -1,5 +1,5 @@
 import { type CitationCategory, extractDomain } from "@workspace/lib/citations/domain-categories";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export interface CitationFlowRow {
 	model: string;
@@ -47,10 +47,6 @@ export interface CitationFlowLimits {
 
 export const DEFAULT_FLOW_LIMITS: CitationFlowLimits = { maxSections: 6, maxPages: 12 };
 
-const OTHER_SECTIONS = "Other Sections";
-/** The section for pages directly under the domain (/pricing), which have no folder to name them. */
-const TOP_LEVEL = "Top-Level Pages";
-
 /** The same rule the server read uses: the domain itself or any subdomain of it. */
 export function matchesDomain(host: string, domain: string): boolean {
 	return host === domain || host.endsWith(`.${domain}`);
@@ -91,13 +87,14 @@ function sectionFor(url: string, domain: string): ParsedPage | null {
 	const page = { url: pageUrl(parsed), host, path };
 	if (host !== domain) return { ...page, section: host, sectionLabel: host };
 	const segments = path.split("/").filter(Boolean);
-	if (segments.length < 2) return { ...page, section: host, sectionLabel: TOP_LEVEL };
+	// Pages directly under the domain (/pricing) have no folder to name their section.
+	if (segments.length < 2) return { ...page, section: host, sectionLabel: m.top_level_pages() };
 	return { ...page, section: `${host}/${segments[0]}`, sectionLabel: `/${segments[0]}` };
 }
 
 /** The path relative to its section, so the page column doesn't repeat `/blog/` twenty times. */
 function pageLabel(page: ParsedPage, domain: string): string {
-	if (page.path === "/") return page.host === domain ? m.citation_flow_homepage() : page.host;
+	if (page.path === "/") return page.host === domain ? m.homepage() : page.host;
 	const prefix = page.section.slice(page.host.length);
 	return prefix && page.path.startsWith(`${prefix}/`) ? page.path.slice(prefix.length) : page.path;
 }
@@ -241,7 +238,7 @@ function writeSections(out: FlowWriter, visible: SectionAgg[], folded: SectionAg
 	const index = out.node({
 		id: "section:other",
 		kind: "section",
-		name: OTHER_SECTIONS,
+		name: m.other_sections(),
 		value: folded.reduce((sum, section) => sum + section.count, 0),
 		hiddenCount: folded.length,
 		byModel: toRecord(byModel),
@@ -255,7 +252,7 @@ function writeFold(out: FlowWriter, hidden: PageAgg[], sectionOf: Map<SectionAgg
 	const index = out.node({
 		id: "more",
 		kind: "more",
-		name: m.citation_flow_more_pages({ length: hidden.length }),
+		name: m.more_pages({ count: hidden.length }),
 		value: hidden.reduce((sum, page) => sum + page.count, 0),
 		hiddenCount: hidden.length,
 		byModel: toRecord(sumByModel(hidden)),

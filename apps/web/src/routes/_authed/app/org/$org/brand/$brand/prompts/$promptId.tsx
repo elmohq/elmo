@@ -1,5 +1,6 @@
 import { IconInfoCircle } from "@tabler/icons-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import type { Market } from "@workspace/config/markets";
 import { Badge } from "@workspace/ui/components/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@workspace/ui/components/card";
 import { Separator } from "@workspace/ui/components/separator";
@@ -18,11 +19,14 @@ import {
 import { ListPagination } from "@/components/list-pagination";
 import { LookbackSelector, useLookbackPeriod } from "@/components/lookback-selector";
 import { ProgressBarChart } from "@/components/progress-bar-chart";
+import { type PromptVariant, PromptVariantsMenu } from "@/components/prompt-variants";
 import { ResponseCard, ResponseCardSkeletons } from "@/components/response-card";
+import { RichMessage } from "@/components/rich-message";
 import { SentimentFilterCard } from "@/components/sentiment-filter";
 import { SiteIcon } from "@/components/site-icon";
 import { useBrandId } from "@/hooks/use-brand-id";
 import { useBrand } from "@/hooks/use-brands";
+import { joinTags, splitTags } from "@/hooks/use-list-filters";
 import { usePromptRunsOnly } from "@/hooks/use-prompt-runs-only";
 import { usePromptStats } from "@/hooks/use-prompt-stats";
 import { useQueryFanout } from "@/hooks/use-query-fanout";
@@ -34,8 +38,8 @@ import { PROMPT_DETAIL_TABS, type PromptDetailTab } from "@/lib/prompt-detail-ta
 import { pageHead } from "@/lib/route-head";
 import type { SentimentFilterCounts } from "@/lib/sentiment";
 import { skeletonRows } from "@/lib/skeleton-rows";
-import { m } from "@/paraglide/messages.js";
-import { getLocale } from "@/paraglide/runtime.js";
+import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 import { getPromptMetadataFn } from "@/server/prompts";
 
 type PromptMetadata = {
@@ -46,6 +50,8 @@ type PromptMetadata = {
 	tags: string[];
 	systemTags: string[];
 	nextRunAt?: string | null;
+	market: Market;
+	variants: PromptVariant[];
 };
 
 type PromptRunsData = ReturnType<typeof usePromptRunsOnly>["data"];
@@ -62,40 +68,43 @@ const TABS: { key: PromptDetailTab; label: string }[] = [
 	{
 		key: "mentions",
 		get label() {
-			return m.common_mentions();
+			return m.mentions();
 		},
 	},
 	{
 		key: "web-queries",
 		get label() {
-			return m.common_web_queries();
+			return m.web_queries();
 		},
 	},
 	{
 		key: "citations",
 		get label() {
-			return m.common_citations();
+			return m.citations();
 		},
 	},
 	{
 		key: "responses",
 		get label() {
-			return m.prompt_detail_llm_responses();
+			return m.llm_responses();
 		},
 	},
 ];
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/prompts/$promptId")({
-	staticData: { crumb: m.common_prompt_history },
+	staticData: { crumb: m.prompt_history },
 	// `tab` is part of the route's search schema so links can target a specific
 	// tab (e.g. View Details → web-queries). Absent means the default tab.
-	validateSearch: (search: Record<string, unknown>): { tab?: PromptDetailTab } & SentimentSearch => ({
+	validateSearch: (
+		search: Record<string, unknown>,
+	): { tab?: PromptDetailTab; variants?: string } & SentimentSearch => ({
 		tab: PROMPT_DETAIL_TABS.includes(search.tab as PromptDetailTab) ? (search.tab as PromptDetailTab) : undefined,
+		variants: typeof search.variants === "string" && search.variants ? search.variants : undefined,
 		...validateSentimentSearch(search),
 	}),
 	head: pageHead({
-		title: m.prompt_detail_prompt_details,
-		description: m.prompt_detail_detailed_analysis_of_a_tracked_prompts,
+		title: m.prompt_details,
+		description: m.detailed_analysis_of_tracked,
 	}),
 	component: PromptHistoryPage,
 });
@@ -121,10 +130,16 @@ function usePromptMetadata(brandId: string, promptId: string) {
 function PromptHeader({
 	promptMeta,
 	isMetaLoading,
+	title,
+	selectedVariants,
+	onVariantsChange,
 	onLookbackChange,
 }: {
 	promptMeta: PromptMetadata | null;
 	isMetaLoading: boolean;
+	title: string;
+	selectedVariants: readonly string[];
+	onVariantsChange: (selected: string[]) => void;
 	onLookbackChange: () => void;
 }) {
 	const brandParams = useBrandParams();
@@ -139,10 +154,17 @@ function PromptHeader({
 					{isMetaLoading ? (
 						<Skeleton className="h-8 w-[28rem] max-w-full" />
 					) : (
-						<h1 className="text-2xl font-semibold tracking-tight leading-tight break-words">{promptMeta?.value}</h1>
+						<h1 className="text-2xl font-semibold tracking-tight leading-tight break-words">{title}</h1>
 					)}
 				</div>
-				<div className="shrink-0">
+				<div className="flex shrink-0 flex-wrap items-center gap-1.5">
+					{promptMeta && (
+						<PromptVariantsMenu
+							variants={promptMeta.variants}
+							selected={selectedVariants}
+							onChange={onVariantsChange}
+						/>
+					)}
 					<LookbackSelector onLookbackChange={onLookbackChange} />
 				</div>
 			</div>
@@ -160,25 +182,28 @@ function PromptHeader({
 								<span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
 								<span className="relative inline-flex h-2 w-2 rounded-full bg-green-500" />
 							</span>
-							{m.common_active()}
+							{m.active()}
 						</span>
 					) : (
-						<span className="text-muted-foreground">{m.prompt_detail_disabled()}</span>
+						<span className="text-muted-foreground">{m.disabled()}</span>
 					)}
 
 					{promptMeta?.nextRunAt && (
 						<>
 							<span className="text-border">|</span>
 							<span className="text-muted-foreground">
-								{m.prompt_detail_next_run()}{" "}
-								<span className="text-foreground tabular-nums">
-									{new Date(promptMeta.nextRunAt).toLocaleString(getLocale(), {
-										month: "short",
-										day: "numeric",
-										hour: "numeric",
-										minute: "2-digit",
-									})}
-								</span>
+								<RichMessage
+									message={m.next_run_date}
+									inputs={{
+										date: new Date(promptMeta.nextRunAt).toLocaleString(getLocale(), {
+											month: "short",
+											day: "numeric",
+											hour: "numeric",
+											minute: "2-digit",
+										}),
+									}}
+									tags={{ date: (children) => <span className="text-foreground tabular-nums">{children}</span> }}
+								/>
 							</span>
 						</>
 					)}
@@ -187,7 +212,7 @@ function PromptHeader({
 
 					{hasTags && (
 						<div className="flex items-center gap-1.5">
-							<span className="text-muted-foreground">{m.prompt_detail_tags()}</span>
+							<span className="text-muted-foreground">{m.tags_label()}</span>
 							{systemTags.map((tag) => (
 								<Badge key={`sys-${tag}`} variant="secondary" className="text-xs capitalize font-normal">
 									{tag}
@@ -208,12 +233,44 @@ function PromptHeader({
 						params={brandParams}
 						className="text-muted-foreground hover:text-foreground transition-colors underline underline-offset-2 decoration-muted-foreground/40 hover:decoration-foreground/40"
 					>
-						{m.prompt_detail_edit_prompts()}
+						{m.edit_prompts()}
 					</Link>
 				</div>
 			)}
 		</div>
 	);
+}
+
+function useVariantSelection(promptMeta: PromptMetadata | null, onChange: () => void) {
+	const navigate = Route.useNavigate();
+	const variantsParam = Route.useSearch({ select: (s) => s.variants });
+	const group = promptMeta?.variants;
+	const selectedVariants = useMemo(() => {
+		const all = (group ?? []).map((variant) => variant.id);
+		const picked = splitTags(variantsParam);
+		const chosen = all.filter((id) => picked.includes(id));
+		return chosen.length > 0 ? chosen : all;
+	}, [group, variantsParam]);
+	const isSubset = group !== undefined && selectedVariants.length < group.length;
+	const only = selectedVariants.length === 1 ? group?.find((variant) => variant.id === selectedVariants[0]) : undefined;
+
+	const setSelectedVariants = (next: string[]) => {
+		onChange();
+		navigate({
+			search: (prev) => ({ ...prev, variants: next.length === group?.length ? undefined : joinTags(next) }),
+			replace: true,
+			resetScroll: false,
+		});
+	};
+	const promptOf = (id: string) => group?.find((variant) => variant.id === id)?.value;
+
+	return {
+		selectedVariants,
+		variantsFilter: isSubset ? selectedVariants : undefined,
+		title: (only ?? group?.[0] ?? promptMeta)?.value ?? "",
+		setSelectedVariants,
+		promptOf: selectedVariants.length > 1 ? promptOf : undefined,
+	};
 }
 
 function PromptHistoryPage() {
@@ -241,13 +298,18 @@ function PromptHistoryPage() {
 	const { data: brand } = useBrand(brandId);
 	const { domainFor } = useSiteIcons(brandId);
 
+	const { selectedVariants, variantsFilter, title, setSelectedVariants, promptOf } = useVariantSelection(
+		promptMeta,
+		() => setCurrentPage(1),
+	);
+
 	// Web Queries fetches its own data (useQueryFanout) — stats only back Mentions/Citations.
 	const shouldFetchStats = visitedTabs.has("mentions") || visitedTabs.has("citations");
 	const {
 		data: promptStats,
 		isLoading: isStatsLoading,
 		error: statsError,
-	} = usePromptStats(shouldFetchStats ? promptId : "", { lookback });
+	} = usePromptStats(shouldFetchStats ? promptId : "", { lookback, variants: variantsFilter });
 	const aggregations = promptStats?.aggregations;
 
 	const shouldFetchRuns = visitedTabs.has("responses");
@@ -261,6 +323,7 @@ function PromptHistoryPage() {
 		lookback,
 		sentiment: sentimentSearch.sentiment,
 		sort: sentimentSearch.sort,
+		variants: variantsFilter,
 	});
 
 	const { runs, total: totalRunCount, totalPages } = runsPage(runsData);
@@ -293,14 +356,12 @@ function PromptHistoryPage() {
 		return (
 			<div className="space-y-6">
 				<div className="flex justify-between items-start">
-					<h1 className="text-3xl font-bold">{m.prompt_detail_prompt_details()}</h1>
+					<h1 className="text-3xl font-bold">{m.prompt_details()}</h1>
 					<LookbackSelector onLookbackChange={handleLookbackChange} />
 				</div>
 				<Card>
 					<CardContent className="pt-6">
-						<div className="text-red-600 text-sm bg-red-50 p-3 rounded-md">
-							{m.prompt_detail_failed_to_load_prompt_data_please()}
-						</div>
+						<div className="text-red-600 text-sm bg-red-50 p-3 rounded-md">{m.failed_to_load_prompt()}</div>
 					</CardContent>
 				</Card>
 			</div>
@@ -310,10 +371,10 @@ function PromptHistoryPage() {
 	if (!isMetaLoading && !promptMeta) {
 		return (
 			<div className="space-y-6">
-				<h1 className="text-3xl font-bold">{m.prompt_detail_prompt_details()}</h1>
+				<h1 className="text-3xl font-bold">{m.prompt_details()}</h1>
 				<Card>
 					<CardContent className="pt-6">
-						<div className="text-muted-foreground">{m.prompt_detail_no_prompt_data_found()}</div>
+						<div className="text-muted-foreground">{m.no_prompt_data_found()}</div>
 					</CardContent>
 				</Card>
 			</div>
@@ -322,11 +383,18 @@ function PromptHistoryPage() {
 
 	return (
 		<div className="space-y-0">
-			<PromptHeader promptMeta={promptMeta} isMetaLoading={isMetaLoading} onLookbackChange={handleLookbackChange} />
+			<PromptHeader
+				promptMeta={promptMeta}
+				isMetaLoading={isMetaLoading}
+				title={title}
+				selectedVariants={selectedVariants}
+				onVariantsChange={setSelectedVariants}
+				onLookbackChange={handleLookbackChange}
+			/>
 
 			<div className="border-b border-border">
 				<div className="flex items-end justify-between">
-					<nav className="-mb-px flex gap-6" aria-label={m.common_tabs()}>
+					<nav className="-mb-px flex gap-6" aria-label={m.tabs()}>
 						{TABS.map(({ key, label }) => (
 							<button
 								key={key}
@@ -344,7 +412,7 @@ function PromptHistoryPage() {
 					</nav>
 					{aggregations?.totalRuns != null && (
 						<span className="pb-3 text-xs text-muted-foreground tabular-nums">
-							{m.prompt_detail_runs_in_period({ totalRuns: aggregations.totalRuns.toLocaleString(getLocale()) })}
+							{m.total_runs_in_period({ totalRuns: aggregations.totalRuns.toLocaleString(getLocale()) })}
 						</span>
 					)}
 				</div>
@@ -361,14 +429,12 @@ function PromptHistoryPage() {
 					/>
 				)}
 
-				{activeTab === "web-queries" && (
-					<WebQueriesTab
-						brandId={brandId}
-						promptId={promptId}
-						promptValue={promptMeta?.value ?? ""}
-						lookback={lookback}
-					/>
-				)}
+				{activeTab === "web-queries" &&
+					(promptMeta ? (
+						<WebQueriesTab brandId={brandId} promptIds={selectedVariants} promptValue={title} lookback={lookback} />
+					) : (
+						<TabLoadingSkeleton lines={6} />
+					))}
 
 				{activeTab === "citations" && (
 					<CitationsTab
@@ -390,6 +456,7 @@ function PromptHistoryPage() {
 						onPageChange={handlePageChange}
 						brandName={brand?.name}
 						domainFor={domainFor}
+						promptOf={promptOf}
 					/>
 				)}
 			</div>
@@ -432,11 +499,7 @@ function MentionsTab({
 	if (isLoading) return <TabLoadingSkeleton lines={5} />;
 
 	if (mentionStats.length === 0) {
-		return (
-			<div className="py-12 text-center text-muted-foreground text-sm">
-				{m.prompt_detail_no_mention_data_available_for_this()}
-			</div>
-		);
+		return <div className="py-12 text-center text-muted-foreground text-sm">{m.no_mention_data_available()}</div>;
 	}
 
 	const brandMentionPct = Math.round(
@@ -447,24 +510,40 @@ function MentionsTab({
 		<Card className="gap-4">
 			<CardHeader>
 				<CardTitle className="flex items-center gap-1.5 text-base">
-					{m.common_mentions()}
+					{m.mentions()}
 					<Tooltip>
 						<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 						<TooltipContent className="max-w-xs text-sm font-normal">
 							<p>
-								{m.prompt_detail_only_competitors_from_your()}{" "}
-								<Link to="/app/org/$org/brand/$brand/settings/competitors" params={brandParams} className="underline">
-									{m.common_tracked_competitors_list()}
-								</Link>{" "}
-								{m.prompt_detail_are_shown_here()}
+								<RichMessage
+									message={m.only_competitors_from_your}
+									tags={{
+										link: (children) => (
+											<Link
+												to="/app/org/$org/brand/$brand/settings/competitors"
+												params={brandParams}
+												className="underline"
+											>
+												{children}
+											</Link>
+										),
+									}}
+								/>
 							</p>
-							<p className="mt-2">{m.prompt_detail_if_a_competitor_isnt_showing_up()}</p>
+							<p className="mt-2">{m.if_competitor_isnt_showing()}</p>
 						</TooltipContent>
 					</Tooltip>
 				</CardTitle>
 				<CardDescription>
-					{m.prompt_detail_was_mentioned_in({ brandName: brandName ?? "" })} <strong>{brandMentionPct}%</strong>{" "}
-					{m.prompt_detail_of_prompt_evaluations_total_runs({ totalRuns: totalRuns.toLocaleString(getLocale()) })}
+					<RichMessage
+						message={m.brand_name_was_mentioned_in}
+						inputs={{
+							brandName: brandName ?? "",
+							percent: brandMentionPct,
+							totalRuns: totalRuns.toLocaleString(getLocale()),
+						}}
+						tags={{ percent: (children) => <strong>{children}</strong> }}
+					/>
 				</CardDescription>
 			</CardHeader>
 			<Separator />
@@ -486,19 +565,19 @@ function MentionsTab({
 
 function WebQueriesTab({
 	brandId,
-	promptId,
+	promptIds,
 	promptValue,
 	lookback,
 }: {
 	brandId: string;
-	promptId: string;
+	promptIds: string[];
 	promptValue: string;
 	lookback: ReturnType<typeof useLookbackPeriod>;
 }) {
-	// Same pipeline as the Query Fan-Out page, scoped to this prompt — echo and
+	// Same pipeline as the Query Fan-Out page, scoped to these prompts — echo and
 	// "unavailable" sentinels filtered, and (unlike the brand-wide page) every
 	// variation returned.
-	const { data, isLoading, error } = useQueryFanout(brandId, { lookback, promptId });
+	const { data, isLoading, error } = useQueryFanout(brandId, { lookback, promptIds });
 
 	// query → per-model counts, for the inline "2× ChatGPT" breakdown. byModel
 	// lists are uncapped in single-prompt mode, so every variation resolves.
@@ -517,35 +596,27 @@ function WebQueriesTab({
 
 	if (isLoading && !data) return <TabLoadingSkeleton lines={6} />;
 	if (error && !data) {
-		return (
-			<div className="py-12 text-center text-muted-foreground text-sm">
-				{m.prompt_detail_couldnt_load_web_queries_right_now()}
-			</div>
-		);
+		return <div className="py-12 text-center text-muted-foreground text-sm">{m.couldnt_load_web_queries()}</div>;
 	}
 	if (!data || data.totalQueries === 0) {
-		return (
-			<div className="py-12 text-center text-muted-foreground text-sm">
-				{m.prompt_detail_no_web_query_data_available_for()}
-			</div>
-		);
+		return <div className="py-12 text-center text-muted-foreground text-sm">{m.no_web_query_data()}</div>;
 	}
 
 	return (
 		<Tabs defaultValue="fanout" className="gap-4">
 			<TabsList>
-				<TabsTrigger value="fanout">{m.common_prompt_fan_out()}</TabsTrigger>
-				<TabsTrigger value="words">{m.common_query_words()}</TabsTrigger>
+				<TabsTrigger value="fanout">{m.prompt_fan_out()}</TabsTrigger>
+				<TabsTrigger value="words">{m.query_words()}</TabsTrigger>
 			</TabsList>
 			<TabsContent value="fanout">
 				<Card>
 					<CardHeader>
 						<CardTitle className="flex items-center gap-1.5 text-base">
-							{m.common_prompt_fan_out()}
-							<InfoTip>{m.prompt_detail_every_distinct_search_engines_ran_while()}</InfoTip>
+							{m.prompt_fan_out()}
+							<InfoTip>{m.every_distinct_search_engines()}</InfoTip>
 						</CardTitle>
 						<CardDescription>
-							{m.prompt_detail_distinct_searches({ uniqueQueries: data.uniqueQueries.toLocaleString(getLocale()) })}
+							{m.distinct_searches({ uniqueQueries: data.uniqueQueries.toLocaleString(getLocale()) })}
 						</CardDescription>
 					</CardHeader>
 					<Separator />
@@ -583,11 +654,7 @@ function CitationsTab({
 	if (isLoading) return <TabLoadingSkeleton lines={6} />;
 
 	if (!citationStats || citationStats.totalCitations === 0) {
-		return (
-			<div className="py-12 text-center text-muted-foreground text-sm">
-				{m.prompt_detail_no_citation_data_available_for_this()}
-			</div>
-		);
+		return <div className="py-12 text-center text-muted-foreground text-sm">{m.no_citation_data_available()}</div>;
 	}
 
 	return (
@@ -612,6 +679,7 @@ function ResponsesTab({
 	onPageChange,
 	brandName,
 	domainFor,
+	promptOf,
 }: {
 	runs: PromptRun[];
 	totalRuns: number;
@@ -622,20 +690,17 @@ function ResponsesTab({
 	onPageChange: (page: number) => void;
 	brandName?: string;
 	domainFor: (name: string) => string | undefined;
+	promptOf?: (promptId: string) => string | undefined;
 }) {
 	if (isLoading && runs.length === 0 && !sentimentFilterCounts) return <ResponseCardSkeletons count={3} />;
 
 	if (!sentimentFilterCounts || sentimentFilterCounts.all === 0) {
-		return (
-			<div className="py-12 text-center text-muted-foreground text-sm">
-				{m.prompt_detail_no_prompt_runs_found_for_this()}
-			</div>
-		);
+		return <div className="py-12 text-center text-muted-foreground text-sm">{m.no_prompt_runs_found()}</div>;
 	}
 
 	return (
 		<div className="space-y-4">
-			<h3 className="text-base font-medium">{m.prompt_detail_individual_prompt_runs()}</h3>
+			<h3 className="text-base font-medium">{m.individual_prompt_runs()}</h3>
 
 			<SentimentFilterCard
 				counts={sentimentFilterCounts}
@@ -646,13 +711,18 @@ function ResponsesTab({
 			/>
 
 			{runs.length === 0 && (
-				<div className="py-12 text-center text-muted-foreground text-sm">
-					{m.prompt_detail_no_runs_match_this_filter()}
-				</div>
+				<div className="py-12 text-center text-muted-foreground text-sm">{m.no_runs_match_this()}</div>
 			)}
 
 			{runs.map((run) => (
-				<ResponseCard key={run.id} run={run} text={run.textContent} brandName={brandName} domainFor={domainFor} />
+				<ResponseCard
+					key={run.id}
+					run={run}
+					text={run.textContent}
+					prompt={promptOf?.(run.promptId)}
+					brandName={brandName}
+					domainFor={domainFor}
+				/>
 			))}
 
 			<ListPagination

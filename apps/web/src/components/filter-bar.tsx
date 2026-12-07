@@ -1,4 +1,6 @@
 import { useSearch } from "@tanstack/react-router";
+import { parseCountryFilter, parseLanguageFilter } from "@workspace/config/markets";
+import { CountryFlag } from "@workspace/ui/brand/country-flag";
 import { ModelIcon } from "@workspace/ui/brand/model-icon";
 import { Button } from "@workspace/ui/components/button";
 import { Checkbox } from "@workspace/ui/components/checkbox";
@@ -14,23 +16,25 @@ import {
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@workspace/ui/components/input-group";
 import { Popover, PopoverContent, PopoverTrigger } from "@workspace/ui/components/popover";
 import { Spinner } from "@workspace/ui/components/spinner";
-import { ChevronDown, Clock, Search, Tag as TagIcon, X } from "lucide-react";
+import { ChevronDown, Clock, Globe, Languages, Search, Tag as TagIcon, X } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { MdSelectAll } from "react-icons/md";
 import { formatLookbackLabel, LookbackPicker } from "@/components/lookback-picker";
 import { SEARCH_DEBOUNCE_MS } from "@/hooks/use-debounced-value";
 import { DEFAULT_LOOKBACK, type LookbackPeriod, parseCustomLookback } from "@/lib/lookback";
 import { BRAND_ROUTE_ID } from "@/lib/route-subject";
-import { m } from "@/paraglide/messages.js";
-import { getLocale } from "@/paraglide/runtime.js";
+import { m } from "@/paraglide/messages";
 
 export { ALL_MODELS_VALUE } from "@workspace/config/model-filter";
 
 import { ALL_MODELS_VALUE, iconIdForModelFilter, labelForModelFilter } from "@workspace/config/model-filter";
 // Filter state lives only in the URL. Each widget selects just its own search
 // key so one filter's click doesn't re-render the others.
+import { useBrand } from "@/hooks/use-brands";
 import { coerceLookback, joinTags, splitTags, useFilterNavigate } from "@/hooks/use-list-filters";
+import { countryName, languageName } from "@/lib/market-names";
 import { getAvailableModels, groupTrackedTargets, type TrackedTarget } from "@/lib/model-filter";
+import { getLocale } from "@/paraglide/runtime";
 
 function iconForModel(model: string, className = "size-3.5") {
 	if (model === ALL_MODELS_VALUE) return <MdSelectAll className={className} />;
@@ -172,7 +176,7 @@ function TagsDropdown({ availableTags }: { availableTags: readonly string[] }) {
 				render={
 					<FilterTriggerButton
 						icon={<TagIcon className="size-3.5" />}
-						label={m.common_tags()}
+						label={m.tags()}
 						active={selected.length > 0}
 						badgeCount={selected.length > 0 ? selected.length : undefined}
 					/>
@@ -180,19 +184,19 @@ function TagsDropdown({ availableTags }: { availableTags: readonly string[] }) {
 			/>
 			<PopoverContent align="start" className="w-64 p-0" initialFocus={false}>
 				<div className="flex items-center justify-between px-3 h-10 border-b">
-					<span className="font-medium text-sm">{m.common_tags()}</span>
+					<span className="font-medium text-sm">{m.tags()}</span>
 					{selected.length > 0 && (
 						<button
 							type="button"
 							onClick={() => commit([])}
 							className="text-xs text-muted-foreground hover:text-foreground cursor-pointer"
 						>
-							{m.common_clear()}
+							{m.clear()}
 						</button>
 					)}
 				</div>
 				{availableTags.length === 0 ? (
-					<p className="text-sm text-muted-foreground py-6 text-center">{m.filter_bar_no_tags_available()}</p>
+					<p className="text-sm text-muted-foreground py-6 text-center">{m.no_tags_available()}</p>
 				) : (
 					<div className="py-1 max-h-64 overflow-y-auto">
 						{availableTags.map((tag) => {
@@ -223,8 +227,101 @@ function TagsDropdown({ availableTags }: { availableTags: readonly string[] }) {
 	);
 }
 
+type LocaleKind = "countries" | "languages";
+
+const LOCALE_FILTERS = {
+	countries: {
+		label: () => m.countries(),
+		icon: <Globe className="size-3.5" />,
+		parse: parseCountryFilter,
+		name: countryName,
+	},
+	languages: {
+		label: () => m.languages(),
+		icon: <Languages className="size-3.5" />,
+		parse: parseLanguageFilter,
+		name: languageName,
+	},
+};
+
+function LocaleDropdown({ kind }: { kind: LocaleKind }) {
+	const { icon, parse, name } = LOCALE_FILTERS[kind];
+	const label = LOCALE_FILTERS[kind].label();
+	const { data: brand } = useBrand();
+	const urlValue = useSearch({ from: BRAND_ROUTE_ID, select: (s) => s[kind] });
+	const setFilters = useFilterNavigate();
+	const selected = useMemo(() => parse(urlValue), [parse, urlValue]);
+	const [open, setOpen] = useState(false);
+
+	const inUse = brand?.locales?.[kind] ?? [];
+	if (inUse.length <= 1 && selected.length === 0) return null;
+	const unused = selected.filter((code) => !inUse.some((entry) => entry.code === code));
+	const available = [...inUse, ...unused.map((code) => ({ code, prompts: 0 }))].sort((a, b) =>
+		name(a.code).localeCompare(name(b.code), getLocale()),
+	);
+
+	const commit = (next: string[]) => setFilters({ [kind]: joinTags(next) });
+	const toggle = (code: string) =>
+		commit(selected.includes(code) ? selected.filter((entry) => entry !== code) : [...selected, code]);
+
+	return (
+		<Popover open={open} onOpenChange={setOpen} modal={false}>
+			<PopoverTrigger
+				render={
+					<FilterTriggerButton
+						icon={icon}
+						label={label}
+						active={selected.length > 0}
+						badgeCount={selected.length > 0 ? selected.length : undefined}
+					/>
+				}
+			/>
+			<PopoverContent align="start" className="w-64 p-0" initialFocus={false}>
+				<div className="flex items-center justify-between px-3 h-10 border-b">
+					<span className="font-medium text-sm">{label}</span>
+					{selected.length > 0 && (
+						<button
+							type="button"
+							onClick={() => commit([])}
+							className="text-xs text-muted-foreground hover:text-foreground cursor-pointer"
+						>
+							{m.clear()}
+						</button>
+					)}
+				</div>
+				<div className="py-1 max-h-64 overflow-y-auto">
+					{available.map(({ code, prompts }) => {
+						const checked = selected.includes(code);
+						return (
+							<button
+								key={code}
+								type="button"
+								onClick={(e) => {
+									e.preventDefault();
+									e.stopPropagation();
+									toggle(code);
+								}}
+								className={`flex w-full items-center gap-2.5 py-1.5 px-3 cursor-pointer text-left text-sm ${
+									checked ? "bg-accent" : "hover:bg-muted"
+								}`}
+							>
+								<Checkbox checked={checked} className="pointer-events-none" />
+								{kind === "countries" && <CountryFlag country={code} />}
+								<span className="flex-1">{name(code)}</span>
+								<span className="text-xs text-muted-foreground tabular-nums">
+									{m.count_prompts({ count: prompts })}
+								</span>
+							</button>
+						);
+					})}
+				</div>
+			</PopoverContent>
+		</Popover>
+	);
+}
+
 function SearchInput({
-	placeholder = m.common_search_prompts(),
+	placeholder = m.search_prompts(),
 	searching = false,
 	debounceMs = SEARCH_DEBOUNCE_MS,
 }: {
@@ -285,20 +382,11 @@ function SearchInput({
 				className="h-8 text-sm"
 			/>
 			<InputGroupAddon className="pl-2.5">
-				{searching ? (
-					<Spinner className="size-3.5" aria-label={m.filter_bar_searching()} />
-				) : (
-					<Search className="size-3.5" />
-				)}
+				{searching ? <Spinner className="size-3.5" aria-label={m.searching()} /> : <Search className="size-3.5" />}
 			</InputGroupAddon>
 			{local && (
 				<InputGroupAddon align="inline-end" className="pr-1.5">
-					<InputGroupButton
-						size="icon-xs"
-						onClick={clear}
-						className="cursor-pointer"
-						aria-label={m.filter_bar_clear_search()}
-					>
+					<InputGroupButton size="icon-xs" onClick={clear} className="cursor-pointer" aria-label={m.clear_search()}>
 						<X className="size-3.5" />
 					</InputGroupButton>
 				</InputGroupAddon>
@@ -310,18 +398,20 @@ function SearchInput({
 // The count comes in as a prop so the prompts-summary query has a single owner.
 function ResultCount({ count, total }: { count: number | undefined; total?: number }) {
 	const tags = useSearch({ from: BRAND_ROUTE_ID, select: (s) => s.tags });
+	const countries = useSearch({ from: BRAND_ROUTE_ID, select: (s) => s.countries });
+	const languages = useSearch({ from: BRAND_ROUTE_ID, select: (s) => s.languages });
 	const q = useSearch({ from: BRAND_ROUTE_ID, select: (s) => s.q });
-	const active = Boolean(tags) || Boolean(q);
+	const active = Boolean(tags) || Boolean(countries) || Boolean(languages) || Boolean(q);
 	if (!active || count === undefined) return null;
 	const showTotal = total !== undefined && total !== count;
 	return (
 		<span className="text-xs text-muted-foreground tabular-nums ml-1">
 			{showTotal
-				? m.filter_bar_results_of_total({
+				? m.count_of_total_results({
 						count: count.toLocaleString(getLocale()),
 						total: total.toLocaleString(getLocale()),
 					})
-				: m.filter_bar_results({ count })}
+				: m.results_count({ count })}
 		</span>
 	);
 }
@@ -359,6 +449,8 @@ export function FilterBar({
 			<div className="flex flex-wrap items-center gap-1.5">
 				{showModelSelector && <ModelDropdown trackedTargets={trackedTargets} />}
 				<TagsDropdown availableTags={availableTags} />
+				<LocaleDropdown kind="countries" />
+				<LocaleDropdown kind="languages" />
 				<LookbackDropdown />
 				{extraControls}
 				<ResultCount count={resultCount} total={resultTotal} />

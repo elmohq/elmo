@@ -25,22 +25,22 @@ import { useCompanyColors } from "@/lib/company-colors";
 import { chartedCompanies, type Landscape } from "@/lib/landscape";
 import { METRIC_META } from "@/lib/overview-metrics";
 import { pageHead } from "@/lib/route-head";
-import { m } from "@/paraglide/messages.js";
-import { getLocale } from "@/paraglide/runtime.js";
+import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 import type { ShareOfVoiceEntry } from "@/server/analysis";
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/share-of-voice")({
-	staticData: { crumb: m.common_share_of_voice },
-	head: pageHead({ description: m.share_of_voice_see_how_often_ai_engines_mention }),
+	staticData: { crumb: m.share_of_voice },
+	head: pageHead({ description: m.see_how_often_ai }),
 	component: ShareOfVoicePage,
 });
 
 const formatPct = (share: number) => `${Math.round(share * 100)}%`;
 
 const TIPS = {
-	mentions: m.share_of_voice_number_of_runs_in_which_this,
-	share: m.share_of_voice_this_brands_share_of_all_brand,
-	prompts: m.share_of_voice_number_of_distinct_prompts_this_brand,
+	mentions: m.number_of_runs_in,
+	share: m.this_brands_share_of,
+	prompts: m.number_of_distinct_prompts,
 };
 
 function ShareOfVoiceOverview({
@@ -60,7 +60,7 @@ function ShareOfVoiceOverview({
 		<div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
 			<Card>
 				<CardHeader>
-					<CardTitle>{m.common_share_of_voice()}</CardTitle>
+					<CardTitle>{m.share_of_voice()}</CardTitle>
 				</CardHeader>
 				<CardContent>
 					<ShareOfVoiceDonut entries={entries} colors={colors} domainFor={domainFor} />
@@ -69,7 +69,7 @@ function ShareOfVoiceOverview({
 
 			<Card>
 				<CardHeader>
-					<CardTitle>{m.share_of_voice_share_of_voice_trends()}</CardTitle>
+					<CardTitle>{m.share_of_voice_trends()}</CardTitle>
 				</CardHeader>
 				<CardContent>
 					{landscape ? (
@@ -85,9 +85,7 @@ function ShareOfVoiceOverview({
 							height={220}
 						/>
 					) : landscapeFailed ? (
-						<p className="py-8 text-center text-sm text-muted-foreground">
-							{m.share_of_voice_couldnt_load_the_trends_right_now()}
-						</p>
+						<p className="py-8 text-center text-sm text-muted-foreground">{m.couldnt_load_trends_right()}</p>
 					) : (
 						<Skeleton className="h-[250px] w-full" />
 					)}
@@ -99,7 +97,7 @@ function ShareOfVoiceOverview({
 
 function ShareOfVoicePage() {
 	const brandId = useBrandId();
-	const { model, lookback, tags } = useListFilters();
+	const { model, lookback, tags, countries, languages } = useListFilters();
 
 	const { data: brand } = useBrand(brandId);
 	const { domainFor } = useSiteIcons(brandId);
@@ -109,18 +107,20 @@ function ShareOfVoicePage() {
 	const { data: promptsSummary } = usePromptsSummary(brandId, { lookback, model: modelParam });
 	const availableTags = promptsSummary?.availableTags ?? [];
 
-	const { data, isLoading } = useShareOfVoice(brandId, { lookback, model: modelParam, tags });
+	const { data, isLoading } = useShareOfVoice(brandId, { lookback, model: modelParam, tags, countries, languages });
 	const { data: landscape, error: landscapeError } = useCompetitiveLandscape(brandId, {
 		lookback,
 		model: modelParam,
 		tags,
+		countries,
+		languages,
 	});
 	const colors = useCompanyColors(landscape, data?.entries);
 
 	const infoContent = (
 		<>
-			<p className="mb-2">{m.share_of_voice_share_of_voice_is_how_often()}</p>
-			<p>{m.share_of_voice_competitors_are_the_ones_you_track()}</p>
+			<p className="mb-2">{m.share_of_voice_is_how()}</p>
+			<p>{m.competitors_are_ones_you()}</p>
 		</>
 	);
 
@@ -144,7 +144,7 @@ function ShareOfVoicePage() {
 		content = (
 			<Card>
 				<CardContent className="pt-6">
-					<div className="text-muted-foreground text-center py-8">{m.share_of_voice_no_mention_data_yet_for_the()}</div>
+					<div className="text-muted-foreground text-center py-8">{m.no_mention_data_yet()}</div>
 				</CardContent>
 			</Card>
 		);
@@ -161,22 +161,22 @@ function ShareOfVoicePage() {
 
 				<Card>
 					<CardHeader>
-						<CardTitle>{m.share_of_voice_share_of_voice_leaderboard()}</CardTitle>
+						<CardTitle>{m.share_of_voice_leaderboard()}</CardTitle>
 					</CardHeader>
 					<CardContent>
 						<Table>
 							<TableHeader>
 								<TableRow>
 									<TableHead className="w-10 max-sm:w-8">#</TableHead>
-									<TableHead>{m.common_brand()}</TableHead>
+									<TableHead>{m.brand()}</TableHead>
 									<TableHead className="text-right max-sm:hidden">
-										<ColHead label={m.common_mentions()} tip={TIPS.mentions()} right />
+										<ColHead label={m.mentions()} tip={TIPS.mentions()} right />
 									</TableHead>
 									<TableHead className="w-[34%] max-sm:w-24">
-										<ColHead label={m.common_share()} tip={TIPS.share()} />
+										<ColHead label={m.share()} tip={TIPS.share()} />
 									</TableHead>
 									<TableHead className="text-right max-sm:hidden">
-										<ColHead label={m.common_prompts_2()} tip={TIPS.prompts()} right />
+										<ColHead label={m.prompts()} tip={TIPS.prompts()} right />
 									</TableHead>
 								</TableRow>
 							</TableHeader>
@@ -191,7 +191,7 @@ function ShareOfVoicePage() {
 												<span className="truncate max-sm:max-w-24">{e.name}</span>
 												{e.isBrand && (
 													<Badge variant="secondary" className="text-xs">
-														{m.common_you()}
+														{m.you()}
 													</Badge>
 												)}
 											</span>
@@ -229,11 +229,7 @@ function ShareOfVoicePage() {
 	}
 
 	return (
-		<PageHeader
-			title={m.common_share_of_voice()}
-			subtitle={m.share_of_voice_how_often_ai_engines_mention_you()}
-			infoContent={infoContent}
-		>
+		<PageHeader title={m.share_of_voice()} subtitle={m.how_often_ai_engines()} infoContent={infoContent}>
 			<FilterSection>
 				<FilterBar availableTags={availableTags} trackedTargets={trackedTargets} showSearch={false} showModelSelector />
 			</FilterSection>

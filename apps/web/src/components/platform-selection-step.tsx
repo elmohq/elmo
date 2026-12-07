@@ -2,7 +2,7 @@ import { getModelMeta } from "@workspace/config/models";
 import { Button } from "@workspace/ui/components/button";
 import { PlatformPicker } from "@/components/platform-picker";
 import { WriteErrorMessage } from "@/components/write-error-message";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 import type { OnboardingPlatformState } from "@/server/platform-picks";
 
 interface PlatformSelectionStepProps {
@@ -40,10 +40,10 @@ export function PlatformSelectionStep({
 		<div className="space-y-4">
 			<p className="text-sm text-muted-foreground">
 				{locked && onlyOption
-					? m.platform_selection_step_your_plan_includes_tracking_you_can({
+					? m.your_plan_includes_label({
 							label: getModelMeta(onlyOption.model).label,
 						})
-					: m.platform_selection_step_your_plan_tracks_up_to_platform({ limit })}
+					: m.plan_platform_limit_change_later({ limit })}
 			</p>
 
 			<PlatformPicker
@@ -58,8 +58,8 @@ export function PlatformSelectionStep({
 			{!locked && (
 				<p className="text-xs text-muted-foreground">
 					{selected.size === 0
-						? m.platform_selection_step_pick_at_least_one_platform()
-						: m.platform_selection_step_of_selected({ size: selected.size, limit })}
+						? m.pick_at_least_one_platform()
+						: m.selected_of_limit({ selected: selected.size, limit })}
 				</p>
 			)}
 
@@ -71,7 +71,7 @@ export function PlatformSelectionStep({
 
 			<div className="flex gap-2">
 				<Button type="button" variant="outline" onClick={onBack} disabled={disabled}>
-					{m.platform_selection_step_back()}
+					{m.back()}
 				</Button>
 				<Button type="button" className="flex-1" onClick={onSubmit} disabled={disabled || selected.size === 0}>
 					{submitLabel}

@@ -1,10 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { buttonVariants } from "@workspace/ui/components/button";
 import { useBrandParams } from "@/hooks/use-route-params";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/$")({
-	staticData: { crumb: m.common_not_found },
+	staticData: { crumb: m.not_found },
 	component: BrandSubpathNotFound,
 });
 
@@ -14,13 +14,13 @@ function BrandSubpathNotFound() {
 	return (
 		<div className="space-y-0">
 			<div className="mb-4">
-				<h1 className="text-3xl font-bold tracking-tight">{m.common_404_not_found()}</h1>
-				<p className="text-muted-foreground mt-1">{m._the_page_youre_looking_for_doesnt()}</p>
+				<h1 className="text-3xl font-bold tracking-tight">{m.not_found_404()}</h1>
+				<p className="text-muted-foreground mt-1">{m.the_page_youre_looking()}</p>
 			</div>
 
 			<div className="pt-2">
 				<Link to="/app/org/$org/brand/$brand" params={params} className={buttonVariants({ variant: "outline" })}>
-					{m.common_go_back()}
+					{m.go_back()}
 				</Link>
 			</div>
 		</div>

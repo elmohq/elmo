@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
 import { formatPeriodLabel, formatUrlForDisplay, UnderlineTabs } from "@/components/citations/shared";
 import type { CitationData } from "@/components/citations/types";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 type WhatsChanged = NonNullable<CitationData["whatsChanged"]>;
 
@@ -22,34 +22,34 @@ const CHANGE_TYPE_TABS: { key: ChangeType; label: string }[] = [
 	{
 		key: "new_pages",
 		get label() {
-			return m.citations_recent_changes_card_new_pages();
+			return m.new_pages();
 		},
 	},
 	{
 		key: "dropped_pages",
 		get label() {
-			return m.citations_recent_changes_card_dropped_pages();
+			return m.dropped_pages();
 		},
 	},
 	{
 		key: "new_domains",
 		get label() {
-			return m.citations_recent_changes_card_new_domains();
+			return m.new_domains();
 		},
 	},
 	{
 		key: "dropped_domains",
 		get label() {
-			return m.citations_recent_changes_card_dropped_domains();
+			return m.dropped_domains();
 		},
 	},
 ];
 
 const NO_CHANGES: Record<ChangeType, () => string> = {
-	new_pages: m.citations_recent_changes_card_no_new_pages,
-	dropped_pages: m.citations_recent_changes_card_no_dropped_pages,
-	new_domains: m.citations_recent_changes_card_no_new_domains,
-	dropped_domains: m.citations_recent_changes_card_no_dropped_domains,
+	new_pages: m.no_new_pages_in,
+	dropped_pages: m.no_dropped_pages_in,
+	new_domains: m.no_new_domains_in,
+	dropped_domains: m.no_dropped_domains_in,
 };
 
 const CHANGE_ICONS: Record<ChangeType, ReactNode> = {
@@ -68,7 +68,7 @@ function describeChange(change: Change): { id: string; label: string; url: strin
 				id: change.url,
 				label: formatUrlForDisplay(change.url),
 				url: change.url,
-				description: m.citations_recent_changes_card_0_citations_across_prompt({
+				description: m.citations_from_zero_across_prompts({
 					count: change.count,
 					promptCount: change.promptCount,
 				}),
@@ -78,7 +78,7 @@ function describeChange(change: Change): { id: string; label: string; url: strin
 				id: change.url,
 				label: formatUrlForDisplay(change.url),
 				url: change.url,
-				description: m.citations_recent_changes_card_citations({
+				description: m.citations_change({
 					previousCount: change.previousCount,
 					currentCount: change.currentCount,
 				}),
@@ -88,14 +88,14 @@ function describeChange(change: Change): { id: string; label: string; url: strin
 				id: change.domain,
 				label: change.domain,
 				url: `https://${change.domain}`,
-				description: m.citations_recent_changes_card_citation_in_the_current_period({ count: change.count }),
+				description: m.count_citations_in_current({ count: change.count }),
 			};
 		case "dropped_domains":
 			return {
 				id: change.domain,
 				label: change.domain,
 				url: `https://${change.domain}`,
-				description: m.citations_recent_changes_card_citation_last_period_none_now({
+				description: m.citations_last_period_none_now({
 					previousCount: change.previousCount,
 				}),
 			};
@@ -134,20 +134,18 @@ export function RecentChangesCard({ whatsChanged, days }: { whatsChanged: WhatsC
 		<Card className="h-full flex flex-col">
 			<CardHeader>
 				<CardTitle className="flex items-center gap-1.5">
-					{m.citations_recent_changes_card_recent_changes()}
+					{m.recent_changes()}
 					<Tooltip>
 						<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 						<TooltipContent className="max-w-xs text-sm font-normal">
-							{m.citations_recent_changes_card_compares_this_with_the_before_it({
+							{m.compares_periods({
 								days: formatPeriodLabel(days),
-								days2: formatPeriodLabel(days),
+								previousDays: formatPeriodLabel(days),
 							})}
 						</TooltipContent>
 					</Tooltip>
 				</CardTitle>
-				<CardDescription>
-					{m.citations_recent_changes_card_how_ai_citations_have_shifted_over({ days: formatPeriodLabel(days) })}
-				</CardDescription>
+				<CardDescription>{m.how_ai_citations_have({ days: formatPeriodLabel(days) })}</CardDescription>
 			</CardHeader>
 			<Separator />
 			<CardContent className="flex-1">

@@ -23,12 +23,13 @@ import { AuthSplitLayout } from "@/components/auth/auth-split-layout";
 import { SalesFooterLinks, SalesPanel } from "@/components/auth/sales-panel";
 import FullPageCard from "@/components/full-page-card";
 import { LegalConsentNotice } from "@/components/legal-consent-notice";
+import { RichMessage } from "@/components/rich-message";
 import { CaptchaError, captchaFailedMessage, isCaptchaRejection, useTurnstile } from "@/hooks/use-turnstile";
 import { type AttributionParams, attributionParams } from "@/lib/attribution";
 import { safeReturnTo } from "@/lib/return-to";
 import { buildTitle, getAppName } from "@/lib/route-head";
 import { viewerQuery } from "@/lib/viewer/queries";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 /**
  * When the OAuth plugin sent the browser here mid-flow, handing the signed query
@@ -65,8 +66,8 @@ export const Route = createFileRoute("/auth/login")({
 		const appName = getAppName(match);
 		return {
 			meta: [
-				{ title: buildTitle(m.common_sign_in(), { appName }) },
-				{ name: "description", content: m.auth_login_sign_in_to_your_account() },
+				{ title: buildTitle(m.sign_in(), { appName }) },
+				{ name: "description", content: m.sign_in_to_your_account() },
 			],
 		};
 	},
@@ -124,12 +125,12 @@ export function SSOLogin({ destination = "/app" }: { destination?: string }) {
 			.then((result) => {
 				if (cancelled) return;
 				if (result.error) {
-					setError(result.error.message ?? m.auth_login_failed_to_start_sign_in());
+					setError(result.error.message ?? m.failed_to_start_sign());
 				}
 			})
 			.catch(() => {
 				if (!cancelled) {
-					setError(m.auth_login_something_went_wrong_please_try_again());
+					setError(m.something_went_wrong_please());
 				}
 			});
 
@@ -140,9 +141,7 @@ export function SSOLogin({ destination = "/app" }: { destination?: string }) {
 
 	if (error) return <SignInFailed error={error} />;
 
-	return (
-		<FullPageCard title={m.auth_login_signing_in()} subtitle={m.auth_login_redirecting_to_your_identity_provider()} />
-	);
+	return <FullPageCard title={m.signing_in()} subtitle={m.redirecting_to_your_identity()} />;
 }
 
 export function DemoLogin({ destination = "/app" }: { destination?: string }) {
@@ -156,13 +155,13 @@ export function DemoLogin({ destination = "/app" }: { destination?: string }) {
 			.then((result) => {
 				if (cancelled) return;
 				if (result.error) {
-					setError(result.error.message ?? m.auth_login_invalid_email_or_password());
+					setError(result.error.message ?? m.invalid_email_or_password());
 					return;
 				}
 				window.location.href = destination;
 			})
 			.catch(() => {
-				if (!cancelled) setError(m.auth_login_something_went_wrong_please_try_again());
+				if (!cancelled) setError(m.something_went_wrong_please());
 			});
 
 		return () => {
@@ -172,18 +171,18 @@ export function DemoLogin({ destination = "/app" }: { destination?: string }) {
 
 	if (error) return <SignInFailed error={error} />;
 
-	return <FullPageCard title={m.auth_login_signing_in()} subtitle={m.auth_login_opening_the_demo_account()} />;
+	return <FullPageCard title={m.signing_in()} subtitle={m.opening_demo_account()} />;
 }
 
 function SignInFailed({ error }: { error: string }) {
 	return (
-		<FullPageCard title={m.common_sign_in()}>
+		<FullPageCard title={m.sign_in()}>
 			<div className="w-full space-y-4">
 				<Alert variant="destructive">
 					<AlertDescription>{error}</AlertDescription>
 				</Alert>
 				<Button className="w-full" onClick={() => window.location.reload()}>
-					{m.auth_login_try_again()}
+					{m.try_again()}
 				</Button>
 			</div>
 		</FullPageCard>
@@ -192,10 +191,10 @@ function SignInFailed({ error }: { error: string }) {
 
 function signInErrorMessage(error: { code?: string; message?: string }, isCloud?: boolean) {
 	if (isCloud && error.code === "EMAIL_NOT_VERIFIED") {
-		return m.auth_login_please_verify_your_email_first_we();
+		return m.please_verify_your_email();
 	}
 	if (isCaptchaRejection(error)) return captchaFailedMessage();
-	return error.message ?? m.auth_login_invalid_email_or_password();
+	return error.message ?? m.invalid_email_or_password();
 }
 
 function LastUsedBadge() {
@@ -204,7 +203,7 @@ function LastUsedBadge() {
 		<>
 			{" "}
 			<Badge variant="secondary" className="pointer-events-none absolute -top-3 right-3">
-				{m.common_last_used()}
+				{m.last_used()}
 			</Badge>
 		</>
 	);
@@ -254,7 +253,7 @@ export function EmailPasswordLogin({
 				if ((result.error as { error?: string }).error === "invalid_signature") {
 					// Through the router, so `destination` is recomputed.
 					navigate({ to: "/auth/login", search: {}, replace: true });
-					setError(m.auth_login_that_connection_request_expired_sign_in());
+					setError(m.that_connection_request_expired());
 					setLoading(false);
 					return;
 				}
@@ -265,15 +264,15 @@ export function EmailPasswordLogin({
 
 			window.location.href = destination;
 		} catch (err) {
-			setError(err instanceof CaptchaError ? err.message : m.auth_login_something_went_wrong_please_try_again());
+			setError(err instanceof CaptchaError ? err.message : m.something_went_wrong_please());
 			setLoading(false);
 		}
 	}
 
 	return (
 		<AuthSplitLayout
-			title={m.auth_login_welcome_back()}
-			subtitle={isCloud ? m.auth_login_check_in_on_your_ai_visibility() : m.auth_login_sign_in_to_your_elmo_instance()}
+			title={m.welcome_back()}
+			subtitle={isCloud ? m.check_in_on_your() : m.sign_in_to_your_elmo()}
 			pitch={<SalesPanel variant={isCloud ? "cloud" : "self-hosted"} source={source} />}
 			footer={<SalesFooterLinks source={source} />}
 		>
@@ -286,13 +285,13 @@ export function EmailPasswordLogin({
 						onClick={() => authClient.signIn.social({ provider: "google", callbackURL: destination })}
 					>
 						<IconBrandGoogle className="size-4" />
-						{m.common_continue_with_google()}
+						{m.continue_with_google()}
 						{lastLoginMethod === "google" && <LastUsedBadge />}
 					</Button>
 					<LegalConsentNotice action="continuing with Google" />
 					<div className="flex items-center gap-3">
 						<Separator className="flex-1" />
-						<span className="text-xs text-muted-foreground">{m.common_or()}</span>
+						<span className="text-xs text-muted-foreground">{m.or_divider()}</span>
 						<Separator className="flex-1" />
 					</div>
 				</div>
@@ -304,7 +303,7 @@ export function EmailPasswordLogin({
 					</Alert>
 				)}
 				<div className="space-y-2">
-					<Label htmlFor="email">{m.common_email()}</Label>
+					<Label htmlFor="email">{m.email()}</Label>
 					<Input
 						id="email"
 						type="email"
@@ -318,17 +317,17 @@ export function EmailPasswordLogin({
 				</div>
 				<div className="space-y-2">
 					<div className="flex items-center justify-between">
-						<Label htmlFor="password">{m.common_password()}</Label>
+						<Label htmlFor="password">{m.password()}</Label>
 						{isCloud && (
 							<Link to="/auth/forgot-password" className="text-xs text-primary hover:underline">
-								{m.auth_login_forgot_password()}
+								{m.forgot_password()}
 							</Link>
 						)}
 					</div>
 					<Input
 						id="password"
 						type="password"
-						placeholder={m.common_password()}
+						placeholder={m.password()}
 						value={password}
 						onChange={(e) => setPassword(e.target.value)}
 						required
@@ -337,20 +336,26 @@ export function EmailPasswordLogin({
 				</div>
 				{turnstile.widget}
 				<Button type="submit" className="relative w-full" disabled={loading}>
-					{loading ? m.auth_login_signing_in() : m.common_sign_in_2()}
+					{loading ? m.signing_in() : m.sign_in()}
 					{lastLoginMethod === "email" && <LastUsedBadge />}
 				</Button>
 			</form>
 			{canRegister && (
 				<p className="text-sm text-muted-foreground pt-4">
-					{m.auth_login_dont_have_an_account()}{" "}
-					<Link
-						to="/auth/register"
-						search={{ ...(returnTo ? { returnTo } : {}), ...attribution }}
-						className="text-primary hover:underline font-medium"
-					>
-						{m.auth_login_create_one()}
-					</Link>
+					<RichMessage
+						message={m.dont_have_account_create}
+						tags={{
+							register: (children) => (
+								<Link
+									to="/auth/register"
+									search={{ ...(returnTo ? { returnTo } : {}), ...attribution }}
+									className="text-primary hover:underline font-medium"
+								>
+									{children}
+								</Link>
+							),
+						}}
+					/>
 				</p>
 			)}
 		</AuthSplitLayout>

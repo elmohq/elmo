@@ -1,5 +1,27 @@
 # @workspace/lib
 
+## 0.8.1
+
+### Patch Changes
+
+- @workspace/config@0.8.1
+
+## 0.8.0
+
+### Patch Changes
+
+- @workspace/config@0.8.0
+
+## 0.7.13
+
+### Patch Changes
+
+- 2dc9af2: The `mentionCount` in the runs API and MCP run tools no longer counts one mention twice when an alias is part of the name, such as Santander in Banco Santander. Runs judged earlier keep their previous count. None of the charts in the dashboard were affected.
+- a6b5d1a: The passages considered for sentiment analysis now take into account quoted sentences or Spanish question starts.
+- 1f69943: Onboarding now keeps a site's headings and lists when it reads the site without Jina Reader, so brand analysis and prompt suggestions get cleaner page content.
+- b307dc1: Meta can now be tracked through Cloro with the `meta:cloro:online` scrape target, which reads the answer that signed-out visitors get at meta.ai.
+- @workspace/config@0.7.13
+
 ## 0.7.12
 
 ### Patch Changes

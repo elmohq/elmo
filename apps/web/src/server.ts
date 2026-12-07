@@ -3,7 +3,7 @@ import * as Sentry from "@sentry/tanstackstart-react";
 import handler, { createServerEntry } from "@tanstack/react-start/server-entry";
 import { startCredentialRefresh } from "@workspace/lib/secrets";
 import { AD_TAG_CSP } from "@workspace/ui/lib/ad-tags";
-import { paraglideMiddleware } from "@/paraglide/server.js";
+import { paraglideMiddleware } from "@/paraglide/server";
 
 // Not awaited: the app has to serve sign-in and settings whether or not the
 // credential store is reachable.
@@ -57,7 +57,7 @@ export default createServerEntry(
 		// each other, so without its own scope the user set on it would stick to every later one.
 		fetch: (request: Request) =>
 			Sentry.withIsolationScope(async () => {
-				const response = await paraglideMiddleware(request, ({ request: localized }) => handler.fetch(localized));
+				const response = await paraglideMiddleware(request, () => handler.fetch(request));
 				return addSecurityHeaders(response);
 			}),
 	}),

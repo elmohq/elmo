@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import type { Entitlements } from "@workspace/config/entitlements";
 import { getFanoutSupport } from "@workspace/config/fanout-support";
+import { countrySchema, languageSchema } from "@workspace/config/markets";
 import { targetFilterValue } from "@workspace/config/model-filter";
 import { parseScrapeTargets } from "@workspace/config/scrape-targets";
 import { getDeployment } from "@workspace/deployment";
@@ -30,6 +31,7 @@ import { isGroundedApiTarget, resolveProviderAccess, selectTargetsForBrand } fro
 import { defaultPlatformPicks, resolvePromptRunPlan } from "@workspace/lib/run-policy";
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
+import { aliasesInputSchema } from "@/lib/api/schemas/aliases";
 import {
 	requireAuthSession,
 	requireBrandOrganization,
@@ -40,7 +42,8 @@ import {
 import { normalizeBrandUpdate } from "@/lib/brand-settings";
 import { validateWebsiteUrl } from "@/lib/brand-website";
 import type { TrackedTarget } from "@/lib/model-filter";
-import { INVALID_SLUG, TAKEN_SLUG } from "@/lib/slug-errors";
+import { type LocaleUse, localesInUse } from "@/lib/prompt-scope";
+import { m } from "@/paraglide/messages";
 
 /**
  * Targets rather than model ids: a model can appear twice, since scraped and
@@ -130,6 +133,7 @@ async function getBrandDetailFromDb(
 			promptCount: number;
 			trackedTargets: TrackedTarget[];
 			trackingState: BrandTrackingState;
+			locales: { countries: LocaleUse[]; languages: LocaleUse[] };
 	  })
 	| undefined
 > {
@@ -140,7 +144,15 @@ async function getBrandDetailFromDb(
 		if (!brand) return undefined;
 
 		const [brandPrompts, resolved] = await Promise.all([
-			db.select({ premiumModels: prompts.premiumModels }).from(prompts).where(eq(prompts.brandId, brandId)),
+			db
+				.select({
+					premiumModels: prompts.premiumModels,
+					enabled: prompts.enabled,
+					country: prompts.country,
+					language: prompts.language,
+				})
+				.from(prompts)
+				.where(eq(prompts.brandId, brandId)),
 			entitlements ?? getOrgEntitlements(brand.organizationId),
 		]);
 
@@ -148,6 +160,7 @@ async function getBrandDetailFromDb(
 			...brand,
 			promptCount: brandPrompts.length,
 			trackedTargets: computeTrackedTargets(brand, brandPrompts, resolved),
+			locales: localesInUse(brand, brandPrompts),
 			trackingState: brandTrackingState(brand, resolved),
 		};
 	} catch (error) {
@@ -297,14 +310,16 @@ export const updateBrandFn = createServerFn({ method: "POST" })
 			website: z.string().optional(),
 			slug: z.string().trim().toLowerCase().max(MAX_SLUG_LENGTH).optional(),
 			additionalDomains: z.array(z.string()).optional(),
-			aliases: z.array(z.string()).optional(),
+			aliases: aliasesInputSchema.optional(),
+			country: countrySchema.optional(),
+			language: languageSchema.optional(),
 		}),
 	)
 	.handler(async ({ data }) => {
 		const session = await requireAuthSession();
 		const org = await requireBrandOrganization(session.user.id, data.brandId);
 
-		if (data.slug !== undefined && !isValidSlug(data.slug)) throw new Error(INVALID_SLUG);
+		if (data.slug !== undefined && !isValidSlug(data.slug)) throw new Error(m.use_lowercase_letters_numbers());
 
 		const normalized = normalizeBrandUpdate({
 			name: data.name,
@@ -324,15 +339,21 @@ export const updateBrandFn = createServerFn({ method: "POST" })
 						data.slug !== undefined &&
 						!(await isBrandSlugAvailable(org.id, data.slug, { excludeBrandId: data.brandId, conn: tx }))
 					) {
-						throw new Error(TAKEN_SLUG);
+						throw new Error(m.that_url_slug_is());
 					}
 					return tx
 						.update(brands)
-						.set({ ...updateData, ...(data.slug !== undefined && { slug: data.slug }), updatedAt: new Date() })
+						.set({
+							...updateData,
+							...(data.slug !== undefined && { slug: data.slug }),
+							...(data.country !== undefined && { country: data.country }),
+							...(data.language !== undefined && { language: data.language }),
+							updatedAt: new Date(),
+						})
 						.where(eq(brands.id, data.brandId))
 						.returning();
 				}),
-			TAKEN_SLUG,
+			m.that_url_slug_is(),
 		);
 
 		if (!result[0]) {
@@ -360,7 +381,7 @@ export const updateCompetitors = createServerFn({ method: "POST" })
 				z.object({
 					name: z.string(),
 					domains: z.array(z.string()).min(1),
-					aliases: z.array(z.string()).optional().default([]),
+					aliases: aliasesInputSchema.optional().default([]),
 				}),
 			),
 		}),

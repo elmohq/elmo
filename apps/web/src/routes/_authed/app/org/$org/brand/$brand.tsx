@@ -13,7 +13,7 @@ import { brandDetailQuery } from "@/hooks/use-brands";
 import { validateBrandFilterSearch } from "@/hooks/use-list-filters";
 import { requireAuthSession, requireOrgAccess } from "@/lib/auth/helpers";
 import { getAppName } from "@/lib/route-head";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 interface BrandData {
 	brand: Brand;
@@ -97,9 +97,7 @@ export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand")({
 				{ title: brandName ? `${brandName} · ${appName}` : appName },
 				{
 					name: "description",
-					content: brandName
-						? m.overview_ai_visibility_tracking_for({ brandName })
-						: m.overview_ai_visibility_tracking_and_optimization(),
+					content: brandName ? m.ai_visibility_tracking_for({ brandName }) : m.ai_visibility_tracking_and(),
 				},
 			],
 		};

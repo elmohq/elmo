@@ -4,11 +4,11 @@ import { OrganizationRowIcon } from "@/components/organization-row-icon";
 import { useOrganization } from "@/hooks/use-organizations";
 import { organizationTree } from "@/lib/organizations/tree";
 import { pageHead } from "@/lib/route-head";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export const Route = createFileRoute("/_authed/app/org/$org/settings/brands")({
-	staticData: { crumb: m.common_brands },
-	head: pageHead({ description: m.settings_brands_the_brands_this_organization_tracks }),
+	staticData: { crumb: m.brands },
+	head: pageHead({ description: m.the_brands_this_organization }),
 	component: OrganizationBrandsPage,
 });
 
@@ -18,12 +18,10 @@ function OrganizationBrandsPage() {
 
 	return (
 		<div className="max-w-2xl space-y-6">
-			<h1 className="text-3xl font-bold">{m.common_brands()}</h1>
+			<h1 className="text-3xl font-bold">{m.brands()}</h1>
 
 			<div className="flex flex-col gap-2">
-				{organization.brands.length === 0 && (
-					<p className="text-sm text-muted-foreground">{m.settings_brands_no_brands_yet()}</p>
-				)}
+				{organization.brands.length === 0 && <p className="text-sm text-muted-foreground">{m.no_brands_yet()}</p>}
 
 				{children.map((row) => (
 					<Link

@@ -25,8 +25,8 @@ import {
 	type FlowDomainOption,
 } from "@/lib/citation-flow";
 import { OTHERS_COLOR, useChartColors } from "@/lib/company-colors";
-import { m } from "@/paraglide/messages.js";
-import { getLocale } from "@/paraglide/runtime.js";
+import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 
 export const CITATION_FLOW_ID = "citation-flow";
 
@@ -95,10 +95,10 @@ function FlowList({
 				<li className="text-sm text-muted-foreground">
 					{onExpand ? (
 						<button type="button" onClick={onExpand} className="hover:text-foreground">
-							{m.citation_flow_card_citations({ name: more.name, count: more.value.toLocaleString(getLocale()) })}
+							{m.name_count_citations({ name: more.name, count: more.value.toLocaleString(getLocale()) })}
 						</button>
 					) : (
-						m.citation_flow_card_citations({ name: more.name, count: more.value.toLocaleString(getLocale()) })
+						m.name_count_citations({ name: more.name, count: more.value.toLocaleString(getLocale()) })
 					)}
 				</li>
 			)}
@@ -144,7 +144,7 @@ function EngineLegend({
 	onHover: (focus: Focus | null) => void;
 }) {
 	return (
-		<ul className="flex flex-wrap gap-1" aria-label={m.citation_flow_card_engines()}>
+		<ul className="flex flex-wrap gap-1" aria-label={m.engines()}>
 			{flow.engines.map(({ model }) => (
 				<li key={model}>
 					<button
@@ -231,7 +231,7 @@ function FlowView({
 						className="h-7 text-xs text-muted-foreground"
 						onClick={() => onExpandedChange(false)}
 					>
-						{m.citation_flow_card_show_top_pages({ maxPages: DEFAULT_FLOW_LIMITS.maxPages })}
+						{m.show_top_max_pages({ maxPages: DEFAULT_FLOW_LIMITS.maxPages })}
 					</Button>
 				</div>
 			)}
@@ -255,12 +255,12 @@ function FlowBody({
 	expanded: boolean;
 	onExpandedChange: (expanded: boolean) => void;
 }) {
-	if (error && !flow) return <Placeholder>{m.citation_flow_card_the_citation_flow_couldnt_load_try()}</Placeholder>;
+	if (error && !flow) return <Placeholder>{m.the_citation_flow_couldnt()}</Placeholder>;
 	if (!domain && isLoadingDomains) return <Skeleton className="h-72 w-full" />;
-	if (!domain) return <Placeholder>{m.citation_flow_card_no_domains_were_cited_under_the()}</Placeholder>;
+	if (!domain) return <Placeholder>{m.no_domains_were_cited()}</Placeholder>;
 	if (!flow) return <Skeleton className="h-72 w-full" />;
 	if (flow.totalCitations === 0) {
-		return <Placeholder>{m.citation_flow_card_no_ai_answers_cited_under_the({ domain })}</Placeholder>;
+		return <Placeholder>{m.no_ai_answers_cited({ domain })}</Placeholder>;
 	}
 	return <FlowView flow={flow} {...view} />;
 }
@@ -316,16 +316,16 @@ export function CitationFlowCard({
 				<div className="flex flex-col gap-3 @xl/card-header:flex-row @xl/card-header:items-center @xl/card-header:justify-between">
 					<div className="min-w-0 space-y-1">
 						<CardTitle className="flex items-center gap-1.5">
-							{m.citation_flow_card_citation_flow()}
+							{m.citation_flow()}
 							<Tooltip>
 								<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 cursor-help text-muted-foreground" />} />
 								<TooltipContent className="max-w-xs text-sm font-normal">
-									<p className="mb-2">{m.citation_flow_card_every_citation_of_one_domain_followed()}</p>
-									<p>{m.citation_flow_card_subdomains_are_their_own_section_on()}</p>
+									<p className="mb-2">{m.every_citation_of_one()}</p>
+									<p>{m.subdomains_are_their_own()}</p>
 								</TooltipContent>
 							</Tooltip>
 						</CardTitle>
-						<CardDescription>{m.citation_flow_card_which_engines_cite_a_domain_and()}</CardDescription>
+						<CardDescription>{m.which_engines_cite_domain()}</CardDescription>
 					</div>
 					<DomainPicker
 						domains={domains}

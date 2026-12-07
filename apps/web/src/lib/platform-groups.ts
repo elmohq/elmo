@@ -13,9 +13,9 @@
  * which prices them. Only the long descriptions live here, because this page is
  * the one surface with room for them.
  */
-import { PLATFORM_TIER_LABELS, type PlanPlatformGroupId } from "@workspace/config/plans";
+import type { PlanPlatformGroupId } from "@workspace/config/plans";
 import type { PlatformOption } from "@/components/platform-picker";
-import { m } from "@/paraglide/messages.js";
+import { m } from "@/paraglide/messages";
 
 export interface PlatformGroup {
 	id: PlanPlatformGroupId;
@@ -24,15 +24,23 @@ export interface PlatformGroup {
 	options: PlatformOption[];
 }
 
+const TIER_LABELS: Record<PlanPlatformGroupId, () => string> = {
+	scraped: () => m.scraped_engines(),
+	api: () => m.llm_apis(),
+	premium: () => m.premium_llm_apis(),
+};
+
+export const platformTierLabel = (id: PlanPlatformGroupId) => TIER_LABELS[id]();
+
 const GROUP_DESCRIPTIONS: Record<PlanPlatformGroupId, string> = {
 	get scraped() {
-		return m.platform_groups_captures_the_response_of_an_llm();
+		return m.captures_response_of_llm();
 	},
 	get api() {
-		return m.platform_groups_llms_called_without_web_search_tools();
+		return m.llms_called_without_web();
 	},
 	get premium() {
-		return m.platform_groups_llms_called_with_their_native_web();
+		return m.llms_called_with_their();
 	},
 };
 
@@ -59,5 +67,5 @@ export function groupPlatformOptions(options: PlatformOption[]): PlatformGroup[]
 }
 
 export function platformGroupCopy(id: PlanPlatformGroupId): { title: string; description: string } {
-	return { title: PLATFORM_TIER_LABELS[id], description: GROUP_DESCRIPTIONS[id] };
+	return { title: platformTierLabel(id), description: GROUP_DESCRIPTIONS[id] };
 }

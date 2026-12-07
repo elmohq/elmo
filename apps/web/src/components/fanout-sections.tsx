@@ -23,8 +23,8 @@ import {
 	type WordChanges,
 } from "@/lib/fanout-analysis";
 import { getModelDisplayName } from "@/lib/utils";
-import { m } from "@/paraglide/messages.js";
-import { getLocale } from "@/paraglide/runtime.js";
+import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 
 const FANOUT_PURPLE = "#8b5cf6";
 
@@ -51,7 +51,7 @@ export function UnknownQueriesNote({ byModel }: { byModel: ModelFanoutStat[] }) 
 	if (hidden.length === 0) return null;
 	return (
 		<div className="text-muted-foreground text-xs">
-			{m.fanout_sections_ran_with_web_search_enabled_but({
+			{m.engines_queries_unknown({
 				engines: hidden.map((m) => getModelDisplayName(m.model)).join(", "),
 			})}
 		</div>
@@ -95,17 +95,14 @@ export function VariationLine({
 			{modelCounts?.length ? (
 				<span
 					className="text-muted-foreground shrink-0 text-right text-xs tabular-nums leading-6"
-					title={m.fanout_sections_times_each_engine_ran_this_search()}
+					title={m.times_each_engine_ran()}
 				>
 					{modelCounts
 						.map((mc) => `${mc.count.toLocaleString(getLocale())}× ${getModelDisplayName(mc.model)}`)
 						.join(" · ")}
 				</span>
 			) : (
-				<span
-					className="text-muted-foreground shrink-0 text-sm tabular-nums"
-					title={m.fanout_sections_times_engines_ran_this_search()}
-				>
+				<span className="text-muted-foreground shrink-0 text-sm tabular-nums" title={m.times_engines_ran_this()}>
 					{variation.count.toLocaleString(getLocale())}×
 				</span>
 			)}
@@ -127,9 +124,7 @@ export function VariationsList({
 	modelCounts?: Map<string, VariationModelCount[]>;
 }) {
 	if (variations.length === 0) {
-		return (
-			<div className="text-muted-foreground py-4 text-sm">{m.fanout_sections_no_web_queries_for_this_selection()}</div>
-		);
+		return <div className="text-muted-foreground py-4 text-sm">{m.no_web_queries_for()}</div>;
 	}
 	return (
 		<div className="space-y-2">
@@ -138,8 +133,8 @@ export function VariationsList({
 			))}
 			{totalUnique !== undefined && totalUnique > variations.length && (
 				<div className="text-muted-foreground text-xs">
-					{m.fanout_sections_top_of_variations_shown({
-						length: variations.length,
+					{m.top_variations_shown({
+						shown: variations.length,
 						totalUnique: totalUnique.toLocaleString(getLocale()),
 					})}
 				</div>
@@ -151,15 +146,24 @@ export function VariationsList({
 type WordTab = "added" | "preserved" | "dropped";
 
 const WORD_TAB_HELP: Record<WordTab, () => string> = {
-	added: m.fanout_sections_words_engines_add_that_werent_in,
-	preserved: m.fanout_sections_words_from_your_prompt_engines_keep,
-	dropped: m.fanout_sections_words_from_your_prompt_engines_leave,
+	added: m.words_engines_add_that,
+	preserved: m.words_engines_keep,
+	dropped: m.words_engines_leave_out,
 };
 
-const NO_WORDS: Record<WordTab, () => string> = {
-	added: m.fanout_sections_no_added_words,
-	preserved: m.fanout_sections_no_preserved_words,
-	dropped: m.fanout_sections_no_dropped_words,
+const NO_WORDS: Record<WordTab, { all: () => string; withoutStopWords: () => string }> = {
+	added: {
+		all: m.no_added_words,
+		withoutStopWords: m.no_added_words_try,
+	},
+	preserved: {
+		all: m.no_preserved_words,
+		withoutStopWords: m.no_preserved_words_try,
+	},
+	dropped: {
+		all: m.no_dropped_words,
+		withoutStopWords: m.no_dropped_words_try,
+	},
 };
 
 export function QueryWordsSection({ terms, wordChanges }: { terms: TermStat[]; wordChanges: WordChanges }) {
@@ -187,23 +191,23 @@ export function QueryWordsSection({ terms, wordChanges }: { terms: TermStat[]; w
 					<div className="flex flex-wrap items-center justify-between gap-3">
 						<div>
 							<CardTitle className="flex items-center gap-1.5 text-base">
-								{m.fanout_sections_word_changes()}
+								{m.word_changes()}
 								<InfoTip>{WORD_TAB_HELP[tab]()}</InfoTip>
 							</CardTitle>
-							<CardDescription>{m.fanout_sections_how_engines_rewrite_your_prompt_wording()}</CardDescription>
+							<CardDescription>{m.how_engines_rewrite_your()}</CardDescription>
 						</div>
 						<div className="flex items-center gap-4">
 							<div className="flex items-center gap-2">
 								<Switch id="qf-hide-stop" checked={hideStop} onCheckedChange={setHideStop} />
 								<label htmlFor="qf-hide-stop" className="text-muted-foreground cursor-pointer text-sm">
-									{m.fanout_sections_hide_stop_words()}
+									{m.hide_stop_words()}
 								</label>
 							</div>
 							<Tabs value={tab} onValueChange={(v) => setTab(v as WordTab)}>
 								<TabsList>
-									<TabsTrigger value="added">{m.fanout_sections_added()}</TabsTrigger>
-									<TabsTrigger value="preserved">{m.fanout_sections_preserved()}</TabsTrigger>
-									<TabsTrigger value="dropped">{m.fanout_sections_dropped()}</TabsTrigger>
+									<TabsTrigger value="added">{m.added()}</TabsTrigger>
+									<TabsTrigger value="preserved">{m.preserved()}</TabsTrigger>
+									<TabsTrigger value="dropped">{m.dropped()}</TabsTrigger>
 								</TabsList>
 							</Tabs>
 						</div>
@@ -215,8 +219,7 @@ export function QueryWordsSection({ terms, wordChanges }: { terms: TermStat[]; w
 						<ProgressBarChart items={items} defaultColor={FANOUT_PURPLE} />
 					) : (
 						<div className="text-muted-foreground py-6 text-center text-sm">
-							{NO_WORDS[tab]()}
-							{hideStop ? m.fanout_sections_try_showing_stop_words() : ""}.
+							{hideStop ? NO_WORDS[tab].withoutStopWords() : NO_WORDS[tab].all()}
 						</div>
 					)}
 				</CardContent>

@@ -25,7 +25,8 @@ import { ModelIcon } from "@workspace/ui/brand/model-icon";
 import { buttonVariants } from "@workspace/ui/components/button";
 import { cn } from "@workspace/ui/lib/utils";
 import type { ReactNode } from "react";
-import { m } from "@/paraglide/messages.js";
+import { RichMessage } from "@/components/rich-message";
+import { m } from "@/paraglide/messages";
 
 /** Everything Elmo reaches, named — the coverage claim is the product. */
 const ENGINES = [...platformTierMembers("scraped"), ...platformTierMembers("api")];
@@ -49,27 +50,27 @@ interface Pitch {
 
 const CLOUD_PITCH: Pitch = {
 	get headline() {
-		return m.auth_sales_panel_be_the_brand_ai_recommends();
+		return m.be_brand_ai_recommends();
 	},
 	bullets: [
 		{
 			get text() {
-				return m.auth_sales_panel_track_your_ai_visibility_on_any();
+				return m.track_your_ai_visibility();
 			},
 		},
 		{
 			get text() {
-				return m.auth_sales_panel_benchmark_against_your_competitors();
+				return m.benchmark_against_your_competitors();
 			},
 		},
 		{
 			get text() {
-				return m.auth_sales_panel_analyze_citations_to_find_opportunities();
+				return m.analyze_citations_to_find();
 			},
 		},
 		{
 			get text() {
-				return m.auth_sales_panel_profounds_daily_runs_same_price({ RUNS_PER_DAY });
+				return m.runs_per_day_profounds({ multiple: RUNS_PER_DAY });
 			},
 		},
 	],
@@ -77,27 +78,27 @@ const CLOUD_PITCH: Pitch = {
 
 const SELF_HOSTED_PITCH: Pitch = {
 	get headline() {
-		return m.auth_sales_panel_self_host_your_aeo();
+		return m.self_host_your_aeo();
 	},
 	bullets: [
 		{
 			get text() {
-				return m.auth_sales_panel_track_your_ai_visibility_on_any();
+				return m.track_your_ai_visibility();
 			},
 		},
 		{
 			get text() {
-				return m.auth_sales_panel_unlimited_prompts_brands_and_seats();
+				return m.unlimited_prompts_brands_and();
 			},
 		},
 		{
 			get text() {
-				return m.auth_sales_panel_bring_your_own_model_and_scraper();
+				return m.bring_your_own_model();
 			},
 		},
 		{
 			get text() {
-				return m.auth_sales_panel_please_star_us_on_github();
+				return m.please_star_us_on();
 			},
 			href: GITHUB_URL,
 		},
@@ -140,11 +141,7 @@ export function SalesPanel({ variant, source }: { variant: SalesPanelVariant; so
 			<EngineStrip />
 
 			<OfferCard
-				question={
-					variant === "self-hosted"
-						? m.auth_sales_panel_dont_want_to_self_host()
-						: m.auth_sales_panel_try_before_you_buy()
-				}
+				question={variant === "self-hosted" ? m.dont_want_to_self() : m.try_before_you_buy()}
 				offer={variant === "self-hosted" ? cloudOffer(source) : demoOffer(source)}
 			/>
 		</div>
@@ -156,7 +153,7 @@ function EngineStrip() {
 	return (
 		<div>
 			<p className="font-mono text-[10px] uppercase leading-none tracking-[0.2em] text-muted-foreground">
-				{m.auth_sales_panel_tracking()}
+				{m.tracking()}
 			</p>
 			<ul className="mt-3 flex flex-wrap gap-1.5">
 				{ENGINES.map((engine) => (
@@ -182,14 +179,14 @@ interface Offer {
 }
 
 const demoOffer = (source: ReferralSource): Offer => ({
-	label: m.auth_sales_panel_view_live_demo(),
+	label: m.view_live_demo(),
 	href: demoSiteUrl(source),
 	icon: IconEye,
 	newTab: true,
 });
 
 const cloudOffer = (source: ReferralSource): Offer => ({
-	label: m.auth_sales_panel_try_elmo_cloud(),
+	label: m.try_elmo_cloud(),
 	href: cloudSignupUrl(source),
 	icon: IconCloud,
 });
@@ -229,17 +226,24 @@ function Quote() {
 		<figure className="rounded-lg border bg-card p-5">
 			<blockquote className="text-pretty text-sm font-medium leading-relaxed">“{quote.quote}”</blockquote>
 			<figcaption className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-				<span className="font-semibold text-foreground">{quote.author}</span>
-				<span>{m.auth_sales_panel_at()}</span>
-				<a
-					href={quote.companyUrl}
-					target="_blank"
-					rel="noopener noreferrer"
-					aria-label={quote.company}
-					className="inline-flex items-center text-foreground transition-opacity hover:opacity-80"
-				>
-					{quote.mark}
-				</a>
+				<RichMessage
+					message={m.quote_author}
+					inputs={{ author: quote.author }}
+					tags={{
+						author: (children) => <span className="font-semibold text-foreground">{children}</span>,
+						company: () => (
+							<a
+								href={quote.companyUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+								aria-label={quote.company}
+								className="inline-flex items-center text-foreground transition-opacity hover:opacity-80"
+							>
+								{quote.mark}
+							</a>
+						),
+					}}
+				/>
 			</figcaption>
 		</figure>
 	);
@@ -256,13 +260,13 @@ export function SalesFooterLinks({ source }: { source: ReferralSource }): ReactN
 		<div className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2">
 			<p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
 				<a href={marketingUrl("/docs", source)} className={linkClass}>
-					{m.common_docs()}
+					{m.docs()}
 				</a>
 				<a href={cloudPricingUrl(source)} className={linkClass}>
-					{m.auth_sales_panel_pricing()}
+					{m.pricing()}
 				</a>
 				<a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
-					{m.common_github()}
+					{m.github()}
 				</a>
 			</p>
 			<G2Stars />
