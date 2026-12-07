@@ -21,6 +21,7 @@ const APIS = [
 	["openai-api", "OpenAI API"],
 	["anthropic-api", "Anthropic API"],
 	["mistral-api", "Mistral API"],
+	["gemini-api", "Gemini API"],
 	["openrouter", "OpenRouter"],
 ] as const;
 
