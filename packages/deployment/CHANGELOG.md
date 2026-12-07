@@ -1,5 +1,13 @@
 # @workspace/deployment
 
+## 0.8.0
+
+### Patch Changes
+
+- @workspace/config@0.8.0
+  - @workspace/lib@0.8.0
+  - @workspace/ui@0.8.0
+
 ## 0.7.13
 
 ### Patch Changes

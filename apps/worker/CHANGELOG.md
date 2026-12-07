@@ -1,5 +1,17 @@
 # @workspace/worker
 
+## 0.8.0
+
+### Minor Changes
+
+- 506eea6: Prompts can now be asked from a chosen country: set a default on the brand or choose one per prompt, translate prompts into other languages, and filter every dashboard page, the API, and MCP by country and language.
+
+### Patch Changes
+
+- @workspace/config@0.8.0
+  - @workspace/deployment@0.8.0
+  - @workspace/lib@0.8.0
+
 ## 0.7.13
 
 ### Patch Changes
