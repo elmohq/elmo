@@ -42,5 +42,7 @@ function renderParts(parts: MessagePart[], tags: Record<string, (children: React
 			current().push(<Fragment key={index}>{tags[part.name]?.(null)}</Fragment>);
 		}
 	});
+	// A tag a translation never closes still shows its text, unwrapped, rather than dropping it.
+	for (const open of stack) root.push(...open.children);
 	return root;
 }
