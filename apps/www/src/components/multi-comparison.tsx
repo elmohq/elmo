@@ -4,15 +4,16 @@ import {
 	CATEGORY_LABELS,
 	type Competitor,
 	ELMO_FEATURES,
+	elmoDeclines,
 	FEATURE_CATEGORIES,
 	type FeatureKey,
 } from "@/lib/competitors";
 import { FeatureMark } from "./feature-mark";
 
-function Cell({ on, highlight }: { on: boolean; highlight?: boolean }) {
+function Cell({ on, declined, highlight }: { on: boolean; declined?: boolean; highlight?: boolean }) {
 	return (
 		<td className={`px-3 py-3 text-center ${highlight ? "bg-blue-50" : ""}`}>
-			<FeatureMark has={on} />
+			<FeatureMark has={on} declined={declined} />
 		</td>
 	);
 }
@@ -20,7 +21,7 @@ function Cell({ on, highlight }: { on: boolean; highlight?: boolean }) {
 function ToolSummary({ tool }: { tool: Competitor }) {
 	return (
 		<div>
-			<h3 className="mb-1 text-lg font-semibold text-zinc-950">{tool.name}</h3>
+			<h2 className="mb-1 text-lg font-semibold text-zinc-950">{tool.name}</h2>
 			<div className="mt-2 flex flex-wrap gap-2">
 				<Badge variant="secondary">{CATEGORY_LABELS[tool.category]}</Badge>
 				{tool.pricing?.hasFree && <Badge variant="secondary">Free tier</Badge>}
@@ -55,7 +56,7 @@ export function MultiComparison({ tools }: { tools: Competitor[] }) {
 						<ToolSummary key={tool.slug} tool={tool} />
 					))}
 					<div>
-						<h3 className="mb-1 text-lg font-semibold text-zinc-950">Elmo</h3>
+						<h2 className="mb-1 text-lg font-semibold text-zinc-950">Elmo</h2>
 						<div className="mt-2 flex flex-wrap gap-2">
 							<Badge variant="secondary">Open Source</Badge>
 							<Badge variant="secondary">Self-Hosted</Badge>
@@ -105,7 +106,7 @@ export function MultiComparison({ tools }: { tools: Competitor[] }) {
 												{tools.map((tool) => (
 													<Cell key={tool.slug} on={tool.features[k] ?? false} />
 												))}
-												<Cell on={elmo} highlight={elmo} />
+												<Cell on={elmo} declined={elmoDeclines(k)} highlight={elmo} />
 											</tr>
 										);
 									}),

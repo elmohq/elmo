@@ -56,10 +56,19 @@ const config: StorybookConfig = {
 						find: /^@\/server\/prompt-suggestions(\.ts)?$/,
 						replacement: path.resolve(mocksDir, "server-prompt-suggestions.ts"),
 					},
+					{
+						find: /^@\/server\/market-support(\.ts)?$/,
+						replacement: path.resolve(mocksDir, "server-market-support.ts"),
+					},
+					{
+						find: /^@\/server\/prompt-translation(\.ts)?$/,
+						replacement: path.resolve(mocksDir, "server-prompt-translation.ts"),
+					},
 					{ find: /^@\/server\/billing(\.ts)?$/, replacement: path.resolve(mocksDir, "server-billing.ts") },
 					{ find: /^@\/server\/team(\.ts)?$/, replacement: path.resolve(mocksDir, "server-team.ts") },
 					{ find: /^@\/server\/api-keys(\.ts)?$/, replacement: path.resolve(mocksDir, "server-api-keys.ts") },
 					{ find: /^@\/server\/mcp(\.ts)?$/, replacement: path.resolve(mocksDir, "server-mcp.ts") },
+					{ find: /^@\/server\/viewer(\.ts)?$/, replacement: path.resolve(mocksDir, "server-viewer.ts") },
 					{
 						find: /^@\/components\/api-reference(\.tsx)?$/,
 						replacement: path.resolve(mocksDir, "api-reference.tsx"),
@@ -73,6 +82,7 @@ const config: StorybookConfig = {
 					{ find: /^@\/server\/citations(\.ts)?$/, replacement: path.resolve(mocksDir, "server-citations.ts") },
 					{ find: /^@\/server\/dashboard(\.ts)?$/, replacement: path.resolve(mocksDir, "server-dashboard.ts") },
 					{ find: /^@\/server\/analysis(\.ts)?$/, replacement: path.resolve(mocksDir, "server-analysis.ts") },
+					{ find: /^@\/server\/query-fanout(\.ts)?$/, replacement: path.resolve(mocksDir, "server-query-fanout.ts") },
 					{
 						find: /^@\/server\/opportunities-fn(\.ts)?$/,
 						replacement: path.resolve(mocksDir, "server-opportunities.ts"),
@@ -80,7 +90,7 @@ const config: StorybookConfig = {
 					{ find: /^@tanstack\/react-router$/, replacement: path.resolve(mocksDir, "tanstack-router.tsx") },
 					{ find: /^@tanstack\/react-start\/server$/, replacement: path.resolve(mocksDir, "tanstack-start.ts") },
 					{ find: /^@tanstack\/react-start$/, replacement: path.resolve(mocksDir, "tanstack-start.ts") },
-					{ find: /^@\//, replacement: path.resolve(__dirname, "../src") + "/" },
+					{ find: /^@\//, replacement: `${path.resolve(__dirname, "../src")}/` },
 				],
 			},
 		});

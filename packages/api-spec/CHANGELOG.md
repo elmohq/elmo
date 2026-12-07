@@ -1,5 +1,77 @@
 # @workspace/api-spec
 
+## 0.8.1
+
+No changes in this release.
+
+## 0.8.0
+
+### Minor Changes
+
+- 506eea6: Prompts can now be asked from a chosen country: set a default on the brand or choose one per prompt, translate prompts into other languages, and filter every dashboard page, the API, and MCP by country and language.
+
+### Patch Changes
+
+- 1b29482: Prompts can now have variants: other wordings of the same question, grouped under it in prompt settings and each tracked as its own prompt.
+
+## 0.7.13
+
+### Patch Changes
+
+- 61b902b: The API now returns a 400 for an out-of-range or non-numeric page, limit, kMentions, or kCitations instead of clamping it into range.
+
+## 0.7.12
+
+No changes in this release.
+
+## 0.7.11
+
+No changes in this release.
+
+## 0.7.10
+
+No changes in this release.
+
+## 0.7.9
+
+No changes in this release.
+
+## 0.7.8
+
+### Patch Changes
+
+- c82f25f: A rate-limited API request's `Retry-After` header now gives the wait in seconds instead of milliseconds, and the API reference lists it as the only header a `429` carries.
+
+## 0.7.7
+
+### Patch Changes
+
+- e139254: The API's cited URLs, cited domains and query fan-out lists are paginated and searchable, so large brands no longer get responses too big to return.
+
+## 0.7.6
+
+No changes in this release.
+
+## 0.7.5
+
+No changes in this release.
+
+## 0.7.4
+
+No changes in this release.
+
+## 0.7.3
+
+No changes in this release.
+
+## 0.7.2
+
+No changes in this release.
+
+## 0.7.1
+
+No changes in this release.
+
 ## 0.7.0
 
 No changes in this release.

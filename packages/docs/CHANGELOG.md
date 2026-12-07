@@ -1,5 +1,100 @@
 # @workspace/docs
 
+## 0.8.1
+
+### Patch Changes
+
+- @workspace/ui@0.8.1
+
+## 0.8.0
+
+### Minor Changes
+
+- 506eea6: Prompts can now be asked from a chosen country: set a default on the brand or choose one per prompt, translate prompts into other languages, and filter every dashboard page, the API, and MCP by country and language.
+
+### Patch Changes
+
+- 1b29482: Prompts can now have variants: other wordings of the same question, grouped under it in prompt settings and each tracked as its own prompt.
+- @workspace/ui@0.8.0
+
+## 0.7.13
+
+### Patch Changes
+
+- @workspace/ui@0.7.13
+
+## 0.7.12
+
+### Patch Changes
+
+- @workspace/ui@0.7.12
+
+## 0.7.11
+
+### Patch Changes
+
+- @workspace/ui@0.7.11
+
+## 0.7.10
+
+### Patch Changes
+
+- @workspace/ui@0.7.10
+
+## 0.7.9
+
+### Patch Changes
+
+- @workspace/ui@0.7.9
+
+## 0.7.8
+
+### Patch Changes
+
+- @workspace/ui@0.7.8
+
+## 0.7.7
+
+### Patch Changes
+
+- @workspace/ui@0.7.7
+
+## 0.7.6
+
+### Patch Changes
+
+- @workspace/ui@0.7.6
+
+## 0.7.5
+
+### Patch Changes
+
+- @workspace/ui@0.7.5
+
+## 0.7.4
+
+### Patch Changes
+
+- @workspace/ui@0.7.4
+
+## 0.7.3
+
+### Patch Changes
+
+- @workspace/ui@0.7.3
+
+## 0.7.2
+
+### Patch Changes
+
+- @workspace/ui@0.7.2
+
+## 0.7.1
+
+### Patch Changes
+
+- @workspace/ui@0.7.1
+
 ## 0.7.0
 
 ### Patch Changes
