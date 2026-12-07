@@ -10,7 +10,7 @@ import type { Entitlements } from "@workspace/config/entitlements";
 import { isPlanKey, isPremiumAddonAvailable, premiumPlanNames } from "@workspace/config/plans";
 import { isOrgAdminRole } from "@workspace/config/roles";
 import { getDeployment } from "@workspace/deployment";
-import { changeSubscriptionPlan, setPremiumAddonQuantity } from "@workspace/deployment/billing";
+import { setPremiumAddonQuantity } from "@workspace/deployment/billing";
 import { db } from "@workspace/lib/db/db";
 import { organization } from "@workspace/lib/db/schema";
 import {
@@ -23,6 +23,7 @@ import {
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { listUserOrganizations, requireAuthSession, requireOrganization } from "@/lib/auth/helpers";
+import { changeOrganizationPlan } from "./plan-change";
 
 export type BillingState = {
 	billingEnabled: boolean;
@@ -186,23 +187,5 @@ export const changePlanFn = createServerFn({ method: "POST" })
 
 		const session = await requireAuthSession();
 		const org = await requireOrganization(session.user.id, data.organizationId);
-		if (!isOrgAdminRole(org.role)) {
-			throw new Error("Only organization admins can change billing");
-		}
-
-		const state = await getOrgBillingState(org.id);
-		const subscription = state.subscription;
-		if (
-			!subscription?.stripeSubscriptionId ||
-			(subscription.status !== "active" && subscription.status !== "trialing")
-		) {
-			throw new Error("Only an active subscription can switch plans");
-		}
-		if (subscription.plan === data.plan) return;
-
-		await changeSubscriptionPlan({
-			stripeSubscriptionId: subscription.stripeSubscriptionId,
-			organizationId: org.id,
-			plan: data.plan,
-		});
+		await changeOrganizationPlan(org, data.plan);
 	});
