@@ -7,7 +7,6 @@ import { Faq } from "@/components/home/faq";
 import { Hero } from "@/components/home/hero";
 import { HOW_IT_WORKS_STEPS, HowItWorks } from "@/components/home/how-it-works";
 import { LogoStrip } from "@/components/home/logos";
-import { MarketCoverage } from "@/components/home/markets";
 import { ModelCoverage, TRACKED_ENGINES } from "@/components/home/models";
 import { Pricing } from "@/components/home/pricing";
 import { Reviews } from "@/components/home/reviews";
@@ -83,7 +82,6 @@ function HomePage() {
 				<Hero {...variant} />
 				<LogoStrip />
 				<ModelCoverage />
-				<MarketCoverage />
 				<Reviews />
 				<HowItWorks />
 				<WhySwitch />
