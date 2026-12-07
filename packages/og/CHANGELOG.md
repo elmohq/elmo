@@ -1,5 +1,47 @@
 # @workspace/og
 
+## 0.8.1
+
+### Patch Changes
+
+- @workspace/config@0.8.1
+
+## 0.8.0
+
+### Patch Changes
+
+- @workspace/config@0.8.0
+
+## 0.7.13
+
+### Patch Changes
+
+- @workspace/config@0.7.13
+
+## 0.7.12
+
+### Patch Changes
+
+- @workspace/config@0.7.12
+
+## 0.7.11
+
+### Patch Changes
+
+- @workspace/config@0.7.11
+
+## 0.7.10
+
+### Patch Changes
+
+- @workspace/config@0.7.10
+
+## 0.7.9
+
+### Patch Changes
+
+- @workspace/config@0.7.9
+
 ## 0.7.8
 
 ### Patch Changes

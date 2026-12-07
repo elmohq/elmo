@@ -1,4 +1,5 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { CopilotRiskNotice } from "@/components/copilot-risk-notice";
 import { DataProvenance } from "@/components/data-provenance";
 import { DirectoryBackLink, DirectoryHero, ElmoCta } from "@/components/directory-shell";
 import { Faq } from "@/components/faq";
@@ -6,7 +7,14 @@ import { Footer } from "@/components/footer";
 import { MultiComparison } from "@/components/multi-comparison";
 import { Navbar } from "@/components/navbar";
 import { PairComparison } from "@/components/pair-comparison";
-import { type Competitor, getCompareEntry, getCompareFaqs, getCompareVerdict, lastChecked } from "@/lib/competitors";
+import {
+	type Competitor,
+	getCompareEntry,
+	getCompareFaqs,
+	getCompareVerdict,
+	lastChecked,
+	tracksCopilot,
+} from "@/lib/competitors";
 import {
 	breadcrumbJsonLd,
 	canonicalUrl,
@@ -60,7 +68,9 @@ function ComparePage() {
 			<Navbar />
 			<main>
 				<DirectoryBackLink />
-				<DirectoryHero title={names} lead={getCompareVerdict(tools)} />
+				<DirectoryHero title={names} lead={getCompareVerdict(tools)}>
+					{tools.some(tracksCopilot) ? <CopilotRiskNotice tools={tools} /> : null}
+				</DirectoryHero>
 				{a && b && tools.length === 2 ? <PairComparison a={a} b={b} /> : <MultiComparison tools={tools} />}
 				<div className="mx-auto max-w-6xl px-4 py-6 md:px-6">
 					<DataProvenance tools={tools} />

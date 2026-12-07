@@ -42,10 +42,6 @@ export function link(text: string, url: string): string {
 	return `\x1b]8;;${url}\x07${text}\x1b]8;;\x07`;
 }
 
-export function sleep(ms: number): Promise<void> {
-	return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 export function indentBlock(block: string, spaces: number): string {
 	const indent = " ".repeat(spaces);
 	return block
