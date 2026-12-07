@@ -5017,7 +5017,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 38,
 		status: "active",
-		checkedAt: "2026-10-20",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -5035,6 +5035,7 @@ export const competitors: Competitor[] = [
 			actionRecommendations: true,
 			contentGapAnalysis: true,
 			keywordResearch: true,
+			dataExportApi: true,
 			whiteLabelAgency: true,
 			contentGeneration: true,
 		},
@@ -5824,11 +5825,11 @@ export const competitors: Competitor[] = [
 		url: "https://askdoppler.com/",
 		tagline: "Search Console for AI traffic — impressions, clicks, position, and CTR",
 		description:
-			"Doppler models itself on Search Console rather than a visibility dashboard, reporting real-time impressions, clicks, average position, and click-through rate from Google AI Mode, ChatGPT, and Perplexity. Views split into analytics, context, chats, and sources, and it publishes free tools including an LLMs.txt generator and an AI agent compatibility test. It is GDPR compliant with a seven-day trial and no card required.",
+			"Doppler models itself on Search Console rather than a visibility dashboard. An on-site SDK (a Nuxt module or a manual integration) logs AI agent fetches and AI-referred clicks, which Doppler reports as impressions, clicks, average position, and click-through rate across Google AI Mode, ChatGPT, and Perplexity. Separately, it simulates daily chats on ChatGPT and Perplexity from personas and locations in 50+ countries, shows a replica of each chat, and compares sources against competitors. It publishes free tools including an LLMs.txt generator and an AI agent compatibility test, and offers a seven-day trial with no card required.",
 		category: "tracking",
 		ahrefsDR: 28,
 		status: "active",
-		checkedAt: "2026-10-20",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -5844,11 +5845,11 @@ export const competitors: Competitor[] = [
 			siteAudits: true,
 			dataExportApi: true,
 		},
-		pricing: { hasFree: false, startingPrice: "$33/mo", hasEnterprise: true },
+		pricing: { hasFree: false, startingPrice: "$39/mo", hasEnterprise: true },
 		highlights: [
 			"Reports impressions, clicks, position, and CTR rather than a composite visibility score",
 			"Free LLMs.txt generator and AI agent compatibility test",
-			"GDPR compliant, trial without a credit card",
+			"Simulates chats from ICP personas and locations in 50+ countries",
 		],
 	},
 	{
@@ -6065,11 +6066,11 @@ export const competitors: Competitor[] = [
 		url: "https://siteline.ai/",
 		tagline: "Agent traffic analytics — where bots get stuck, and what to fix",
 		description:
-			"Siteline, previously GPTrends, measures how AI agents, bots, and crawlers move through a site: visit counts by provider, which content they prefer, where they get stuck, and human visits arriving from AI. A log explorer sits alongside visibility tracking and citation counts, plus an agent readiness check and a continuously updated directory of AI agents, bots, and crawlers. It was voted #1 Product of the Day on Product Hunt and has a free tier.",
+			"Siteline, previously GPTrends, reads server and CDN data to measure how AI agents, bots, and crawlers move through a site: visits by provider, which pages they fetch, where they get stuck, and human visits arriving from AI. A log explorer sits alongside prompt tracking across ChatGPT, Google AI Mode, Perplexity, and Gemini, with citations, sentiment, and competitor visibility in 32 countries and 23 languages. It also offers an agent readiness check, a continuously updated directory of AI agents, bots, and crawlers, and a Mentions Building service for ordering publisher placements. Agent analytics is free; paid plans add prompt tracking, exports, a reporting API, and MCP access.",
 		category: "tracking",
 		ahrefsDR: 39,
 		status: "active",
-		checkedAt: "2026-10-20",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -6080,17 +6081,21 @@ export const competitors: Competitor[] = [
 			citationAnalytics: true,
 			competitorBenchmarking: true,
 			brandMentionTracking: true,
+			sentimentAnalysis: true,
 			crawlerAnalytics: true,
+			geographicTracking: true,
+			multiLanguage: true,
 			actionRecommendations: true,
+			contentGapAnalysis: true,
 			siteAudits: true,
 			dataExportApi: true,
 			mcpServer: true,
 		},
-		pricing: { hasFree: true, hasEnterprise: false },
+		pricing: { hasFree: true, startingPrice: "$49/mo", hasEnterprise: true },
 		highlights: [
 			"Log explorer for raw agent and crawler behaviour, not just aggregate counts",
 			"Publishes a maintained public directory of AI agents, bots, and crawlers",
-			"Rebranded from GPTrends; voted #1 Product of the Day on Product Hunt",
+			"Rebranded from GPTrends, which began as a ChatGPT mention tracker",
 		],
 	},
 	{
@@ -9218,7 +9223,7 @@ const aeoPopularityRanking: string[] = [
 	"trackerly", // Competes on prompt limits and language coverage; no disclosed customers
 	"open-forge", // Bootstrapped, named customers with attributed traffic numbers, 10k newsletter
 	"doppler", // Search-Console model reporting impressions/clicks/CTR; narrower than a full tracker
-	"siteline", // Agent-traffic analytics with log explorer and public bot directory; #1 on Product Hunt
+	"siteline", // Agent-traffic analytics with log explorer and public bot directory
 	"aeo-vision", // Six engines with Reddit citation breakdown and sponsored-placement tracking, from $9/mo
 	"attensira", // Deliberately narrow 10-20 prompt sets with prioritized fixes; YC-backed startups cited
 	"indexly", // Unified Google + AI tracker, broad feature set
