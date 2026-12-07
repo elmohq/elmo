@@ -1,28 +1,4 @@
-import {
-	IconBriefcase,
-	IconBuilding,
-	IconBuildings,
-	IconChartBar,
-	IconCode,
-	IconCpu,
-	IconCreditCard,
-	IconDashboard,
-	IconKey,
-	IconLink,
-	IconListDetails,
-	IconMessages,
-	IconMoodSmile,
-	IconPlugConnected,
-	IconSchool,
-	IconSitemap,
-	IconSpeakerphone,
-	IconTarget,
-	IconUsers,
-} from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
-import type { DeploymentMode, FeaturesConfig } from "@workspace/config/types";
-import { brandLinkParams, orgLinkParams } from "@workspace/lib/app-urls";
-import type { BrandWithPrompts } from "@workspace/lib/db/schema";
 
 import {
 	Sidebar,
@@ -37,99 +13,15 @@ import {
 import { DemoModePill } from "@/components/demo-mode-pill";
 import { Logo } from "@/components/logo";
 import { NavAppInfo } from "@/components/nav-app-info";
-import { type NavGroup, type NavItem, NavMain } from "@/components/nav-main";
+import { type NavGroup, NavMain } from "@/components/nav-main";
 import { NavUser } from "@/components/nav-user";
 import { useDeploymentFeatures } from "@/hooks/use-deployment-features";
 import { useLooseRouteContext, useViewer } from "@/hooks/use-route-context";
 import { adminNavItems } from "@/lib/admin-nav";
-import type { OrganizationSummary } from "@/lib/organizations/types";
+import { brandNavGroups, organizationNavGroups } from "@/lib/shell-nav";
 import type { ShellScope } from "@/lib/shell-scope";
 
 export type AppSidebarProps = ShellScope;
-
-function organizationGroups(
-	organization: OrganizationSummary,
-	features?: FeaturesConfig,
-	mode?: DeploymentMode,
-): NavGroup[] {
-	const params = orgLinkParams(organization);
-	const items: NavItem[] = [
-		{ title: "Organization", link: { to: "/app/org/$org/settings", params }, icon: IconBriefcase, exact: true },
-		{ title: "Brands", link: { to: "/app/org/$org/settings/brands", params }, icon: IconBuildings },
-	];
-
-	if (features?.teamInvites) {
-		items.push({ title: "Team", link: { to: "/app/org/$org/settings/members", params }, icon: IconUsers });
-	}
-
-	if (features?.billing) {
-		items.push({ title: "Billing", link: { to: "/app/org/$org/settings/billing", params }, icon: IconCreditCard });
-	}
-
-	items.push({ title: "API Keys", link: { to: "/app/org/$org/settings/api-keys", params }, icon: IconKey });
-
-	const docs: NavItem[] = [
-		{ title: "API", link: { to: "/app/org/$org/settings/api", params }, icon: IconCode },
-		{ title: "MCP", link: { to: "/app/org/$org/settings/mcp", params }, icon: IconPlugConnected },
-	];
-
-	// The skill is Elmo's, and whitelabel deployments never point users at Elmo.
-	if (mode !== "whitelabel") {
-		docs.push({ title: "Skill", link: { to: "/app/org/$org/settings/skill", params }, icon: IconSchool });
-	}
-
-	return [
-		{ label: "Organization Settings", items },
-		{ label: "Docs", items: docs },
-	];
-}
-
-function brandGroups(organization: OrganizationSummary, brand: BrandWithPrompts): NavGroup[] {
-	const params = brandLinkParams(organization, brand);
-	const dashboard: NavItem[] = [
-		{ title: "Overview", link: { to: "/app/org/$org/brand/$brand", params }, icon: IconDashboard, exact: true },
-	];
-
-	if (brand.onboarded) {
-		dashboard.push(
-			{ title: "Visibility", link: { to: "/app/org/$org/brand/$brand/visibility", params }, icon: IconChartBar },
-			{
-				title: "Share of Voice",
-				link: { to: "/app/org/$org/brand/$brand/share-of-voice", params },
-				icon: IconSpeakerphone,
-			},
-			{ title: "Sentiment", link: { to: "/app/org/$org/brand/$brand/sentiment", params }, icon: IconMoodSmile },
-			{ title: "Responses", link: { to: "/app/org/$org/brand/$brand/responses", params }, icon: IconMessages },
-			{ title: "Query Fan-Out", link: { to: "/app/org/$org/brand/$brand/query-fan-out", params }, icon: IconSitemap },
-			{ title: "Citations", link: { to: "/app/org/$org/brand/$brand/citations", params }, icon: IconLink },
-			{ title: "Opportunities", link: { to: "/app/org/$org/brand/$brand/opportunities", params }, icon: IconTarget },
-		);
-	}
-
-	const groups: NavGroup[] = [{ label: "Dashboard", items: dashboard }];
-
-	if (brand.onboarded) {
-		groups.push({
-			label: "Settings",
-			items: [
-				{ title: "Brand", link: { to: "/app/org/$org/brand/$brand/settings/brand", params }, icon: IconBuilding },
-				{
-					title: "Competitors",
-					link: { to: "/app/org/$org/brand/$brand/settings/competitors", params },
-					icon: IconBuildings,
-				},
-				{
-					title: "Prompts",
-					link: { to: "/app/org/$org/brand/$brand/settings/prompts", params },
-					icon: IconListDetails,
-				},
-				{ title: "LLMs", link: { to: "/app/org/$org/brand/$brand/settings/llms", params }, icon: IconCpu },
-			],
-		});
-	}
-
-	return groups;
-}
 
 export function AppSidebar({ section, organization, brand }: AppSidebarProps) {
 	const { setOpenMobile } = useSidebar();
@@ -144,8 +36,8 @@ export function AppSidebar({ section, organization, brand }: AppSidebarProps) {
 	const adminItems = section === "account" ? [] : adminNavItems({ isAdmin, hasReportAccess, reportsEnabled });
 
 	const groups: NavGroup[] = [
-		...(section === "brand" && organization && brand ? brandGroups(organization, brand) : []),
-		...(section === "organization" && organization ? organizationGroups(organization, features, mode) : []),
+		...(section === "brand" && organization && brand ? brandNavGroups(organization, brand) : []),
+		...(section === "organization" && organization ? organizationNavGroups(organization, features, mode) : []),
 		...(section === "admin" && adminItems.length > 0 ? [{ label: "Admin", items: adminItems }] : []),
 	];
 	const brandmark = (

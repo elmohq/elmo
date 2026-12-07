@@ -1,4 +1,5 @@
 import { PROVIDERS_DOCS_URL } from "@workspace/config/constants";
+import { DEFAULT_MARKET, type Market } from "@workspace/config/markets";
 import { anthropicApi } from "./registry/anthropic-api";
 import { brightdata } from "./registry/brightdata";
 import { cloro } from "./registry/cloro";
@@ -67,6 +68,21 @@ export function resolveProviderAccess(config: ModelConfig): ProviderAccess {
  */
 export function isGroundedApiTarget(config: ModelConfig): boolean {
 	return config.webSearch && resolveProviderAccess(config) === "api";
+}
+
+export type CountryHandling = "localized" | "location-free" | "provider-default";
+
+export function describeCountryHandling(config: ModelConfig, country: string): CountryHandling {
+	if (getProvider(config.provider).localizes?.(config, country)) return "localized";
+	return !config.webSearch && resolveProviderAccess(config) === "api" ? "location-free" : "provider-default";
+}
+
+export function countryToSend(config: ModelConfig, country: string): string {
+	return describeCountryHandling(config, country) === "localized" ? country : DEFAULT_MARKET.country;
+}
+
+export function sentCountry(config: ModelConfig, country: string): string | null {
+	return describeCountryHandling(config, country) === "localized" ? country : null;
 }
 
 /**

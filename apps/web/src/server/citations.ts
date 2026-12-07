@@ -1,5 +1,7 @@
 /** Server functions for citation data. */
+
 import { createServerFn } from "@tanstack/react-start";
+import { DEFAULT_MARKET } from "@workspace/config/markets";
 import {
 	CITATION_CATEGORIES,
 	CITATION_PAGE_TYPES,
@@ -25,12 +27,14 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { requireBrandSession } from "@/lib/auth/helpers";
 import { applyPerPromptKeyedLVCF, citationDateWindow } from "@/lib/chart-utils";
+import { buildChannelMix, type ChannelMix } from "@/lib/citation-channels";
 import type { CitationFlowRow } from "@/lib/citation-flow";
 import {
 	type CitationClassTotalRow,
 	type CitationDomainStatsRow,
 	type CitationSummary,
 	type CitationUrlListRow,
+	getCitationChannelRows,
 	getCitationDomainPage,
 	getCitationFlowRows,
 	getCitationSummary,
@@ -45,6 +49,7 @@ import {
 	pageGoogleList,
 } from "@/lib/google-module";
 import { customRangeEnd, lookbackSchema } from "@/lib/lookback";
+import { localeFilter, promptScopeFields } from "@/lib/prompt-scope";
 import {
 	getPerPromptCitationDomains,
 	getPerPromptDailyCitationClasses,
@@ -256,7 +261,7 @@ function buildCompetitorOnlyPrompts(args: {
 const citationFiltersSchema = z.object({
 	brandId: z.string(),
 	lookback: lookbackSchema.default("1w"),
-	tags: z.string().optional(),
+	...promptScopeFields,
 	model: z.string().optional(),
 });
 
@@ -272,7 +277,14 @@ async function resolveCitationScope(data: CitationFilters) {
 		db.select().from(brands).where(eq(brands.id, data.brandId)).limit(1),
 		db.select().from(competitors).where(eq(competitors.brandId, data.brandId)),
 		db
-			.select({ id: prompts.id, value: prompts.value, tags: prompts.tags, systemTags: prompts.systemTags })
+			.select({
+				id: prompts.id,
+				value: prompts.value,
+				tags: prompts.tags,
+				systemTags: prompts.systemTags,
+				country: prompts.country,
+				language: prompts.language,
+			})
 			.from(prompts)
 			.where(and(eq(prompts.brandId, data.brandId), eq(prompts.enabled, true))),
 	]);
@@ -285,7 +297,8 @@ async function resolveCitationScope(data: CitationFilters) {
 	const owned: OwnedDomains = { brandDomains: [...brandDomains], competitorDomains: [...competitorDomains] };
 
 	const tagFilter = parseTagFilter(data.tags);
-	const promptIds = tagFilter.length > 0 ? promptIdsMatchingTags(allPrompts, tagFilter) : allPrompts.map((p) => p.id);
+	const inLocale = allPrompts.filter(localeFilter(data, brand ?? DEFAULT_MARKET));
+	const promptIds = tagFilter.length > 0 ? promptIdsMatchingTags(inLocale, tagFilter) : inLocale.map((p) => p.id);
 	const scope = {
 		brandId: data.brandId,
 		from: window.fromDateStr,
@@ -427,6 +440,20 @@ export const getCitationsFn = createServerFn({ method: "GET" })
 			}),
 			whatsChanged,
 		};
+	});
+
+export const getCitationChannelsFn = createServerFn({ method: "GET" })
+	.validator(citationFiltersSchema)
+	.handler(async ({ data }): Promise<ChannelMix> => {
+		await requireBrandSession(data.brandId);
+		const { scope, brand, brandDomains, competitorsList } = await resolveCitationScope(data);
+		if (scope.promptIds.length === 0) return { totalCitations: 0, subjects: [], overall: {}, channels: [] };
+
+		return buildChannelMix({
+			rows: await getCitationChannelRows(scope),
+			brand: { name: brand?.name ?? "", domains: [...brandDomains] },
+			competitors: competitorsList.map((c) => ({ id: c.id, name: c.name, domains: c.domains })),
+		});
 	});
 
 const listPageSchema = {
