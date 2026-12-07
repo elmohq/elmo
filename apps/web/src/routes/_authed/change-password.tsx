@@ -129,11 +129,11 @@ function ChangePasswordForm() {
 					</Alert>
 				)}
 				<div className="space-y-2">
-					<Label htmlFor="current-password">{m.change_password_current_password_2()}</Label>
+					<Label htmlFor="current-password">{m.change_password_current_password_label()}</Label>
 					<Input
 						id="current-password"
 						type="password"
-						placeholder={m.change_password_current_password()}
+						placeholder={m.change_password_current_password_placeholder()}
 						value={currentPassword}
 						onChange={(e) => setCurrentPassword(e.target.value)}
 						required
@@ -155,11 +155,11 @@ function ChangePasswordForm() {
 					/>
 				</div>
 				<div className="space-y-2">
-					<Label htmlFor="confirm-password">{m.change_password_confirm_new_password_2()}</Label>
+					<Label htmlFor="confirm-password">{m.change_password_confirm_new_password_label()}</Label>
 					<Input
 						id="confirm-password"
 						type="password"
-						placeholder={m.change_password_confirm_new_password()}
+						placeholder={m.change_password_confirm_new_password_placeholder()}
 						value={confirmPassword}
 						onChange={(e) => setConfirmPassword(e.target.value)}
 						required

@@ -21,6 +21,7 @@ import { AuthSplitLayout } from "@/components/auth/auth-split-layout";
 import { SalesFooterLinks, SalesPanel } from "@/components/auth/sales-panel";
 import FullPageCard from "@/components/full-page-card";
 import { LegalConsentNotice } from "@/components/legal-consent-notice";
+import { RichMessage } from "@/components/rich-message";
 import { CaptchaError, captchaFailedMessage, isCaptchaRejection, useTurnstile } from "@/hooks/use-turnstile";
 import { type AttributionParams, attributionParams } from "@/lib/attribution";
 import { safeReturnTo } from "@/lib/return-to";
@@ -212,14 +213,20 @@ export function RegisterForm({
 			</form>
 			{hasUsers && (
 				<p className="text-sm text-muted-foreground pt-4">
-					{m.auth_register_already_have_an_account()}{" "}
-					<Link
-						to="/auth/login"
-						search={{ ...(returnTo ? { returnTo } : {}), ...attribution }}
-						className="text-primary hover:underline font-medium"
-					>
-						{m.common_sign_in()}
-					</Link>
+					<RichMessage
+						message={m.auth_register_have_account_sign_in}
+						tags={{
+							login: (children) => (
+								<Link
+									to="/auth/login"
+									search={{ ...(returnTo ? { returnTo } : {}), ...attribution }}
+									className="text-primary hover:underline font-medium"
+								>
+									{children}
+								</Link>
+							),
+						}}
+					/>
 				</p>
 			)}
 		</AuthSplitLayout>

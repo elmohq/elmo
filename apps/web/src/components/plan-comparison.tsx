@@ -7,7 +7,6 @@ import { IconCheck, IconMinus } from "@tabler/icons-react";
 import {
 	PLAN_KEYS,
 	PLANS,
-	PLATFORM_TIER_LABELS,
 	type PlanDefinition,
 	type PlanKey,
 	type PlanPlatformGroupId,
@@ -21,7 +20,9 @@ import { Badge } from "@workspace/ui/components/badge";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@workspace/ui/components/card";
 import { cn } from "@workspace/ui/lib/utils";
 import type { ReactNode } from "react";
+import { platformTierLabel } from "@/lib/platform-groups";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 
 /** Label column plus one column per plan, shared by the cards and every row. */
 const GRID = "grid min-w-[52rem] grid-cols-[minmax(11rem,1.1fr)_repeat(4,minmax(0,1fr))]";
@@ -90,7 +91,7 @@ export function PlanFeatureTable() {
 				<PlatformSection tier="api" />
 
 				<SectionHeading>
-					{PLATFORM_TIER_LABELS.premium}
+					{platformTierLabel("premium")}
 					<span className="ml-2 font-mono text-[10px] font-normal text-muted-foreground tabular-nums">
 						{m.common_day({ PREMIUM_RUNS_PER_DAY })}
 					</span>
@@ -152,7 +153,7 @@ function PlanHeaderCard({
 			<CardContent className="px-4">
 				<div className="flex items-baseline justify-center gap-1">
 					<span className="text-2xl font-bold tabular-nums">
-						${(annual ? plan.annualPriceUsd : plan.monthlyPriceUsd).toLocaleString()}
+						${(annual ? plan.annualPriceUsd : plan.monthlyPriceUsd).toLocaleString(getLocale())}
 					</span>
 					<span className="text-sm text-muted-foreground">{annual ? m.common_per_yr() : m.common_per_mo()}</span>
 				</div>
@@ -186,7 +187,7 @@ function SectionHeading({ children }: { children: ReactNode }) {
 function PlatformSection({ tier }: { tier: Extract<PlanPlatformGroupId, "scraped" | "api"> }) {
 	return (
 		<>
-			<SectionHeading>{PLATFORM_TIER_LABELS[tier]}</SectionHeading>
+			<SectionHeading>{platformTierLabel(tier)}</SectionHeading>
 			{platformTierMembers(tier).map((member) => (
 				<Row
 					key={member.model}

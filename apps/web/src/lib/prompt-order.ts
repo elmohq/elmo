@@ -16,25 +16,25 @@ export const PROMPT_ORDER_OPTIONS = [
 	{
 		value: "brand-desc",
 		get label() {
-			return m.prompt_order_brand_visibility_2();
+			return m.prompt_order_brand_visibility_descending();
 		},
 	},
 	{
 		value: "brand-asc",
 		get label() {
-			return m.prompt_order_brand_visibility();
+			return m.prompt_order_brand_visibility_ascending();
 		},
 	},
 	{
 		value: "competitor-desc",
 		get label() {
-			return m.prompt_order_competitor_visibility_2();
+			return m.prompt_order_competitor_visibility_descending();
 		},
 	},
 	{
 		value: "competitor-asc",
 		get label() {
-			return m.prompt_order_competitor_visibility();
+			return m.prompt_order_competitor_visibility_ascending();
 		},
 	},
 	{

@@ -50,7 +50,7 @@ function PromptsSettingsSkeleton() {
 }
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/settings/prompts")({
-	staticData: { crumb: m.common_prompts_2 },
+	staticData: { crumb: m.common_prompts },
 	loader: async ({ context }) => {
 		const [brandPrompts, premiumPool, marketSupport] = await Promise.all([
 			getPromptsForEditing({ data: { brandId: context.brandId } }),
@@ -85,7 +85,7 @@ function PromptsSettingsPage() {
 		<PromptsEditor
 			initialPrompts={brandPrompts}
 			brandId={brandId}
-			pageTitle={m.common_prompts_2()}
+			pageTitle={m.common_prompts()}
 			pageDescription={m.settings_prompts_add_edit_or_remove_your_brand()}
 			premium={premium}
 			marketSupport={marketSupport}

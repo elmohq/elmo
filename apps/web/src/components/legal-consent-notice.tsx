@@ -2,6 +2,7 @@ import { useRouteContext } from "@tanstack/react-router";
 import { legalUrl } from "@workspace/config/legal";
 import type { ClientConfig } from "@workspace/config/types";
 import { cn } from "@workspace/ui/lib/utils";
+import { RichMessage } from "@/components/rich-message";
 import { m } from "@/paraglide/messages.js";
 
 /**
@@ -18,15 +19,22 @@ export function LegalConsentNotice({ action, className }: { action: string; clas
 
 	return (
 		<p className={cn("text-center text-xs text-muted-foreground", className)}>
-			{m.legal_consent_notice_by_you_agree_to_elmos({ action })}{" "}
-			<a href={legalUrl("terms")} target="_blank" rel="noreferrer" className={linkClass}>
-				{m.legal_consent_notice_terms_of_service()}
-			</a>{" "}
-			{m.common_and()}{" "}
-			<a href={legalUrl("privacy")} target="_blank" rel="noreferrer" className={linkClass}>
-				{m.legal_consent_notice_privacy_policy()}
-			</a>
-			.
+			<RichMessage
+				message={m.legal_consent_notice_agreement}
+				inputs={{ action }}
+				tags={{
+					terms: (children) => (
+						<a href={legalUrl("terms")} target="_blank" rel="noreferrer" className={linkClass}>
+							{children}
+						</a>
+					),
+					privacy: (children) => (
+						<a href={legalUrl("privacy")} target="_blank" rel="noreferrer" className={linkClass}>
+							{children}
+						</a>
+					),
+				}}
+			/>
 		</p>
 	);
 }

@@ -10,6 +10,7 @@ import { cn } from "@workspace/ui/lib/utils";
 import { ArrowUpDown } from "lucide-react";
 import type { ReactNode } from "react";
 import { FilterTriggerButton } from "@/components/filter-bar";
+import { RichMessage } from "@/components/rich-message";
 import {
 	type ResponseSort,
 	SENTIMENT_STYLES,
@@ -21,6 +22,7 @@ import {
 } from "@/lib/sentiment";
 import { formatPercent } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 
 export function SentimentBar({
 	counts,
@@ -135,7 +137,7 @@ function FilterOption({
 		>
 			{dot}
 			{label}
-			<span className="tabular-nums text-muted-foreground">{count.toLocaleString()}</span>
+			<span className="tabular-nums text-muted-foreground">{count.toLocaleString(getLocale())}</span>
 		</button>
 	);
 }
@@ -162,16 +164,27 @@ export function SentimentFilterCard({
 				<div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
 					<div className="text-sm">
 						{clear > 0 ? (
-							<span className="font-semibold tabular-nums">
-								{m.sentiment_filter_positive({ positive: formatPercent(counts.positive, clear) })}
-							</span>
+							<RichMessage
+								message={m.sentiment_filter_positive_across_answers}
+								inputs={{
+									positive: formatPercent(counts.positive, clear),
+									all: counts.all.toLocaleString(getLocale()),
+								}}
+								tags={{
+									summary: (children) => <span className="font-semibold tabular-nums">{children}</span>,
+									rest: (children) => <span className="text-muted-foreground">{children}</span>,
+								}}
+							/>
 						) : (
-							<span className="font-semibold">{m.sentiment_filter_no_sentiment_yet()}</span>
+							<RichMessage
+								message={m.sentiment_filter_no_sentiment_yet_across_answers}
+								inputs={{ all: counts.all.toLocaleString(getLocale()) }}
+								tags={{
+									summary: (children) => <span className="font-semibold">{children}</span>,
+									rest: (children) => <span className="text-muted-foreground">{children}</span>,
+								}}
+							/>
 						)}
-						<span className="text-muted-foreground">
-							{" "}
-							{m.sentiment_filter_across_answers({ all: counts.all.toLocaleString() })}
-						</span>
 					</div>
 					<ResponseSortDropdown value={sort} onChange={onSortChange} />
 				</div>

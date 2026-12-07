@@ -16,7 +16,7 @@ import { m } from "@/paraglide/messages.js";
 import { updateCompetitors } from "@/server/brands";
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/settings/competitors")({
-	staticData: { crumb: m.common_competitors_2 },
+	staticData: { crumb: m.common_competitors },
 	head: pageHead({ description: m.settings_competitors_manage_your_tracked_competitors }),
 	component: CompetitorsSettingsPage,
 });
@@ -75,7 +75,7 @@ function CompetitorsSettingsPage() {
 	if (isLoading || competitorsLoading) {
 		return (
 			<div className="space-y-6">
-				<h1 className="text-3xl font-bold">{m.common_competitors_2()}</h1>
+				<h1 className="text-3xl font-bold">{m.common_competitors()}</h1>
 				<p className="text-muted-foreground">{m.common_loading()}</p>
 			</div>
 		);
@@ -84,7 +84,7 @@ function CompetitorsSettingsPage() {
 	if (!brand) {
 		return (
 			<div className="space-y-6">
-				<h1 className="text-3xl font-bold">{m.common_competitors_2()}</h1>
+				<h1 className="text-3xl font-bold">{m.common_competitors()}</h1>
 				<p className="text-destructive">{m.common_brand_not_found()}</p>
 			</div>
 		);
@@ -109,7 +109,7 @@ function CompetitorsSettingsPage() {
 	return (
 		<div className="max-w-2xl space-y-6">
 			<div>
-				<h1 className="text-3xl font-bold">{m.common_competitors_2()}</h1>
+				<h1 className="text-3xl font-bold">{m.common_competitors()}</h1>
 				<p className="text-muted-foreground">
 					{m.settings_competitors_manage_your_competitive_landscape_for_reputation()}
 				</p>

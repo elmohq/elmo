@@ -23,6 +23,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@work
 import { cn } from "@workspace/ui/lib/utils";
 import { Fragment, type ReactNode, useState } from "react";
 import { formatUsd, PlatformList, PlatformPicker, projectSelectionCostUsd } from "@/components/platform-picker";
+import { RichMessage } from "@/components/rich-message";
 import { UnsavedChangesBar } from "@/components/unsaved-changes-bar";
 import { useBrandId } from "@/hooks/use-brand-id";
 import { useBrandParams, useOrganizationParams } from "@/hooks/use-route-params";
@@ -30,6 +31,7 @@ import { groupPlatformOptions, type PlatformGroup, platformGroupCopy } from "@/l
 import { pageHead } from "@/lib/route-head";
 import { useWriteErrorMessage } from "@/lib/write-errors";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 import { getModelPickerStateFn, type ModelPickerState, updateEnabledModelsFn } from "@/server/platform-picks";
 import { getPremiumPoolFn, type PremiumPool } from "@/server/premium-tracking";
 
@@ -66,6 +68,19 @@ function LlmsSettingsPage() {
 	);
 }
 
+function AlternativesList({ items }: { items: readonly string[] }) {
+	const parts = new Intl.ListFormat(getLocale(), { type: "disjunction" }).formatToParts(items);
+	return parts.map((part, index) =>
+		part.type === "element" ? (
+			<code key={part.value} className="font-mono text-xs">
+				{part.value}
+			</code>
+		) : (
+			<Fragment key={`${index}-literal`}>{part.value}</Fragment>
+		),
+	);
+}
+
 function RetiredTargetsAlert({ targets }: { targets: ModelPickerState["retiredTargets"] }) {
 	return (
 		<Alert>
@@ -73,20 +88,20 @@ function RetiredTargetsAlert({ targets }: { targets: ModelPickerState["retiredTa
 			<AlertTitle>{m.settings_llms_some_scrape_targets_no_longer_run()}</AlertTitle>
 			<AlertDescription>
 				<p>
-					{m.settings_llms_elmo_skips_these()} <code className="font-mono text-xs">SCRAPE_TARGETS</code>{" "}
-					{m.settings_llms_entries_so_they_collect_no_new()}
+					<RichMessage
+						message={m.settings_llms_retired_targets_description}
+						inputs={{ variable: "SCRAPE_TARGETS" }}
+						tags={{ code: (children) => <code className="font-mono text-xs">{children}</code> }}
+					/>
 				</p>
 				<ul className="list-disc space-y-1 pl-5">
 					{targets.map(({ target, reason, replacements }) => (
 						<li key={target}>
-							<code className="font-mono text-xs">{target}</code>: {reason} {m.settings_llms_replace_it_with()}{" "}
-							{replacements.map((replacement, index) => (
-								<Fragment key={replacement}>
-									{index > 0 && m.settings_llms_or()}
-									<code className="font-mono text-xs">{replacement}</code>
-								</Fragment>
-							))}
-							.
+							<code className="font-mono text-xs">{target}</code>: {reason}{" "}
+							<RichMessage
+								message={m.settings_llms_replace_it_with_options}
+								tags={{ options: () => <AlternativesList items={replacements} /> }}
+							/>
 						</li>
 					))}
 				</ul>
@@ -401,13 +416,16 @@ function AddPlatformsCard({ platforms }: { platforms: ModelPickerState["unconfig
 			<CardHeader>
 				<CardTitle>{m.settings_llms_track_more_platforms()}</CardTitle>
 				<CardDescription>
-					{m.settings_llms_add_these_to()} <code className="font-mono text-xs">SCRAPE_TARGETS</code>{" "}
-					{m.settings_llms_to_start_tracking_them_one_account()}
+					<RichMessage
+						message={m.settings_llms_add_platforms_description}
+						inputs={{ variable: "SCRAPE_TARGETS" }}
+						tags={{ code: (children) => <code className="font-mono text-xs">{children}</code> }}
+					/>
 				</CardDescription>
 			</CardHeader>
 			<CardContent className="space-y-3">
 				<div className={`${PROVIDER_GRID} gap-y-2 border-b pb-2 text-xs font-medium text-muted-foreground`}>
-					<span>{m.settings_llms_platform_2()}</span>
+					<span>{m.settings_llms_platform()}</span>
 					{PROVIDER_COLUMNS.map((column) => (
 						<span key={column.access}>{column.header}</span>
 					))}

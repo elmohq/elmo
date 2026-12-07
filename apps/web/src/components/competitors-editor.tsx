@@ -18,6 +18,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/component
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useCallback } from "react";
 import { v4 as uuidv4 } from "uuid";
+import { RichMessage } from "@/components/rich-message";
 import { SiteIcon } from "@/components/site-icon";
 import { m } from "@/paraglide/messages.js";
 
@@ -113,8 +114,10 @@ export function CompetitorsEditor({ competitors, onChange, disabled }: Competito
 											render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />}
 										/>
 										<TooltipContent className="max-w-xs text-xs font-normal">
-											{m.competitors_editor_the_primary_name_used_to_detect()} <strong>{m.common_future()}</strong>{" "}
-											{m.competitors_editor_prompt_runs_only()}
+											<RichMessage
+												message={m.competitors_editor_name_tooltip}
+												tags={{ future: (children) => <strong>{children}</strong> }}
+											/>
 										</TooltipContent>
 									</Tooltip>
 								</Label>
@@ -159,8 +162,10 @@ export function CompetitorsEditor({ competitors, onChange, disabled }: Competito
 											render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />}
 										/>
 										<TooltipContent className="max-w-xs text-xs font-normal">
-											{m.competitors_editor_alternative_names_for_this_competitor_sub()}{" "}
-											<strong>{m.common_future()}</strong> {m.competitors_editor_prompt_runs_only_does_not_apply()}
+											<RichMessage
+												message={m.competitors_editor_aliases_tooltip}
+												tags={{ future: (children) => <strong>{children}</strong> }}
+											/>
 										</TooltipContent>
 									</Tooltip>
 								</Label>
@@ -196,10 +201,11 @@ export function CompetitorsEditor({ competitors, onChange, disabled }: Competito
 			)}
 
 			<p className="text-xs text-muted-foreground">
-				<strong>
-					{validCount}/{MAX_COMPETITORS}
-				</strong>{" "}
-				{m.competitors_editor_competitors_configured()}
+				<RichMessage
+					message={m.competitors_editor_competitors_configured_count}
+					inputs={{ count: validCount, max: MAX_COMPETITORS }}
+					tags={{ count: (children) => <strong>{children}</strong> }}
+				/>
 			</p>
 		</div>
 	);

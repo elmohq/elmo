@@ -1,9 +1,11 @@
-import { COUNTRIES, countryName, LANGUAGES } from "@workspace/config/markets";
+import { COUNTRIES, LANGUAGES } from "@workspace/config/markets";
 import { CountryFlag } from "@workspace/ui/brand/country-flag";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui/components/select";
 import { cn } from "@workspace/ui/lib/utils";
+import { countryName, languageName, sortedByName } from "@/lib/market-names";
 import { type MarketSupport, promptCost } from "@/lib/market-support";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 
 export function CountryLabel({
 	country,
@@ -57,7 +59,7 @@ export function CountrySelect({
 				<SelectValue>{(selected: string) => <CountryLabel country={selected} abbreviated={abbreviated} />}</SelectValue>
 			</SelectTrigger>
 			<SelectContent align="start">
-				{COUNTRIES.map((country) => (
+				{sortedByName(COUNTRIES, countryName).map((country) => (
 					<SelectItem key={country.code} value={country.code}>
 						<CountryLabel country={country.code} />
 					</SelectItem>
@@ -80,7 +82,7 @@ export function LanguageSelect({
 }) {
 	return (
 		<Select
-			items={Object.fromEntries(LANGUAGES.map((language) => [language.code, language.name]))}
+			items={Object.fromEntries(LANGUAGES.map((language) => [language.code, languageName(language.code)]))}
 			value={value}
 			onValueChange={(next) => onChange(next as string)}
 			disabled={disabled}
@@ -89,9 +91,9 @@ export function LanguageSelect({
 				<SelectValue />
 			</SelectTrigger>
 			<SelectContent>
-				{LANGUAGES.map((language) => (
+				{sortedByName(LANGUAGES, languageName).map((language) => (
 					<SelectItem key={language.code} value={language.code}>
-						{language.name}
+						{languageName(language.code)}
 					</SelectItem>
 				))}
 			</SelectContent>
@@ -100,7 +102,7 @@ export function LanguageSelect({
 }
 
 function formatMonthlyUsd(amount: number): string {
-	return amount < 100 ? `$${amount.toFixed(2)}` : `$${Math.round(amount).toLocaleString()}`;
+	return amount < 100 ? `$${amount.toFixed(2)}` : `$${Math.round(amount).toLocaleString(getLocale())}`;
 }
 
 export function describePromptCost(support: MarketSupport): string {

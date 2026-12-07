@@ -26,8 +26,10 @@ import { isPromptBranded } from "@workspace/lib/tag-utils";
 import { BarChart3, Rocket, Target } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { PromptChartPrint } from "@/components/prompt-chart-print";
+import { RichMessage } from "@/components/rich-message";
 import { hasReportAccess, requireAuthSession } from "@/lib/auth/helpers";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 import { getReportByIdFn } from "@/server/reports";
 
 interface ReportData {
@@ -367,7 +369,7 @@ function OpportunitiesTable({
 			<table className="w-full">
 				<thead>
 					<tr className="bg-slate-50 border-b border-slate-200">
-						<TH align="left">{m.common_prompt_2()}</TH>
+						<TH align="left">{m.common_prompt()}</TH>
 						<TH align="center">{m.report_current_sov()}</TH>
 						<TH align="center">{m.report_top_competitor_sov()}</TH>
 						<TH align="center">{m.report_goal_sov()}</TH>
@@ -417,7 +419,11 @@ function CoverPage({
 				<div className="flex items-center justify-between mb-16">
 					<Logo iconClassName="!size-5" textClassName="text-sm font-semibold text-slate-400" />
 					<span className="text-xs tracking-wide text-slate-400">
-						{new Date(report.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
+						{new Date(report.createdAt).toLocaleDateString(getLocale(), {
+							year: "numeric",
+							month: "long",
+							day: "numeric",
+						})}
 					</span>
 				</div>
 
@@ -451,7 +457,7 @@ function CoverPage({
 					<div className="grid grid-cols-3 gap-6 max-w-lg">
 						<CoverStat value={String(totalPrompts)} label={m.report_prompts_tested()} />
 						<CoverStat value={String(promptsWithMentions)} label={m.report_brand_mentions()} />
-						<CoverStat value={String(filteredCompetitors.length)} label={m.common_competitors_2()} />
+						<CoverStat value={String(filteredCompetitors.length)} label={m.common_competitors()} />
 					</div>
 				</div>
 
@@ -694,7 +700,7 @@ function OpportunitiesPage({
 						<table className="w-full">
 							<thead>
 								<tr className="bg-slate-50 border-b border-slate-200">
-									<TH align="left">{m.common_prompt_2()}</TH>
+									<TH align="left">{m.common_prompt()}</TH>
 									<TH align="left" className="w-[50%]">
 										{m.report_competitors_found()}
 									</TH>
@@ -882,7 +888,7 @@ function CallToActionPage({ branding }: { branding?: ClientConfig["branding"] })
 				<div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-10 text-center">
 					<h2 className="text-2xl font-bold text-slate-800 mb-2">{m.report_ready_to_optimize_your_ai_visibility()}</h2>
 					<p className="text-slate-600 text-base mb-8">
-						{m.report_take_your_brands_ai_presence_to()} {branding?.name || m.report_elmo()}
+						{m.report_take_your_brands_ai_presence_further({ appName: branding?.name || m.report_elmo() })}
 					</p>
 
 					<div className="grid grid-cols-3 gap-6 mb-8">
@@ -913,10 +919,14 @@ function CallToActionPage({ branding }: { branding?: ClientConfig["branding"] })
 
 					<div className="pt-6 border-t border-blue-200">
 						<p className="text-slate-800 font-medium mb-2">
-							{m.report_get_started_with()} {branding?.name || m.report_elmo()} {m.report_today()}
+							{m.report_get_started_today({ appName: branding?.name || m.report_elmo() })}
 						</p>
 						<p className="text-slate-600 text-sm text-balance">
-							{m.report_visit()} <strong>{branding?.url || "elmo.chat"}</strong> {m.report_to_learn_more_about_our_ai()}
+							<RichMessage
+								message={m.report_visit_to_learn_more}
+								inputs={{ url: branding?.url || "elmo.chat" }}
+								tags={{ url: (children) => <strong>{children}</strong> }}
+							/>
 						</p>
 					</div>
 				</div>

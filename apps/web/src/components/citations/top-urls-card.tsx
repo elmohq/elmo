@@ -14,9 +14,11 @@ import {
 } from "@/components/citations/shared";
 import type { CitationListControls, CitationUrlItem } from "@/components/citations/types";
 import { ListPagination } from "@/components/list-pagination";
+import { RichMessage } from "@/components/rich-message";
 import { SiteIcon } from "@/components/site-icon";
 import { useBrandParams } from "@/hooks/use-route-params";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 
 export function TopUrlsCard({
 	list,
@@ -49,16 +51,21 @@ export function TopUrlsCard({
 								<TooltipContent className="max-w-xs text-sm font-normal">
 									<p className="mb-2">{m.citations_top_urls_card_the_specific_pages_most_frequently_cited()}</p>
 									<p>
-										<strong>{m.common_competitor()}</strong>{" "}
-										{m.citations_top_urls_card_domains_are_only_those_in_your()}{" "}
-										<Link
-											to="/app/org/$org/brand/$brand/settings/competitors"
-											params={brandParams}
-											className="underline"
-										>
-											{m.common_tracked_competitors_list()}
-										</Link>
-										.
+										<RichMessage
+											message={m.citations_top_urls_card_competitor_domains_are_only_those_in_your_list}
+											tags={{
+												competitor: (children) => <strong>{children}</strong>,
+												link: (children) => (
+													<Link
+														to="/app/org/$org/brand/$brand/settings/competitors"
+														params={brandParams}
+														className="underline"
+													>
+														{children}
+													</Link>
+												),
+											}}
+										/>
 									</p>
 								</TooltipContent>
 							</Tooltip>
@@ -68,8 +75,11 @@ export function TopUrlsCard({
 							{brandIsCited && brandName && (
 								<>
 									{" "}
-									{m.citations_top_urls_card_accounts_for({ brandName })} <strong>{brandShare}%</strong>{" "}
-									{m.citations_top_urls_card_of_all_citations()}
+									<RichMessage
+										message={m.citations_top_urls_card_brand_accounts_for_share_of_all_citations}
+										inputs={{ brandName, share: brandShare }}
+										tags={{ share: (children) => <strong>{children}</strong> }}
+									/>
 								</>
 							)}
 						</CardDescription>
@@ -160,7 +170,7 @@ export function TopUrlsCard({
 										<TooltipTrigger
 											render={<span className="text-sm font-semibold tabular-nums min-w-[2rem] text-right" />}
 										>
-											{citation.count.toLocaleString()}
+											{citation.count.toLocaleString(getLocale())}
 										</TooltipTrigger>
 										<TooltipContent className="text-xs">
 											{m.citations_top_urls_card_total_times_this_url_was_cited()}

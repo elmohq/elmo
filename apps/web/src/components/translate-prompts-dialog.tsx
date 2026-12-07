@@ -19,6 +19,7 @@ import {
 } from "@workspace/ui/components/dialog";
 import { Spinner } from "@workspace/ui/components/spinner";
 import { useState } from "react";
+import { languageName, sortedByName } from "@/lib/market-names";
 import type { MarketSupport } from "@/lib/market-support";
 import { m } from "@/paraglide/messages.js";
 
@@ -118,15 +119,15 @@ export function TranslatePromptsDialog({
 					<CommandList className="max-h-60">
 						<CommandEmpty>{m.translate_prompts_dialog_no_language_matches()}</CommandEmpty>
 						<CommandGroup>
-							{LANGUAGES.map((language) => (
+							{sortedByName(LANGUAGES, languageName).map((language) => (
 								<CommandItem
 									key={language.code}
-									value={language.name}
+									value={languageName(language.code)}
 									disabled={taken.has(language.code) || working}
 									onSelect={() => toggle(language.code)}
 								>
 									<Checkbox checked={selected.includes(language.code)} className="pointer-events-none" />
-									<span className="flex-1">{language.name}</span>
+									<span className="flex-1">{languageName(language.code)}</span>
 									{taken.has(language.code) && (
 										<span className="text-xs text-muted-foreground">{m.translate_prompts_dialog_already_added()}</span>
 									)}

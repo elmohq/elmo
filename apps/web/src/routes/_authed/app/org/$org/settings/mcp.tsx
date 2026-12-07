@@ -13,6 +13,7 @@ import type { ReactNode } from "react";
 import { CodeBlock, InlineCode } from "@/components/code-block";
 import { CopyField } from "@/components/copy-button";
 import { DemoModeAlert } from "@/components/demo-mode-alert";
+import { RichMessage } from "@/components/rich-message";
 import { useAppOrigin } from "@/hooks/use-app-origin";
 import { useBranding } from "@/hooks/use-deployment-features";
 import { pageHead } from "@/lib/route-head";
@@ -80,10 +81,11 @@ function clientDocs(id: string, endpoint: string): ClientDocs[] {
 			label: "Cursor",
 			signIn: {
 				note: (
-					<>
-						{m.settings_mcp_in_2()} <InlineCode>{m.settings_mcp_cursor_mcp_json()}</InlineCode>
-						{m.settings_mcp_cursor_shows_the_server_as_needing()}
-					</>
+					<RichMessage
+						message={m.settings_mcp_cursor_sign_in_note}
+						inputs={{ file: "~/.cursor/mcp.json" }}
+						tags={{ code: (children) => <InlineCode>{children}</InlineCode> }}
+					/>
 				),
 				code: json({ mcpServers: { [id]: { url: endpoint } } }),
 			},
@@ -94,19 +96,21 @@ function clientDocs(id: string, endpoint: string): ClientDocs[] {
 			label: "VS Code",
 			signIn: {
 				note: (
-					<>
-						{m.settings_mcp_or_put_it_under()} <InlineCode>servers</InlineCode> {m.settings_mcp_in()}{" "}
-						<InlineCode>mcp.json</InlineCode>
-						{m.settings_mcp_vs_code_asks_you_to_sign()}
-					</>
+					<RichMessage
+						message={m.settings_mcp_vs_code_sign_in_note}
+						inputs={{ key: "servers", file: "mcp.json" }}
+						tags={{ code: (children) => <InlineCode>{children}</InlineCode> }}
+					/>
 				),
 				code: `code --add-mcp '${JSON.stringify({ name: id, type: "http", url: endpoint })}'`,
 			},
 			apiKey: {
 				note: (
-					<>
-						{m.settings_mcp_in_2()} <InlineCode>mcp.json</InlineCode>.
-					</>
+					<RichMessage
+						message={m.settings_mcp_config_file_note}
+						inputs={{ file: "mcp.json" }}
+						tags={{ code: (children) => <InlineCode>{children}</InlineCode> }}
+					/>
 				),
 				code: json({ servers: { [id]: { type: "http", url: endpoint, headers: bearer } } }),
 			},
@@ -116,10 +120,11 @@ function clientDocs(id: string, endpoint: string): ClientDocs[] {
 			label: "OpenCode",
 			signIn: {
 				note: (
-					<>
-						{m.settings_mcp_in_2()} <InlineCode>opencode.json</InlineCode>
-						{m.settings_mcp_then()} <InlineCode>{`opencode mcp auth ${id}`}</InlineCode>.
-					</>
+					<RichMessage
+						message={m.settings_mcp_opencode_sign_in_note}
+						inputs={{ file: "opencode.json", command: `opencode mcp auth ${id}` }}
+						tags={{ code: (children) => <InlineCode>{children}</InlineCode> }}
+					/>
 				),
 				code: json({
 					$schema: "https://opencode.ai/config.json",
@@ -128,9 +133,11 @@ function clientDocs(id: string, endpoint: string): ClientDocs[] {
 			},
 			apiKey: {
 				note: (
-					<>
-						{m.settings_mcp_in_2()} <InlineCode>opencode.json</InlineCode>.
-					</>
+					<RichMessage
+						message={m.settings_mcp_config_file_note}
+						inputs={{ file: "opencode.json" }}
+						tags={{ code: (children) => <InlineCode>{children}</InlineCode> }}
+					/>
 				),
 				code: json({
 					$schema: "https://opencode.ai/config.json",

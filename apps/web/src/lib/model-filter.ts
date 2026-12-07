@@ -9,7 +9,9 @@
  */
 import type { FanoutSupport } from "@workspace/config/fanout-support";
 import { ALL_MODELS_VALUE, labelForModelFilter } from "@workspace/config/model-filter";
-import { PLATFORM_TIER_LABELS, type PlanPlatformGroupId } from "@workspace/config/plans";
+import type { PlanPlatformGroupId } from "@workspace/config/plans";
+import { platformTierLabel } from "@/lib/platform-groups";
+import { m } from "@/paraglide/messages.js";
 
 /** One thing a brand's results can be filtered down to. */
 export interface TrackedTarget {
@@ -31,10 +33,10 @@ export interface TrackedTarget {
 /** How often a target runs, as a rate: "4×/day", or "every 3 days" once past one. */
 function describeCadence(intervalHours: number): string {
 	if (intervalHours <= 0) return "—";
-	if (intervalHours >= 48) return `every ${Math.round(intervalHours / 24)} days`;
-	if (intervalHours > 24) return "every other day";
+	if (intervalHours >= 48) return m.model_filter_every_n_days({ count: Math.round(intervalHours / 24) });
+	if (intervalHours > 24) return m.model_filter_every_other_day();
 	const perDay = 24 / intervalHours;
-	return `${Number.isInteger(perDay) ? perDay : perDay.toFixed(1)}×/day`;
+	return m.model_filter_runs_per_day({ count: Number.isInteger(perDay) ? perDay : perDay.toFixed(1) });
 }
 
 /** One line per target: what it is, how often it runs, and how many calls each time. */
@@ -57,7 +59,7 @@ export function groupTrackedTargets(targets: readonly TrackedTarget[]): {
 	return order
 		.map((tier) => ({
 			tier,
-			label: PLATFORM_TIER_LABELS[tier],
+			label: platformTierLabel(tier),
 			values: targets.filter((target) => target.tier === tier).map((target) => target.value),
 		}))
 		.filter((group) => group.values.length > 0);

@@ -2,9 +2,11 @@ import { IconInfoCircle } from "@tabler/icons-react";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { Area, AreaChart, Tooltip as ChartTooltip, ResponsiveContainer, YAxis } from "recharts";
+import { RichMessage } from "@/components/rich-message";
 import { formatShortDate, getDaysFromLookback } from "@/lib/chart-utils";
 import type { LookbackPeriod } from "@/lib/lookback";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 
 interface VisibilityTimeSeriesPoint {
 	date: string;
@@ -147,13 +149,25 @@ export function VisibilityBar({
 			{/* Right side: stats */}
 			<div className={`flex items-center gap-x-3 whitespace-nowrap text-xs sm:text-sm ${colors.muted}`}>
 				<span>
-					<span className="font-medium">{totalPrompts.toLocaleString()}</span> {m.common_prompts()}
+					<RichMessage
+						message={m.visibility_bar_prompts_count}
+						inputs={{ count: totalPrompts, formatted: totalPrompts.toLocaleString(getLocale()) }}
+						tags={{ count: (children) => <span className="font-medium">{children}</span> }}
+					/>
 				</span>
 				<span>
-					<span className="font-medium">{totalRuns.toLocaleString()}</span> {m.common_runs()}
+					<RichMessage
+						message={m.visibility_bar_runs_count}
+						inputs={{ count: totalRuns, formatted: totalRuns.toLocaleString(getLocale()) }}
+						tags={{ count: (children) => <span className="font-medium">{children}</span> }}
+					/>
 				</span>
 				<span>
-					<span className="font-medium">{totalCitations.toLocaleString()}</span> {m.visibility_bar_citations()}
+					<RichMessage
+						message={m.visibility_bar_citations_count}
+						inputs={{ count: totalCitations, formatted: totalCitations.toLocaleString(getLocale()) }}
+						tags={{ count: (children) => <span className="font-medium">{children}</span> }}
+					/>
 				</span>
 			</div>
 		</div>

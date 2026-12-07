@@ -6,6 +6,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@workspace/ui/component
 import { Spinner } from "@workspace/ui/components/spinner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { useState } from "react";
+import { RichMessage } from "@/components/rich-message";
 import { SiteIcon } from "@/components/site-icon";
 import { useBrand } from "@/hooks/use-brands";
 import { m } from "@/paraglide/messages.js";
@@ -95,7 +96,7 @@ export function TrackDomainPopover({
 					<button
 						type="button"
 						className="shrink-0 p-1 rounded hover:bg-muted cursor-pointer text-muted-foreground hover:text-foreground transition-colors"
-						title={m.citations_track_domain_popover_track_2({ domain })}
+						title={m.citations_track_domain_popover_track_domain({ domain })}
 					/>
 				}
 			>
@@ -104,7 +105,7 @@ export function TrackDomainPopover({
 			<PopoverContent className="w-72 p-3" align="end">
 				<div className="space-y-3">
 					<p className="text-xs font-medium">
-						{m.citations_track_domain_popover_track()} <strong>{domain}</strong>
+						{m.citations_track_domain_popover_track_button()} <strong>{domain}</strong>
 					</p>
 
 					{error && <p className="text-xs text-destructive bg-destructive/10 rounded px-2 py-1.5">{error}</p>}
@@ -117,9 +118,10 @@ export function TrackDomainPopover({
 							<Tooltip>
 								<TooltipTrigger render={<IconInfoCircle className="h-3 w-3 text-muted-foreground cursor-help" />} />
 								<TooltipContent className="max-w-xs text-xs font-normal">
-									{m.citations_track_domain_popover_applies()}{" "}
-									<strong>{m.citations_track_domain_popover_retroactively()}</strong>{" "}
-									{m.citations_track_domain_popover_all_existing_and_future_citations_from()}
+									<RichMessage
+										message={m.citations_track_domain_popover_applies_retroactively_as_your_brand}
+										tags={{ strong: (children) => <strong>{children}</strong> }}
+									/>
 								</TooltipContent>
 							</Tooltip>
 						</div>
@@ -143,9 +145,10 @@ export function TrackDomainPopover({
 								<Tooltip>
 									<TooltipTrigger render={<IconInfoCircle className="h-3 w-3 text-muted-foreground cursor-help" />} />
 									<TooltipContent className="max-w-xs text-xs font-normal">
-										{m.citations_track_domain_popover_applies()}{" "}
-										<strong>{m.citations_track_domain_popover_retroactively()}</strong>{" "}
-										{m.citations_track_domain_popover_all_existing_and_future_citations_from_2()}
+										<RichMessage
+											message={m.citations_track_domain_popover_applies_retroactively_to_competitor}
+											tags={{ strong: (children) => <strong>{children}</strong> }}
+										/>
 									</TooltipContent>
 								</Tooltip>
 							</div>

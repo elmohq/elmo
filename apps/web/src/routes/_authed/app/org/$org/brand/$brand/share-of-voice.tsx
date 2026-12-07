@@ -26,6 +26,7 @@ import { chartedCompanies, type Landscape } from "@/lib/landscape";
 import { METRIC_META } from "@/lib/overview-metrics";
 import { pageHead } from "@/lib/route-head";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 import type { ShareOfVoiceEntry } from "@/server/analysis";
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/share-of-voice")({
@@ -177,7 +178,7 @@ function ShareOfVoicePage() {
 										<ColHead label={m.common_share()} tip={TIPS.share()} />
 									</TableHead>
 									<TableHead className="text-right max-sm:hidden">
-										<ColHead label={m.common_prompts_2()} tip={TIPS.prompts()} right />
+										<ColHead label={m.common_prompts()} tip={TIPS.prompts()} right />
 									</TableHead>
 								</TableRow>
 							</TableHeader>
@@ -198,7 +199,7 @@ function ShareOfVoicePage() {
 											</span>
 										</TableCell>
 										<TableCell className="text-right tabular-nums max-sm:hidden">
-											{e.mentions.toLocaleString()}
+											{e.mentions.toLocaleString(getLocale())}
 										</TableCell>
 										<TableCell>
 											<div className="flex items-center gap-2">

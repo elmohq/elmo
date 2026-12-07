@@ -13,7 +13,7 @@
  * which prices them. Only the long descriptions live here, because this page is
  * the one surface with room for them.
  */
-import { PLATFORM_TIER_LABELS, type PlanPlatformGroupId } from "@workspace/config/plans";
+import type { PlanPlatformGroupId } from "@workspace/config/plans";
 import type { PlatformOption } from "@/components/platform-picker";
 import { m } from "@/paraglide/messages.js";
 
@@ -23,6 +23,14 @@ export interface PlatformGroup {
 	description: string;
 	options: PlatformOption[];
 }
+
+const TIER_LABELS: Record<PlanPlatformGroupId, () => string> = {
+	scraped: () => m.platform_groups_scraped_engines(),
+	api: () => m.platform_groups_llm_apis(),
+	premium: () => m.platform_groups_premium_llm_apis(),
+};
+
+export const platformTierLabel = (id: PlanPlatformGroupId) => TIER_LABELS[id]();
 
 const GROUP_DESCRIPTIONS: Record<PlanPlatformGroupId, string> = {
 	get scraped() {
@@ -59,5 +67,5 @@ export function groupPlatformOptions(options: PlatformOption[]): PlatformGroup[]
 }
 
 export function platformGroupCopy(id: PlanPlatformGroupId): { title: string; description: string } {
-	return { title: PLATFORM_TIER_LABELS[id], description: GROUP_DESCRIPTIONS[id] };
+	return { title: platformTierLabel(id), description: GROUP_DESCRIPTIONS[id] };
 }

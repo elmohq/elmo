@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { orgLinkParams } from "@workspace/lib/app-urls";
 import { CodeBlock, InlineCode } from "@/components/code-block";
+import { RichMessage } from "@/components/rich-message";
 import { useOrganization } from "@/hooks/use-organizations";
 import { pageHead } from "@/lib/route-head";
 import { m } from "@/paraglide/messages.js";
@@ -35,8 +36,11 @@ function SkillPage() {
 			<header className="space-y-1">
 				<h1 className="text-3xl font-bold">{m.common_skill()}</h1>
 				<p className="max-w-2xl text-muted-foreground">
-					{m.settings_skill_the()} <InlineCode>aeo</InlineCode>{" "}
-					{m.settings_skill_skill_teaches_claude_code_cursor_codex()}
+					<RichMessage
+						message={m.settings_skill_intro}
+						inputs={{ name: "aeo" }}
+						tags={{ code: (children) => <InlineCode>{children}</InlineCode> }}
+					/>
 				</p>
 			</header>
 
@@ -44,22 +48,33 @@ function SkillPage() {
 				<h2 className="text-lg font-semibold">{m.settings_skill_install()}</h2>
 				<CodeBlock code={INSTALL_COMMAND} />
 				<p className="text-sm text-muted-foreground">
-					{m.settings_skill_the_skills_cli_finds_the_agents()}{" "}
-					<a href={SKILL_URL} target="_blank" rel="noreferrer" className="underline underline-offset-4">
-						{"skills/aeo"}
-					</a>{" "}
-					{m.settings_skill_into_your_agents_skills_directory()}
+					<RichMessage
+						message={m.settings_skill_install_by_hand}
+						inputs={{ path: "skills/aeo" }}
+						tags={{
+							link: (children) => (
+								<a href={SKILL_URL} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+									{children}
+								</a>
+							),
+						}}
+					/>
 				</p>
 			</section>
 
 			<section className="space-y-3">
 				<h2 className="text-lg font-semibold">{m.settings_skill_connect_it_to_your_data()}</h2>
 				<p className="text-sm text-muted-foreground">
-					{m.settings_skill_with_this_deployment_connected_over()}{" "}
-					<Link to="/app/org/$org/settings/mcp" params={linkParams} className="underline underline-offset-4">
-						MCP
-					</Link>
-					{m.settings_skill_the_agent_reads_your_tracked_visibility()}
+					<RichMessage
+						message={m.settings_skill_connect_description}
+						tags={{
+							mcp: (children) => (
+								<Link to="/app/org/$org/settings/mcp" params={linkParams} className="underline underline-offset-4">
+									{children}
+								</Link>
+							),
+						}}
+					/>
 				</p>
 			</section>
 

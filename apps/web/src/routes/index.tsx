@@ -43,7 +43,7 @@ function HomePage() {
 	return (
 		<FullPageCard className="">
 			<a href={signInUrl} className={buttonVariants({})}>
-				{m.common_sign_in_2()}
+				{m.common_sign_in()}
 			</a>
 		</FullPageCard>
 	);

@@ -189,7 +189,7 @@ function PaletteItems({ scope, onClose }: { scope: ShellScope; onClose: () => vo
 					{filtered && (
 						<PaletteItem
 							value={m.command_palette_clear_filters()}
-							keywords={["reset"]}
+							keywords={[m.command_palette_clear_filters_keywords()]}
 							icon={<IconFilterOff />}
 							onSelect={() => {
 								onClose();
@@ -202,7 +202,7 @@ function PaletteItems({ scope, onClose }: { scope: ShellScope; onClose: () => vo
 					{organization?.brandCreation.kind === "allowed" && (
 						<PaletteItem
 							value={m.organizations_tree_new_brand()}
-							keywords={["create", "add"]}
+							keywords={[m.command_palette_new_brand_keywords()]}
 							icon={<IconPlus />}
 							onSelect={() => go({ to: "/app/org/$org/new", params: orgLinkParams(organization) })}
 						>

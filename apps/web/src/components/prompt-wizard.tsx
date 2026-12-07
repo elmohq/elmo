@@ -17,6 +17,7 @@ import { AlertCircle, Play, Rocket } from "lucide-react";
 import { memo, useCallback, useMemo, useState } from "react";
 import { type CompetitorEntry, CompetitorsEditor, newCompetitorEntry } from "@/components/competitors-editor";
 import { type EditablePrompt, newPromptEntry, PromptsListEditor } from "@/components/prompts-list-editor";
+import { RichMessage } from "@/components/rich-message";
 import { WriteErrorMessage } from "@/components/write-error-message";
 import { brandKeys, useBrand } from "@/hooks/use-brands";
 import { citationKeys } from "@/hooks/use-citations";
@@ -79,10 +80,11 @@ const EditableTagsInput = memo(
 				onValidate={onValidate}
 			/>
 			<p className="text-xs text-muted-foreground">
-				<strong>
-					{items.length}/{maxItems}
-				</strong>{" "}
-				{items.length >= maxItems ? m.prompt_wizard_items_added_remove_an_item_to() : m.prompt_wizard_items_entered()}
+				<RichMessage
+					message={items.length >= maxItems ? m.prompt_wizard_items_at_capacity : m.prompt_wizard_items_entered_count}
+					inputs={{ count: items.length, max: maxItems }}
+					tags={{ count: (children) => <strong>{children}</strong> }}
+				/>
 			</p>
 		</div>
 	),
@@ -238,8 +240,11 @@ export default function PromptWizard({ onComplete }: PromptWizardProps) {
 		return (
 			<div className="max-w-2xl mx-auto space-y-3">
 				<p className="text-sm text-muted-foreground">
-					{m.prompt_wizard_well_analyze()} <strong>{brand?.website}</strong>{" "}
-					{m.prompt_wizard_using_web_search_to_suggest_competitors()}
+					<RichMessage
+						message={m.prompt_wizard_well_analyze_website}
+						inputs={{ website: brand?.website ?? "" }}
+						tags={{ website: (children) => <strong>{children}</strong> }}
+					/>
 				</p>
 				{error && (
 					<div className="flex items-start gap-2 rounded-md border border-red-200 bg-red-50 p-2 text-sm text-red-800">
@@ -326,7 +331,7 @@ export default function PromptWizard({ onComplete }: PromptWizardProps) {
 
 			<div className="space-y-3">
 				<div>
-					<h2 className="text-2xl font-bold">{m.common_competitors_2()}</h2>
+					<h2 className="text-2xl font-bold">{m.common_competitors()}</h2>
 					<p className="text-muted-foreground">{m.prompt_wizard_companies_you_want_tracked_alongside_your()}</p>
 				</div>
 				<CompetitorsEditor competitors={data.competitors} onChange={updateCompetitors} disabled={isSaving} />
@@ -336,7 +341,7 @@ export default function PromptWizard({ onComplete }: PromptWizardProps) {
 
 			<div className="space-y-3">
 				<div>
-					<h2 className="text-2xl font-bold">{m.common_prompts_2()}</h2>
+					<h2 className="text-2xl font-bold">{m.common_prompts()}</h2>
 					<p className="text-muted-foreground">{m.prompt_wizard_pick_which_ai_tracking_prompts_to()}</p>
 				</div>
 				<PromptsListEditor prompts={data.prompts} onChange={updatePrompts} showSystemTags={false} />

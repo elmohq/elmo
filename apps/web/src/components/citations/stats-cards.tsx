@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/componen
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { cn } from "@workspace/ui/lib/utils";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 
 function StatCard({
 	title,
@@ -53,7 +54,7 @@ export function CitationStatsCards({
 			<StatCard
 				title={m.citations_stats_cards_unique_domains()}
 				tooltip={m.citations_stats_cards_the_number_of_distinct_domains_cited()}
-				value={uniqueDomains.toLocaleString()}
+				value={uniqueDomains.toLocaleString(getLocale())}
 			/>
 			{/* Kept deliberately simple: the user doesn't need the Google AI Mode
 			    search/shopping nuance. Those surfaces aren't citations in the
@@ -63,7 +64,7 @@ export function CitationStatsCards({
 			<StatCard
 				title={m.citations_stats_cards_total_citations()}
 				tooltip={m.citations_stats_cards_the_total_external_websites_cited_by()}
-				value={totalCitations.toLocaleString()}
+				value={totalCitations.toLocaleString(getLocale())}
 			/>
 		</div>
 	);

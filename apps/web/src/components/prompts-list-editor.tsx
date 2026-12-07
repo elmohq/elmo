@@ -1,7 +1,6 @@
 import { IconInfoCircle } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
 import { COUNTRIES_DOCS_URL } from "@workspace/config/constants";
-import { countryName } from "@workspace/config/markets";
 import { getModelMeta } from "@workspace/config/models";
 import {
 	PREMIUM_MODELS,
@@ -38,6 +37,7 @@ import { type TranslatedDraft, type TranslateFn, TranslatePromptsDialog } from "
 import { useDeploymentMode } from "@/hooks/use-deployment-features";
 import { useBrandParams, useOrganizationParams } from "@/hooks/use-route-params";
 import { describeSkipped } from "@/lib/bulk-paste-notice";
+import { countryName } from "@/lib/market-names";
 import type { MarketSupport } from "@/lib/market-support";
 import { countVariants, groupLeads, insertIntoGroup } from "@/lib/prompt-variants";
 import { m } from "@/paraglide/messages.js";

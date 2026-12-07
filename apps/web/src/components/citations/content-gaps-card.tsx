@@ -23,11 +23,11 @@ export function ContentGapsCard({
 					<Tooltip>
 						<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 						<TooltipContent className="max-w-xs text-sm font-normal">
-							{m.citations_content_gaps_card_prompts_where_competitors_are_cited_but_2()}
+							{m.citations_content_gaps_card_tooltip()}
 						</TooltipContent>
 					</Tooltip>
 				</CardTitle>
-				<CardDescription>{m.citations_content_gaps_card_prompts_where_competitors_are_cited_but()}</CardDescription>
+				<CardDescription>{m.citations_content_gaps_card_description()}</CardDescription>
 			</CardHeader>
 			<Separator />
 			<CardContent className="flex-1 flex flex-col">

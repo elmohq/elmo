@@ -8,6 +8,7 @@ import { CitationsDisplay } from "@/components/citations-display";
 import { ALL_MODELS_VALUE } from "@/components/filter-bar";
 import { FilteredListShell } from "@/components/filtered-list-shell";
 import { PageHeader } from "@/components/page-header";
+import { RichMessage } from "@/components/rich-message";
 import { useBrandId } from "@/hooks/use-brand-id";
 import { brandKeys, useBrand } from "@/hooks/use-brands";
 import { citationKeys, useCitations } from "@/hooks/use-citations";
@@ -66,11 +67,17 @@ function CitationsPage() {
 		<>
 			<p className="mb-2">{m.citations_citations_are_the_links_and_sources()}</p>
 			<p>
-				<strong>{m.common_competitor()}</strong> {m.citations_domains_are_only_those_youve_added()}{" "}
-				<Link to="/app/org/$org/brand/$brand/settings/competitors" params={brandParams} className="underline">
-					{m.common_tracked_competitors_list()}
-				</Link>
-				{m.citations_other_domains_appear_under_their_detected()}
+				<RichMessage
+					message={m.citations_competitor_domains_are_only_those_youve_added}
+					tags={{
+						competitor: (children) => <strong>{children}</strong>,
+						link: (children) => (
+							<Link to="/app/org/$org/brand/$brand/settings/competitors" params={brandParams} className="underline">
+								{children}
+							</Link>
+						),
+					}}
+				/>
 			</p>
 		</>
 	);

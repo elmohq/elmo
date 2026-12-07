@@ -11,7 +11,15 @@ import { trackEvent } from "@/lib/posthog";
 import { pageHead } from "@/lib/route-head";
 import { useWriteErrorMessage } from "@/lib/write-errors";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 import { cancelInvitationFn, inviteTeamMemberFn, listTeamFn, removeTeamMemberFn, type TeamData } from "@/server/team";
+
+function roleLabel(role: string): string {
+	if (role === "owner") return m.settings_members_owner();
+	if (role === "admin") return m.common_admin();
+	if (role === "member") return m.settings_members_member();
+	return role;
+}
 
 export const Route = createFileRoute("/_authed/app/org/$org/settings/members")({
 	staticData: { crumb: m.common_team },
@@ -132,7 +140,7 @@ function TeamSettingsPage() {
 								<p className="truncate text-sm text-muted-foreground">{member.email}</p>
 							</div>
 							<div className="flex shrink-0 items-center gap-3">
-								<Badge variant="secondary">{member.role}</Badge>
+								<Badge variant="secondary">{roleLabel(member.role)}</Badge>
 								{member.userId !== currentUserId && (
 									<Button type="button" variant="outline" size="sm" onClick={() => handleRemove(member.id)}>
 										{m.settings_members_remove()}
@@ -153,11 +161,11 @@ function TeamSettingsPage() {
 								<div className="min-w-0">
 									<p className="truncate font-medium">{inv.email}</p>
 									<p className="text-sm text-muted-foreground">
-										{m.settings_members_expires({ date: new Date(inv.expiresAt).toLocaleDateString() })}
+										{m.settings_members_expires({ date: new Date(inv.expiresAt).toLocaleDateString(getLocale()) })}
 									</p>
 								</div>
 								<div className="flex shrink-0 items-center gap-3">
-									<Badge variant="secondary">{inv.role ?? "member"}</Badge>
+									<Badge variant="secondary">{roleLabel(inv.role ?? "member")}</Badge>
 									<Button type="button" variant="outline" size="sm" onClick={() => handleCancel(inv.id)}>
 										{m.common_cancel()}
 									</Button>

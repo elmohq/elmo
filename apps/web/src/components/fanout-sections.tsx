@@ -24,6 +24,7 @@ import {
 } from "@/lib/fanout-analysis";
 import { getModelDisplayName } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 
 const FANOUT_PURPLE = "#8b5cf6";
 
@@ -96,14 +97,16 @@ export function VariationLine({
 					className="text-muted-foreground shrink-0 text-right text-xs tabular-nums leading-6"
 					title={m.fanout_sections_times_each_engine_ran_this_search()}
 				>
-					{modelCounts.map((mc) => `${mc.count.toLocaleString()}× ${getModelDisplayName(mc.model)}`).join(" · ")}
+					{modelCounts
+						.map((mc) => `${mc.count.toLocaleString(getLocale())}× ${getModelDisplayName(mc.model)}`)
+						.join(" · ")}
 				</span>
 			) : (
 				<span
 					className="text-muted-foreground shrink-0 text-sm tabular-nums"
 					title={m.fanout_sections_times_engines_ran_this_search()}
 				>
-					{variation.count.toLocaleString()}×
+					{variation.count.toLocaleString(getLocale())}×
 				</span>
 			)}
 		</div>
@@ -137,7 +140,7 @@ export function VariationsList({
 				<div className="text-muted-foreground text-xs">
 					{m.fanout_sections_top_of_variations_shown({
 						length: variations.length,
-						totalUnique: totalUnique.toLocaleString(),
+						totalUnique: totalUnique.toLocaleString(getLocale()),
 					})}
 				</div>
 			)}
@@ -153,10 +156,19 @@ const WORD_TAB_HELP: Record<WordTab, () => string> = {
 	dropped: m.fanout_sections_words_from_your_prompt_engines_leave,
 };
 
-const NO_WORDS: Record<WordTab, () => string> = {
-	added: m.fanout_sections_no_added_words,
-	preserved: m.fanout_sections_no_preserved_words,
-	dropped: m.fanout_sections_no_dropped_words,
+const NO_WORDS: Record<WordTab, { all: () => string; withoutStopWords: () => string }> = {
+	added: {
+		all: m.fanout_sections_no_added_words_found,
+		withoutStopWords: m.fanout_sections_no_added_words_without_stop_words,
+	},
+	preserved: {
+		all: m.fanout_sections_no_preserved_words_found,
+		withoutStopWords: m.fanout_sections_no_preserved_words_without_stop_words,
+	},
+	dropped: {
+		all: m.fanout_sections_no_dropped_words_found,
+		withoutStopWords: m.fanout_sections_no_dropped_words_without_stop_words,
+	},
 };
 
 export function QueryWordsSection({ terms, wordChanges }: { terms: TermStat[]; wordChanges: WordChanges }) {
@@ -212,8 +224,7 @@ export function QueryWordsSection({ terms, wordChanges }: { terms: TermStat[]; w
 						<ProgressBarChart items={items} defaultColor={FANOUT_PURPLE} />
 					) : (
 						<div className="text-muted-foreground py-6 text-center text-sm">
-							{NO_WORDS[tab]()}
-							{hideStop ? m.fanout_sections_try_showing_stop_words() : ""}.
+							{hideStop ? NO_WORDS[tab].withoutStopWords() : NO_WORDS[tab].all()}
 						</div>
 					)}
 				</CardContent>

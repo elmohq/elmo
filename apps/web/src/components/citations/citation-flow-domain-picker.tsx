@@ -17,6 +17,7 @@ import { useMemo } from "react";
 import { SiteIcon } from "@/components/site-icon";
 import { type FlowDomainOption, matchesDomain } from "@/lib/citation-flow";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 
 interface DomainGroup {
 	value: string;
@@ -49,7 +50,7 @@ function groupDomains(domains: readonly FlowDomainOption[]) {
 			),
 		},
 		{
-			value: m.common_competitors_2(),
+			value: m.common_competitors(),
 			items: nestSubdomains(
 				domains.filter((d) => d.category === "competitor"),
 				nested,
@@ -131,7 +132,7 @@ export function DomainPicker({
 											</span>
 										)}
 										<span className="ml-auto shrink-0 pl-2 text-xs text-muted-foreground tabular-nums">
-											{item.count.toLocaleString()}
+											{item.count.toLocaleString(getLocale())}
 										</span>
 									</ComboboxItem>
 								)}

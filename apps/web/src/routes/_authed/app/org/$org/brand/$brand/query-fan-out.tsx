@@ -22,6 +22,7 @@ import { type PromptFanoutStat, promptKeywords, type TopQueryStat } from "@/lib/
 import { pageHead } from "@/lib/route-head";
 import { getModelDisplayName } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 
 /** The active tab lives in `?tab=` so each tab is directly linkable. */
 const FANOUT_TABS = ["fanout", "top-queries", "words"] as const;
@@ -169,7 +170,7 @@ function RunsTooltip({ breakdown }: { breakdown: FanoutData["byModel"] }) {
 					{breakdown.map((m) => (
 						<div key={m.model} className="flex items-center justify-between gap-3">
 							<span>{getModelDisplayName(m.model)}</span>
-							<span className="tabular-nums">{m.fanoutRuns.toLocaleString()}</span>
+							<span className="tabular-nums">{m.fanoutRuns.toLocaleString(getLocale())}</span>
 						</div>
 					))}
 				</div>
@@ -191,7 +192,7 @@ function UnknownRunsTooltip({ byModel }: { byModel: FanoutData["byModel"] }) {
 					{rows.map((m) => (
 						<div key={m.model} className="flex items-center justify-between gap-3">
 							<span>{getModelDisplayName(m.model)}</span>
-							<span className="tabular-nums">{m.unknown.toLocaleString()}</span>
+							<span className="tabular-nums">{m.unknown.toLocaleString(getLocale())}</span>
 						</div>
 					))}
 				</div>
@@ -209,22 +210,22 @@ function StatRow({ data }: { data: FanoutData }) {
 		<div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
 			<StatCard
 				label={m.query_fan_out_search_prompt_runs()}
-				value={data.totalRuns.toLocaleString()}
+				value={data.totalRuns.toLocaleString(getLocale())}
 				tip={m.query_fan_out_how_many_times_your_prompts_were()}
 			/>
 			<StatCard
 				label={m.query_fan_out_prompt_runs_w_unknown_queries()}
-				value={(data.totalRuns - data.fanoutRuns).toLocaleString()}
+				value={(data.totalRuns - data.fanoutRuns).toLocaleString(getLocale())}
 				tip={<UnknownRunsTooltip byModel={data.byModel} />}
 			/>
 			<StatCard
 				label={m.query_fan_out_prompt_runs_w_known_queries()}
-				value={data.fanoutRuns.toLocaleString()}
+				value={data.fanoutRuns.toLocaleString(getLocale())}
 				tip={<RunsTooltip breakdown={breakdown} />}
 			/>
 			<StatCard
 				label={m.query_fan_out_average_fan_out()}
-				value={data.avgQueriesPerFanoutRun.toLocaleString()}
+				value={data.avgQueriesPerFanoutRun.toLocaleString(getLocale())}
 				tip={m.query_fan_out_average_queries_per_run_that_had()}
 			/>
 		</div>
@@ -329,7 +330,7 @@ function Prompts({ prompts }: { prompts: PromptFanoutStat[] }) {
 				<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
 					<div>
 						<CardTitle className="flex items-center gap-1.5 text-base">
-							{m.common_prompts_2()}
+							{m.common_prompts()}
 							<InfoTip>{m.query_fan_out_each_prompts_fan_out_how_many()}</InfoTip>
 						</CardTitle>
 						<CardDescription>{m.query_fan_out_the_web_searches_each_prompt_triggers()}</CardDescription>
@@ -348,7 +349,7 @@ function Prompts({ prompts }: { prompts: PromptFanoutStat[] }) {
 			<CardContent>
 				<div className={cn(GRID, "text-muted-foreground/80 border-b py-2 text-[11px] font-medium")}>
 					<span />
-					<span className="uppercase tracking-wide">{m.common_prompt_2()}</span>
+					<span className="uppercase tracking-wide">{m.common_prompt()}</span>
 					<span className="text-right">
 						<SortHead k="queries" label={m.query_fan_out_queries()} sort={sort} setSort={setSort} />
 					</span>
@@ -376,12 +377,12 @@ function Prompts({ prompts }: { prompts: PromptFanoutStat[] }) {
 											{p.promptValue || m.common_untitled_prompt()}
 										</span>
 										<span className="text-muted-foreground text-xs">
-											{m.query_fan_out_variations({ uniqueQueries: p.uniqueQueries.toLocaleString() })}
+											{m.query_fan_out_variations({ uniqueQueries: p.uniqueQueries.toLocaleString(getLocale()) })}
 										</span>
 									</span>
-									<span className="text-right text-sm tabular-nums">{p.totalQueries.toLocaleString()}</span>
+									<span className="text-right text-sm tabular-nums">{p.totalQueries.toLocaleString(getLocale())}</span>
 									<span className="text-right text-sm tabular-nums max-sm:hidden">
-										{p.avgQueriesPerFanoutRun.toLocaleString()}
+										{p.avgQueriesPerFanoutRun.toLocaleString(getLocale())}
 									</span>
 								</button>
 								{isOpen && keywords && (
@@ -393,7 +394,7 @@ function Prompts({ prompts }: { prompts: PromptFanoutStat[] }) {
 											<div className="text-muted-foreground text-xs">
 												{m.query_fan_out_top_of_variations_shown({
 													length: p.variations.length,
-													uniqueQueries: p.uniqueQueries.toLocaleString(),
+													uniqueQueries: p.uniqueQueries.toLocaleString(getLocale()),
 												})}
 											</div>
 										)}
@@ -448,7 +449,7 @@ function TopQueries({ data }: { data: FanoutData }) {
 					<span />
 					<span className="uppercase tracking-wide">{m.common_query()}</span>
 					<span className="text-right">
-						<SortHead k="prompts" label={m.common_prompts_2()} sort={sort} setSort={setSort} />
+						<SortHead k="prompts" label={m.common_prompts()} sort={sort} setSort={setSort} />
 					</span>
 					<span className="text-right">
 						<SortHead k="runs" label={m.query_fan_out_prompt_runs()} sort={sort} setSort={setSort} />
@@ -471,8 +472,8 @@ function TopQueries({ data }: { data: FanoutData }) {
 									<span className="min-w-0 truncate text-sm" title={q.query}>
 										{q.query}
 									</span>
-									<span className="text-right text-sm tabular-nums">{q.prompts.toLocaleString()}</span>
-									<span className="text-right text-sm tabular-nums">{q.runs.toLocaleString()}</span>
+									<span className="text-right text-sm tabular-nums">{q.prompts.toLocaleString(getLocale())}</span>
+									<span className="text-right text-sm tabular-nums">{q.runs.toLocaleString(getLocale())}</span>
 								</button>
 								{isOpen && (
 									<div className="border-border mb-3 ml-8 mr-2 space-y-1.5 border-l pl-4">
@@ -489,7 +490,7 @@ function TopQueries({ data }: { data: FanoutData }) {
 													className="text-muted-foreground shrink-0 text-sm tabular-nums"
 													title={m.query_fan_out_runs_of_this_prompt_that_issued()}
 												>
-													{p.runs.toLocaleString()}×
+													{p.runs.toLocaleString(getLocale())}×
 												</span>
 											</div>
 										))}

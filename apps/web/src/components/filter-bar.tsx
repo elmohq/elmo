@@ -1,5 +1,5 @@
 import { useSearch } from "@tanstack/react-router";
-import { countryName, languageName, parseCountryFilter, parseLanguageFilter } from "@workspace/config/markets";
+import { parseCountryFilter, parseLanguageFilter } from "@workspace/config/markets";
 import { CountryFlag } from "@workspace/ui/brand/country-flag";
 import { ModelIcon } from "@workspace/ui/brand/model-icon";
 import { Button } from "@workspace/ui/components/button";
@@ -32,7 +32,9 @@ import { ALL_MODELS_VALUE, iconIdForModelFilter, labelForModelFilter } from "@wo
 // key so one filter's click doesn't re-render the others.
 import { useBrand } from "@/hooks/use-brands";
 import { coerceLookback, joinTags, splitTags, useFilterNavigate } from "@/hooks/use-list-filters";
+import { countryName, languageName } from "@/lib/market-names";
 import { getAvailableModels, groupTrackedTargets, type TrackedTarget } from "@/lib/model-filter";
+import { getLocale } from "@/paraglide/runtime.js";
 
 function iconForModel(model: string, className = "size-3.5") {
 	if (model === ALL_MODELS_VALUE) return <MdSelectAll className={className} />;
@@ -255,7 +257,7 @@ function LocaleDropdown({ kind }: { kind: LocaleKind }) {
 	if (inUse.length <= 1 && selected.length === 0) return null;
 	const unused = selected.filter((code) => !inUse.some((entry) => entry.code === code));
 	const available = [...inUse, ...unused.map((code) => ({ code, prompts: 0 }))].sort((a, b) =>
-		name(a.code).localeCompare(name(b.code)),
+		name(a.code).localeCompare(name(b.code), getLocale()),
 	);
 
 	const commit = (next: string[]) => setFilters({ [kind]: joinTags(next) });
@@ -414,7 +416,10 @@ function ResultCount({ count, total }: { count: number | undefined; total?: numb
 	return (
 		<span className="text-xs text-muted-foreground tabular-nums ml-1">
 			{showTotal
-				? m.filter_bar_results_of_total({ count: count.toLocaleString(), total: total.toLocaleString() })
+				? m.filter_bar_results_of_total({
+						count: count.toLocaleString(getLocale()),
+						total: total.toLocaleString(getLocale()),
+					})
 				: m.filter_bar_results({ count })}
 		</span>
 	);

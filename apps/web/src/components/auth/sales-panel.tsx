@@ -25,6 +25,7 @@ import { ModelIcon } from "@workspace/ui/brand/model-icon";
 import { buttonVariants } from "@workspace/ui/components/button";
 import { cn } from "@workspace/ui/lib/utils";
 import type { ReactNode } from "react";
+import { RichMessage } from "@/components/rich-message";
 import { m } from "@/paraglide/messages.js";
 
 /** Everything Elmo reaches, named — the coverage claim is the product. */
@@ -229,17 +230,24 @@ function Quote() {
 		<figure className="rounded-lg border bg-card p-5">
 			<blockquote className="text-pretty text-sm font-medium leading-relaxed">“{quote.quote}”</blockquote>
 			<figcaption className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-				<span className="font-semibold text-foreground">{quote.author}</span>
-				<span>{m.auth_sales_panel_at()}</span>
-				<a
-					href={quote.companyUrl}
-					target="_blank"
-					rel="noopener noreferrer"
-					aria-label={quote.company}
-					className="inline-flex items-center text-foreground transition-opacity hover:opacity-80"
-				>
-					{quote.mark}
-				</a>
+				<RichMessage
+					message={m.auth_sales_panel_quote_author_at_company}
+					inputs={{ author: quote.author }}
+					tags={{
+						author: (children) => <span className="font-semibold text-foreground">{children}</span>,
+						company: () => (
+							<a
+								href={quote.companyUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+								aria-label={quote.company}
+								className="inline-flex items-center text-foreground transition-opacity hover:opacity-80"
+							>
+								{quote.mark}
+							</a>
+						),
+					}}
+				/>
 			</figcaption>
 		</figure>
 	);

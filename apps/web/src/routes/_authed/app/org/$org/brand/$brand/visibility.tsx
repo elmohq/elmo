@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ALL_MODELS_VALUE } from "@workspace/config/model-filter";
 import { PromptsDisplay } from "@/components/prompts-display";
+import { RichMessage } from "@/components/rich-message";
 import { batchChartDataQuery } from "@/hooks/use-batch-chart-data";
 import { type BrandFilterSearch, coerceLookback } from "@/hooks/use-list-filters";
 import { promptsSummaryQuery } from "@/hooks/use-prompts-summary";
@@ -39,11 +40,16 @@ function VisibilityPage() {
 
 	const infoContent = (
 		<>
-			{m.visibility_track_how_different_llms_respond_to()}{" "}
-			<Link to="/app/org/$org/brand/$brand/settings/competitors" params={params} className="underline">
-				{m.common_competitors()}
-			</Link>
-			.
+			<RichMessage
+				message={m.visibility_track_how_llms_respond}
+				tags={{
+					link: (children) => (
+						<Link to="/app/org/$org/brand/$brand/settings/competitors" params={params} className="underline">
+							{children}
+						</Link>
+					),
+				}}
+			/>
 		</>
 	);
 

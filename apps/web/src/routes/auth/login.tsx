@@ -23,6 +23,7 @@ import { AuthSplitLayout } from "@/components/auth/auth-split-layout";
 import { SalesFooterLinks, SalesPanel } from "@/components/auth/sales-panel";
 import FullPageCard from "@/components/full-page-card";
 import { LegalConsentNotice } from "@/components/legal-consent-notice";
+import { RichMessage } from "@/components/rich-message";
 import { CaptchaError, captchaFailedMessage, isCaptchaRejection, useTurnstile } from "@/hooks/use-turnstile";
 import { type AttributionParams, attributionParams } from "@/lib/attribution";
 import { safeReturnTo } from "@/lib/return-to";
@@ -65,7 +66,7 @@ export const Route = createFileRoute("/auth/login")({
 		const appName = getAppName(match);
 		return {
 			meta: [
-				{ title: buildTitle(m.common_sign_in(), { appName }) },
+				{ title: buildTitle(m.auth_login_sign_in_title(), { appName }) },
 				{ name: "description", content: m.auth_login_sign_in_to_your_account() },
 			],
 		};
@@ -177,7 +178,7 @@ export function DemoLogin({ destination = "/app" }: { destination?: string }) {
 
 function SignInFailed({ error }: { error: string }) {
 	return (
-		<FullPageCard title={m.common_sign_in()}>
+		<FullPageCard title={m.auth_login_sign_in_title()}>
 			<div className="w-full space-y-4">
 				<Alert variant="destructive">
 					<AlertDescription>{error}</AlertDescription>
@@ -337,20 +338,26 @@ export function EmailPasswordLogin({
 				</div>
 				{turnstile.widget}
 				<Button type="submit" className="relative w-full" disabled={loading}>
-					{loading ? m.auth_login_signing_in() : m.common_sign_in_2()}
+					{loading ? m.auth_login_signing_in() : m.common_sign_in()}
 					{lastLoginMethod === "email" && <LastUsedBadge />}
 				</Button>
 			</form>
 			{canRegister && (
 				<p className="text-sm text-muted-foreground pt-4">
-					{m.auth_login_dont_have_an_account()}{" "}
-					<Link
-						to="/auth/register"
-						search={{ ...(returnTo ? { returnTo } : {}), ...attribution }}
-						className="text-primary hover:underline font-medium"
-					>
-						{m.auth_login_create_one()}
-					</Link>
+					<RichMessage
+						message={m.auth_login_no_account_create_one}
+						tags={{
+							register: (children) => (
+								<Link
+									to="/auth/register"
+									search={{ ...(returnTo ? { returnTo } : {}), ...attribution }}
+									className="text-primary hover:underline font-medium"
+								>
+									{children}
+								</Link>
+							),
+						}}
+					/>
 				</p>
 			)}
 		</AuthSplitLayout>

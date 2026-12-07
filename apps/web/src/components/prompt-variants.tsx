@@ -1,10 +1,11 @@
-import { languageName, type Market, marketId } from "@workspace/config/markets";
+import { type Market, marketId } from "@workspace/config/markets";
 import { CountryFlag } from "@workspace/ui/brand/country-flag";
 import { Checkbox } from "@workspace/ui/components/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@workspace/ui/components/popover";
 import { cn } from "@workspace/ui/lib/utils";
 import { List } from "lucide-react";
 import { FilterTriggerButton } from "@/components/filter-bar";
+import { languageName } from "@/lib/market-names";
 import { m } from "@/paraglide/messages.js";
 
 export interface PromptVariant {

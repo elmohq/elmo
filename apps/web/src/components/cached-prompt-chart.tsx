@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { languageName, type Market } from "@workspace/config/markets";
+import type { Market } from "@workspace/config/markets";
 import { CountryFlag } from "@workspace/ui/brand/country-flag";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
@@ -14,6 +14,7 @@ import { useChartExport } from "@/hooks/use-chart-export";
 import { useBrandParams } from "@/hooks/use-route-params";
 import { visibilityBadgeProps } from "@/lib/chart-utils";
 import type { LookbackPeriod } from "@/lib/lookback";
+import { languageName } from "@/lib/market-names";
 import { m } from "@/paraglide/messages.js";
 import { BaseChart } from "./base-chart";
 import { ChartActionsFooter } from "./chart-footer";

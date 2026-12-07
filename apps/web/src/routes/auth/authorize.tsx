@@ -61,7 +61,7 @@ function AuthorizePage() {
 		return (
 			<FullPageCard
 				title={m.auth_authorize_youre_signed_out()}
-				subtitle={m.auth_authorize_start_the_connection_from_your_mcp()}
+				subtitle={m.auth_authorize_start_the_connection_again()}
 			>
 				<Alert variant="destructive">
 					<AlertDescription>{m.auth_authorize_this_request_was_made_for_a()}</AlertDescription>
@@ -74,7 +74,7 @@ function AuthorizePage() {
 		return (
 			<FullPageCard
 				title={m.auth_authorize_nothing_to_authorize()}
-				subtitle={m.auth_authorize_start_the_connection_from_your_mcp_2()}
+				subtitle={m.auth_authorize_start_the_connection_from_your_mcp_client()}
 			>
 				<Alert variant="destructive">
 					<AlertDescription>{m.auth_authorize_this_link_is_missing_the_client()}</AlertDescription>
@@ -134,9 +134,8 @@ function AuthorizePage() {
 				)}
 				<p className="text-sm text-muted-foreground">
 					{client.publisherHost
-						? m.auth_authorize_its_name_and_callback_address_come({ publisherHost: client.publisherHost })
-						: null}
-					{m.auth_authorize_it_will_act_as_you_in()}
+						? m.auth_authorize_published_client_will_act_as_you({ publisherHost: client.publisherHost })
+						: m.auth_authorize_it_will_act_as_you_in()}
 				</p>
 				<div className="flex gap-2">
 					<Button className="flex-1" onClick={() => respond(true)} disabled={connecting}>

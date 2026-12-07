@@ -8,6 +8,7 @@ import { formatUrlForDisplay } from "@/components/citations/shared";
 import { ListPagination, usePagedList } from "@/components/list-pagination";
 import type { Subreddit } from "@/lib/subreddits";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 
 const SUBREDDITS_PAGE_SIZE = 8;
 
@@ -65,7 +66,7 @@ export function RedditCard({ subreddits }: { subreddits: Subreddit[] }) {
 										)}
 									</button>
 									<div className="flex items-center gap-2 shrink-0 ml-3">
-										<span className="text-sm font-semibold tabular-nums">{sub.count.toLocaleString()}</span>
+										<span className="text-sm font-semibold tabular-nums">{sub.count.toLocaleString(getLocale())}</span>
 										<a
 											href={`https://reddit.com/${sub.name}`}
 											target="_blank"
@@ -96,7 +97,7 @@ export function RedditCard({ subreddits }: { subreddits: Subreddit[] }) {
 													)}
 												</span>
 												<span className="tabular-nums text-muted-foreground shrink-0 ml-3">
-													{u.count.toLocaleString()}
+													{u.count.toLocaleString(getLocale())}
 												</span>
 											</a>
 										))}

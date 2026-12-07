@@ -41,7 +41,7 @@ export function PromptsFilterDropdown({
 				render={
 					<FilterTriggerButton
 						icon={<ListFilter className="size-3.5" />}
-						label={m.common_prompts_2()}
+						label={m.common_prompts()}
 						active={selected.length > 0}
 						badgeCount={selected.length > 0 ? selected.length : undefined}
 					/>
@@ -49,7 +49,7 @@ export function PromptsFilterDropdown({
 			/>
 			<PopoverContent align="start" className="w-96 p-0">
 				<div className="flex items-center justify-between px-3 h-10 border-b">
-					<span className="font-medium text-sm">{m.common_prompts_2()}</span>
+					<span className="font-medium text-sm">{m.common_prompts()}</span>
 					{selected.length > 0 && (
 						<button
 							type="button"

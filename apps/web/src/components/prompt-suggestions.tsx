@@ -5,6 +5,7 @@ import { Spinner } from "@workspace/ui/components/spinner";
 import { AlertCircle, ArrowUp, RefreshCw, Sparkles, X } from "lucide-react";
 import { type Ref, type RefObject, useEffect, useRef, useState } from "react";
 import { type EditablePrompt, newPromptEntry } from "@/components/prompts-list-editor";
+import { RichMessage } from "@/components/rich-message";
 import { WriteErrorMessage } from "@/components/write-error-message";
 import { usePolledBrandJob } from "@/hooks/use-polled-brand-job";
 import { trackEvent } from "@/lib/posthog";
@@ -125,8 +126,11 @@ function StatusMessage({ suggestions }: { suggestions: Suggestions }) {
 		<span className="flex items-center gap-2 text-muted-foreground">
 			<Sparkles className="size-4 shrink-0 text-primary" />
 			<span>
-				<strong className="text-foreground">{suggestedCount}</strong>{" "}
-				{m.prompt_suggestions_suggested_prompts_below({ suggestedCount })}
+				<RichMessage
+					message={m.prompt_suggestions_suggested_count_below}
+					inputs={{ count: suggestedCount }}
+					tags={{ count: (children) => <strong className="text-foreground">{children}</strong> }}
+				/>
 			</span>
 		</span>
 	);

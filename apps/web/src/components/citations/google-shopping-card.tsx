@@ -7,7 +7,9 @@ import { BrandPromptLink } from "@/components/brand-prompt-link";
 import { attributionDotClass } from "@/components/citations/shared";
 import type { GoogleModuleData } from "@/components/citations/types";
 import { ListPagination } from "@/components/list-pagination";
+import { RichMessage } from "@/components/rich-message";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 
 export const PRODUCTS_PAGE_SIZE = 10;
 export const QUERIES_PAGE_SIZE = 5;
@@ -26,7 +28,9 @@ function PromptCountList({
 					<span className="text-muted-foreground group-hover:text-foreground group-hover:underline truncate min-w-0">
 						{promptValues[p.id]}
 					</span>
-					<span className="tabular-nums text-muted-foreground shrink-0 ml-3">{p.count.toLocaleString()}</span>
+					<span className="tabular-nums text-muted-foreground shrink-0 ml-3">
+						{p.count.toLocaleString(getLocale())}
+					</span>
 				</BrandPromptLink>
 			))}
 		</div>
@@ -78,11 +82,17 @@ export function GoogleShoppingCard({
 					</Tooltip>
 				</CardTitle>
 				<CardDescription>
-					{m.citations_google_shopping_card_products_google_ai_mode_surfaced()}{" "}
-					<span className="font-medium text-emerald-600">{googleModule.shopping.brandCount.toLocaleString()}</span>{" "}
-					{m.citations_google_shopping_card_appearances_for_yours_vs()}{" "}
-					<span className="font-medium text-red-600">{googleModule.shopping.competitorCount.toLocaleString()}</span>{" "}
-					{m.citations_google_shopping_card_for_competitors()}
+					<RichMessage
+						message={m.citations_google_shopping_card_products_surfaced_for_yours_vs_competitors}
+						inputs={{
+							brandCount: googleModule.shopping.brandCount.toLocaleString(getLocale()),
+							competitorCount: googleModule.shopping.competitorCount.toLocaleString(getLocale()),
+						}}
+						tags={{
+							brand: (children) => <span className="font-medium text-emerald-600">{children}</span>,
+							competitor: (children) => <span className="font-medium text-red-600">{children}</span>,
+						}}
+					/>
 				</CardDescription>
 			</CardHeader>
 			<Separator />
@@ -105,7 +115,7 @@ export function GoogleShoppingCard({
 										onClick={() => setProductFilter(key)}
 										className={`px-2 py-0.5 rounded text-[11px] cursor-pointer transition-colors ${productFilter === key ? "bg-muted text-foreground font-medium" : "text-muted-foreground hover:text-foreground"}`}
 									>
-										{label} ({productCounts[key].toLocaleString()})
+										{label} ({productCounts[key].toLocaleString(getLocale())})
 									</button>
 								))}
 							</div>
@@ -135,7 +145,7 @@ export function GoogleShoppingCard({
 												)}
 											</button>
 											<span className="text-sm font-semibold tabular-nums shrink-0">
-												{product.count.toLocaleString()}
+												{product.count.toLocaleString(getLocale())}
 											</span>
 										</div>
 										{isExpanded && product.prompts.length > 0 && (
@@ -176,7 +186,9 @@ export function GoogleShoppingCard({
 													{q.query}
 												</span>
 											</button>
-											<span className="text-sm font-semibold tabular-nums shrink-0">{q.count.toLocaleString()}</span>
+											<span className="text-sm font-semibold tabular-nums shrink-0">
+												{q.count.toLocaleString(getLocale())}
+											</span>
 										</div>
 										{isExpanded && q.prompts.length > 0 && (
 											<PromptCountList prompts={q.prompts} promptValues={promptValues} />

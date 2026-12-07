@@ -42,6 +42,7 @@ import { cn } from "@workspace/ui/lib/utils";
 import { useState } from "react";
 import { CopyField } from "@/components/copy-button";
 import { DemoModeAlert } from "@/components/demo-mode-alert";
+import { RichMessage } from "@/components/rich-message";
 import { useDeploymentFeatures } from "@/hooks/use-deployment-features";
 import { useIsTruncated } from "@/hooks/use-is-truncated";
 import { useOrganization } from "@/hooks/use-organizations";
@@ -136,15 +137,21 @@ function ApiKeysSettingsPage() {
 			<header className="space-y-1">
 				<h1 className="text-3xl font-bold">{m.common_api_keys()}</h1>
 				<p className="max-w-2xl text-muted-foreground">
-					{m.settings_api_keys_keys_authenticate_the()}{" "}
-					<Link to="/app/org/$org/settings/api" params={linkParams} className="underline underline-offset-4">
-						{m.settings_api_keys_rest_api()}
-					</Link>{" "}
-					{m.common_and()}{" "}
-					<Link to="/app/org/$org/settings/mcp" params={linkParams} className="underline underline-offset-4">
-						MCP
-					</Link>{" "}
-					{m.settings_api_keys_connections_for_this_organization()}
+					<RichMessage
+						message={m.settings_api_keys_description}
+						tags={{
+							api: (children) => (
+								<Link to="/app/org/$org/settings/api" params={linkParams} className="underline underline-offset-4">
+									{children}
+								</Link>
+							),
+							mcp: (children) => (
+								<Link to="/app/org/$org/settings/mcp" params={linkParams} className="underline underline-offset-4">
+									{children}
+								</Link>
+							),
+						}}
+					/>
 				</p>
 			</header>
 
@@ -230,8 +237,7 @@ function ApiKeysSettingsPage() {
 				<DialogContent>
 					<DialogHeader>
 						<DialogTitle>
-							{m.settings_api_keys_revoke_2()}
-							{revokeTarget?.name ?? m.settings_api_keys_untitled_key()}”?
+							{m.settings_api_keys_revoke_named({ name: revokeTarget?.name ?? m.settings_api_keys_untitled_key() })}
 						</DialogTitle>
 						<DialogDescription>{m.settings_api_keys_this_key_will_immediately_and_permanently()}</DialogDescription>
 					</DialogHeader>
@@ -421,7 +427,7 @@ function BrandPicker({
 			<p className="text-sm font-medium">{m.settings_api_keys_brand_access()}</p>
 			<Tabs value={restricted ? "custom" : "all"} onValueChange={(value) => onRestricted(value === "custom")}>
 				<TabsList>
-					<TabsTrigger value="all">{m.settings_api_keys_all_brands_2()}</TabsTrigger>
+					<TabsTrigger value="all">{m.settings_api_keys_all_brands()}</TabsTrigger>
 					<TabsTrigger value="custom">{m.settings_api_keys_specific_brands()}</TabsTrigger>
 				</TabsList>
 				<TabsContent value="all" className="pt-1 text-sm text-muted-foreground">
@@ -601,7 +607,7 @@ function KeyCell({ start }: { start: string | null }) {
  * hold, so the ones it clips are a hover away rather than lost. */
 function BrandsCell({ names }: { names: string[] | null }) {
 	const { ref, truncated } = useIsTruncated<HTMLSpanElement>();
-	const label = names ? names.join(", ") : m.settings_api_keys_all_brands();
+	const label = names ? names.join(", ") : m.settings_api_keys_all_brands_label();
 
 	return (
 		<Tooltip disabled={!truncated}>

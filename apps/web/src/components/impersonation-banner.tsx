@@ -4,6 +4,7 @@ import { authClient } from "@workspace/lib/auth/client";
 import { Button } from "@workspace/ui/components/button";
 import { Spinner } from "@workspace/ui/components/spinner";
 import { useState } from "react";
+import { RichMessage } from "@/components/rich-message";
 import { viewerQuery } from "@/lib/viewer/queries";
 import { m } from "@/paraglide/messages.js";
 
@@ -36,9 +37,11 @@ export function ImpersonationBanner() {
 			<IconUserScan className="size-4 shrink-0" />
 			<span className={error ? "truncate" : "hidden truncate sm:inline"}>
 				{error ?? (
-					<>
-						{m.impersonation_banner_viewing_as()} <strong className="font-medium">{label}</strong>
-					</>
+					<RichMessage
+						message={m.impersonation_banner_viewing_as_user}
+						inputs={{ user: label }}
+						tags={{ user: (children) => <strong className="font-medium">{children}</strong> }}
+					/>
 				)}
 			</span>
 			<Button

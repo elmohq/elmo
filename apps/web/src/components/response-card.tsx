@@ -59,7 +59,7 @@ export function ResponseCard({
 			<CardHeader className="pb-0 gap-y-0">
 				{prompt && (
 					<div className="mb-3 text-sm">
-						<span className="text-muted-foreground block text-xs mb-0.5">{m.common_prompt_2()}</span>
+						<span className="text-muted-foreground block text-xs mb-0.5">{m.common_prompt()}</span>
 						{prompt}
 					</div>
 				)}

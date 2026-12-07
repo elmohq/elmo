@@ -10,6 +10,7 @@ import { TagsInput } from "@workspace/ui/components/tags-input";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { useCallback, useState } from "react";
 import { CountrySelect } from "@/components/country-picker";
+import { RichMessage } from "@/components/rich-message";
 import { SlugField } from "@/components/slug-field";
 import { WriteErrorMessage } from "@/components/write-error-message";
 import { useBrand } from "@/hooks/use-brands";
@@ -24,7 +25,7 @@ import { updateBrandFn } from "@/server/brands";
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/settings/brand")({
 	staticData: { crumb: m.common_brand },
-	head: pageHead({ title: m.settings_brand_settings, description: m.settings_manage_your_brand_name_and_website_2 }),
+	head: pageHead({ title: m.settings_brand_settings, description: m.settings_brand_page_head_description }),
 	component: BrandSettingsPage,
 });
 
@@ -135,7 +136,7 @@ function BrandSettingsPage() {
 		<div className="space-y-6 max-w-2xl">
 			<div>
 				<h1 className="text-3xl font-bold">{m.common_brand()}</h1>
-				<p className="text-muted-foreground">{m.settings_manage_your_brand_name_and_website()}</p>
+				<p className="text-muted-foreground">{m.settings_brand_page_description()}</p>
 			</div>
 
 			<form action={handleSubmit} className="space-y-6">
@@ -205,8 +206,10 @@ function BrandSettingsPage() {
 							<Tooltip>
 								<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 								<TooltipContent className="max-w-xs text-xs font-normal">
-									{m.settings_alternative_names_for_your_brand_sub()} <strong>{m.common_future()}</strong>{" "}
-									{m.settings_prompt_runs_only_does_not_apply()}
+									<RichMessage
+										message={m.settings_brand_aliases_tooltip}
+										tags={{ future: (children) => <strong>{children}</strong> }}
+									/>
 								</TooltipContent>
 							</Tooltip>
 						</Label>

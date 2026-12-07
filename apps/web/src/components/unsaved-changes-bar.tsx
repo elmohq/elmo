@@ -105,7 +105,7 @@ export function UnsavedChangesBar({ isDirty, isSaving, summary, error, onSave, o
 			<Dialog open={confirmingDiscard} onOpenChange={setConfirmingDiscard}>
 				<DialogContent>
 					<DialogHeader>
-						<DialogTitle>{m.unsaved_changes_bar_discard_changes_2()}</DialogTitle>
+						<DialogTitle>{m.unsaved_changes_bar_discard_changes_title()}</DialogTitle>
 						<DialogDescription>
 							{summary
 								? m.unsaved_changes_bar_will_be_reverted({ summary })
@@ -125,7 +125,7 @@ export function UnsavedChangesBar({ isDirty, isSaving, summary, error, onSave, o
 							}}
 							className="cursor-pointer"
 						>
-							{m.unsaved_changes_bar_discard_changes()}
+							{m.unsaved_changes_bar_discard_changes_button()}
 						</Button>
 					</DialogFooter>
 				</DialogContent>
@@ -134,11 +134,11 @@ export function UnsavedChangesBar({ isDirty, isSaving, summary, error, onSave, o
 			<Dialog open={blocker.status === "blocked"} onOpenChange={(open) => !open && blocker.reset?.()}>
 				<DialogContent>
 					<DialogHeader>
-						<DialogTitle>{m.unsaved_changes_bar_leave_without_saving_2()}</DialogTitle>
+						<DialogTitle>{m.unsaved_changes_bar_leave_without_saving_title()}</DialogTitle>
 						<DialogDescription>
 							{summary
-								? m.unsaved_changes_bar_you_have_unsaved_changes({ summary })
-								: m.unsaved_changes_bar_you_have_unsaved_changes_2()}{" "}
+								? m.unsaved_changes_bar_you_have_unsaved_changes_summary({ summary })
+								: m.unsaved_changes_bar_you_have_unsaved_changes()}{" "}
 							{m.unsaved_changes_bar_theyll_be_lost_if_you_leave()}
 						</DialogDescription>
 					</DialogHeader>
@@ -147,7 +147,7 @@ export function UnsavedChangesBar({ isDirty, isSaving, summary, error, onSave, o
 							{m.unsaved_changes_bar_stay_on_page()}
 						</Button>
 						<Button variant="destructive" onClick={() => blocker.proceed?.()} className="cursor-pointer">
-							{m.unsaved_changes_bar_leave_without_saving()}
+							{m.unsaved_changes_bar_leave_without_saving_button()}
 						</Button>
 					</DialogFooter>
 				</DialogContent>

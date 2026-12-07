@@ -127,12 +127,12 @@ export function brandNavGroups(organization: OrganizationSummary, brand: Brand):
 					icon: IconBuilding,
 				},
 				{
-					title: m.common_competitors_2(),
+					title: m.common_competitors(),
 					link: { to: "/app/org/$org/brand/$brand/settings/competitors", params },
 					icon: IconBuildings,
 				},
 				{
-					title: m.common_prompts_2(),
+					title: m.common_prompts(),
 					link: { to: "/app/org/$org/brand/$brand/settings/prompts", params },
 					icon: IconListDetails,
 				},

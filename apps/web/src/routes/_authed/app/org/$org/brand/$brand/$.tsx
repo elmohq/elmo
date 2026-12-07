@@ -15,7 +15,7 @@ function BrandSubpathNotFound() {
 		<div className="space-y-0">
 			<div className="mb-4">
 				<h1 className="text-3xl font-bold tracking-tight">{m.common_404_not_found()}</h1>
-				<p className="text-muted-foreground mt-1">{m._the_page_youre_looking_for_doesnt()}</p>
+				<p className="text-muted-foreground mt-1">{m.not_found_the_page_youre_looking_for_doesnt_exist()}</p>
 			</div>
 
 			<div className="pt-2">

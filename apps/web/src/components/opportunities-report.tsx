@@ -94,7 +94,7 @@ function Panel({ children }: { children: React.ReactNode }) {
 function OpportunityCard({ o }: { o: Opportunity }) {
 	const [open, setOpen] = useState<Tab | null>(null);
 	const tabs: { key: Tab; label: string; count: number }[] = [
-		{ key: "prompts", label: m.common_prompts_2(), count: o.relatedPrompts.length },
+		{ key: "prompts", label: m.common_prompts(), count: o.relatedPrompts.length },
 		{ key: "your", label: m.opportunities_report_your_citations(), count: o.yourCitations.length },
 		{ key: "comp", label: m.opportunities_report_competitor_citations(), count: o.competitorCitations.length },
 	];

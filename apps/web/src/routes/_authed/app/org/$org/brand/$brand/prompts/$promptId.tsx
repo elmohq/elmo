@@ -21,6 +21,7 @@ import { LookbackSelector, useLookbackPeriod } from "@/components/lookback-selec
 import { ProgressBarChart } from "@/components/progress-bar-chart";
 import { type PromptVariant, PromptVariantsMenu } from "@/components/prompt-variants";
 import { ResponseCard, ResponseCardSkeletons } from "@/components/response-card";
+import { RichMessage } from "@/components/rich-message";
 import { SentimentFilterCard } from "@/components/sentiment-filter";
 import { SiteIcon } from "@/components/site-icon";
 import { useBrandId } from "@/hooks/use-brand-id";
@@ -38,6 +39,7 @@ import { pageHead } from "@/lib/route-head";
 import type { SentimentFilterCounts } from "@/lib/sentiment";
 import { skeletonRows } from "@/lib/skeleton-rows";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 import { getPromptMetadataFn } from "@/server/prompts";
 
 type PromptMetadata = {
@@ -190,15 +192,18 @@ function PromptHeader({
 						<>
 							<span className="text-border">|</span>
 							<span className="text-muted-foreground">
-								{m.prompt_detail_next_run()}{" "}
-								<span className="text-foreground tabular-nums">
-									{new Date(promptMeta.nextRunAt).toLocaleString(undefined, {
-										month: "short",
-										day: "numeric",
-										hour: "numeric",
-										minute: "2-digit",
-									})}
-								</span>
+								<RichMessage
+									message={m.prompt_detail_next_run_at}
+									inputs={{
+										date: new Date(promptMeta.nextRunAt).toLocaleString(undefined, {
+											month: "short",
+											day: "numeric",
+											hour: "numeric",
+											minute: "2-digit",
+										}),
+									}}
+									tags={{ date: (children) => <span className="text-foreground tabular-nums">{children}</span> }}
+								/>
 							</span>
 						</>
 					)}
@@ -409,7 +414,7 @@ function PromptHistoryPage() {
 					</nav>
 					{aggregations?.totalRuns != null && (
 						<span className="pb-3 text-xs text-muted-foreground tabular-nums">
-							{m.prompt_detail_runs_in_period({ totalRuns: aggregations.totalRuns.toLocaleString() })}
+							{m.prompt_detail_runs_in_period({ totalRuns: aggregations.totalRuns.toLocaleString(getLocale()) })}
 						</span>
 					)}
 				</div>
@@ -516,19 +521,35 @@ function MentionsTab({
 						<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 						<TooltipContent className="max-w-xs text-sm font-normal">
 							<p>
-								{m.prompt_detail_only_competitors_from_your()}{" "}
-								<Link to="/app/org/$org/brand/$brand/settings/competitors" params={brandParams} className="underline">
-									{m.common_tracked_competitors_list()}
-								</Link>{" "}
-								{m.prompt_detail_are_shown_here()}
+								<RichMessage
+									message={m.prompt_detail_only_tracked_competitors_are_shown}
+									tags={{
+										link: (children) => (
+											<Link
+												to="/app/org/$org/brand/$brand/settings/competitors"
+												params={brandParams}
+												className="underline"
+											>
+												{children}
+											</Link>
+										),
+									}}
+								/>
 							</p>
 							<p className="mt-2">{m.prompt_detail_if_a_competitor_isnt_showing_up()}</p>
 						</TooltipContent>
 					</Tooltip>
 				</CardTitle>
 				<CardDescription>
-					{m.prompt_detail_was_mentioned_in({ brandName: brandName ?? "" })} <strong>{brandMentionPct}%</strong>{" "}
-					{m.prompt_detail_of_prompt_evaluations_total_runs({ totalRuns: totalRuns.toLocaleString() })}
+					<RichMessage
+						message={m.prompt_detail_brand_mention_rate}
+						inputs={{
+							brandName: brandName ?? "",
+							percent: brandMentionPct,
+							totalRuns: totalRuns.toLocaleString(getLocale()),
+						}}
+						tags={{ percent: (children) => <strong>{children}</strong> }}
+					/>
 				</CardDescription>
 			</CardHeader>
 			<Separator />
@@ -609,7 +630,7 @@ function WebQueriesTab({
 							<InfoTip>{m.prompt_detail_every_distinct_search_engines_ran_while()}</InfoTip>
 						</CardTitle>
 						<CardDescription>
-							{m.prompt_detail_distinct_searches({ uniqueQueries: data.uniqueQueries.toLocaleString() })}
+							{m.prompt_detail_distinct_searches({ uniqueQueries: data.uniqueQueries.toLocaleString(getLocale()) })}
 						</CardDescription>
 					</CardHeader>
 					<Separator />
