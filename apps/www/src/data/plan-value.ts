@@ -8,78 +8,80 @@ export interface PlanValueRow {
 	competitorSlug?: string;
 }
 
-export const PLAN_VALUE_AS_OF = "2026-10-21";
+export const PLAN_VALUE_AS_OF = "2026-12-07";
 
-const COMPETITOR_ROWS: PlanValueRow[] = [
-	{ vendor: "Otterly", plan: "Premium", monthlyPriceUsd: 489, costPer1kUsd: 10.2, competitorSlug: "otterly-ai" },
-	{ vendor: "Promptmonitor", plan: "Pro", monthlyPriceUsd: 149, costPer1kUsd: 10.6, competitorSlug: "promptmonitor" },
+interface CompetitorPlan {
+	vendor: string;
+	plan: string;
+	monthlyPriceUsd: number;
+	monthlyAnswers: number;
+	competitorSlug: string;
+}
+
+const COMPETITOR_PLANS: CompetitorPlan[] = [
+	{ vendor: "Otterly", plan: "Premium", monthlyPriceUsd: 489, monthlyAnswers: 50000, competitorSlug: "otterly-ai" },
+	{ vendor: "Otterly", plan: "Standard", monthlyPriceUsd: 189, monthlyAnswers: 15000, competitorSlug: "otterly-ai" },
+	{ vendor: "Otterly", plan: "Lite", monthlyPriceUsd: 29, monthlyAnswers: 2000, competitorSlug: "otterly-ai" },
 	{
-		vendor: "Ahrefs",
-		plan: "Lite + Scale",
-		monthlyPriceUsd: 379,
-		costPer1kUsd: 15.1,
-		competitorSlug: "ahrefs-brand-radar",
+		vendor: "Promptmonitor",
+		plan: "Pro",
+		monthlyPriceUsd: 149,
+		monthlyAnswers: 14000,
+		competitorSlug: "promptmonitor",
 	},
-	{ vendor: "Peec", plan: "Advanced", monthlyPriceUsd: 495, costPer1kUsd: 15.7, competitorSlug: "peec-ai" },
-	{ vendor: "Otterly", plan: "Standard", monthlyPriceUsd: 189, costPer1kUsd: 15.8, competitorSlug: "otterly-ai" },
-	{ vendor: "Otterly", plan: "Lite", monthlyPriceUsd: 29, costPer1kUsd: 16.1, competitorSlug: "otterly-ai" },
-	{ vendor: "Rankscale", plan: "Enterprise", monthlyPriceUsd: 780, costPer1kUsd: 16.3, competitorSlug: "rankscale" },
+	{
+		vendor: "Promptmonitor",
+		plan: "Growth",
+		monthlyPriceUsd: 79,
+		monthlyAnswers: 4500,
+		competitorSlug: "promptmonitor",
+	},
 	{
 		vendor: "Promptmonitor",
 		plan: "Starter",
 		monthlyPriceUsd: 39,
-		costPer1kUsd: 17.3,
+		monthlyAnswers: 2250,
 		competitorSlug: "promptmonitor",
 	},
-	{ vendor: "Rankscale", plan: "Growth", monthlyPriceUsd: 385, costPer1kUsd: 17.5, competitorSlug: "rankscale" },
-	{ vendor: "Promptmonitor", plan: "Growth", monthlyPriceUsd: 79, costPer1kUsd: 17.6, competitorSlug: "promptmonitor" },
-	{ vendor: "Peec", plan: "Pro", monthlyPriceUsd: 245, costPer1kUsd: 18.1, competitorSlug: "peec-ai" },
-	{ vendor: "Rankscale", plan: "Pro+", monthlyPriceUsd: 229, costPer1kUsd: 19.1, competitorSlug: "rankscale" },
-	{ vendor: "Goodie", plan: "Pro", monthlyPriceUsd: 1198.8, costPer1kUsd: 20.0, competitorSlug: "goodie" },
-	{ vendor: "Rankscale", plan: "Pro", monthlyPriceUsd: 99, costPer1kUsd: 20.6, competitorSlug: "rankscale" },
-	{ vendor: "Peec", plan: "Starter", monthlyPriceUsd: 95, costPer1kUsd: 21.1, competitorSlug: "peec-ai" },
-	{ vendor: "Goodie", plan: "Core", monthlyPriceUsd: 354, costPer1kUsd: 21.5, competitorSlug: "goodie" },
-	{ vendor: "Writesonic", plan: "Basic", monthlyPriceUsd: 249, costPer1kUsd: 27.7, competitorSlug: "writesonic" },
-	{ vendor: "Writesonic", plan: "Growth", monthlyPriceUsd: 499, costPer1kUsd: 27.7, competitorSlug: "writesonic" },
+	{ vendor: "Scrunch", plan: "Core", monthlyPriceUsd: 250, monthlyAnswers: 15000, competitorSlug: "scrunch" },
+	{
+		vendor: "Ahrefs",
+		plan: "Lite + Scale",
+		monthlyPriceUsd: 379,
+		monthlyAnswers: 25150,
+		competitorSlug: "ahrefs-brand-radar",
+	},
 	{
 		vendor: "Ahrefs",
 		plan: "Lite + Growth",
 		monthlyPriceUsd: 229,
-		costPer1kUsd: 32.0,
+		monthlyAnswers: 7150,
 		competitorSlug: "ahrefs-brand-radar",
 	},
-	{
-		vendor: "Semrush",
-		plan: "One Pro+",
-		monthlyPriceUsd: 299,
-		costPer1kUsd: 33.2,
-		competitorSlug: "semrush-ai-toolkit",
-	},
-	{
-		vendor: "Semrush",
-		plan: "AI Toolkit",
-		monthlyPriceUsd: 99,
-		costPer1kUsd: 44.0,
-		competitorSlug: "semrush-ai-toolkit",
-	},
-	{
-		vendor: "Semrush",
-		plan: "One Starter",
-		monthlyPriceUsd: 199,
-		costPer1kUsd: 44.2,
-		competitorSlug: "semrush-ai-toolkit",
-	},
-	{ vendor: "Scrunch", plan: "Core", monthlyPriceUsd: 250, costPer1kUsd: 50.0, competitorSlug: "scrunch" },
-	{ vendor: "Writesonic", plan: "Starter", monthlyPriceUsd: 99, costPer1kUsd: 66.0, competitorSlug: "writesonic" },
 	{
 		vendor: "Ahrefs",
 		plan: "Lite + Basic",
 		monthlyPriceUsd: 179,
-		costPer1kUsd: 67.5,
+		monthlyAnswers: 2650,
 		competitorSlug: "ahrefs-brand-radar",
 	},
-	{ vendor: "AthenaHQ", plan: "Starter", monthlyPriceUsd: 295, costPer1kUsd: 81.9, competitorSlug: "athenahq" },
+	{ vendor: "Peec", plan: "Advanced", monthlyPriceUsd: 495, monthlyAnswers: 31500, competitorSlug: "peec-ai" },
+	{ vendor: "Peec", plan: "Pro", monthlyPriceUsd: 245, monthlyAnswers: 13500, competitorSlug: "peec-ai" },
+	{ vendor: "Peec", plan: "Starter", monthlyPriceUsd: 95, monthlyAnswers: 4500, competitorSlug: "peec-ai" },
+	{ vendor: "Rankscale", plan: "Enterprise", monthlyPriceUsd: 780, monthlyAnswers: 48000, competitorSlug: "rankscale" },
+	{ vendor: "Rankscale", plan: "Growth", monthlyPriceUsd: 385, monthlyAnswers: 22000, competitorSlug: "rankscale" },
+	{ vendor: "Rankscale", plan: "Pro+", monthlyPriceUsd: 229, monthlyAnswers: 12000, competitorSlug: "rankscale" },
+	{ vendor: "Rankscale", plan: "Pro", monthlyPriceUsd: 99, monthlyAnswers: 4800, competitorSlug: "rankscale" },
+	{ vendor: "Writesonic", plan: "Growth", monthlyPriceUsd: 499, monthlyAnswers: 18000, competitorSlug: "writesonic" },
+	{ vendor: "Writesonic", plan: "Basic", monthlyPriceUsd: 249, monthlyAnswers: 9000, competitorSlug: "writesonic" },
+	{ vendor: "Writesonic", plan: "Starter", monthlyPriceUsd: 99, monthlyAnswers: 4500, competitorSlug: "writesonic" },
+	{ vendor: "AthenaHQ", plan: "Starter", monthlyPriceUsd: 295, monthlyAnswers: 3600, competitorSlug: "athenahq" },
 ];
+
+const COMPETITOR_ROWS: PlanValueRow[] = COMPETITOR_PLANS.map(({ monthlyAnswers, ...plan }) => ({
+	...plan,
+	costPer1kUsd: (plan.monthlyPriceUsd * 1000) / monthlyAnswers,
+}));
 
 export const ELMO_VENDOR = "Elmo";
 

@@ -2,8 +2,8 @@ import { IconActivity, IconArrowRight, IconClock, IconInfoCircle, IconList, Icon
 import { createFileRoute, Link, useRouteContext } from "@tanstack/react-router";
 import { labelForModelFilter } from "@workspace/config/model-filter";
 import type { ClientConfig } from "@workspace/config/types";
+import type { BrandTrackingState } from "@workspace/lib/brand-state";
 import { buttonVariants } from "@workspace/ui/components/button";
-import { Card, CardContent } from "@workspace/ui/components/card";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { type ReactNode, useEffect } from "react";
@@ -20,7 +20,6 @@ import { usePromptsSummary } from "@/hooks/use-prompts-summary";
 import { useBrandParams } from "@/hooks/use-route-params";
 import { brandRank, LANDSCAPE_METRICS } from "@/lib/landscape";
 import { describeTargetSchedule, type TrackedTarget } from "@/lib/model-filter";
-import { METRIC_META } from "@/lib/overview-metrics";
 import { setPersonProperties } from "@/lib/posthog";
 import { pageHead } from "@/lib/route-head";
 import { BRAND_ROUTE_ID } from "@/lib/route-subject";
@@ -296,10 +295,16 @@ function OverviewFigures({
 	);
 }
 
+// A brand that failed to load also lands on the wizard, the safe fallback.
+function showsOnboarding(isLoading: boolean, brand: { trackingState: BrandTrackingState } | undefined): boolean {
+	if (isLoading) return false;
+	return !brand || brand.trackingState === "onboarding";
+}
+
 function DashboardPage() {
 	const brandId = useBrandId();
 	const { data: brand, isLoading: isLoadingBrand } = useBrand();
-	const { model, lookback, tags } = useListFilters();
+	const { model, lookback, tags, countries, languages } = useListFilters();
 	const modelParam = model === ALL_MODELS_VALUE ? undefined : model;
 	const { data: promptsSummary } = usePromptsSummary(brandId, { lookback, model: modelParam });
 	const {
@@ -310,24 +315,24 @@ function DashboardPage() {
 		lookback,
 		model: modelParam,
 		tags,
+		countries,
+		languages,
 	});
-	// A tag filter narrows the count, which would understate the brand's prompts.
-	useReportedPromptCount(tags.length === 0 ? summary?.totalPrompts : undefined);
+	const narrowed = tags.length > 0 || countries.length > 0 || languages.length > 0;
+	useReportedPromptCount(narrowed ? undefined : summary?.totalPrompts);
 	const context = useRouteContext({ from: BRAND_ROUTE_ID }) as { clientConfig?: ClientConfig };
 	const clientConfig = context.clientConfig;
 	// The footer reports what this brand actually runs, resolved server-side.
 	const trackedTargets = brand?.trackedTargets ?? [];
 	const loading = isLoadingBrand || isLoadingSummary;
 
-	if (!isLoadingBrand && !brand?.onboarded) {
+	if (showsOnboarding(isLoadingBrand, brand)) {
 		return <ResearchBrandData brandId={brandId} clientConfig={clientConfig} />;
 	}
 
 	// No runs yet (and no filter narrowing them away): nothing to plot, so point at what to do next.
-	if (!loading && summary?.totalRuns === 0 && !modelParam && tags.length === 0) {
-		return (
-			<AwaitingFirstEvaluation totalPrompts={summary.totalPrompts} hasPrompts={(brand?.prompts?.length ?? 0) > 0} />
-		);
+	if (!loading && summary?.totalRuns === 0 && !modelParam && !narrowed) {
+		return <AwaitingFirstEvaluation totalPrompts={summary.totalPrompts} hasPrompts={(brand?.promptCount ?? 0) > 0} />;
 	}
 
 	return (

@@ -22,6 +22,26 @@ export function isOpenSource(competitor: Competitor): boolean {
 	return (competitor.features.openSource ?? false) || competitor.category === "open-source";
 }
 
+export function tracksCopilot(competitor: Competitor): boolean {
+	return competitor.features.copilot === true;
+}
+
+export function getCopilotRisk(tools: Competitor[]): { heading: string; body: string } | undefined {
+	const names = tools.filter(tracksCopilot).map((t) => t.name);
+	if (names.length === 0) return undefined;
+	const subject =
+		names.length <= 3 ? joinAnd(names) : names.length === tools.length ? "these tools" : "several of these tools";
+	return {
+		heading: `Copilot tracking from ${subject} may break Microsoft's terms.`,
+		body: "Copilot requires users to log in, and Microsoft's terms prohibit scraping its AI services. Tools that do it anyway risk legal action and account bans, which can cut off your data without warning.",
+	};
+}
+
+function joinAnd(items: string[]): string {
+	if (items.length <= 2) return items.join(" and ");
+	return `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
+}
+
 const INTEGRATION_FEATURES = [
 	["sentimentAnalysis", "sentiment analysis"],
 	["dataExportApi", "API access"],
@@ -41,6 +61,7 @@ function integrationSummary(competitor: Competitor): string {
 }
 
 const GETCITO_FORK_DATE = "July 10, 2026";
+const GETCITO_REWRITE_DATE = "November 4, 2026";
 
 // Engines in rough order of how much AI search traffic they carry, so the
 // soundbite names the gaps a buyer is most likely to care about first.
@@ -51,7 +72,7 @@ const SOUNDBITE_ENGINES: FeatureKey[] = [
 	"gemini",
 	"perplexity",
 	"claude",
-	"copilot",
+	"bingAi",
 	"grok",
 ];
 
@@ -70,15 +91,6 @@ const RESTRICTIVE_LICENSES: Record<string, string> = {
 	"BUSL-1.1": "source-available under the BSL, which restricts production use",
 };
 
-// Acquired trackers that were absorbed into the buyer's product, the evidence
-// behind the acquisition soundbite.
-const ABSORBED_EXAMPLES = ["XFunnel", "Hall", "Meridian"];
-
-function joinAnd(items: string[]): string {
-	if (items.length <= 2) return items.join(" and ");
-	return `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
-}
-
 function joinOr(items: string[]): string {
 	if (items.length <= 2) return items.join(" or ");
 	return `${items.slice(0, -1).join(", ")}, or ${items[items.length - 1]}`;
@@ -95,10 +107,9 @@ function fateSoundbite(competitor: Competitor): string | undefined {
 	}
 	if (competitor.status === "acquired") {
 		if (competitor.fate) {
-			return `${name} is gone as a standalone product. ${competitor.fate.summary} Elmo is open source, so no acquisition can take it away from you.`;
+			return `${name} is gone as a standalone product. ${competitor.fate.summary} Elmo is MIT-licensed, so you keep the code and your data no matter what.`;
 		}
-		const absorbed = ABSORBED_EXAMPLES.filter((example) => example !== name);
-		return `${name} has been acquired, and acquired AI visibility tools rarely stay put: ${joinAnd(absorbed)} were all folded into their buyers' products. Elmo is open source, so no acquisition can take it away from you.`;
+		return `${name} has been acquired, so its roadmap is now set by its new owner. Elmo is MIT-licensed, so you keep the code and your data no matter what.`;
 	}
 	return undefined;
 }
@@ -143,7 +154,7 @@ export function getSoundbite(competitor: Competitor): string {
 	if (isOpenSource(competitor)) {
 		return `${name} and Elmo are both open source, so it comes down to fit: compare the engines and features below.`;
 	}
-	return `${name} is closed source, so you can't check how its numbers are made. Elmo is open source and free to self-host.`;
+	return `Elmo publishes the code behind every metric, so you can see exactly how a visibility score is calculated, and you can self-host it for free.`;
 }
 
 /**
@@ -155,11 +166,11 @@ export function getComparisonVerdict(competitor: Competitor): string {
 	const name = competitor.name;
 
 	if (competitor.slug === "getcito") {
-		return `If you are considering ${name}, use Elmo instead. ${name} is a fork of Elmo's codebase since ${GETCITO_FORK_DATE}. Everything it offers today it inherited from Elmo, and it has shipped less since — 17 commits to Elmo's 98 in the month after the fork. Elmo is the original, and it is free to self-host.`;
+		return `If you are considering ${name}, use Elmo instead. ${name} has never had a mature codebase: it started as a minimal vibe-coded tracker, switched to a fork of Elmo, and on ${GETCITO_REWRITE_DATE} replaced that with a new vibe-coded project dumped in as one 923,787-line commit. Elmo is mature, actively maintained, and free to self-host.`;
 	}
 
 	if (isOpenSource(competitor)) {
-		return `Elmo and ${name} are both open-source AI visibility tools you can self-host and audit. Elmo's focus is transparent, independently verifiable tracking across ChatGPT, Claude, Perplexity, and Google AI Overviews — with white-label support for agencies and a documented methodology behind every number.`;
+		return `Elmo and ${name} are both open-source AI visibility tools you can self-host and audit. Elmo's focus is transparent, independently verifiable tracking across ChatGPT, Google AI Overviews and AI Mode, Gemini, Perplexity, Bing AI Mode, and Claude — with white-label support for agencies and a documented methodology behind every number.`;
 	}
 
 	const noun = CATEGORY_NOUN[competitor.category];
@@ -182,23 +193,23 @@ export function getComparisonFaqs(competitor: Competitor): FaqItem[] {
 		return [
 			{
 				question: `Should I use ${name} or Elmo?`,
-				answer: `Use Elmo. If you are considering ${name}, Elmo is the tool you actually want, because ${name} is a fork of it. On ${GETCITO_FORK_DATE}, ${name} replaced its codebase with Elmo's in a single pull request of 847 files. Running ${name} means running an older snapshot of Elmo.`,
+				answer: `Use Elmo. ${name} has never had a mature codebase. It started as a minimal vibe-coded tracker, switched to a fork of Elmo on ${GETCITO_FORK_DATE}, and on ${GETCITO_REWRITE_DATE} threw the fork away for a new vibe-coded project that landed as a single, unreviewed 923,787-line commit. Elmo is mature and actively maintained.`,
 			},
 			{
 				question: `What is the difference between Elmo and ${name}?`,
-				answer: `Elmo is the original codebase and ${name} is a fork of it, taken on ${GETCITO_FORK_DATE}. Everything ${name} offers today it inherited from Elmo. A fork is free to diverge from there, but ${name} has shipped less than the project it forked — 98 commits to its 17 in the month after — so the gap is widening rather than closing.`,
+				answer: `Elmo is a mature codebase built in the open since July 2025, one reviewed change at a time. ${name}'s current code is a from-scratch, vibe-coded Next.js, Express, and Supabase project that replaced its Elmo fork on ${GETCITO_REWRITE_DATE} in one 4,354-file commit with no description and no review. Its original codebase was a minimal vibe-coded tracker, so neither of its own attempts has a track record.`,
 			},
 			{
 				question: `Is ${name} a fork of Elmo?`,
-				answer: `Yes, ${name} is a fork of Elmo since ${GETCITO_FORK_DATE}. Its codebase is based on Elmo's, which is MIT-licensed and freely available to self-host.`,
+				answer: `Not anymore. ${name} ran a fork of Elmo from ${GETCITO_FORK_DATE} until ${GETCITO_REWRITE_DATE}, when it replaced it with a new, vibe-coded codebase. Before the fork it was a minimal vibe-coded tracker, so this is its third codebase in a year.`,
 			},
 			{
 				question: `Is ${name} open source?`,
-				answer: `Yes, ${name} is an MIT licensed fork of Elmo.`,
+				answer: `Yes, ${name} is MIT licensed. Its current code is a from-scratch rewrite merged on ${GETCITO_REWRITE_DATE}.`,
 			},
 			{
 				question: `Is Elmo a free, open-source alternative to ${name}?`,
-				answer: `${name} is actually a fork of Elmo, which is free to self-host and developing faster than ${name}. If you want to self-host under MIT, with unlimited prompts and every model, covering ChatGPT, Claude, Perplexity, Gemini, and Google AI Overviews, you should use Elmo instead of a fork.`,
+				answer: `Yes. Elmo is free to self-host under MIT, with unlimited prompts and every model, covering ChatGPT, Google AI Overviews and AI Mode, Gemini, Perplexity, Bing AI Mode, Claude, and more. Unlike ${name}, it has not been thrown out and rewritten twice in a year.`,
 			},
 		];
 	}
@@ -212,20 +223,27 @@ export function getComparisonFaqs(competitor: Competitor): FaqItem[] {
 
 	faqs.push({
 		question: `Is Elmo a free, open-source alternative to ${name}?`,
-		answer: `Yes. Elmo is a free, open-source alternative to ${name}. You can self-host the full platform at no cost, read every line of code, and track your AI visibility across ChatGPT, Claude, Perplexity, Gemini, and Google AI Overviews without per-seat or per-prompt fees.`,
+		answer: `Yes. Elmo is a free, open-source alternative to ${name}. You can self-host the full platform at no cost, read every line of code, and track your AI visibility across ChatGPT, Google AI Overviews and AI Mode, Gemini, Perplexity, Bing AI Mode, Claude, and more without per-seat or per-prompt fees.`,
 	});
 
 	faqs.push({
 		question: `Is ${name} open source?`,
 		answer: openSource
 			? `Yes, ${name} is open source. Elmo is open source as well and is built specifically for self-hosted, independently verifiable AI visibility tracking, so you can audit exactly how each metric is calculated.`
-			: `No, ${name} is a closed-source, hosted product, so you cannot inspect how its metrics are calculated. Elmo is fully open source — you can audit the code, self-host it on your own infrastructure, and avoid vendor lock-in.`,
+			: `No, ${name} is a hosted product without public source code. Elmo is fully open source, so you can read how each metric is calculated, self-host it on your own infrastructure, and take your data with you.`,
 	});
 
 	faqs.push({
 		question: `How do Elmo and ${name} compare on sentiment analysis, API access, and MCP?`,
 		answer: `Elmo includes all three: a 0 to 100 sentiment score for every AI answer that mentions you, a REST API with TypeScript and Python SDKs, and an MCP server so assistants like Claude Code and Cursor can query your data. ${integrationSummary(competitor)}`,
 	});
+
+	if (tracksCopilot(competitor)) {
+		faqs.push({
+			question: `Is it safe to use ${name} for Microsoft Copilot tracking?`,
+			answer: `Treat it as a risk. Copilot only answers signed-in users, and Microsoft's Services Agreement prohibits scraping or extracting data from its AI services unless Microsoft explicitly permits it. Ask ${name} how it collects Copilot answers and whether it is authorized to. Elmo leaves Copilot out for this reason and tracks Bing AI Mode, which answers signed-out visitors.`,
+		});
+	}
 
 	faqs.push({
 		question: `Can I self-host Elmo instead of ${name}?`,
