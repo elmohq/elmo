@@ -5938,8 +5938,12 @@ export const competitors: Competitor[] = [
 			"Essio positions as an AI search optimization agency managing visibility, branding, and ads across ChatGPT, Perplexity, Gemini, Claude, and Grok. Its distinguishing emphasis is source link-building: it notes that only about half the sources AI engines use rank well on Google, and its Link Tracking and Prompt Explorer are built to find influential sources to earn placement on. It reports tracking over a million prompts across 200+ companies analyzed.",
 		category: "tracking",
 		ahrefsDR: 8,
-		status: "active",
-		checkedAt: "2026-10-20",
+		status: "defunct",
+		checkedAt: "2026-12-07",
+		fate: {
+			date: "2026",
+			summary: "Shut down; essio.ai now returns a site-not-found page.",
+		},
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
