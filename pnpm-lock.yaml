@@ -728,6 +728,9 @@ importers:
       '@workspace/docs':
         specifier: workspace:*
         version: link:../../packages/docs
+      '@workspace/lib':
+        specifier: workspace:*
+        version: link:../../packages/lib
       '@workspace/og':
         specifier: workspace:*
         version: link:../../packages/og

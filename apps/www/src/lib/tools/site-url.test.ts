@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isPrivateAddress, normalizeSiteUrl, ToolError } from "./site-url";
+import { normalizeSiteUrl, ToolError } from "./site-url";
 
 describe("normalizeSiteUrl", () => {
 	it("accepts a bare domain and assumes https", () => {
@@ -41,37 +41,5 @@ describe("normalizeSiteUrl", () => {
 		expect(() => normalizeSiteUrl("printer.local")).toThrow(ToolError);
 		expect(() => normalizeSiteUrl("db.internal")).toThrow(ToolError);
 		expect(() => normalizeSiteUrl("intranet")).toThrow(ToolError);
-	});
-});
-
-describe("isPrivateAddress", () => {
-	it.each([
-		"127.0.0.1",
-		"10.1.2.3",
-		"172.16.0.1",
-		"172.31.255.255",
-		"192.168.1.1",
-		"169.254.169.254",
-		"100.64.0.1",
-		"0.0.0.0",
-		"::1",
-		"::",
-		"fd00::1",
-		"fe80::1",
-		"::ffff:127.0.0.1",
-	])("treats %s as private", (address) => {
-		expect(isPrivateAddress(address)).toBe(true);
-	});
-
-	it.each(["8.8.8.8", "1.1.1.1", "172.32.0.1", "192.169.0.1", "2606:4700:4700::1111"])(
-		"treats %s as public",
-		(address) => {
-			expect(isPrivateAddress(address)).toBe(false);
-		},
-	);
-
-	it("treats anything unparseable as private", () => {
-		expect(isPrivateAddress("")).toBe(true);
-		expect(isPrivateAddress("999.1.1.1")).toBe(true);
 	});
 });
