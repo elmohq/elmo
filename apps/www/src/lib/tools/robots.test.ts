@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluate, parseRobotsTxt } from "./robots";
+import { evaluate, parseRobotsTxt, patternMatches } from "./robots";
 
 const check = (robotsTxt: string, agent: string, path = "/") => evaluate(parseRobotsTxt(robotsTxt), agent, path);
 
@@ -116,5 +116,39 @@ describe("robots.txt evaluation", () => {
 	it("reads crawl-delay for the governing group", () => {
 		const robotsTxt = ["User-agent: CCBot", "Crawl-delay: 10", "Disallow:"].join("\n");
 		expect(check(robotsTxt, "CCBot").crawlDelay).toBe(10);
+	});
+});
+
+describe("wildcard matching", () => {
+	it("keeps RFC 9309 semantics for * and $", () => {
+		expect(patternMatches("/*.pdf$", "/files/report.pdf")).toBe(true);
+		expect(patternMatches("/*.pdf$", "/files/report.pdf?x=1")).toBe(false);
+		expect(patternMatches("/*.pdf", "/files/report.pdf?x=1")).toBe(true);
+		expect(patternMatches("/private*/data", "/private-area/team/data")).toBe(true);
+		expect(patternMatches("/a*b*c$", "/axxbyyc")).toBe(true);
+		expect(patternMatches("/a*b*c$", "/axxbyycd")).toBe(false);
+		expect(patternMatches("/$", "/")).toBe(true);
+		expect(patternMatches("/$", "/x")).toBe(false);
+		expect(patternMatches("*", "/anything")).toBe(true);
+		expect(patternMatches("/fish", "/Fish")).toBe(false);
+	});
+
+	it("finishes quickly on a pattern built to backtrack", () => {
+		const path = `/${"a".repeat(10_000)}`;
+		const started = performance.now();
+		expect(patternMatches("/a*a*a*a*a*a*a*a*a*a*a*a*b", path)).toBe(false);
+		expect(patternMatches("/a*a*a*a*a*a*a*a*a*a*a*a*b$", path)).toBe(false);
+		expect(performance.now() - started).toBeLessThan(200);
+	});
+
+	it("finishes quickly across many hostile rules and crawlers", () => {
+		const rule = `Disallow: /${"a*".repeat(50)}b`;
+		const robots = parseRobotsTxt(`User-agent: *\n${Array(2_000).fill(rule).join("\n")}`);
+		const path = `/${"a".repeat(2_000)}`;
+		const started = performance.now();
+		for (const agent of ["GPTBot", "ClaudeBot", "PerplexityBot", "CCBot"]) {
+			expect(evaluate(robots, agent, path).allowed).toBe(true);
+		}
+		expect(performance.now() - started).toBeLessThan(200);
 	});
 });
