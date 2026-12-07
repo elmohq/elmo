@@ -4,15 +4,16 @@ import {
 	CATEGORY_LABELS,
 	type Competitor,
 	ELMO_FEATURES,
+	elmoDeclines,
 	FEATURE_CATEGORIES,
 	type FeatureKey,
 } from "@/lib/competitors";
 import { FeatureMark } from "./feature-mark";
 
-function Cell({ on, highlight }: { on: boolean; highlight?: boolean }) {
+function Cell({ on, declined, highlight }: { on: boolean; declined?: boolean; highlight?: boolean }) {
 	return (
 		<td className={`px-3 py-3 text-center ${highlight ? "bg-blue-50" : ""}`}>
-			<FeatureMark has={on} />
+			<FeatureMark has={on} declined={declined} />
 		</td>
 	);
 }
@@ -105,7 +106,7 @@ export function MultiComparison({ tools }: { tools: Competitor[] }) {
 												{tools.map((tool) => (
 													<Cell key={tool.slug} on={tool.features[k] ?? false} />
 												))}
-												<Cell on={elmo} highlight={elmo} />
+												<Cell on={elmo} declined={elmoDeclines(k)} highlight={elmo} />
 											</tr>
 										);
 									}),

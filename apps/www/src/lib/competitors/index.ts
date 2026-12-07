@@ -1,4 +1,11 @@
-export { getComparisonFaqs, getComparisonVerdict, getSoundbite } from "./content";
+export {
+	COPILOT_TERMS_URL,
+	getComparisonFaqs,
+	getComparisonVerdict,
+	getCopilotRisk,
+	getSoundbite,
+	tracksCopilot,
+} from "./content";
 
 export {
 	competitors,
@@ -51,7 +58,9 @@ export {
 	CATEGORY_LABELS,
 	type Competitor,
 	type CompetitorCategory,
+	ELMO_DECLINED_FEATURES,
 	ELMO_FEATURES,
+	elmoDeclines,
 	FEATURE_CATEGORIES,
 	type FeatureKey,
 	getFeatureLabel,

@@ -22,6 +22,35 @@ export function isOpenSource(competitor: Competitor): boolean {
 	return (competitor.features.openSource ?? false) || competitor.category === "open-source";
 }
 
+export const COPILOT_TERMS_URL = "https://www.microsoft.com/en-us/servicesagreement";
+
+export function tracksCopilot(competitor: Competitor): boolean {
+	return competitor.features.copilot === true;
+}
+
+/**
+ * Microsoft Copilot only answers signed-in users, and Microsoft's Services
+ * Agreement (section 14.s.iii) bars scraping or extracting data from its AI
+ * services unless explicitly permitted. Keep this to those facts: it asks the
+ * vendor how it collects the data rather than asserting that it breaks the law.
+ */
+export function getCopilotRisk(tools: Competitor[]): { heading: string; body: string } | undefined {
+	const names = tools.filter(tracksCopilot).map((t) => t.name);
+	if (names.length === 0) return undefined;
+	const subject = names.length > 3 ? "Several of these tools" : joinAnd(names);
+	const pronoun = names.length === 1 ? "it collects" : "they collect";
+	const asking = names.length > 3 ? "the vendor" : joinAnd(names);
+	return {
+		heading: `${subject} ${names.length === 1 ? "lists" : "list"} Microsoft Copilot tracking. That carries legal risk.`,
+		body: `Copilot only answers signed-in users, so tracking it at scale means automating Microsoft accounts. Microsoft's Services Agreement prohibits web scraping and data extraction from its AI services unless Microsoft explicitly permits it. Data gathered against a platform's terms can be cut off without notice, and the business relying on it shares the exposure. Before you put Copilot numbers in a report, ask ${asking} how ${pronoun} Copilot answers and whether Microsoft has authorized it. Elmo doesn't track Copilot for this reason; it tracks Bing AI Mode, which answers signed-out visitors.`,
+	};
+}
+
+function joinAnd(items: string[]): string {
+	if (items.length <= 2) return items.join(" and ");
+	return `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
+}
+
 const INTEGRATION_FEATURES = [
 	["sentimentAnalysis", "sentiment analysis"],
 	["dataExportApi", "API access"],
@@ -217,6 +246,13 @@ export function getComparisonFaqs(competitor: Competitor): FaqItem[] {
 		question: `How do Elmo and ${name} compare on sentiment analysis, API access, and MCP?`,
 		answer: `Elmo includes all three: a 0 to 100 sentiment score for every AI answer that mentions you, a REST API with TypeScript and Python SDKs, and an MCP server so assistants like Claude Code and Cursor can query your data. ${integrationSummary(competitor)}`,
 	});
+
+	if (tracksCopilot(competitor)) {
+		faqs.push({
+			question: `Is it safe to use ${name} for Microsoft Copilot tracking?`,
+			answer: `Treat it as a risk. Copilot only answers signed-in users, and Microsoft's Services Agreement prohibits scraping or extracting data from its AI services unless Microsoft explicitly permits it. Ask ${name} how it collects Copilot answers and whether it is authorized to. Elmo leaves Copilot out for this reason and tracks Bing AI Mode, which answers signed-out visitors.`,
+		});
+	}
 
 	faqs.push({
 		question: `Can I self-host Elmo instead of ${name}?`,
