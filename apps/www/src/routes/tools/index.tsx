@@ -6,9 +6,9 @@ import { Navbar } from "@/components/navbar";
 import { freeTools } from "@/data/tools";
 import { breadcrumbJsonLd, canonicalUrl, itemListJsonLd, ogMeta } from "@/lib/seo";
 
-const title = "Free AEO Tools: llms.txt & AI Crawler Checkers · Elmo";
+const title = "Free AEO Tools: AI Visibility, llms.txt & Crawler Checks · Elmo";
 const description =
-	"Free tools for AI search visibility: generate an llms.txt from any sitemap, and check which AI crawlers your robots.txt allows. No signup, nothing stored.";
+	"Free tools for AI search visibility: check whether ChatGPT recommends your brand, generate an llms.txt from any sitemap, and see which AI crawlers your robots.txt allows. No signup.";
 
 export const Route = createFileRoute("/tools/")({
 	head: () => ({
@@ -42,14 +42,14 @@ function ToolsIndex() {
 						<h1 className="font-heading mt-2 text-4xl text-balance text-zinc-950 md:text-5xl">Free AEO Tools</h1>
 						<p className="mt-4 max-w-3xl text-lg text-balance text-zinc-600">
 							Small utilities for the technical side of answer engine optimization. Paste a domain, get an answer. No
-							account, no email, nothing stored.
+							account, no email.
 						</p>
 					</div>
 				</section>
 
 				<section className="border-b border-zinc-200 bg-zinc-50 py-10">
 					<div className="mx-auto max-w-6xl px-4 md:px-6">
-						<div className="grid gap-5 sm:grid-cols-2">
+						<div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
 							{freeTools.map((tool) => (
 								<a
 									key={tool.slug}
@@ -69,13 +69,18 @@ function ToolsIndex() {
 
 				<section className="border-b border-zinc-200 bg-white py-12">
 					<div className="mx-auto max-w-6xl px-4 md:px-6">
-						<h2 className="font-heading text-2xl text-zinc-950 md:text-3xl">Why These Two First</h2>
+						<h2 className="font-heading text-2xl text-zinc-950 md:text-3xl">Why These Tools</h2>
 						<div className="mt-6 max-w-3xl space-y-5 leading-relaxed text-zinc-600">
 							<p>
-								Both answer a question you cannot eyeball reliably. Reading a robots.txt and working out whether{" "}
-								<code className="font-mono text-xs">ClaudeBot</code> is actually blocked means applying the group
-								selection and longest-match rules in RFC 9309 in your head, and the common mistakes — assuming a global{" "}
-								<code className="font-mono text-xs">Allow</code> overrides a named block, or that Google-Extended
+								The AI visibility checker answers the question behind the other two: when a buyer asks ChatGPT about
+								your category, are you in the answer, and who is named instead? It is a one-off snapshot of five
+								questions; Elmo runs that kind of check every day, across every major answer engine.
+							</p>
+							<p>
+								The crawler checker answers a question you cannot eyeball reliably. Reading a robots.txt and working out
+								whether <code className="font-mono text-xs">ClaudeBot</code> is actually blocked means applying the
+								group selection and longest-match rules in RFC 9309 in your head, and the common mistakes — assuming a
+								global <code className="font-mono text-xs">Allow</code> overrides a named block, or that Google-Extended
 								controls AI Overviews — are exactly the ones a careful reader still makes.
 							</p>
 							<p>
@@ -84,9 +89,9 @@ function ToolsIndex() {
 								comes out is your site described in your words.
 							</p>
 							<p>
-								Neither tool costs anything to run and neither needs your email, which is the whole point: they should
-								be usable in the ten seconds between wondering and knowing. Elmo itself is open source, so if you want
-								to see how a check works, the code is on GitHub.
+								None of them needs your email, which is the whole point: they should be usable in the ten seconds
+								between wondering and knowing. Elmo itself is open source, so if you want to see how a check works, the
+								code is on GitHub.
 							</p>
 						</div>
 					</div>

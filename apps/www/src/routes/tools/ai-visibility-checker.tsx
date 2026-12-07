@@ -7,31 +7,31 @@ import { Faq } from "@/components/home/faq";
 import { HOME_FONT_CLASS, HomeStyles } from "@/components/home/styles";
 import { SectionHeading } from "@/components/home/ui";
 import { Navbar } from "@/components/navbar";
+import { requireFreeTool } from "@/data/tools";
 import { SCORE_WEIGHTS } from "@/lib/checker/score";
-import { CHECKER_FAQS } from "@/lib/faqs";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, ogMeta, webApplicationJsonLd } from "@/lib/seo";
 
-const PATH = "/tools/ai-visibility-checker";
-const title = "Free AI Visibility Checker: Does ChatGPT Recommend You? · Elmo";
-const description =
-	"Check your AI visibility score free. See if ChatGPT mentions your brand for real buyer questions, who it recommends instead, which sources it cites, and if AI crawlers can reach your site.";
+const tool = requireFreeTool("ai-visibility-checker");
+const PATH = `/tools/${tool.slug}`;
+const title = tool.metaTitle;
+const description = tool.description;
 
 export const Route = createFileRoute("/tools/ai-visibility-checker")({
 	head: () => ({
 		meta: [
 			{ title },
 			{ name: "description", content: description },
-			...ogMeta({ title, description, path: PATH, label: "Free tool" }),
+			...ogMeta({ title, description, path: PATH, label: "Free Tool" }),
 		],
 		links: [{ rel: "canonical", href: canonicalUrl(PATH) }],
 		scripts: [
 			breadcrumbJsonLd([
 				{ name: "Home", path: "/" },
-				{ name: "Free tools", path: "/tools" },
+				{ name: "Free AEO Tools", path: "/tools" },
 				{ name: "AI Visibility Checker", path: PATH },
 			]),
 			webApplicationJsonLd({ name: "AI Visibility Checker", description, path: PATH }),
-			faqJsonLd(CHECKER_FAQS),
+			faqJsonLd(tool.faqs),
 		],
 	}),
 	component: CheckerPage,
@@ -40,27 +40,27 @@ export const Route = createFileRoute("/tools/ai-visibility-checker")({
 const CHECKS = [
 	{
 		icon: MessageSquareText,
-		title: "Brand mentions in ChatGPT",
+		title: "Brand Mentions in ChatGPT",
 		body: "Five unbranded buyer questions for your category, asked with web search on. Are you named, and how high?",
 	},
 	{
 		icon: Users,
-		title: "Who AI recommends instead",
+		title: "Who AI Recommends Instead",
 		body: "The competitors named in the same answers, ranked by how often they show up where you don't.",
 	},
 	{
 		icon: Link2,
-		title: "Sources AI cites",
+		title: "Sources AI Cites",
 		body: "The review sites, forums, and articles the answers lean on, and whether your own site is one of them.",
 	},
 	{
 		icon: Bot,
-		title: "AI crawler access",
+		title: "AI Crawler Access",
 		body: "Your robots.txt rules for GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot, Google-Extended, and more.",
 	},
 	{
 		icon: ListChecks,
-		title: "Structured data and llms.txt",
+		title: "Structured Data and llms.txt",
 		body: "Whether your homepage declares who you are in JSON-LD, and whether you publish an llms.txt.",
 	},
 ];
@@ -96,22 +96,22 @@ const SCORE_ROWS: { key: keyof typeof SCORE_WEIGHTS; label: string; why: string 
 
 const IMPROVE_STEPS = [
 	{
-		title: "Unblock the AI search crawlers",
+		title: "Unblock the AI Search Crawlers",
 		body: "Allow OAI-SearchBot, ChatGPT-User, Claude-SearchBot, and PerplexityBot in robots.txt. You can still block training crawlers like GPTBot if you prefer.",
 		link: { href: "/blog/robots-txt-ai-crawlers", text: "Robots.txt for AI crawlers" },
 	},
 	{
-		title: "Answer the questions buyers ask",
+		title: "Answer the Questions Buyers Ask",
 		body: "Publish clear pages for the prompts in your report: who you're for, how you compare, what you cost. Engines quote pages that answer directly.",
 		link: { href: "/answer-engine-optimization", text: "The AEO guide" },
 	},
 	{
-		title: "Get mentioned where AI looks",
+		title: "Get Mentioned Where AI Looks",
 		body: "The sources in your report are the sites AI trusts for your category. Reviews, community threads, and comparison articles there move answers.",
 		link: { href: "/blog/where-ai-citations-come-from", text: "Where AI citations come from" },
 	},
 	{
-		title: "Measure it over time",
+		title: "Measure It Over Time",
 		body: "One run is a snapshot. Track a fixed set of prompts across engines every day to see what actually changes your visibility.",
 		link: { href: "/features", text: "How Elmo tracks it" },
 	},
@@ -142,7 +142,7 @@ function CheckerPage() {
 					<div className="relative mx-auto max-w-6xl px-4 pt-14 pb-16 md:px-6 lg:pt-20 lg:pb-20">
 						<nav aria-label="Breadcrumb" className="text-sm text-zinc-500">
 							<Link to="/tools" className="hover:text-zinc-950">
-								Free tools
+								Free AEO Tools
 							</Link>
 							<span className="mx-2 text-zinc-300">/</span>
 							<span className="text-zinc-700">AI Visibility Checker</span>
@@ -164,7 +164,7 @@ function CheckerPage() {
 				<section className="border-b border-zinc-200 bg-white">
 					<div className="mx-auto max-w-6xl px-4 py-16 md:px-6 lg:py-24">
 						<SectionHeading
-							title="What the AI visibility checker tests"
+							title="What the AI Visibility Checker Tests"
 							lede="AI visibility is how often AI answer engines mention, recommend, and cite your brand when people ask about your category. This free audit looks at the answers themselves and the technical basics behind them."
 						/>
 						<div className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-zinc-200 bg-zinc-200 sm:grid-cols-2 lg:grid-cols-3">
@@ -178,7 +178,7 @@ function CheckerPage() {
 								</div>
 							))}
 							<div className="flex flex-col justify-center bg-zinc-950 p-6 text-white">
-								<h3 className="text-base font-semibold tracking-tight">Need more than one snapshot?</h3>
+								<h3 className="text-base font-semibold tracking-tight">Need More Than One Snapshot?</h3>
 								<p className="mt-1.5 text-pretty text-sm/6 text-zinc-300">
 									Elmo tracks hundreds of prompts across ChatGPT, Claude, Gemini, Perplexity, and Google AI Overviews
 									every day.
@@ -199,7 +199,7 @@ function CheckerPage() {
 					<div className="mx-auto grid max-w-6xl gap-12 px-4 py-16 md:px-6 lg:grid-cols-12 lg:py-24">
 						<div className="lg:col-span-5">
 							<SectionHeading
-								title="How your AI visibility score works"
+								title="How Your AI Visibility Score Works"
 								lede="A 0–100 score with nothing hidden. Most of it comes from what AI actually said about you; the rest from whether AI can read your site."
 							/>
 							<p className="mt-4 max-w-[56ch] text-pretty text-sm/6 text-zinc-600">
@@ -242,7 +242,7 @@ function CheckerPage() {
 				<section className="border-b border-zinc-200 bg-white">
 					<div className="mx-auto max-w-6xl px-4 py-16 md:px-6 lg:py-24">
 						<SectionHeading
-							title="How to improve your AI visibility"
+							title="How to Improve Your AI Visibility"
 							lede="Your report shows where you stand. These are the levers that move it."
 						/>
 						<ol className="mt-12 grid gap-6 md:grid-cols-2">
@@ -263,7 +263,7 @@ function CheckerPage() {
 						</ol>
 
 						<div className="mt-16 rounded-lg border border-zinc-200 bg-zinc-50 p-6 lg:p-8">
-							<h2 className="text-lg font-semibold tracking-tight text-zinc-950">Related reading</h2>
+							<h2 className="text-lg font-semibold tracking-tight text-zinc-950">Related Reading</h2>
 							<ul className="mt-4 grid gap-x-8 gap-y-2 sm:grid-cols-2">
 								{RELATED.map((item) => (
 									<li key={item.href}>
@@ -277,7 +277,7 @@ function CheckerPage() {
 					</div>
 				</section>
 
-				<Faq items={CHECKER_FAQS} />
+				<Faq items={tool.faqs} />
 				<Closing from="marketing-checker" />
 			</main>
 			<Footer />

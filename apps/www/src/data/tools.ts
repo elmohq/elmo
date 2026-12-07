@@ -1,4 +1,4 @@
-import type { FaqItem } from "@/lib/faqs";
+import { CHECKER_FAQS, type FaqItem } from "@/lib/faqs";
 
 /**
  * The free tools at /tools. One entry drives the index card, the page metadata,
@@ -19,6 +19,16 @@ export interface FreeTool {
 }
 
 export const freeTools: FreeTool[] = [
+	{
+		slug: "ai-visibility-checker",
+		name: "AI Visibility Checker",
+		metaTitle: "Free AI Visibility Checker: Does ChatGPT Recommend You? · Elmo",
+		description:
+			"Check your AI visibility score free. See if ChatGPT mentions your brand for real buyer questions, who it recommends instead, which sources it cites, and if AI crawlers can reach your site.",
+		short: "See whether ChatGPT names your brand for real buyer questions, and who it recommends instead.",
+		updated: "2026-12-07",
+		faqs: CHECKER_FAQS,
+	},
 	{
 		slug: "llms-txt-generator",
 		name: "llms.txt Generator",
