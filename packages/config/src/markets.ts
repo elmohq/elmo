@@ -234,7 +234,6 @@ export function sameMarket(a: Market, b: Market): boolean {
 	return a.country === b.country && a.language === b.language;
 }
 
-/** "Switzerland · French" */
 export function marketName(market: Market): string {
 	return `${countryName(market.country)} · ${languageName(market.language)}`;
 }

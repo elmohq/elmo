@@ -401,7 +401,6 @@ function PromptTextField({
 	className,
 }: {
 	prompt: EditablePrompt;
-	/** The prompt this row is a variant of. */
 	lead?: EditablePrompt;
 	onValueChange: (value: string) => void;
 	onRemove: () => void;
@@ -830,7 +829,6 @@ function PromptCount({ prompts }: { prompts: EditablePrompt[] }) {
 	);
 }
 
-/** Shown while a new prompt is being written, beside the country it will be asked from. */
 function NewPromptNote({ support }: { support: MarketSupport }) {
 	return (
 		<p className="text-xs text-muted-foreground">

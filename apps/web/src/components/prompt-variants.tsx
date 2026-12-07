@@ -22,7 +22,6 @@ export interface PromptVariant {
 	market: Market;
 }
 
-/** Switches between the wordings of one question, each a prompt with results of its own. Absent for a prompt with no variants. */
 export function PromptVariantsMenu({
 	promptId,
 	variants,

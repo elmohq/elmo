@@ -63,7 +63,6 @@ export interface PromptCardVariant {
 
 const NO_VARIANTS: PromptCardVariant[] = [];
 
-/** Beside the title of a prompt that has variants: how many, opening to a list that links to each. */
 function VariantsHint({ variants }: { variants: PromptCardVariant[] }) {
 	const params = useBrandParams();
 	if (variants.length === 0) return null;
@@ -150,7 +149,6 @@ export interface CachedPromptChartProps {
 	searchHighlight?: string;
 	/** Distinguishes first evaluation from an empty selected time window. */
 	hasEverBeenEvaluated?: boolean;
-	/** The other tracked wordings of this question. */
 	variants?: PromptCardVariant[];
 }
 

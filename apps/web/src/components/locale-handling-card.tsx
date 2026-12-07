@@ -32,7 +32,6 @@ function coverage(target: MarketTarget): string {
 	return supported === COUNTRIES.length ? `All ${COUNTRIES.length}` : `${supported} of ${COUNTRIES.length}`;
 }
 
-/** Per tracked model: whether it can be asked from each country the brand uses, and how it learns the language. */
 export function LocaleHandlingCard({ support }: { support: MarketSupport }) {
 	if (support.targets.length === 0) return null;
 	return (

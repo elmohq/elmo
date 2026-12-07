@@ -91,14 +91,12 @@ function formatMonthlyUsd(amount: number): string {
 	return amount < 100 ? `$${amount.toFixed(2)}` : `$${Math.round(amount).toLocaleString()}`;
 }
 
-/** "6 provider calls a day, roughly $1.80 a month" */
 function describeCost(callsPerDay: number, monthlyUsd: number | null): string {
 	const calls = Number.isInteger(callsPerDay) ? callsPerDay : Number(callsPerDay.toFixed(1));
 	const perDay = `${plural(calls, "provider call")} a day`;
 	return monthlyUsd === null ? perDay : `${perDay}, roughly ${formatMonthlyUsd(monthlyUsd)} a month`;
 }
 
-/** What tracking one prompt costs. */
 export function describePromptCost(support: MarketSupport): string {
 	if (support.promptAllowance) {
 		const { used, max } = support.promptAllowance;

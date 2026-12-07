@@ -22,7 +22,6 @@ export const translatePromptsFn = createServerFn({ method: "POST" })
 		return draftPromptTranslations(data.brandId, data.market, data.texts, data.languages);
 	});
 
-/** What the editor shows in a new prompt's Language column as it is typed. */
 export const detectPromptLanguageFn = createServerFn({ method: "POST" })
 	.validator(z.object({ brandId: z.string().min(1), text: z.string().trim().min(1).max(2000) }))
 	.handler(async ({ data }) => {

@@ -81,7 +81,6 @@ interface EditorRow {
 	groupId: string;
 }
 
-/** The first row of each group, which the editor lists as the parent. */
 export function groupLeads<T extends EditorRow>(rows: readonly T[]): Map<string, T> {
 	const leads = new Map<string, T>();
 	for (const row of rows) {
@@ -97,7 +96,6 @@ export function insertIntoGroup<T extends EditorRow>(rows: readonly T[], entry: 
 	return [...rows.slice(0, last + 1), entry, ...rows.slice(last + 1)];
 }
 
-/** How many rows are a variant of another. */
 export function countVariants(rows: readonly EditorRow[]): number {
 	return rows.length - new Set(rows.map((row) => row.groupId)).size;
 }

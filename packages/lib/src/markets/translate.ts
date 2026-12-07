@@ -117,7 +117,6 @@ function withBrandTranslationLock<T>(brandId: string, work: () => Promise<T>): P
 	});
 }
 
-/** Returned in the order asked, one per input text. */
 export async function translatePrompts(input: TranslatePromptsInput): Promise<TranslatedPrompt[]> {
 	const market = marketId(input.market);
 	const sources = input.texts.map((text) => text.trim());

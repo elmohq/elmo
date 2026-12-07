@@ -15,7 +15,6 @@ import {
 
 const SEARCHAPI_URL = "https://www.searchapi.io/api/v1/search";
 
-// What the Google engines are sent for a run with no market.
 const GOOGLE_LOCALE = { gl: "us", hl: "en" } as const;
 
 const SEARCHAPI_TIMEOUT_MS = 3 * 60 * 1000;
