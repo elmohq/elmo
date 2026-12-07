@@ -23,7 +23,36 @@ const BD_BASE_URL: Record<string, string> = {
 
 /** Europe, where BrightData's Gemini collector takes no country. */
 const GEMINI_UNSERVED_COUNTRIES = [
-	..."GB IE DE AT CH FR BE NL LU ES PT IT GR CY MT SE NO DK FI PL CZ SK HU RO BG HR RS LT UA TR".split(" "),
+	"GB",
+	"IE",
+	"DE",
+	"AT",
+	"CH",
+	"FR",
+	"BE",
+	"NL",
+	"LU",
+	"ES",
+	"PT",
+	"IT",
+	"GR",
+	"CY",
+	"MT",
+	"SE",
+	"NO",
+	"DK",
+	"FI",
+	"PL",
+	"CZ",
+	"SK",
+	"HU",
+	"RO",
+	"BG",
+	"HR",
+	"RS",
+	"LT",
+	"UA",
+	"TR",
 ];
 
 const BD_UNSERVED_COUNTRIES: Record<string, readonly string[]> = {
