@@ -3,11 +3,11 @@ import { type EntitlementOverrides, resolveEntitlements } from "@workspace/confi
 import { isPremiumAddonAvailable, type PlanKey } from "@workspace/config/plans";
 import { TooltipProvider } from "@workspace/ui/components/tooltip";
 import type { ComponentType, ReactNode } from "react";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import { Route } from "@/routes/_authed/app/org/$org/settings/billing";
 import type { BillingState } from "@/server/billing";
 import { resetMockAuthClient, setMockSubscriptionDelay } from "./_mocks/auth-client";
-import { setMockAddonError } from "./_mocks/server-billing";
+import { planChangeRequests, setMockAddonError, setMockPlanChangeError } from "./_mocks/server-billing";
 import { setMockLoaderData } from "./_mocks/tanstack-router";
 
 // The route file exports only `Route`; render its component via route options.
@@ -89,6 +89,8 @@ const meta = {
 		(Story) => {
 			resetMockAuthClient();
 			setMockAddonError(null);
+			setMockPlanChangeError(null);
+			planChangeRequests.length = 0;
 			return (
 				<Shell>
 					<Story />
@@ -285,6 +287,63 @@ export const ComparesPlansWithCurrentMarked: Story = {
 			await expect(await canvas.findByRole("button", { name: `Switch to ${name}` })).toBeEnabled();
 		}
 		await expect(canvas.queryByRole("button", { name: "Switch to Pro" })).toBeNull();
+	},
+};
+
+/**
+ * A switch bills the customer, so pressing a plan only asks. Nothing reaches
+ * Stripe until they confirm, and backing out leaves the plan alone.
+ */
+export const SwitchAsksBeforeBilling: Story = {
+	render: () => renderWith(),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(await canvas.findByRole("button", { name: "Switch to Business" }));
+		const dialog = within(await screen.findByRole("dialog"));
+		await expect(await dialog.findByText(/\$649 a month/)).toBeVisible();
+		await expect(await dialog.findByText(/charged now for the difference/)).toBeVisible();
+		await expect(planChangeRequests).toEqual([]);
+
+		await userEvent.click(await dialog.findByRole("button", { name: "Cancel" }));
+		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+		await expect(planChangeRequests).toEqual([]);
+
+		await userEvent.click(await canvas.findByRole("button", { name: "Switch to Business" }));
+		const reopened = within(await screen.findByRole("dialog"));
+		await userEvent.click(await reopened.findByRole("button", { name: "Switch to Business" }));
+		await waitFor(() => expect(planChangeRequests).toEqual(["business"]));
+		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+	},
+};
+
+/**
+ * Basic doesn't sell the add-on or include premium pairings, so the customer is
+ * told what stops before they agree to it.
+ */
+export const DowngradeStatesWhatIsLost: Story = {
+	render: () => renderWith({ addonQuantity: 5 }),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(await canvas.findByRole("button", { name: "Switch to Basic" }));
+		const dialog = within(await screen.findByRole("dialog"));
+		await expect(await dialog.findByText(/5 extra premium pairings are removed/)).toBeVisible();
+		await expect(await dialog.findByText(/the 12 you have assigned stop running/)).toBeVisible();
+		await expect(await dialog.findByText(/applied to your next invoice/)).toBeVisible();
+	},
+};
+
+/** A declined upgrade payment leaves the plan as it was and says so where the customer is looking. */
+export const UpgradePaymentDeclined: Story = {
+	render: () => {
+		setMockPlanChangeError("The payment for the new plan didn't go through, so your plan hasn't changed.");
+		return renderWith();
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(await canvas.findByRole("button", { name: "Switch to Business" }));
+		const dialog = within(await screen.findByRole("dialog"));
+		await userEvent.click(await dialog.findByRole("button", { name: "Switch to Business" }));
+		await expect(await dialog.findByText(/your plan hasn't changed/)).toBeVisible();
 	},
 };
 

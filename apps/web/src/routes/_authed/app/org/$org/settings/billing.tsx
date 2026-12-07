@@ -2,11 +2,14 @@ import { IconArrowUpRight, IconChevronDown, IconExternalLink } from "@tabler/ico
 import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
 import type { Entitlements } from "@workspace/config/entitlements";
 import {
+	isPlanKey,
 	PLAN_KEYS,
 	PLANS,
 	type PlanDefinition,
+	type PlanKey,
 	PREMIUM_ADDON_MONTHLY_USD,
 	planDisplayName,
+	premiumPairings,
 	summarizeSubscriptionCost,
 } from "@workspace/config/plans";
 import { isOrgAdminRole } from "@workspace/config/roles";
@@ -16,6 +19,14 @@ import { Badge } from "@workspace/ui/components/badge";
 import { Button, buttonVariants } from "@workspace/ui/components/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@workspace/ui/components/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@workspace/ui/components/collapsible";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+} from "@workspace/ui/components/dialog";
 import { Input } from "@workspace/ui/components/input";
 import { Progress } from "@workspace/ui/components/progress";
 import { Spinner } from "@workspace/ui/components/spinner";
@@ -66,14 +77,23 @@ function BillingSettingsPage() {
 		}
 	};
 
-	const changePlan = async (plan: string) => {
+	const [pendingPlan, setPendingPlan] = useState<PlanKey | null>(null);
+	const [planError, setPlanError] = useState<string | null>(null);
+
+	const reviewPlanChange = (plan: PlanKey) => {
+		setPlanError(null);
+		setPendingPlan(plan);
+	};
+
+	const changePlan = async (plan: PlanKey) => {
 		setBusy(`plan-${plan}`);
-		setError(null);
+		setPlanError(null);
 		try {
 			await changePlanFn({ data: { organizationId: state.organization.id, plan } });
+			setPendingPlan(null);
 			router.invalidate();
 		} catch (err) {
-			setError(writeError(err, "Could not change the plan"));
+			setPlanError(writeError(err, "Could not change the plan"));
 		} finally {
 			setBusy(null);
 		}
@@ -118,9 +138,18 @@ function BillingSettingsPage() {
 					annual={state.subscription?.billingInterval === "year"}
 					activePlan={entitlements.planKey}
 					busy={busy}
-					onSwitch={changePlan}
+					onSwitch={reviewPlanChange}
 				/>
 			)}
+
+			<PlanChangeDialog
+				state={state}
+				plan={pendingPlan}
+				switching={busy !== null}
+				error={planError}
+				onConfirm={changePlan}
+				onClose={() => setPendingPlan(null)}
+			/>
 
 			{entitlements.planKey !== "custom" && <CustomPlanCallout />}
 		</div>
@@ -428,14 +457,14 @@ function PlanPicker({
 	annual: boolean;
 	activePlan: Entitlements["planKey"];
 	busy: string | null;
-	onSwitch: (plan: string) => void;
+	onSwitch: (plan: PlanKey) => void;
 }) {
 	return (
 		<section className="space-y-4">
 			<div>
 				<h2 className="text-lg font-semibold">Plans</h2>
 				<p className="text-sm text-muted-foreground">
-					Switching takes effect immediately; Stripe prorates the difference.
+					Switching takes effect immediately. You confirm the change before anything is billed.
 				</p>
 			</div>
 			<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -476,7 +505,7 @@ function PlanCard({
 	annual: boolean;
 	active: boolean;
 	busy: string | null;
-	onSwitch: (plan: string) => void;
+	onSwitch: (plan: PlanKey) => void;
 }) {
 	return (
 		<Card className={cn("gap-3 py-4", active && "border-primary ring-1 ring-primary")}>
@@ -519,6 +548,109 @@ function PlanCard({
 				)}
 			</CardFooter>
 		</Card>
+	);
+}
+
+function planChangeBillingNote(state: BillingState, plan: PlanDefinition, annual: boolean): string {
+	if (state.subscription?.status === "trialing") {
+		return "Your trial continues, and the new price applies when it ends.";
+	}
+	const current = state.subscription && isPlanKey(state.subscription.plan) ? PLANS[state.subscription.plan] : null;
+	if (!current) return "The difference for the rest of this billing period is prorated.";
+	const price = (definition: PlanDefinition) => (annual ? definition.annualPriceUsd : definition.monthlyPriceUsd);
+	return price(plan) > price(current)
+		? "Your payment method on file is charged now for the difference, prorated for the rest of this billing period."
+		: "Credit for the unused time on your current plan is applied to your next invoice.";
+}
+
+/** What the switch takes away, so nobody finds out from a pairing that stopped running. */
+function planChangeLosses(state: BillingState, plan: PlanDefinition): string[] {
+	const losses: string[] = [];
+	const addonKept = plan.premiumAddonAvailable ? state.premiumAddonQuantity : 0;
+	if (state.premiumAddonQuantity > addonKept) {
+		losses.push(
+			`Your ${state.premiumAddonQuantity} extra premium ${state.premiumAddonQuantity === 1 ? "pairing is" : "pairings are"} removed, because ${plan.name} doesn't offer the add-on.`,
+		);
+	}
+	const pool = plan.premiumIncluded + addonKept;
+	const assigned = state.usage.premiumAssigned;
+	if (assigned > pool) {
+		losses.push(
+			pool === 0
+				? `${plan.name} has no premium pairings, so the ${assigned} you have assigned stop running.`
+				: `${plan.name} covers ${premiumPairings(pool)}, so ${assigned - pool} of the ${assigned} you have assigned stop running.`,
+		);
+	}
+	return losses;
+}
+
+function PlanChangeDialog({
+	state,
+	plan: planKey,
+	switching,
+	error,
+	onConfirm,
+	onClose,
+}: {
+	state: BillingState;
+	plan: PlanKey | null;
+	switching: boolean;
+	error: string | null;
+	onConfirm: (plan: PlanKey) => void;
+	onClose: () => void;
+}) {
+	const annual = state.subscription?.billingInterval === "year";
+	const plan = planKey && PLANS[planKey];
+	const losses = plan ? planChangeLosses(state, plan) : [];
+
+	return (
+		<Dialog
+			open={planKey !== null}
+			onOpenChange={(open) => {
+				if (!open && !switching) onClose();
+			}}
+		>
+			<DialogContent>
+				{plan && (
+					<>
+						<DialogHeader>
+							<DialogTitle>Switch to {plan.name}?</DialogTitle>
+							<DialogDescription>
+								{plan.name} is ${(annual ? plan.annualPriceUsd : plan.monthlyPriceUsd).toLocaleString()}
+								{annual ? " a year" : " a month"}, and the switch takes effect immediately.{" "}
+								{planChangeBillingNote(state, plan, annual)}
+							</DialogDescription>
+						</DialogHeader>
+						{losses.length > 0 && (
+							<Alert>
+								<AlertTitle>What You Lose</AlertTitle>
+								<AlertDescription>
+									<ul className="list-disc space-y-1 pl-4">
+										{losses.map((loss) => (
+											<li key={loss}>{loss}</li>
+										))}
+									</ul>
+								</AlertDescription>
+							</Alert>
+						)}
+						{error && (
+							<Alert variant="destructive">
+								<AlertDescription>{error}</AlertDescription>
+							</Alert>
+						)}
+						<DialogFooter>
+							<Button type="button" variant="outline" disabled={switching} onClick={onClose}>
+								Cancel
+							</Button>
+							<Button type="button" disabled={switching} onClick={() => onConfirm(plan.key)}>
+								{switching && <Spinner />}
+								{switching ? "Switching…" : `Switch to ${plan.name}`}
+							</Button>
+						</DialogFooter>
+					</>
+				)}
+			</DialogContent>
+		</Dialog>
 	);
 }
 
