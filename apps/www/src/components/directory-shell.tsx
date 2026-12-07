@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { CLOUD_ENTRY_PRICE_USD, MONEY_BACK_GUARANTEE_DAYS } from "@workspace/config/plans";
+import { CLOUD_ENTRY_PRICE_USD } from "@workspace/config/plans";
 import { buttonVariants } from "@workspace/ui/components/button";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
@@ -78,8 +78,7 @@ export function ElmoCta() {
 			<div className="mx-auto max-w-3xl px-4 text-center md:px-6">
 				<h2 className="font-heading text-3xl text-zinc-950 md:text-4xl">Ready to track your AI visibility?</h2>
 				<p className="mx-auto mt-4 max-w-xl text-lg text-balance text-zinc-600">
-					Start in our cloud from ${CLOUD_ENTRY_PRICE_USD}/mo with a {MONEY_BACK_GUARANTEE_DAYS}-day money-back
-					guarantee, or self-host the same open-source product for free.
+					Start in our cloud from ${CLOUD_ENTRY_PRICE_USD}/mo, or self-host the same open-source product for free.
 				</p>
 				<div className="mt-8 flex flex-wrap items-center justify-center gap-2">
 					<CloudSignupCTA from="marketing-directory" />

@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { CLOUD_ENTRY_PRICE_USD, MONEY_BACK_GUARANTEE_DAYS } from "@workspace/config/plans";
+import { CLOUD_ENTRY_PRICE_USD } from "@workspace/config/plans";
 import { Badge } from "@workspace/ui/components/badge";
 import { AlertTriangle, ArrowLeft, Check, ExternalLink } from "lucide-react";
 import {
@@ -374,9 +374,8 @@ export function CompetitorComparison({ competitor }: { competitor: Competitor })
 				<div className="mx-auto max-w-3xl px-4 text-center md:px-6">
 					<h2 className="font-heading text-3xl text-zinc-950 md:text-4xl">Switching From {competitor.name}?</h2>
 					<p className="mx-auto mt-4 max-w-xl text-lg text-balance text-zinc-600">
-						Elmo Cloud runs the same open-source product from ${CLOUD_ENTRY_PRICE_USD}/mo with a{" "}
-						{MONEY_BACK_GUARANTEE_DAYS}-day money-back guarantee, or self-host it for free. Either way, every export is
-						yours.
+						Elmo Cloud runs the same open-source product from ${CLOUD_ENTRY_PRICE_USD}/mo, or self-host it for free.
+						Either way, every export is yours.
 					</p>
 					<div className="mt-8 flex flex-wrap items-center justify-center gap-2">
 						<CloudSignupCTA from="marketing-comparison" />

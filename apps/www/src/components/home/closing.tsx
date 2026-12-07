@@ -1,4 +1,4 @@
-import { CLOUD_ENTRY_PRICE_USD, MONEY_BACK_GUARANTEE_DAYS } from "@workspace/config/plans";
+import { CLOUD_ENTRY_PRICE_USD } from "@workspace/config/plans";
 import { bookDemoUrl, cloudAppUrl, demoSiteUrl, type ReferralSource } from "@workspace/config/referrals";
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { trackCta } from "@/lib/analytics";
@@ -7,12 +7,7 @@ import { externalRel } from "@/lib/external-link";
 export const DISCORD_INVITE_URL = "https://discord.gg/s24nubCtKz";
 const BOOK_URL = bookDemoUrl("marketing-cta");
 
-const INCLUDED = [
-	"Self-serve",
-	"Unlimited seats",
-	"API and MCP access",
-	`${MONEY_BACK_GUARANTEE_DAYS}-day money-back guarantee`,
-];
+const INCLUDED = ["Self-serve", "Unlimited seats", "API and MCP access"];
 
 const BUTTON =
 	"inline-flex h-12 items-center justify-center gap-2 rounded-lg px-6 text-base font-medium leading-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";

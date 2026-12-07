@@ -383,9 +383,3 @@ export const CLOUD_ENTRY_PRICE_USD = Math.min(...PLAN_KEYS.map((key) => PLANS[ke
  * plan that delivers what the homepage describes, so it is the one to point at.
  */
 export const RECOMMENDED_PLAN: PlanKey = "basic";
-
-/**
- * How long after first checkout a customer can ask for a full refund. Quoted
- * wherever a plan is sold, so it lives with the plans rather than in copy.
- */
-export const MONEY_BACK_GUARANTEE_DAYS = 7;

@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import {
 	CLOUD_ENTRY_PRICE_USD,
-	MONEY_BACK_GUARANTEE_DAYS,
 	PLAN_KEYS,
 	PLANS,
 	planPlatformBreakdown,
@@ -21,8 +20,7 @@ export function Pricing({ as: Heading = "h2" }: { as?: "h1" | "h2" } = {}) {
 					Start at ${CLOUD_ENTRY_PRICE_USD}/mo. Or Self-Host for Free.
 				</Heading>
 				<p className="mt-4 text-pretty text-zinc-600 md:text-lg">
-					Unlimited seats and API/MCP access on every plan. Annual billing saves two months. Every plan comes with a{" "}
-					{MONEY_BACK_GUARANTEE_DAYS}-day money-back guarantee.
+					Unlimited seats and API/MCP access on every plan. Annual billing saves two months.
 				</p>
 
 				<CloudPlans />

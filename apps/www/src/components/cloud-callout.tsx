@@ -1,4 +1,4 @@
-import { CLOUD_ENTRY_PRICE_USD, MONEY_BACK_GUARANTEE_DAYS } from "@workspace/config/plans";
+import { CLOUD_ENTRY_PRICE_USD } from "@workspace/config/plans";
 import { CloudSignupCTA, SelfHostCTA } from "./cta-buttons";
 
 type Variant = "docs" | "blog";
@@ -8,8 +8,8 @@ export function CloudCallout({ variant = "docs" }: { variant?: Variant }) {
 	const heading = variant === "blog" ? "Track How AI Answers Talk About Your Brand" : "Don't Want to Self-Host?";
 	const body =
 		variant === "blog"
-			? `Elmo is open source. Run it in our cloud from $${CLOUD_ENTRY_PRICE_USD}/mo with a ${MONEY_BACK_GUARANTEE_DAYS}-day money-back guarantee, or self-host it for free.`
-			: `Elmo Cloud runs this same product for you from $${CLOUD_ENTRY_PRICE_USD}/mo, with a ${MONEY_BACK_GUARANTEE_DAYS}-day money-back guarantee. No Docker, no API keys, no scraper accounts.`;
+			? `Elmo is open source. Run it in our cloud from $${CLOUD_ENTRY_PRICE_USD}/mo, or self-host it for free.`
+			: `Elmo Cloud runs this same product for you from $${CLOUD_ENTRY_PRICE_USD}/mo. No Docker, no API keys, no scraper accounts.`;
 
 	return (
 		<aside className="not-prose my-8 rounded-md border border-blue-200 bg-blue-50/40 p-6">
