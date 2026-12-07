@@ -1,4 +1,10 @@
-export { getComparisonFaqs, getComparisonVerdict, getSoundbite } from "./content";
+export {
+	getComparisonFaqs,
+	getComparisonVerdict,
+	getCopilotRisk,
+	getSoundbite,
+	tracksCopilot,
+} from "./content";
 
 export {
 	competitors,
@@ -40,6 +46,7 @@ export {
 	indexableFeatureKeys,
 	indexedCompetitors,
 	isIndexed,
+	isMostReplaced,
 	lastChecked,
 	MIN_TOOLS_FOR_FEATURE_PAGE,
 	openSourceTools,
@@ -59,7 +66,9 @@ export {
 	CATEGORY_LABELS,
 	type Competitor,
 	type CompetitorCategory,
+	ELMO_DECLINED_FEATURES,
 	ELMO_FEATURES,
+	elmoDeclines,
 	FEATURE_CATEGORIES,
 	type FeatureKey,
 	getFeatureLabel,

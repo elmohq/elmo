@@ -23,6 +23,7 @@ import {
 	ElmoComparisonTable,
 	ProsCons,
 } from "@/components/competitor-review";
+import { CopilotRiskNotice } from "@/components/copilot-risk-notice";
 import { DataProvenance } from "@/components/data-provenance";
 import { DirectoryBackLink, DirectorySection, ElmoCta } from "@/components/directory-shell";
 import { Faq } from "@/components/faq";
@@ -40,12 +41,14 @@ import {
 	getCompetitorBySlug,
 	getCompetitorProfile,
 	hasOwnPages,
+	isMostReplaced,
 	type ProfileSection,
+	tracksCopilot,
 } from "@/lib/competitors";
 import type { FaqItem } from "@/lib/faqs";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, ogMeta } from "@/lib/seo";
 
-const ELMO_PITCH = `Elmo tracks how ChatGPT, Claude, Perplexity, Gemini, and Google AI Overviews mention and cite your brand. It is open source, so you can self-host it for free and verify exactly how each metric is calculated, or start on Elmo Cloud from $${CLOUD_ENTRY_PRICE_USD}/mo with unlimited seats and no sales call.`;
+const ELMO_PITCH = `Elmo tracks how ChatGPT, Google AI Overviews and AI Mode, Gemini, Perplexity, Bing AI Mode, and Claude mention and cite your brand. It is open source, so you can self-host it for free and verify exactly how each metric is calculated, or start on Elmo Cloud from $${CLOUD_ENTRY_PRICE_USD}/mo with unlimited seats and no sales call.`;
 
 export const Route = createFileRoute("/ai-visibility-tools/alternatives/$slug")({
 	loader: ({ params }) => {
@@ -227,10 +230,23 @@ function AlternativesPage() {
 					tiles={competitorGlance(competitor, review)}
 					jumpLinks={jumpLinks}
 				>
+					{tracksCopilot(competitor) ? <CopilotRiskNotice tools={[competitor]} /> : null}
 					{review ? <CompetitorPageLinks competitor={competitor} current="alternatives" /> : null}
 				</CompetitorHero>
 
 				<DirectorySection id="alternatives" title={`Top ${name} Alternatives and Competitors`} tone="muted">
+					{isMostReplaced(competitor) ? (
+						<p className="mb-6 max-w-3xl leading-relaxed text-zinc-600">
+							Comparing more than one? See{" "}
+							<a
+								className="underline underline-offset-2 hover:text-zinc-950"
+								href="/blog/open-source-alternatives-to-profound-peec-otterly"
+							>
+								open-source alternatives to Profound, Peec AI, and OtterlyAI
+							</a>
+							.
+						</p>
+					) : null}
 					<ElmoPickCard competitor={competitor} pitch={ELMO_PITCH} />
 					<div className="mt-6">
 						<AlternativeGrid competitors={alternatives} />

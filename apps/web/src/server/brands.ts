@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import type { Entitlements } from "@workspace/config/entitlements";
 import { getFanoutSupport } from "@workspace/config/fanout-support";
+import { countrySchema, languageSchema } from "@workspace/config/markets";
 import { targetFilterValue } from "@workspace/config/model-filter";
 import { parseScrapeTargets } from "@workspace/config/scrape-targets";
 import { getDeployment } from "@workspace/deployment";
@@ -9,7 +10,7 @@ import { type BrandTrackingState, brandTrackingState } from "@workspace/lib/bran
 import { cleanAndValidateDomain } from "@workspace/lib/citations/domain-categories";
 import { getDefaultDelayHours } from "@workspace/lib/constants";
 import { db } from "@workspace/lib/db/db";
-import { type Brand, type BrandWithPrompts, brands, competitors, prompts } from "@workspace/lib/db/schema";
+import { type Brand, brands, competitors, prompts } from "@workspace/lib/db/schema";
 import {
 	claimBrandSlug,
 	claimNewBrandSlug,
@@ -30,6 +31,7 @@ import { isGroundedApiTarget, resolveProviderAccess, selectTargetsForBrand } fro
 import { defaultPlatformPicks, resolvePromptRunPlan } from "@workspace/lib/run-policy";
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
+import { aliasesInputSchema } from "@/lib/api/schemas/aliases";
 import {
 	requireAuthSession,
 	requireBrandOrganization,
@@ -40,6 +42,7 @@ import {
 import { normalizeBrandUpdate } from "@/lib/brand-settings";
 import { validateWebsiteUrl } from "@/lib/brand-website";
 import type { TrackedTarget } from "@/lib/model-filter";
+import { type LocaleUse, localesInUse } from "@/lib/prompt-scope";
 import { INVALID_SLUG, TAKEN_SLUG } from "@/lib/slug-errors";
 
 /**
@@ -122,31 +125,46 @@ function getDefaultBrandDomains(): string[] {
 }
 
 /** Takes entitlements from the caller so the brand list doesn't query them once per brand. */
-async function getBrandWithPromptsFromDb(
+async function getBrandDetailFromDb(
 	brandId: string,
 	entitlements?: Entitlements,
-): Promise<(BrandWithPrompts & { trackedTargets: TrackedTarget[]; trackingState: BrandTrackingState }) | undefined> {
+): Promise<
+	| (Brand & {
+			promptCount: number;
+			trackedTargets: TrackedTarget[];
+			trackingState: BrandTrackingState;
+			locales: { countries: LocaleUse[]; languages: LocaleUse[] };
+	  })
+	| undefined
+> {
 	try {
 		const brand = await db.query.brands.findFirst({
 			where: eq(brands.id, brandId),
 		});
 		if (!brand) return undefined;
 
-		const [brandPrompts, brandCompetitors, resolved] = await Promise.all([
-			db.query.prompts.findMany({ where: eq(prompts.brandId, brandId) }),
-			db.query.competitors.findMany({ where: eq(competitors.brandId, brandId) }),
+		const [brandPrompts, resolved] = await Promise.all([
+			db
+				.select({
+					premiumModels: prompts.premiumModels,
+					enabled: prompts.enabled,
+					country: prompts.country,
+					language: prompts.language,
+				})
+				.from(prompts)
+				.where(eq(prompts.brandId, brandId)),
 			entitlements ?? getOrgEntitlements(brand.organizationId),
 		]);
 
 		return {
 			...brand,
-			prompts: brandPrompts,
-			competitors: brandCompetitors,
+			promptCount: brandPrompts.length,
 			trackedTargets: computeTrackedTargets(brand, brandPrompts, resolved),
+			locales: localesInUse(brand, brandPrompts),
 			trackingState: brandTrackingState(brand, resolved),
 		};
 	} catch (error) {
-		console.error("Error fetching brand with prompts:", error);
+		console.error("Error fetching brand:", error);
 		return undefined;
 	}
 }
@@ -156,7 +174,7 @@ export const getBrand = createServerFn({ method: "GET" })
 	.handler(async ({ data }) => {
 		await requireBrandSession(data.brandId);
 
-		const brand = await getBrandWithPromptsFromDb(data.brandId);
+		const brand = await getBrandDetailFromDb(data.brandId);
 		if (!brand) {
 			throw new Error("Brand not found");
 		}
@@ -292,7 +310,9 @@ export const updateBrandFn = createServerFn({ method: "POST" })
 			website: z.string().optional(),
 			slug: z.string().trim().toLowerCase().max(MAX_SLUG_LENGTH).optional(),
 			additionalDomains: z.array(z.string()).optional(),
-			aliases: z.array(z.string()).optional(),
+			aliases: aliasesInputSchema.optional(),
+			country: countrySchema.optional(),
+			language: languageSchema.optional(),
 		}),
 	)
 	.handler(async ({ data }) => {
@@ -323,7 +343,13 @@ export const updateBrandFn = createServerFn({ method: "POST" })
 					}
 					return tx
 						.update(brands)
-						.set({ ...updateData, ...(data.slug !== undefined && { slug: data.slug }), updatedAt: new Date() })
+						.set({
+							...updateData,
+							...(data.slug !== undefined && { slug: data.slug }),
+							...(data.country !== undefined && { country: data.country }),
+							...(data.language !== undefined && { language: data.language }),
+							updatedAt: new Date(),
+						})
 						.where(eq(brands.id, data.brandId))
 						.returning();
 				}),
@@ -355,7 +381,7 @@ export const updateCompetitors = createServerFn({ method: "POST" })
 				z.object({
 					name: z.string(),
 					domains: z.array(z.string()).min(1),
-					aliases: z.array(z.string()).optional().default([]),
+					aliases: aliasesInputSchema.optional().default([]),
 				}),
 			),
 		}),

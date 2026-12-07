@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useResolvedBrandId } from "@/hooks/use-brand-id";
 import type { LookbackPeriod } from "@/lib/lookback";
 import {
+	getCitationChannelsFn,
 	getCitationDomainsFn,
 	getCitationFlowFn,
 	getCitationsFn,
@@ -12,6 +13,8 @@ import {
 export interface CitationFilters {
 	lookback?: LookbackPeriod;
 	tags?: string[];
+	countries?: string[];
+	languages?: string[];
 	model?: string;
 }
 
@@ -56,6 +59,8 @@ export function useGoogleShopping(
 					brandId,
 					lookback: filters?.lookback ?? "1w",
 					tags: filters?.tags?.join(","),
+					countries: filters?.countries?.join(","),
+					languages: filters?.languages?.join(","),
 					model: filters?.model,
 					...query,
 				},
@@ -72,12 +77,34 @@ function filterParams(brandId: string, filters: CitationFilters | undefined, que
 		brandId,
 		lookback: filters?.lookback ?? "1w",
 		tags: filters?.tags?.join(","),
+		countries: filters?.countries?.join(","),
+		languages: filters?.languages?.join(","),
 		model: filters?.model,
 		search: query.search || undefined,
 		category: query.category === "all" ? undefined : query.category,
 		page: query.page,
 		pageSize: query.pageSize,
 	};
+}
+
+export function useCitationChannels(source: { brandId: string; filters?: CitationFilters } | undefined) {
+	return useQuery({
+		enabled: !!source,
+		queryKey: [...citationKeys.all, source?.brandId, source?.filters, "channels"] as const,
+		queryFn: () =>
+			getCitationChannelsFn({
+				data: {
+					brandId: source!.brandId,
+					lookback: source!.filters?.lookback ?? "1w",
+					tags: source!.filters?.tags?.join(","),
+					countries: source!.filters?.countries?.join(","),
+					languages: source!.filters?.languages?.join(","),
+					model: source!.filters?.model,
+				},
+			}),
+		staleTime: 60_000,
+		placeholderData: keepPreviousData,
+	});
 }
 
 export function useCitationUrls(brandId: string, filters: CitationFilters | undefined, query: CitationListQuery) {
@@ -119,6 +146,8 @@ export function useCitations(brandId?: string, filters?: CitationFilters) {
 					brandId: resolvedBrandId!,
 					lookback: filters?.lookback ?? "1w",
 					tags: filters?.tags?.join(","),
+					countries: filters?.countries?.join(","),
+					languages: filters?.languages?.join(","),
 					model: filters?.model,
 				},
 			}),
@@ -147,6 +176,8 @@ export function useCitationFlow(brandId: string | undefined, filters: CitationFi
 					brandId: resolvedBrandId!,
 					lookback: filters.lookback ?? "1w",
 					tags: filters.tags?.join(","),
+					countries: filters.countries?.join(","),
+					languages: filters.languages?.join(","),
 					model: filters.model,
 					domain: domain!,
 				},
