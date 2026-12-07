@@ -2385,7 +2385,7 @@
 			"CountriesFilter": {
 				"name": "countries",
 				"in": "query",
-				"description": "Comma-separated ISO 3166-1 alpha-2 country codes, e.g. `DE,CH`. Only prompts asked from one of them are counted. A code outside the supported list is a `400`.",
+				"description": "Comma-separated ISO 3166-1 alpha-2 country codes, e.g. `US,DE`. Only prompts asked from one of them are counted. A code outside the supported list is a `400`.",
 				"schema": {
 					"type": "string"
 				}
@@ -2393,7 +2393,7 @@
 			"LanguagesFilter": {
 				"name": "languages",
 				"in": "query",
-				"description": "Comma-separated ISO 639-1 language codes, e.g. `de,fr`. Only prompts written in one of them are counted. Combined with `countries`, a prompt must match both. A code outside the supported list is a `400`.",
+				"description": "Comma-separated ISO 639-1 language codes, e.g. `en,de`. Only prompts written in one of them are counted. Combined with `countries`, a prompt must match both. A code outside the supported list is a `400`.",
 				"schema": {
 					"type": "string"
 				}
@@ -3728,7 +3728,7 @@
 					{
 						"name": "countries",
 						"in": "query",
-						"description": "Comma-separated ISO 3166-1 alpha-2 country codes, e.g. `DE,CH`. A prompt matches if it is asked from any of them. A code outside the supported list is a `400`.",
+						"description": "Comma-separated ISO 3166-1 alpha-2 country codes, e.g. `US,DE`. A prompt matches if it is asked from any of them. A code outside the supported list is a `400`.",
 						"schema": {
 							"type": "string"
 						}
@@ -3736,7 +3736,7 @@
 					{
 						"name": "languages",
 						"in": "query",
-						"description": "Comma-separated ISO 639-1 language codes, e.g. `de,fr`. A prompt matches if it is written in any of them. A code outside the supported list is a `400`.",
+						"description": "Comma-separated ISO 639-1 language codes, e.g. `en,de`. A prompt matches if it is written in any of them. A code outside the supported list is a `400`.",
 						"schema": {
 							"type": "string"
 						}

@@ -70,10 +70,10 @@ export const windowArgs = {
 	tags: z.string().optional().describe("Comma-separated prompt tags; only prompts carrying one are counted."),
 	countries: countryFilterSchema
 		.optional()
-		.describe("Comma-separated ISO country codes, e.g. `DE,CH`; only prompts asked from one are counted."),
+		.describe("Comma-separated ISO country codes, e.g. `US,DE`; only prompts asked from one are counted."),
 	languages: languageFilterSchema
 		.optional()
-		.describe("Comma-separated ISO language codes, e.g. `de,fr`; only prompts written in one are counted."),
+		.describe("Comma-separated ISO language codes, e.g. `en,de`; only prompts written in one are counted."),
 };
 
 export type WindowArgs = z.output<z.ZodObject<typeof windowArgs>>;

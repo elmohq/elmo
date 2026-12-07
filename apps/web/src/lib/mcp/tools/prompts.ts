@@ -33,10 +33,10 @@ export const listPromptsTool = defineTool({
 		parentId: z.uuid().optional().describe("Restrict to the variants of this prompt."),
 		countries: countryFilterSchema
 			.optional()
-			.describe("Comma-separated ISO country codes, e.g. `DE,CH`; a prompt asked from any of them matches."),
+			.describe("Comma-separated ISO country codes, e.g. `US,DE`; a prompt asked from any of them matches."),
 		languages: languageFilterSchema
 			.optional()
-			.describe("Comma-separated ISO language codes, e.g. `de,fr`; a prompt written in any of them matches."),
+			.describe("Comma-separated ISO language codes, e.g. `en,de`; a prompt written in any of them matches."),
 		q: z.string().optional().describe("Substring match on the prompt text."),
 		page: z.number().int().min(1).optional().describe("1-based page number. Defaults to 1."),
 		limit: z.number().int().min(1).max(1000).optional().describe("Prompts per page. Defaults to 100."),
