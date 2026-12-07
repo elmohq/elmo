@@ -6,6 +6,7 @@ import {
 	type Competitor,
 	type CompetitorCategory,
 	ELMO_FEATURES,
+	elmoDeclines,
 	FEATURE_CATEGORIES,
 	type FeatureKey,
 	getComparisonSlug,
@@ -158,7 +159,10 @@ function FeatureMatrix({ competitors: items }: { competitors: Competitor[] }) {
 									{getFeatureLabel(featureKey as FeatureKey)}
 								</td>
 								<td className="border-x border-zinc-200 bg-blue-50 px-2 py-2">
-									<FeatureMark has={ELMO_FEATURES[featureKey as FeatureKey] ?? false} />
+									<FeatureMark
+										has={ELMO_FEATURES[featureKey as FeatureKey] ?? false}
+										declined={elmoDeclines(featureKey as FeatureKey)}
+									/>
 								</td>
 								{items.map((c) => (
 									<td key={c.slug} className="px-2 py-2">

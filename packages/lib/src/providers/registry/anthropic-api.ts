@@ -37,6 +37,7 @@ async function runAnthropic(prompt: string, model: string, options?: ProviderOpt
 			type: "web_search_20250305",
 			name: "web_search",
 			max_uses: ANTHROPIC_WEB_SEARCH_MAX_USES,
+			...(options.country ? { user_location: { type: "approximate" as const, country: options.country } } : {}),
 		});
 	}
 
@@ -50,7 +51,7 @@ async function runAnthropic(prompt: string, model: string, options?: ProviderOpt
 
 	let response = await makeRequest();
 
-	// Check for web search errors like max_uses_exceeded and retry once
+	// A web search error such as max_uses_exceeded gets one retry.
 	for (const block of response.content) {
 		if (block.type !== "web_search_tool_result") continue;
 		const error = Array.isArray(block.content) ? undefined : block.content;
@@ -72,8 +73,7 @@ async function runAnthropic(prompt: string, model: string, options?: ProviderOpt
 		),
 	);
 
-	// Strip full page text from web search results to reduce storage.
-	// Only url/title are used for citation extraction.
+	// Citation extraction reads only url and title, so the page text isn't stored.
 	const trimmedContent = response.content.map((block) => {
 		if (block.type !== "web_search_tool_result" || !Array.isArray(block.content)) return block;
 		return {
@@ -101,7 +101,9 @@ export const anthropicApi: Provider = {
 
 	isConfigured: configuredWhen("ANTHROPIC_API_KEY"),
 
-	async run(model: string, prompt: string, options?: ProviderOptions): Promise<ScrapeResult> {
+	localizes: (config) => config.webSearch,
+
+	async run(_model: string, prompt: string, options?: ProviderOptions): Promise<ScrapeResult> {
 		const version = options?.version ?? DEFAULT_RESEARCH_MODEL;
 		return runAnthropic(prompt, version, options);
 	},

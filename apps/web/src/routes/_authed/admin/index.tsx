@@ -95,7 +95,7 @@ function DelayOverrideDialog({ brand, onUpdate }: { brand: BrandStats; onUpdate:
 	}, [open, currentDelay]);
 
 	const handleUpdateUnit = (unit: keyof typeof timeUnits, value: string) => {
-		const numValue = value === "" ? 0 : Math.max(0, parseInt(value) || 0);
+		const numValue = value === "" ? 0 : Math.max(0, Number.parseInt(value, 10) || 0);
 		setTimeUnits({ ...timeUnits, [unit]: numValue });
 	};
 
@@ -424,7 +424,6 @@ function AdminDashboard() {
 				</div>
 			</div>
 
-			{/* Summary Cards with Charts */}
 			<div className="grid gap-4 sm:grid-cols-2">
 				<Card>
 					<CardHeader>
@@ -468,9 +467,7 @@ function AdminDashboard() {
 				<Card>
 					<CardHeader>
 						<CardTitle>Active Brands</CardTitle>
-						<CardDescription>
-							With runs in last 30 days: {activeBrandsOverTime[activeBrandsOverTime.length - 1]?.count ?? 0}
-						</CardDescription>
+						<CardDescription>With runs in last 30 days: {activeBrandsOverTime.at(-1)?.count ?? 0}</CardDescription>
 					</CardHeader>
 					<CardContent className="p-0 pb-4">
 						<ChartContainer
@@ -622,7 +619,6 @@ function AdminDashboard() {
 				</Card>
 			</div>
 
-			{/* Brand Statistics Table */}
 			<Card>
 				<CardHeader>
 					<CardTitle>Brand Statistics</CardTitle>
