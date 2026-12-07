@@ -36,19 +36,19 @@ export function TopDomainsCard({
 				<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
 					<div className="space-y-1 min-w-0">
 						<CardTitle className="flex items-center gap-1.5">
-							{m.citations_top_domains_card_top_cited_domains()}
+							{m.top_cited_domains()}
 							<Tooltip>
 								<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 								<TooltipContent className="max-w-xs text-sm font-normal">
-									{m.citations_top_domains_card_the_most_frequently_cited_domains_across()}
+									{m.the_most_frequently_cited()}
 								</TooltipContent>
 							</Tooltip>
 						</CardTitle>
-						<CardDescription>{m.citations_top_domains_card_which_domains_llms_reference_most_when()}</CardDescription>
+						<CardDescription>{m.which_domains_llms_reference()}</CardDescription>
 					</div>
 					<InputGroup className="h-8 shrink-0 sm:w-48">
 						<InputGroupInput
-							placeholder={m.citations_top_domains_card_search_domains()}
+							placeholder={m.search_domains()}
 							value={list.search}
 							onChange={(e) => list.setSearch(e.target.value)}
 							className="h-8 text-xs"
@@ -78,7 +78,7 @@ export function TopDomainsCard({
 								icon: <SiteIcon domain={domain.domain} size="md" />,
 								category: domain.category || "other",
 								onClick: onDomainSelect ? () => onDomainSelect(domain.domain) : undefined,
-								tooltip: onDomainSelect ? m.citations_top_domains_card_see_which_of_its_pages_engines() : undefined,
+								tooltip: onDomainSelect ? m.see_which_of_its() : undefined,
 								action:
 									domain.category === "other" && brandId && competitors ? (
 										<TrackDomainPopover
@@ -102,9 +102,7 @@ export function TopDomainsCard({
 					</div>
 				) : (
 					!list.isFetching && (
-						<p className="text-sm text-muted-foreground text-center py-4">
-							{m.citations_top_domains_card_no_domains_match_the_current_filters()}
-						</p>
+						<p className="text-sm text-muted-foreground text-center py-4">{m.no_domains_match_current()}</p>
 					)
 				)}
 			</CardContent>

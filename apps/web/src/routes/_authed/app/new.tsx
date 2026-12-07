@@ -12,15 +12,15 @@ import { m } from "@/paraglide/messages";
 import { createOrganizationFn } from "@/server/organizations";
 
 export const Route = createFileRoute("/_authed/app/new")({
-	staticData: { crumb: m.common_new_organization },
+	staticData: { crumb: m.new_organization },
 	beforeLoad: ({ context }) => {
 		if (!context.clientConfig?.features.canCreateOrganizations) {
 			throw redirect({ to: "/app" });
 		}
 	},
 	head: pageHead({
-		title: m.common_new_organization,
-		description: m.new_create_an_organization_to_hold_its,
+		title: m.new_organization,
+		description: m.create_organization_to_hold,
 	}),
 	component: NewOrganizationPage,
 });
@@ -44,25 +44,21 @@ function NewOrganizationPage() {
 			const { slug } = await createOrganizationFn({ data: { name: trimmed } });
 			await organizationsChanged(() => navigate({ to: "/app/org/$org/settings", params: { org: slug } }));
 		} catch (err) {
-			setError(writeError(err, m.new_could_not_create_the_organization()));
+			setError(writeError(err, m.could_not_create_organization()));
 			setIsLoading(false);
 		}
 	}
 
 	return (
-		<FullPageCard
-			title={m.new_create_an_organization()}
-			subtitle={m.new_an_organization_holds_its_own_brands()}
-			showBackButton
-		>
+		<FullPageCard title={m.create_an_organization()} subtitle={m.an_organization_holds_its()} showBackButton>
 			<form onSubmit={handleSubmit} className="space-y-4">
 				<div className="space-y-2">
-					<Label htmlFor="organization-name">{m.common_organization_name()}</Label>
+					<Label htmlFor="organization-name">{m.organization_name()}</Label>
 					<Input
 						id="organization-name"
 						value={name}
 						onChange={(e) => setName(e.target.value)}
-						placeholder={m.new_acme()}
+						placeholder={m.acme()}
 						required
 						disabled={isLoading}
 					/>
@@ -75,7 +71,7 @@ function NewOrganizationPage() {
 				)}
 
 				<Button type="submit" className="w-full" disabled={isLoading || trimmed.length === 0}>
-					{isLoading ? m.new_creating() : m.new_create_organization()}
+					{isLoading ? m.creating() : m.create_organization()}
 				</Button>
 			</form>
 		</FullPageCard>

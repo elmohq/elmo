@@ -40,7 +40,7 @@ function SeriesLegend({
 	return (
 		<div
 			role="toolbar"
-			aria-label={m.base_chart_chart_series()}
+			aria-label={m.chart_series()}
 			className="flex shrink-0 flex-wrap items-center justify-center gap-x-4 gap-y-1 pt-2"
 			onMouseLeave={() => onHover(null)}
 		>

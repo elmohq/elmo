@@ -23,7 +23,7 @@ export type SentimentFilterCounts = Record<SentimentFilter, number> & { all: num
 export const SENTIMENT_STYLES: Record<Sentiment, { label: string; color: string; text: string; soft: string }> = {
 	positive: {
 		get label() {
-			return m.sentiment_positive();
+			return m.positive();
 		},
 		color: "#009E73",
 		text: "text-[#00795a]",
@@ -31,7 +31,7 @@ export const SENTIMENT_STYLES: Record<Sentiment, { label: string; color: string;
 	},
 	neutral: {
 		get label() {
-			return m.sentiment_neutral();
+			return m.neutral();
 		},
 		color: "#cbd5e1",
 		text: "text-slate-500",
@@ -39,7 +39,7 @@ export const SENTIMENT_STYLES: Record<Sentiment, { label: string; color: string;
 	},
 	mixed: {
 		get label() {
-			return m.sentiment_mixed();
+			return m.mixed();
 		},
 		color: "#E69F00",
 		text: "text-[#a66f00]",
@@ -47,7 +47,7 @@ export const SENTIMENT_STYLES: Record<Sentiment, { label: string; color: string;
 	},
 	negative: {
 		get label() {
-			return m.sentiment_negative();
+			return m.negative();
 		},
 		color: "#D55E00",
 		text: "text-[#b34d00]",

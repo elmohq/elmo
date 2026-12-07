@@ -74,7 +74,7 @@ export function BaseChartPrint({
 					</div>
 				)}
 				<div className="h-[200px] print:h-[150px] flex items-center justify-center text-muted-foreground text-sm print:text-xs">
-					{m.base_chart_print_no_data_available()}
+					{m.no_data_available()}
 				</div>
 			</div>
 		);

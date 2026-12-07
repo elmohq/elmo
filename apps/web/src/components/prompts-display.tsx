@@ -130,27 +130,27 @@ function PromptsContent({ brandId }: { brandId: string | undefined }) {
 			errorState={
 				<Card className="p-6">
 					<div className="text-center text-muted-foreground">
-						<p className="mb-2">{m.prompts_display_failed_to_load_prompts_data()}</p>
-						<p className="text-sm">{m.prompts_display_try_refreshing_the_page()}</p>
+						<p className="mb-2">{m.failed_to_load_prompts()}</p>
+						<p className="text-sm">{m.try_refreshing_page()}</p>
 					</div>
 				</Card>
 			}
 			totalCount={promptsSummary?.prompts?.length}
 			filteredCount={sortedPrompts.length}
-			noMatchesTitle={m.prompts_display_no_prompts_match_your_filters()}
-			noMatchesDescription={m.prompts_display_try_adjusting_your_search_or_tag()}
+			noMatchesTitle={m.no_prompts_match_your_filters()}
+			noMatchesDescription={m.try_adjusting_your_search_tag()}
 			emptyState={
 				<div className="border-2 border-dashed border-muted rounded-lg min-h-48 flex items-center justify-center">
 					<div className="text-center py-8 text-muted-foreground">
 						<Inbox className="h-12 w-12 mx-auto mb-4 opacity-50" />
-						<p className="mb-4">{m.common_no_prompts_yet()}</p>
+						<p className="mb-4">{m.no_prompts_yet()}</p>
 						<Link
 							to="/app/org/$org/brand/$brand/settings/prompts"
 							params={brandParams}
 							className={cn(buttonVariants({ size: "sm" }), "h-7 flex cursor-pointer")}
 						>
 							<IconEditCircle />
-							<span>{m.prompts_display_edit()}</span>
+							<span>{m.edit()}</span>
 						</Link>
 					</div>
 				</div>

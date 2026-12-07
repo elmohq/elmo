@@ -96,7 +96,7 @@ function sectionFor(url: string, domain: string): ParsedPage | null {
 
 /** The path relative to its section, so the page column doesn't repeat `/blog/` twenty times. */
 function pageLabel(page: ParsedPage, domain: string): string {
-	if (page.path === "/") return page.host === domain ? m.citation_flow_homepage() : page.host;
+	if (page.path === "/") return page.host === domain ? m.homepage() : page.host;
 	const prefix = page.section.slice(page.host.length);
 	return prefix && page.path.startsWith(`${prefix}/`) ? page.path.slice(prefix.length) : page.path;
 }
@@ -240,7 +240,7 @@ function writeSections(out: FlowWriter, visible: SectionAgg[], folded: SectionAg
 	const index = out.node({
 		id: "section:other",
 		kind: "section",
-		name: m.citation_flow_other_sections(),
+		name: m.other_sections(),
 		value: folded.reduce((sum, section) => sum + section.count, 0),
 		hiddenCount: folded.length,
 		byModel: toRecord(byModel),
@@ -254,7 +254,7 @@ function writeFold(out: FlowWriter, hidden: PageAgg[], sectionOf: Map<SectionAgg
 	const index = out.node({
 		id: "more",
 		kind: "more",
-		name: m.citation_flow_more_pages({ length: hidden.length }),
+		name: m.more_pages({ length: hidden.length }),
 		value: hidden.reduce((sum, page) => sum + page.count, 0),
 		hiddenCount: hidden.length,
 		byModel: toRecord(sumByModel(hidden)),

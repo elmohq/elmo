@@ -35,7 +35,7 @@ export function Logo({ className, iconClassName, textClassName, ...props }: Logo
 			{branding?.icon && (
 				<img
 					src={branding.icon}
-					alt={m.common_logo({ name: branding.name })}
+					alt={m.name_logo({ name: branding.name })}
 					className={cn("size-5", iconClassName)}
 					fetchPriority="low"
 				/>

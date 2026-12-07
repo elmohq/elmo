@@ -22,8 +22,8 @@ import { listMcpToolsFn, type McpPageData } from "@/server/mcp";
 
 export const Route = createFileRoute("/_authed/app/org/$org/settings/mcp")({
 	loader: (): Promise<McpPageData> => listMcpToolsFn(),
-	staticData: { crumb: m.common_mcp },
-	head: pageHead({ description: m.settings_mcp_connect_an_ai_client_to_this }),
+	staticData: { crumb: m.mcp },
+	head: pageHead({ description: m.connect_ai_client_to }),
 	component: McpSettingsPage,
 });
 
@@ -72,7 +72,7 @@ function clientDocs(id: string, endpoint: string): ClientDocs[] {
 			label: "Codex",
 			signIn: { code: `codex mcp add ${id} --url ${endpoint}\ncodex mcp login ${id}` },
 			apiKey: {
-				note: m.settings_mcp_codex_reads_the_key_from_the(),
+				note: m.codex_reads_key_from(),
 				code: `codex mcp add ${id} --url ${endpoint} \\\n  --bearer-token-env-var ${keyEnvVar}`,
 			},
 		},
@@ -82,7 +82,7 @@ function clientDocs(id: string, endpoint: string): ClientDocs[] {
 			signIn: {
 				note: (
 					<RichMessage
-						message={m.settings_mcp_cursor_sign_in_note}
+						message={m.cursor_sign_in_note}
 						inputs={{ file: "~/.cursor/mcp.json" }}
 						tags={{ code: (children) => <InlineCode>{children}</InlineCode> }}
 					/>
@@ -97,7 +97,7 @@ function clientDocs(id: string, endpoint: string): ClientDocs[] {
 			signIn: {
 				note: (
 					<RichMessage
-						message={m.settings_mcp_vs_code_sign_in_note}
+						message={m.or_put_it_under}
 						inputs={{ key: "servers", file: "mcp.json" }}
 						tags={{ code: (children) => <InlineCode>{children}</InlineCode> }}
 					/>
@@ -107,7 +107,7 @@ function clientDocs(id: string, endpoint: string): ClientDocs[] {
 			apiKey: {
 				note: (
 					<RichMessage
-						message={m.settings_mcp_config_file_note}
+						message={m.in_file}
 						inputs={{ file: "mcp.json" }}
 						tags={{ code: (children) => <InlineCode>{children}</InlineCode> }}
 					/>
@@ -121,7 +121,7 @@ function clientDocs(id: string, endpoint: string): ClientDocs[] {
 			signIn: {
 				note: (
 					<RichMessage
-						message={m.settings_mcp_opencode_sign_in_note}
+						message={m.in_file_then_command}
 						inputs={{ file: "opencode.json", command: `opencode mcp auth ${id}` }}
 						tags={{ code: (children) => <InlineCode>{children}</InlineCode> }}
 					/>
@@ -134,7 +134,7 @@ function clientDocs(id: string, endpoint: string): ClientDocs[] {
 			apiKey: {
 				note: (
 					<RichMessage
-						message={m.settings_mcp_config_file_note}
+						message={m.in_file}
 						inputs={{ file: "opencode.json" }}
 						tags={{ code: (children) => <InlineCode>{children}</InlineCode> }}
 					/>
@@ -172,18 +172,18 @@ function McpSettingsPage() {
 		<div className="max-w-4xl space-y-8">
 			<header className="space-y-1">
 				<h1 className="text-3xl font-bold">MCP</h1>
-				<p className="max-w-2xl text-muted-foreground">{m.settings_mcp_connect_any_chat_bot_to({ appName })}</p>
+				<p className="max-w-2xl text-muted-foreground">{m.connect_any_chat_bot({ appName })}</p>
 			</header>
 
-			<DemoModeAlert>{m.settings_mcp_mcp_access_is_disabled_in_demo()}</DemoModeAlert>
+			<DemoModeAlert>{m.mcp_access_is_disabled()}</DemoModeAlert>
 
 			<section className="space-y-3">
-				<h2 className="text-lg font-semibold">{m.settings_mcp_endpoint()}</h2>
-				<CopyField value={endpoint} label={m.settings_mcp_endpoint()} className="max-w-xl" />
+				<h2 className="text-lg font-semibold">{m.endpoint()}</h2>
+				<CopyField value={endpoint} label={m.endpoint()} className="max-w-xl" />
 			</section>
 
 			<section className="space-y-3">
-				<h2 className="text-lg font-semibold">{m.settings_mcp_connect()}</h2>
+				<h2 className="text-lg font-semibold">{m.connect()}</h2>
 				<Tabs defaultValue={clients[0].value}>
 					<TabsList>
 						{clients.map((client) => (
@@ -194,8 +194,8 @@ function McpSettingsPage() {
 					</TabsList>
 					{clients.map((client) => (
 						<TabsContent key={client.value} value={client.value} className="space-y-6 pt-4">
-							<Snippet heading={m.settings_mcp_sign_in_with_oauth()} snippet={client.signIn} />
-							<Snippet heading={m.settings_mcp_sign_in_with_api_key()} snippet={client.apiKey} />
+							<Snippet heading={m.sign_in_with_oauth()} snippet={client.signIn} />
+							<Snippet heading={m.sign_in_with_api()} snippet={client.apiKey} />
 						</TabsContent>
 					))}
 				</Tabs>
@@ -203,18 +203,16 @@ function McpSettingsPage() {
 
 			<section className="space-y-3">
 				<div className="space-y-1">
-					<h2 className="text-lg font-semibold">{m.settings_mcp_tools()}</h2>
-					{readOnlyDeployment && (
-						<p className="text-sm text-muted-foreground">{m.settings_mcp_this_deployment_is_read_only_so()}</p>
-					)}
+					<h2 className="text-lg font-semibold">{m.tools()}</h2>
+					{readOnlyDeployment && <p className="text-sm text-muted-foreground">{m.this_deployment_is_read()}</p>}
 				</div>
 				<Card className="gap-0 overflow-hidden py-0">
 					<Table className="[&_td]:px-4 [&_th]:px-4">
 						<TableHeader>
 							<TableRow className="hover:bg-transparent">
-								<TableHead className="w-[22%]">{m.settings_mcp_tool()}</TableHead>
-								<TableHead>{m.settings_mcp_what_it_does()}</TableHead>
-								<TableHead className="w-[24%]">{m.settings_mcp_scope()}</TableHead>
+								<TableHead className="w-[22%]">{m.tool()}</TableHead>
+								<TableHead>{m.what_it_does()}</TableHead>
+								<TableHead className="w-[24%]">{m.scope()}</TableHead>
 							</TableRow>
 						</TableHeader>
 						<TableBody>

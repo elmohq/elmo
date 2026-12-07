@@ -76,16 +76,16 @@ export function PlanFeatureTable() {
 	return (
 		<div className="overflow-x-auto pb-2">
 			<div className={GRID}>
-				<SectionHeading>{m.plan_comparison_limits()}</SectionHeading>
-				<Row label={m.common_brands()} cell={(plan) => plan.maxBrands} />
-				<Row label={m.common_tracked_prompts()} cell={(plan) => plan.maxPrompts} />
-				<Row label={m.plan_comparison_platforms_per_brand()} cell={(plan) => plan.platformPicks} />
+				<SectionHeading>{m.limits()}</SectionHeading>
+				<Row label={m.brands()} cell={(plan) => plan.maxBrands} />
+				<Row label={m.tracked_prompts()} cell={(plan) => plan.maxPrompts} />
+				<Row label={m.platforms_per_brand()} cell={(plan) => plan.platformPicks} />
 				<Row
-					label={m.plan_comparison_sampling()}
-					cell={(plan) => m.plan_comparison_day({ standardRunsPerDay: plan.standardRunsPerDay })}
+					label={m.sampling()}
+					cell={(plan) => m.standard_runs_per_day({ standardRunsPerDay: plan.standardRunsPerDay })}
 				/>
-				<Row label={m.plan_comparison_seats()} cell={() => m.plan_comparison_unlimited()} />
-				<Row label={m.plan_comparison_api_access()} cell={() => true} />
+				<Row label={m.seats()} cell={() => m.unlimited()} />
+				<Row label={m.api_access()} cell={() => true} />
 
 				<PlatformSection tier="scraped" />
 				<PlatformSection tier="api" />
@@ -93,17 +93,17 @@ export function PlanFeatureTable() {
 				<SectionHeading>
 					{platformTierLabel("premium")}
 					<span className="ml-2 font-mono text-[10px] font-normal text-muted-foreground tabular-nums">
-						{m.common_day({ PREMIUM_RUNS_PER_DAY })}
+						{m.premium_runs_per_day({ PREMIUM_RUNS_PER_DAY })}
 					</span>
 				</SectionHeading>
 				<Row
-					label={m.plan_comparison_included()}
+					label={m.included()}
 					cell={(plan) => (plan.premiumIncluded > 0 ? premiumPairings(plan.premiumIncluded) : false)}
 				/>
 				<Row
-					label={m.plan_comparison_buy_more()}
+					label={m.buy_more()}
 					cell={(plan) =>
-						plan.premiumAddonAvailable ? m.plan_comparison_mo_each({ PREMIUM_ADDON_MONTHLY_USD }) : false
+						plan.premiumAddonAvailable ? m.premium_addon_monthly_usd_mo({ PREMIUM_ADDON_MONTHLY_USD }) : false
 					}
 				/>
 				{platformTierMembers("premium").map((member) => (
@@ -144,9 +144,9 @@ function PlanHeaderCard({
 				<CardTitle className="flex flex-wrap items-center justify-center gap-1.5 text-base">
 					{plan.name}
 					{active ? (
-						<Badge>{m.common_current()}</Badge>
+						<Badge>{m.current()}</Badge>
 					) : highlighted ? (
-						<Badge variant="secondary">{m.plan_comparison_popular()}</Badge>
+						<Badge variant="secondary">{m.popular()}</Badge>
 					) : null}
 				</CardTitle>
 			</CardHeader>
@@ -155,7 +155,7 @@ function PlanHeaderCard({
 					<span className="text-2xl font-bold tabular-nums">
 						${(annual ? plan.annualPriceUsd : plan.monthlyPriceUsd).toLocaleString(getLocale())}
 					</span>
-					<span className="text-sm text-muted-foreground">{annual ? m.common_per_yr() : m.common_per_mo()}</span>
+					<span className="text-sm text-muted-foreground">{annual ? m.yr() : m.mo()}</span>
 				</div>
 			</CardContent>
 			{action && <CardFooter className="px-4">{action}</CardFooter>}
@@ -218,9 +218,9 @@ function Row({ label, cell }: { label: ReactNode; cell: (plan: PlanDefinition) =
 				return (
 					<div key={key} className="flex items-center justify-center border-b px-3 py-2 text-center text-sm">
 						{value === true ? (
-							<IconCheck className="size-4 text-emerald-600" aria-label={m.plan_comparison_included()} />
+							<IconCheck className="size-4 text-emerald-600" aria-label={m.included()} />
 						) : value === false ? (
-							<IconMinus className="size-4 text-muted-foreground/40" aria-label={m.plan_comparison_not_included()} />
+							<IconMinus className="size-4 text-muted-foreground/40" aria-label={m.not_included()} />
 						) : (
 							<span className="tabular-nums">{value}</span>
 						)}

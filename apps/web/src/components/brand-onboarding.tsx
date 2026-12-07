@@ -56,7 +56,7 @@ export default function BrandOnboarding({ organizationSlug, brandId, brandName, 
 				}),
 			);
 		} catch (err) {
-			setError(writeError(err, m.brand_onboarding_could_not_create_the_brand()));
+			setError(writeError(err, m.could_not_create_brand()));
 		} finally {
 			setIsLoading(false);
 		}
@@ -80,10 +80,7 @@ export default function BrandOnboarding({ organizationSlug, brandId, brandName, 
 
 	if (step === "platforms" && platformState) {
 		return (
-			<FullPageCard
-				title={m.brand_onboarding_setup({ brandName })}
-				subtitle={m.brand_onboarding_choose_which_ai_platforms_to_track()}
-			>
+			<FullPageCard title={m.setup_brand_name({ brandName })} subtitle={m.choose_which_ai_platforms()}>
 				<PlatformSelectionStep
 					state={platformState}
 					selected={selected}
@@ -92,7 +89,7 @@ export default function BrandOnboarding({ organizationSlug, brandId, brandName, 
 					error={error}
 					onBack={() => setStep("website")}
 					onSubmit={() => createBrand([...selected])}
-					submitLabel={isLoading ? m.brand_onboarding_setting_up() : m.brand_onboarding_complete_setup()}
+					submitLabel={isLoading ? m.setting_up() : m.complete_setup()}
 				/>
 			</FullPageCard>
 		);
@@ -100,13 +97,13 @@ export default function BrandOnboarding({ organizationSlug, brandId, brandName, 
 
 	return (
 		<FullPageCard
-			title={m.brand_onboarding_setup({ brandName })}
-			subtitle={m.brand_onboarding_configure_your_brand_to_get_started()}
+			title={m.setup_brand_name({ brandName })}
+			subtitle={m.configure_your_brand_to()}
 			showBackButton={true}
 		>
 			<form action={handleWebsiteSubmit} className="space-y-4">
 				<div className="space-y-2">
-					<Label htmlFor="website">{m.common_website()}</Label>
+					<Label htmlFor="website">{m.website()}</Label>
 					<Input
 						id="website"
 						name="website"
@@ -117,7 +114,7 @@ export default function BrandOnboarding({ organizationSlug, brandId, brandName, 
 						value={website}
 						onChange={(e) => setWebsite(e.target.value)}
 					/>
-					<p className="text-xs text-muted-foreground">{m.brand_onboarding_enter_your_brands_website()}</p>
+					<p className="text-xs text-muted-foreground">{m.enter_your_brands_website()}</p>
 				</div>
 
 				{error && (
@@ -127,11 +124,7 @@ export default function BrandOnboarding({ organizationSlug, brandId, brandName, 
 				)}
 
 				<Button type="submit" className="w-full" disabled={isLoading}>
-					{isLoading
-						? m.brand_onboarding_setting_up()
-						: platformState
-							? m.common_continue()
-							: m.brand_onboarding_complete_setup()}
+					{isLoading ? m.setting_up() : platformState ? m.continue_action() : m.complete_setup()}
 				</Button>
 			</form>
 		</FullPageCard>

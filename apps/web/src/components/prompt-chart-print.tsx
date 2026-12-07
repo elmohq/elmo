@@ -161,13 +161,11 @@ export function PromptChartPrint({
 
 	const hasVisibilityData = hasAnyVisibility(chartData, [brand.id, ...selectedCompetitors.map((c) => c.id)]);
 	const badgeValue = resolveBadgeValue(sovChartData, chartData, brand, isReportContext);
-	const badgeLabel = isReportContext ? m.common_sov() : m.common_visibility();
+	const badgeLabel = isReportContext ? m.sov() : m.visibility();
 	const placeholderProps = { promptName, chartRef, isDownloading, onDownload: handleDownload };
 
 	if (hasNoRuns) {
-		const message = hasEverBeenEvaluated
-			? m.cached_prompt_chart_no_data_in_selected_time_range()
-			: m.prompt_chart_print_evaluating_for_the_first_time();
+		const message = hasEverBeenEvaluated ? m.no_data_in_selected() : m.evaluating_for_first_time();
 
 		return (
 			<PlaceholderCard {...placeholderProps}>
@@ -185,12 +183,8 @@ export function PromptChartPrint({
 			<PlaceholderCard {...placeholderProps}>
 				<div className="h-[250px] flex items-center justify-center">
 					<div className="flex flex-col items-center text-center max-w-xs">
-						<p className="text-sm font-medium text-muted-foreground print:text-xs">
-							{m.cached_prompt_chart_no_brands_found_in_responses()}
-						</p>
-						<p className="text-xs text-muted-foreground/70 mt-1 print:text-[10px]">
-							{m.cached_prompt_chart_your_brand_and_competitors_werent_mentioned()}
-						</p>
+						<p className="text-sm font-medium text-muted-foreground print:text-xs">{m.no_brands_found_in()}</p>
+						<p className="text-xs text-muted-foreground/70 mt-1 print:text-[10px]">{m.your_brand_and_competitors()}</p>
 					</div>
 				</div>
 			</PlaceholderCard>

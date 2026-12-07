@@ -19,8 +19,8 @@ import { pageHead } from "@/lib/route-head";
 import { m } from "@/paraglide/messages";
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/opportunities")({
-	staticData: { crumb: m.common_opportunities },
-	head: pageHead({ description: m.opportunities_ai_generated_opportunities_to_earn_more }),
+	staticData: { crumb: m.opportunities },
+	head: pageHead({ description: m.ai_generated_opportunities_to }),
 	component: OpportunitiesPage,
 });
 
@@ -28,25 +28,21 @@ function OpportunitiesPage() {
 	const brandId = useBrandId();
 	const { data, isLoading, error } = useOpportunities(brandId);
 
-	const infoContent = m.opportunities_recommendations_based_on_your_visibility_and();
+	const infoContent = m.recommendations_based_on_your();
 
 	let content: React.ReactNode;
 	if (isLoading) {
 		content = <LoadingState />;
 	} else if (error) {
-		content = <EmptyCard>{m.opportunities_couldnt_generate_recommendations_right_now_reload()}</EmptyCard>;
+		content = <EmptyCard>{m.couldnt_generate_recommendations()}</EmptyCard>;
 	} else if (!data || data.reason === "insufficient-data" || !data.report) {
-		content = <EmptyCard>{m.opportunities_we_need_a_bit_more_tracking()}</EmptyCard>;
+		content = <EmptyCard>{m.we_need_bit_more()}</EmptyCard>;
 	} else {
 		content = <OpportunitiesReport report={data.report} />;
 	}
 
 	return (
-		<PageHeader
-			title={m.common_opportunities()}
-			subtitle={m.opportunities_what_to_create_pitch_and_seed()}
-			infoContent={infoContent}
-		>
+		<PageHeader title={m.opportunities()} subtitle={m.what_to_create_pitch()} infoContent={infoContent}>
 			<div className="space-y-6">
 				{data?.report && data.lastEvaluatedAt && <LastEvaluatedAt date={data.lastEvaluatedAt} />}
 				{content}
@@ -59,7 +55,7 @@ function LastEvaluatedAt({ date }: { date: string }) {
 	return (
 		<p className="flex items-center gap-1.5 text-sm text-muted-foreground">
 			<IconClock className="size-4" aria-hidden />
-			{m.opportunities_last_evaluated()}{" "}
+			{m.last_evaluated()}{" "}
 			<time dateTime={date}>
 				{new Date(date).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}
 			</time>
@@ -80,7 +76,7 @@ function LoadingState() {
 		<div className="space-y-6">
 			<div className="flex items-center gap-2 text-sm text-muted-foreground">
 				<Spinner />
-				{m.opportunities_analyzing_your_citation_landscape_and_drafting()}
+				{m.analyzing_your_citation_landscape()}
 			</div>
 			<div className="space-y-2">
 				<Skeleton className="h-6 w-2/3" />

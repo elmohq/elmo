@@ -34,7 +34,7 @@ const searchSchema = z.object({
 });
 
 export const Route = createFileRoute("/_authed/choose-plan")({
-	staticData: { crumb: m.settings_billing_choose_a_plan, shell: "account" },
+	staticData: { crumb: m.choose_plan, shell: "account" },
 	validateSearch: searchSchema,
 	loaderDeps: ({ search }) => ({ status: search.status, org: search.org }),
 	// The explicit return type breaks the type-inference cycle created by this
@@ -49,7 +49,7 @@ export const Route = createFileRoute("/_authed/choose-plan")({
 		}
 		return paywall;
 	},
-	head: pageHead({ description: m.choose_plan_pick_a_plan_to_start_tracking }),
+	head: pageHead({ description: m.pick_plan_to_start }),
 	component: ChoosePlanPage,
 });
 
@@ -111,8 +111,8 @@ function ActivatingOrganization({ organizationId }: { organizationId?: string })
 	return (
 		<div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 p-8 text-center">
 			<Spinner className="size-8 text-muted-foreground" />
-			<h1 className="text-2xl font-bold">{m.choose_plan_activating_your_organization()}</h1>
-			<p className="text-muted-foreground">{m.choose_plan_payment_received_finishing_setup_this_takes()}</p>
+			<h1 className="text-2xl font-bold">{m.activating_your_organization()}</h1>
+			<p className="text-muted-foreground">{m.payment_received_finishing_setup()}</p>
 		</div>
 	);
 }
@@ -145,7 +145,7 @@ function PlanPicker({ paywall }: { paywall: PaywallRequired }) {
 			disableRedirect: false,
 		});
 		if (upgradeError) {
-			setError(upgradeError.message ?? m.choose_plan_could_not_start_checkout());
+			setError(upgradeError.message ?? m.could_not_start_checkout());
 			setSubscribing(null);
 		}
 	};
@@ -153,20 +153,20 @@ function PlanPicker({ paywall }: { paywall: PaywallRequired }) {
 	return (
 		<div className="mx-auto max-w-6xl space-y-8 p-8">
 			<div className="space-y-2 text-center">
-				<h1 className="text-3xl font-bold">{m.choose_plan_choose_your_plan()}</h1>
-				<p className="text-muted-foreground">{m.choose_plan_start_tracking_how_ai_answer_engines()}</p>
+				<h1 className="text-3xl font-bold">{m.choose_your_plan()}</h1>
+				<p className="text-muted-foreground">{m.start_tracking_how_ai()}</p>
 				<div className="flex items-center justify-center gap-3 pt-2">
-					<span className={annual ? "text-muted-foreground" : "font-medium"}>{m.choose_plan_monthly()}</span>
-					<Switch checked={annual} onCheckedChange={setAnnual} aria-label={m.choose_plan_annual_billing()} />
+					<span className={annual ? "text-muted-foreground" : "font-medium"}>{m.monthly()}</span>
+					<Switch checked={annual} onCheckedChange={setAnnual} aria-label={m.annual_billing()} />
 					<span className={annual ? "font-medium" : "text-muted-foreground"}>
-						{m.choose_plan_annual()} <Badge variant="secondary">{m.choose_plan_2_months_free()}</Badge>
+						{m.annual()} <Badge variant="secondary">{m.two_months_free()}</Badge>
 					</span>
 				</div>
 			</div>
 
 			{!isAdmin && (
 				<Alert>
-					<AlertDescription>{m.choose_plan_only_an_organization_admin_can_choose()}</AlertDescription>
+					<AlertDescription>{m.only_organization_admin_can()}</AlertDescription>
 				</Alert>
 			)}
 			{error && (
@@ -184,11 +184,11 @@ function PlanPicker({ paywall }: { paywall: PaywallRequired }) {
 						size="sm"
 						// The column header carries the plan name; a screen reader
 						// reaching the button on its own would hear four of "Subscribe".
-						aria-label={m.choose_plan_subscribe_to({ name: plan.name })}
+						aria-label={m.subscribe_to_name({ name: plan.name })}
 						disabled={!isAdmin || subscribing !== null}
 						onClick={() => subscribe(plan.key)}
 					>
-						{subscribing === plan.key ? <Spinner /> : m.choose_plan_subscribe()}
+						{subscribing === plan.key ? <Spinner /> : m.subscribe()}
 					</Button>
 				)}
 			/>
@@ -196,9 +196,9 @@ function PlanPicker({ paywall }: { paywall: PaywallRequired }) {
 			<LegalConsentNotice action="subscribing" />
 
 			<p className="text-center text-sm text-muted-foreground">
-				{m.choose_plan_need_more_brands_any_other_models()}{" "}
+				{m.need_more_brands_any()}{" "}
 				<a className="underline" href="mailto:hello@elmohq.com?subject=Elmo%20Cloud%20custom%20plan">
-					{m.choose_plan_talk_to_us_about_a_custom()}
+					{m.talk_to_us_about()}
 				</a>
 				.
 			</p>

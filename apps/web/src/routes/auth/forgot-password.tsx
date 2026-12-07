@@ -28,8 +28,8 @@ export const Route = createFileRoute("/auth/forgot-password")({
 		const appName = getAppName(match);
 		return {
 			meta: [
-				{ title: buildTitle(m.common_reset_password(), { appName }) },
-				{ name: "description", content: m.auth_forgot_password_request_a_password_reset_link() },
+				{ title: buildTitle(m.reset_password(), { appName }) },
+				{ name: "description", content: m.request_password_reset_link() },
 			],
 		};
 	},
@@ -87,12 +87,8 @@ export function ForgotPasswordForm({ isCloud, submitted: initiallySubmitted = fa
 	if (submitted) {
 		return (
 			<AuthSplitLayout
-				title={m.common_check_your_email()}
-				subtitle={
-					email
-						? m.auth_forgot_password_if_an_account_exists_for_a({ email })
-						: m.auth_forgot_password_a_reset_link_is_on_its()
-				}
+				title={m.check_your_email()}
+				subtitle={email ? m.if_account_exists_for({ email }) : m.a_reset_link_is()}
 				pitch={panel}
 				footer={<SalesFooterLinks source={source} />}
 			>
@@ -103,8 +99,8 @@ export function ForgotPasswordForm({ isCloud, submitted: initiallySubmitted = fa
 
 	return (
 		<AuthSplitLayout
-			title={m.auth_forgot_password_reset_your_password()}
-			subtitle={m.auth_forgot_password_enter_your_email_and_well_send()}
+			title={m.reset_your_password()}
+			subtitle={m.enter_your_email_and()}
 			pitch={panel}
 			footer={<SalesFooterLinks source={source} />}
 		>
@@ -115,7 +111,7 @@ export function ForgotPasswordForm({ isCloud, submitted: initiallySubmitted = fa
 					</Alert>
 				)}
 				<div className="space-y-2">
-					<Label htmlFor="email">{m.common_email()}</Label>
+					<Label htmlFor="email">{m.email()}</Label>
 					<Input
 						id="email"
 						type="email"
@@ -129,7 +125,7 @@ export function ForgotPasswordForm({ isCloud, submitted: initiallySubmitted = fa
 				</div>
 				{turnstile.widget}
 				<Button type="submit" className="w-full" disabled={loading}>
-					{loading ? m.common_sending() : m.auth_forgot_password_send_reset_link()}
+					{loading ? m.sending() : m.send_reset_link()}
 				</Button>
 			</form>
 			<div className="pt-4">
@@ -149,7 +145,7 @@ export function BackToSignIn() {
 	return (
 		<p className="text-sm text-muted-foreground">
 			<Link to="/auth/login" className="text-primary hover:underline font-medium">
-				{m.auth_forgot_password_back_to_sign_in()}
+				{m.back_to_sign_in()}
 			</Link>
 		</p>
 	);

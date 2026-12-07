@@ -68,8 +68,8 @@ export function LookbackSelector({ defaultPeriod, onLookbackChange }: LookbackSe
 							className={`${segmentClass(customRange !== null)} flex items-center gap-1.5`}
 							aria-label={
 								customRange
-									? m.lookback_selector_custom_range_value({ selectedLookback: formatLookbackLabel(selectedLookback) })
-									: m.lookback_selector_custom_range()
+									? m.custom_range_selected_lookback({ selectedLookback: formatLookbackLabel(selectedLookback) })
+									: m.custom_range()
 							}
 						>
 							<CalendarRange className="size-3.5" />

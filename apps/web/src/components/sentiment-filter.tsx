@@ -68,13 +68,13 @@ export function SentimentBar({
 
 const SORT_LABELS: Record<ResponseSort, string> = {
 	get newest() {
-		return m.sentiment_filter_newest_first();
+		return m.newest_first();
 	},
 	get negative() {
-		return m.sentiment_filter_most_negative_first();
+		return m.most_negative_first();
 	},
 	get positive() {
-		return m.sentiment_filter_most_positive_first();
+		return m.most_positive_first();
 	},
 };
 
@@ -165,7 +165,7 @@ export function SentimentFilterCard({
 					<div className="text-sm">
 						{clear > 0 ? (
 							<RichMessage
-								message={m.sentiment_filter_positive_across_answers}
+								message={m.positive_across_answers}
 								inputs={{
 									positive: formatPercent(counts.positive, clear),
 									all: counts.all.toLocaleString(getLocale()),
@@ -177,7 +177,7 @@ export function SentimentFilterCard({
 							/>
 						) : (
 							<RichMessage
-								message={m.sentiment_filter_no_sentiment_yet_across_answers}
+								message={m.no_sentiment_yet_across}
 								inputs={{ all: counts.all.toLocaleString(getLocale()) }}
 								tags={{
 									summary: (children) => <span className="font-semibold">{children}</span>,
@@ -207,7 +207,7 @@ export function SentimentFilterCard({
 						dimmed={Boolean(value) && value !== "unmentioned"}
 						onClick={() => toggle("unmentioned")}
 						dot={<span className="size-2 rounded-full border border-muted-foreground/60" />}
-						label={m.sentiment_filter_doesnt_mention_you()}
+						label={m.doesnt_mention_you()}
 						count={counts.unmentioned}
 					/>
 				</div>

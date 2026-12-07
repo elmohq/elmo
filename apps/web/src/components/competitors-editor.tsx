@@ -74,9 +74,7 @@ export function CompetitorsEditor({ competitors, onChange, disabled }: Competito
 							{competitor.name ? (
 								<span className="text-sm font-medium">{competitor.name}</span>
 							) : (
-								<span className="text-sm text-muted-foreground italic">
-									{m.competitors_editor_unnamed_competitor()}
-								</span>
+								<span className="text-sm text-muted-foreground italic">{m.unnamed_competitor()}</span>
 							)}
 							{competitor.domains.some(Boolean) && (
 								<span className="text-xs text-muted-foreground ml-2">{competitor.domains.filter(Boolean)[0]}</span>
@@ -108,14 +106,14 @@ export function CompetitorsEditor({ competitors, onChange, disabled }: Competito
 						<div className="px-3 pb-3 pt-0 space-y-3 border-t bg-muted/30">
 							<div className="space-y-1.5 pt-3">
 								<Label className="text-xs font-medium flex items-center gap-1.5">
-									{m.common_name()}
+									{m.name()}
 									<Tooltip>
 										<TooltipTrigger
 											render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />}
 										/>
 										<TooltipContent className="max-w-xs text-xs font-normal">
 											<RichMessage
-												message={m.competitors_editor_name_tooltip}
+												message={m.the_primary_name_used}
 												tags={{ future: (children) => <strong>{children}</strong> }}
 											/>
 										</TooltipContent>
@@ -125,7 +123,7 @@ export function CompetitorsEditor({ competitors, onChange, disabled }: Competito
 									type="text"
 									value={competitor.name}
 									onChange={(e) => update(competitor._key, { name: e.target.value })}
-									placeholder={m.common_competitor_name()}
+									placeholder={m.competitor_name()}
 									className="bg-background"
 									disabled={disabled}
 								/>
@@ -133,20 +131,18 @@ export function CompetitorsEditor({ competitors, onChange, disabled }: Competito
 
 							<div className="space-y-1.5">
 								<Label className="text-xs font-medium flex items-center gap-1.5">
-									{m.competitors_editor_domains()}
+									{m.domains()}
 									<Tooltip>
 										<TooltipTrigger
 											render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />}
 										/>
-										<TooltipContent className="max-w-xs text-xs font-normal">
-											{m.competitors_editor_all_domains_owned_by_this_competitor()}
-										</TooltipContent>
+										<TooltipContent className="max-w-xs text-xs font-normal">{m.all_domains_owned_by()}</TooltipContent>
 									</Tooltip>
 								</Label>
 								<TagsInput
 									value={competitor.domains.filter(Boolean)}
 									onValueChange={(values) => update(competitor._key, { domains: values })}
-									placeholder={m.common_add_domain()}
+									placeholder={m.add_domain()}
 									maxItems={10}
 									normalizeValue={(raw) => cleanAndValidateDomain(raw) ?? raw.trim()}
 									pasteSplitter={/[\n,\t]+/}
@@ -156,14 +152,14 @@ export function CompetitorsEditor({ competitors, onChange, disabled }: Competito
 
 							<div className="space-y-1.5">
 								<Label className="text-xs font-medium flex items-center gap-1.5">
-									{m.common_aliases()}
+									{m.aliases()}
 									<Tooltip>
 										<TooltipTrigger
 											render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />}
 										/>
 										<TooltipContent className="max-w-xs text-xs font-normal">
 											<RichMessage
-												message={m.competitors_editor_aliases_tooltip}
+												message={m.alternative_names_for_this}
 												tags={{ future: (children) => <strong>{children}</strong> }}
 											/>
 										</TooltipContent>
@@ -172,7 +168,7 @@ export function CompetitorsEditor({ competitors, onChange, disabled }: Competito
 								<TagsInput
 									value={competitor.aliases}
 									onValueChange={(values) => update(competitor._key, { aliases: values })}
-									placeholder={m.common_add_alias()}
+									placeholder={m.add_alias()}
 									maxItems={10}
 								/>
 							</div>
@@ -190,19 +186,17 @@ export function CompetitorsEditor({ competitors, onChange, disabled }: Competito
 					className="flex items-center gap-2 cursor-pointer"
 					disabled={disabled}
 				>
-					<Plus className="h-4 w-4" /> {m.competitors_editor_add_competitor()}
+					<Plus className="h-4 w-4" /> {m.add_competitor()}
 				</Button>
 			)}
 
 			{competitors.length >= MAX_COMPETITORS && (
-				<p className="text-xs text-muted-foreground">
-					{m.competitors_editor_maximum_of_competitors_allowed_remove_a({ MAX_COMPETITORS })}
-				</p>
+				<p className="text-xs text-muted-foreground">{m.maximum_of_max_competitors({ MAX_COMPETITORS })}</p>
 			)}
 
 			<p className="text-xs text-muted-foreground">
 				<RichMessage
-					message={m.competitors_editor_competitors_configured_count}
+					message={m.count_max_competitors_configured}
 					inputs={{ count: validCount, max: MAX_COMPETITORS }}
 					tags={{ count: (children) => <strong>{children}</strong> }}
 				/>

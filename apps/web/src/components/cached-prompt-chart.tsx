@@ -67,7 +67,7 @@ const NO_VARIANTS: PromptCardVariant[] = [];
 function VariantsHint({ variants }: { variants: PromptCardVariant[] }) {
 	const params = useBrandParams();
 	if (variants.length === 0) return null;
-	const label = m.cached_prompt_chart_variants_count({ count: variants.length });
+	const label = m.count_variants({ count: variants.length });
 	return (
 		<Popover>
 			<PopoverTrigger
@@ -80,7 +80,7 @@ function VariantsHint({ variants }: { variants: PromptCardVariant[] }) {
 				<span className="text-xs tabular-nums">{variants.length}</span>
 			</PopoverTrigger>
 			<PopoverContent align="start" initialFocus={false} className="w-[32rem] max-w-[calc(100vw-2rem)] p-0">
-				<p className="border-b px-3 py-2 text-xs font-medium text-muted-foreground">{m.common_variants()}</p>
+				<p className="border-b px-3 py-2 text-xs font-medium text-muted-foreground">{m.variants()}</p>
 				<ul className="divide-y text-left text-sm">
 					{variants.map((variant) => (
 						<li key={variant.id}>
@@ -230,22 +230,14 @@ export const CachedPromptChart = memo(function CachedPromptChart({
 										<div className="h-2 w-2 rounded-full bg-muted-foreground/30 animate-pulse [animation-delay:0.2s]" />
 										<div className="h-2 w-2 rounded-full bg-muted-foreground/30 animate-pulse [animation-delay:0.4s]" />
 									</div>
-									<p className="text-sm font-medium text-muted-foreground">
-										{m.cached_prompt_chart_evaluating_for_the_first_time()}
-									</p>
-									<p className="text-xs text-muted-foreground/70 mt-1">
-										{m.cached_prompt_chart_results_will_appear_here_shortly()}
-									</p>
+									<p className="text-sm font-medium text-muted-foreground">{m.evaluating_for_first_time()}</p>
+									<p className="text-xs text-muted-foreground/70 mt-1">{m.results_will_appear_here()}</p>
 								</>
 							) : (
 								<>
 									<PlaceholderBars heights={[20, 35, 15, 45, 25, 40, 30, 50, 20, 35, 45, 28]} />
-									<p className="text-sm font-medium text-muted-foreground">
-										{m.cached_prompt_chart_no_data_in_selected_time_range()}
-									</p>
-									<p className="text-xs text-muted-foreground/70 mt-1">
-										{m.cached_prompt_chart_try_selecting_a_longer_time_period()}
-									</p>
+									<p className="text-sm font-medium text-muted-foreground">{m.no_data_in_selected()}</p>
+									<p className="text-xs text-muted-foreground/70 mt-1">{m.try_selecting_longer_time()}</p>
 								</>
 							)}
 						</div>
@@ -266,12 +258,8 @@ export const CachedPromptChart = memo(function CachedPromptChart({
 						<div className="h-[250px] flex items-center justify-center">
 							<div className="flex flex-col items-center text-center max-w-xs">
 								<PlaceholderBars heights={[10, 15, 8, 12, 10, 14, 8, 12, 10, 15, 12, 9]} />
-								<p className="text-sm font-medium text-muted-foreground">
-									{m.cached_prompt_chart_no_brands_found_in_responses()}
-								</p>
-								<p className="text-xs text-muted-foreground/70 mt-1">
-									{m.cached_prompt_chart_your_brand_and_competitors_werent_mentioned()}
-								</p>
+								<p className="text-sm font-medium text-muted-foreground">{m.no_brands_found_in()}</p>
+								<p className="text-xs text-muted-foreground/70 mt-1">{m.your_brand_and_competitors()}</p>
 							</div>
 						</div>
 					</CardContent>
@@ -303,7 +291,7 @@ export const CachedPromptChart = memo(function CachedPromptChart({
 							variant={visibilityBadgeProps(lastBrandVisibility).variant}
 							className={visibilityBadgeProps(lastBrandVisibility).className}
 						>
-							{m.cached_prompt_chart_visibility({ lastBrandVisibility })}
+							{m.last_visibility_percent({ lastBrandVisibility })}
 						</Badge>
 					)}
 				</CardHeader>

@@ -28,7 +28,7 @@ import { getLocale } from "@/paraglide/runtime";
 import type { DashboardSummaryResponse } from "@/server/dashboard";
 
 function formatRelativeTime(dateString: string | null): string {
-	if (!dateString) return m.overview_never();
+	if (!dateString) return m.never();
 
 	const date = new Date(dateString);
 	const now = new Date();
@@ -37,10 +37,10 @@ function formatRelativeTime(dateString: string | null): string {
 	const diffHours = Math.floor(diffMs / 3600000);
 	const diffDays = Math.floor(diffMs / 86400000);
 
-	if (diffMins < 1) return m.overview_just_now();
-	if (diffMins < 60) return m.overview_minutes_ago({ count: diffMins });
-	if (diffHours < 24) return m.overview_hours_ago({ count: diffHours });
-	if (diffDays < 7) return m.overview_days_ago({ count: diffDays });
+	if (diffMins < 1) return m.just_now();
+	if (diffMins < 60) return m.count_m_ago({ count: diffMins });
+	if (diffHours < 24) return m.count_h_ago({ count: diffHours });
+	if (diffDays < 7) return m.count_d_ago({ count: diffDays });
 
 	return date.toLocaleDateString(getLocale(), { month: "short", day: "numeric" });
 }
@@ -51,16 +51,16 @@ function formatRunFrequency(hours: number): string {
 	const remainingHours = hours % 24;
 
 	const parts: string[] = [];
-	if (weeks > 0) parts.push(m.overview_weeks_short({ count: weeks }));
-	if (days > 0) parts.push(m.overview_days_short({ count: days }));
-	if (remainingHours > 0) parts.push(m.overview_hours_short({ count: remainingHours }));
+	if (weeks > 0) parts.push(m.count_w({ count: weeks }));
+	if (days > 0) parts.push(m.count_d({ count: days }));
+	if (remainingHours > 0) parts.push(m.count_h({ count: remainingHours }));
 
-	return m.overview_approximately({ value: parts.length > 0 ? parts.join(" ") : m.overview_hours_short({ count: 1 }) });
+	return m.value({ value: parts.length > 0 ? parts.join(" ") : m.count_h({ count: 1 }) });
 }
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/")({
-	staticData: { crumb: m.common_overview },
-	head: pageHead({ description: m.overview_how_ai_answers_talk_about_your }),
+	staticData: { crumb: m.overview },
+	head: pageHead({ description: m.how_ai_answers_talk }),
 	component: DashboardPage,
 });
 
@@ -92,25 +92,25 @@ function StatWithTooltip({
 const STAT_PLACEHOLDERS = [
 	{
 		get label() {
-			return m.overview_prompts_tracked();
+			return m.prompts_tracked();
 		},
 		icon: IconList,
 	},
 	{
 		get label() {
-			return m.overview_evaluations();
+			return m.evaluations();
 		},
 		icon: IconActivity,
 	},
 	{
 		get label() {
-			return m.overview_run_frequency();
+			return m.run_frequency();
 		},
 		icon: IconClock,
 	},
 	{
 		get label() {
-			return m.overview_last_updated();
+			return m.last_updated();
 		},
 		icon: IconRefresh,
 	},
@@ -148,12 +148,12 @@ function TrackingStats({
 		<div className="flex flex-wrap justify-center items-center gap-x-8 gap-y-3 text-sm text-muted-foreground">
 			<StatWithTooltip
 				icon={IconList}
-				label={m.overview_prompts_tracked()}
+				label={m.prompts_tracked()}
 				value={totalPrompts.toLocaleString(getLocale())}
 				tooltip={
 					trackedTargets.length > 0 ? (
 						<>
-							<p>{m.overview_prompts_monitored_for_ai_visibility_each()}</p>
+							<p>{m.prompts_monitored_evaluated_on()}</p>
 							<ul className="mt-1 space-y-0.5">
 								{trackedTargets.map((target) => (
 									<li key={target.value}>{labelForModelFilter(target.value)}</li>
@@ -161,19 +161,19 @@ function TrackingStats({
 							</ul>
 						</>
 					) : (
-						m.overview_prompts_monitored_for_ai_visibility_no()
+						m.prompts_monitored_no_platforms()
 					)
 				}
 			/>
 			<StatWithTooltip
 				icon={IconActivity}
-				label={m.overview_evaluations()}
+				label={m.evaluations()}
 				value={totalRuns.toLocaleString(getLocale())}
-				tooltip={m.overview_total_number_of_times_we_have()}
+				tooltip={m.total_number_of_times()}
 			/>
 			<StatWithTooltip
 				icon={IconClock}
-				label={m.overview_run_frequency()}
+				label={m.run_frequency()}
 				value={formatRunFrequency(delayHours)}
 				tooltip={
 					trackedTargets.length > 0 ? (
@@ -181,7 +181,7 @@ function TrackingStats({
 							{/* One rate for the brand is a summary, not the truth: a
 							    grounded call samples far less often than a scraped one,
 							    and self-hosted repeats every sample. */}
-							<p>{m.overview_how_often_each_platform_is_sampled()}</p>
+							<p>{m.how_often_each_platform()}</p>
 							<ul className="mt-1 space-y-0.5">
 								{trackedTargets.map((target) => (
 									<li key={target.value}>{describeTargetSchedule(target)}</li>
@@ -189,20 +189,20 @@ function TrackingStats({
 							</ul>
 						</>
 					) : (
-						m.overview_no_platforms_are_configured_for_this()
+						m.no_platforms_are_configured()
 					)
 				}
 			/>
 			<StatWithTooltip
 				icon={IconRefresh}
-				label={m.overview_last_updated()}
+				label={m.last_updated()}
 				value={formatRelativeTime(lastUpdatedAt)}
 				tooltip={
 					lastUpdatedAt
-						? m.overview_the_last_prompts_we_evaluated_for({
+						? m.the_last_prompts_we({
 								date: new Date(lastUpdatedAt).toLocaleString(getLocale()),
 							})
-						: m.overview_no_evaluations_have_been_run_yet()
+						: m.no_evaluations_have_been()
 				}
 			/>
 		</div>
@@ -217,10 +217,10 @@ function AwaitingFirstEvaluation({ totalPrompts, hasPrompts }: { totalPrompts: n
 	const params = useBrandParams();
 	const hasEnabledPrompts = totalPrompts > 0;
 	const message = hasEnabledPrompts
-		? m.overview_you_are_ready_to_track_your()
+		? m.you_are_ready_to()
 		: hasPrompts
-			? m.overview_you_have_prompts_configured_but_none()
-			: m.overview_set_up_prompts_to_start_tracking();
+			? m.you_have_prompts_configured()
+			: m.set_up_prompts_to();
 
 	return (
 		<div className="flex flex-1 flex-col items-center justify-center p-8 max-w-xl mx-auto text-center">
@@ -228,7 +228,7 @@ function AwaitingFirstEvaluation({ totalPrompts, hasPrompts }: { totalPrompts: n
 				<IconClock className="h-10 w-10 text-muted-foreground" />
 			</div>
 			<h2 className="text-2xl font-bold mb-3">
-				{hasEnabledPrompts ? m.overview_waiting_for_first_evaluation() : m.overview_no_data_yet()}
+				{hasEnabledPrompts ? m.waiting_for_first_evaluation() : m.no_data_yet()}
 			</h2>
 			<p className="text-muted-foreground mb-6 text-balance">{message}</p>
 			<div className="flex flex-col gap-3 w-full">
@@ -236,7 +236,7 @@ function AwaitingFirstEvaluation({ totalPrompts, hasPrompts }: { totalPrompts: n
 					<div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
 						<div className="flex items-center gap-2">
 							<IconList className="h-5 w-5 text-muted-foreground" />
-							<span className="text-sm">{m.overview_prompts_configured_and_enabled()}</span>
+							<span className="text-sm">{m.prompts_configured_and_enabled()}</span>
 						</div>
 						<span className="font-semibold">{totalPrompts.toLocaleString(getLocale())}</span>
 					</div>
@@ -246,17 +246,11 @@ function AwaitingFirstEvaluation({ totalPrompts, hasPrompts }: { totalPrompts: n
 					params={params}
 					className={buttonVariants({ variant: "outline", className: "w-full" })}
 				>
-					{hasEnabledPrompts
-						? m.overview_view_your_prompts()
-						: hasPrompts
-							? m.overview_edit_prompts()
-							: m.overview_set_up_prompts()}{" "}
+					{hasEnabledPrompts ? m.view_your_prompts() : hasPrompts ? m.edit_prompts() : m.set_up_prompts()}{" "}
 					<IconArrowRight className="h-4 w-4 ml-1" />
 				</Link>
 			</div>
-			{hasEnabledPrompts && (
-				<p className="text-xs text-muted-foreground mt-6">{m.overview_refresh_this_page_in_a_few()}</p>
-			)}
+			{hasEnabledPrompts && <p className="text-xs text-muted-foreground mt-6">{m.refresh_this_page_in()}</p>}
 		</div>
 	);
 }
@@ -265,8 +259,8 @@ function ResearchBrandData({ brandId, clientConfig }: { brandId: string; clientC
 	return (
 		<div className="space-y-6 max-w-2xl p-4">
 			<div className="space-y-2">
-				<h2 className="text-2xl font-bold">{m.overview_research_brand_data()}</h2>
-				<p className="text-muted-foreground text-balance">{m.overview_we_will_analyze_your_website_and()}</p>
+				<h2 className="text-2xl font-bold">{m.research_brand_data()}</h2>
+				<p className="text-muted-foreground text-balance">{m.we_will_analyze_your()}</p>
 			</div>
 			<PromptWizard
 				onComplete={() => {
@@ -295,11 +289,7 @@ function OverviewFigures({
 	failed: boolean;
 }) {
 	if (failed) {
-		return (
-			<p className="py-8 text-center text-sm text-muted-foreground">
-				{m.overview_couldnt_load_the_overview_right_now()}
-			</p>
-		);
+		return <p className="py-8 text-center text-sm text-muted-foreground">{m.couldnt_load_overview_right()}</p>;
 	}
 	const landscape = summary?.landscape;
 	return (
@@ -367,9 +357,9 @@ function DashboardPage() {
 			    landscape instead of the page. */}
 			<div className="flex w-full max-w-[1600px] flex-col gap-4 xl:h-[max(40rem,calc(100svh-8rem-2px))]">
 				<PageHeader
-					title={m.common_overview()}
-					subtitle={m.overview_how_ai_answers_talk_about_your()}
-					infoContent={<p>{m.overview_each_figure_counts_every_prompts_latest()}</p>}
+					title={m.overview()}
+					subtitle={m.how_ai_answers_talk()}
+					infoContent={<p>{m.each_figure_counts_every()}</p>}
 				>
 					<FilterSection>
 						<FilterBar

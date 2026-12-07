@@ -13,7 +13,7 @@ export function WriteErrorMessage({ message }: { message: string }) {
 	return (
 		<span>
 			<RichMessage
-				message={m.write_error_message_demo_is_read_only}
+				message={m.the_demo_is_read}
 				tags={{
 					signup: (children) => (
 						<a href={SIGNUP_URL} target="_blank" rel="noopener" className="font-medium underline underline-offset-4">

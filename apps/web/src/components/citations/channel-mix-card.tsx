@@ -27,14 +27,14 @@ const formatShare = (count: number, total: number) => {
 	return share > 0 && share < 1 ? "<1%" : `${Math.round(share)}%`;
 };
 
-const subjectLabel = (subject: Subject) => (subject.kind === "brand" ? m.common_you() : subject.name);
+const subjectLabel = (subject: Subject) => (subject.kind === "brand" ? m.you() : subject.name);
 
 const ZERO = <span className="text-muted-foreground/60">0</span>;
 
 function RateCell({ subject, channel }: { subject: Subject; channel: Channel }) {
 	const citations = channel.bySubject[subject.id] ?? 0;
 	if (citations === 0) return <td className="px-2 py-1.5 text-center tabular-nums">{ZERO}</td>;
-	const counts = m.citations_channel_mix_card_of({
+	const counts = m.citations_of_total({
 		citations: citations.toLocaleString(getLocale()),
 		citations2: channel.citations.toLocaleString(getLocale()),
 	});
@@ -50,17 +50,17 @@ function RateCell({ subject, channel }: { subject: Subject; channel: Channel }) 
 				<TooltipContent className="max-w-xs text-xs font-normal">
 					{channel.key === OWNED_CHANNEL
 						? subject.kind === "brand"
-							? m.citations_channel_mix_card_own_website_citations_point_to_your_domains({ counts })
-							: m.citations_channel_mix_card_own_website_citations_point_to_named_domains({
+							? m.own_website_citations_yours({ counts })
+							: m.own_website_citations_named({
 									counts,
 									name: subject.name,
 								})
 						: subject.kind === "brand"
-							? m.citations_channel_mix_card_citations_came_from_answers_that_mention_you({
+							? m.channel_citations_mention_you({
 									counts,
 									label: channel.label,
 								})
-							: m.citations_channel_mix_card_citations_came_from_answers_that_mention({
+							: m.channel_citations_mention_subject({
 									counts,
 									label: channel.label,
 									subject: subject.name,
@@ -107,15 +107,13 @@ function ChannelMixCard({ channelMix }: { channelMix: ChannelMix }) {
 		<Card>
 			<CardHeader>
 				<CardTitle className="flex items-center gap-1.5">
-					{m.citations_channel_mix_card_channels()}
+					{m.channels()}
 					<Tooltip>
 						<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
-						<TooltipContent className="max-w-xs text-sm font-normal">
-							{m.citations_channel_mix_card_each_cell_is_the_share_of()}
-						</TooltipContent>
+						<TooltipContent className="max-w-xs text-sm font-normal">{m.each_cell_is_share()}</TooltipContent>
 					</Tooltip>
 				</CardTitle>
-				<CardDescription>{m.citations_channel_mix_card_how_often_answers_citing_each_channel()}</CardDescription>
+				<CardDescription>{m.how_often_answers_citing()}</CardDescription>
 			</CardHeader>
 			<Separator />
 			<CardContent>
@@ -130,14 +128,14 @@ function ChannelMixCard({ channelMix }: { channelMix: ChannelMix }) {
 						</colgroup>
 						<thead>
 							<tr className="text-xs text-muted-foreground">
-								<th className="pb-2 pl-2 text-left font-medium">{m.citations_channel_mix_card_channel()}</th>
+								<th className="pb-2 pl-2 text-left font-medium">{m.channel()}</th>
 								<th className="pb-2 pr-3 text-right font-medium whitespace-nowrap">
 									<span className="inline-flex items-center gap-1">
-										{m.citations_channel_mix_card_channel_total()}
+										{m.channel_total()}
 										<Tooltip>
 											<TooltipTrigger render={<IconInfoCircle className="h-3 w-3 cursor-help" />} />
 											<TooltipContent className="max-w-xs text-xs font-normal">
-												{m.citations_channel_mix_card_every_citation_to_a_source_in()}
+												{m.every_citation_to_source()}
 											</TooltipContent>
 										</Tooltip>
 									</span>
@@ -154,9 +152,7 @@ function ChannelMixCard({ channelMix }: { channelMix: ChannelMix }) {
 						</thead>
 						<tbody>
 							<tr className="font-semibold [&>td]:bg-muted">
-								<td className="rounded-l-md py-2 pr-3 pl-2 whitespace-nowrap">
-									{m.citations_channel_mix_card_all_channels()}
-								</td>
+								<td className="rounded-l-md py-2 pr-3 pl-2 whitespace-nowrap">{m.all_channels()}</td>
 								<td className="py-2 pr-3 text-right whitespace-nowrap tabular-nums">
 									{totalCitations.toLocaleString(getLocale())}
 									<span className="ml-1.5 inline-block w-9" />

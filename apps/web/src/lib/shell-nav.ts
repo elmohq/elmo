@@ -34,27 +34,27 @@ export function organizationNavGroups(
 	const params = orgLinkParams(organization);
 	const items: NavItem[] = [
 		{
-			title: m.common_organization(),
+			title: m.organization(),
 			link: { to: "/app/org/$org/settings", params },
 			icon: IconBriefcase,
 			exact: true,
 		},
-		{ title: m.common_brands(), link: { to: "/app/org/$org/settings/brands", params }, icon: IconBuildings },
+		{ title: m.brands(), link: { to: "/app/org/$org/settings/brands", params }, icon: IconBuildings },
 	];
 
 	if (features?.teamInvites) {
-		items.push({ title: m.common_team(), link: { to: "/app/org/$org/settings/members", params }, icon: IconUsers });
+		items.push({ title: m.team(), link: { to: "/app/org/$org/settings/members", params }, icon: IconUsers });
 	}
 
 	if (features?.billing) {
 		items.push({
-			title: m.common_billing(),
+			title: m.billing(),
 			link: { to: "/app/org/$org/settings/billing", params },
 			icon: IconCreditCard,
 		});
 	}
 
-	items.push({ title: m.common_api_keys(), link: { to: "/app/org/$org/settings/api-keys", params }, icon: IconKey });
+	items.push({ title: m.api_keys(), link: { to: "/app/org/$org/settings/api-keys", params }, icon: IconKey });
 
 	const docs: NavItem[] = [
 		{ title: "API", link: { to: "/app/org/$org/settings/api", params }, icon: IconCode },
@@ -63,12 +63,12 @@ export function organizationNavGroups(
 
 	// The skill is Elmo's, and whitelabel deployments never point users at Elmo.
 	if (mode !== "whitelabel") {
-		docs.push({ title: m.common_skill(), link: { to: "/app/org/$org/settings/skill", params }, icon: IconSchool });
+		docs.push({ title: m.skill(), link: { to: "/app/org/$org/settings/skill", params }, icon: IconSchool });
 	}
 
 	return [
-		{ label: m.common_organization_settings(), items },
-		{ label: m.common_docs(), items: docs },
+		{ label: m.organization_settings(), items },
+		{ label: m.docs(), items: docs },
 	];
 }
 
@@ -76,7 +76,7 @@ export function brandNavGroups(organization: OrganizationSummary, brand: Brand):
 	const params = brandLinkParams(organization, brand);
 	const dashboard: NavItem[] = [
 		{
-			title: m.common_overview(),
+			title: m.overview(),
 			link: { to: "/app/org/$org/brand/$brand", params },
 			icon: IconDashboard,
 			exact: true,
@@ -86,57 +86,57 @@ export function brandNavGroups(organization: OrganizationSummary, brand: Brand):
 	if (brand.onboarded) {
 		dashboard.push(
 			{
-				title: m.common_visibility(),
+				title: m.visibility(),
 				link: { to: "/app/org/$org/brand/$brand/visibility", params },
 				icon: IconChartBar,
 			},
 			{
-				title: m.common_share_of_voice(),
+				title: m.share_of_voice(),
 				link: { to: "/app/org/$org/brand/$brand/share-of-voice", params },
 				icon: IconSpeakerphone,
 			},
 			{
-				title: m.common_sentiment(),
+				title: m.sentiment(),
 				link: { to: "/app/org/$org/brand/$brand/sentiment", params },
 				icon: IconMoodSmile,
 			},
-			{ title: m.common_responses(), link: { to: "/app/org/$org/brand/$brand/responses", params }, icon: IconMessages },
+			{ title: m.responses(), link: { to: "/app/org/$org/brand/$brand/responses", params }, icon: IconMessages },
 			{
-				title: m.common_query_fan_out(),
+				title: m.query_fan_out(),
 				link: { to: "/app/org/$org/brand/$brand/query-fan-out", params },
 				icon: IconSitemap,
 			},
-			{ title: m.common_citations(), link: { to: "/app/org/$org/brand/$brand/citations", params }, icon: IconLink },
+			{ title: m.citations(), link: { to: "/app/org/$org/brand/$brand/citations", params }, icon: IconLink },
 			{
-				title: m.common_opportunities(),
+				title: m.opportunities(),
 				link: { to: "/app/org/$org/brand/$brand/opportunities", params },
 				icon: IconTarget,
 			},
 		);
 	}
 
-	const groups: NavGroup[] = [{ label: m.app_sidebar_dashboard(), items: dashboard }];
+	const groups: NavGroup[] = [{ label: m.dashboard(), items: dashboard }];
 
 	if (brand.onboarded) {
 		groups.push({
-			label: m.app_sidebar_settings(),
+			label: m.settings(),
 			items: [
 				{
-					title: m.common_brand(),
+					title: m.brand(),
 					link: { to: "/app/org/$org/brand/$brand/settings/brand", params },
 					icon: IconBuilding,
 				},
 				{
-					title: m.common_competitors(),
+					title: m.competitors(),
 					link: { to: "/app/org/$org/brand/$brand/settings/competitors", params },
 					icon: IconBuildings,
 				},
 				{
-					title: m.common_prompts(),
+					title: m.prompts(),
 					link: { to: "/app/org/$org/brand/$brand/settings/prompts", params },
 					icon: IconListDetails,
 				},
-				{ title: m.common_llms(), link: { to: "/app/org/$org/brand/$brand/settings/llms", params }, icon: IconCpu },
+				{ title: m.llms(), link: { to: "/app/org/$org/brand/$brand/settings/llms", params }, icon: IconCpu },
 			],
 		});
 	}

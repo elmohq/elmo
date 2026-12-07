@@ -68,31 +68,31 @@ const TABS: { key: PromptDetailTab; label: string }[] = [
 	{
 		key: "mentions",
 		get label() {
-			return m.common_mentions();
+			return m.mentions();
 		},
 	},
 	{
 		key: "web-queries",
 		get label() {
-			return m.common_web_queries();
+			return m.web_queries();
 		},
 	},
 	{
 		key: "citations",
 		get label() {
-			return m.common_citations();
+			return m.citations();
 		},
 	},
 	{
 		key: "responses",
 		get label() {
-			return m.prompt_detail_llm_responses();
+			return m.llm_responses();
 		},
 	},
 ];
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/prompts/$promptId")({
-	staticData: { crumb: m.common_prompt_history },
+	staticData: { crumb: m.prompt_history },
 	// `tab` is part of the route's search schema so links can target a specific
 	// tab (e.g. View Details → web-queries). Absent means the default tab.
 	validateSearch: (
@@ -103,8 +103,8 @@ export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/prompts
 		...validateSentimentSearch(search),
 	}),
 	head: pageHead({
-		title: m.prompt_detail_prompt_details,
-		description: m.prompt_detail_detailed_analysis_of_a_tracked_prompts,
+		title: m.prompt_details,
+		description: m.detailed_analysis_of_tracked,
 	}),
 	component: PromptHistoryPage,
 });
@@ -182,10 +182,10 @@ function PromptHeader({
 								<span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
 								<span className="relative inline-flex h-2 w-2 rounded-full bg-green-500" />
 							</span>
-							{m.common_active()}
+							{m.active()}
 						</span>
 					) : (
-						<span className="text-muted-foreground">{m.prompt_detail_disabled()}</span>
+						<span className="text-muted-foreground">{m.disabled()}</span>
 					)}
 
 					{promptMeta?.nextRunAt && (
@@ -193,7 +193,7 @@ function PromptHeader({
 							<span className="text-border">|</span>
 							<span className="text-muted-foreground">
 								<RichMessage
-									message={m.prompt_detail_next_run_at}
+									message={m.next_run_date}
 									inputs={{
 										date: new Date(promptMeta.nextRunAt).toLocaleString(undefined, {
 											month: "short",
@@ -212,7 +212,7 @@ function PromptHeader({
 
 					{hasTags && (
 						<div className="flex items-center gap-1.5">
-							<span className="text-muted-foreground">{m.prompt_detail_tags()}</span>
+							<span className="text-muted-foreground">{m.tags_label()}</span>
 							{systemTags.map((tag) => (
 								<Badge key={`sys-${tag}`} variant="secondary" className="text-xs capitalize font-normal">
 									{tag}
@@ -233,7 +233,7 @@ function PromptHeader({
 						params={brandParams}
 						className="text-muted-foreground hover:text-foreground transition-colors underline underline-offset-2 decoration-muted-foreground/40 hover:decoration-foreground/40"
 					>
-						{m.prompt_detail_edit_prompts()}
+						{m.edit_prompts()}
 					</Link>
 				</div>
 			)}
@@ -356,14 +356,12 @@ function PromptHistoryPage() {
 		return (
 			<div className="space-y-6">
 				<div className="flex justify-between items-start">
-					<h1 className="text-3xl font-bold">{m.prompt_detail_prompt_details()}</h1>
+					<h1 className="text-3xl font-bold">{m.prompt_details()}</h1>
 					<LookbackSelector onLookbackChange={handleLookbackChange} />
 				</div>
 				<Card>
 					<CardContent className="pt-6">
-						<div className="text-red-600 text-sm bg-red-50 p-3 rounded-md">
-							{m.prompt_detail_failed_to_load_prompt_data_please()}
-						</div>
+						<div className="text-red-600 text-sm bg-red-50 p-3 rounded-md">{m.failed_to_load_prompt()}</div>
 					</CardContent>
 				</Card>
 			</div>
@@ -373,10 +371,10 @@ function PromptHistoryPage() {
 	if (!isMetaLoading && !promptMeta) {
 		return (
 			<div className="space-y-6">
-				<h1 className="text-3xl font-bold">{m.prompt_detail_prompt_details()}</h1>
+				<h1 className="text-3xl font-bold">{m.prompt_details()}</h1>
 				<Card>
 					<CardContent className="pt-6">
-						<div className="text-muted-foreground">{m.prompt_detail_no_prompt_data_found()}</div>
+						<div className="text-muted-foreground">{m.no_prompt_data_found()}</div>
 					</CardContent>
 				</Card>
 			</div>
@@ -396,7 +394,7 @@ function PromptHistoryPage() {
 
 			<div className="border-b border-border">
 				<div className="flex items-end justify-between">
-					<nav className="-mb-px flex gap-6" aria-label={m.common_tabs()}>
+					<nav className="-mb-px flex gap-6" aria-label={m.tabs()}>
 						{TABS.map(({ key, label }) => (
 							<button
 								key={key}
@@ -414,7 +412,7 @@ function PromptHistoryPage() {
 					</nav>
 					{aggregations?.totalRuns != null && (
 						<span className="pb-3 text-xs text-muted-foreground tabular-nums">
-							{m.prompt_detail_runs_in_period({ totalRuns: aggregations.totalRuns.toLocaleString(getLocale()) })}
+							{m.total_runs_in_period({ totalRuns: aggregations.totalRuns.toLocaleString(getLocale()) })}
 						</span>
 					)}
 				</div>
@@ -501,11 +499,7 @@ function MentionsTab({
 	if (isLoading) return <TabLoadingSkeleton lines={5} />;
 
 	if (mentionStats.length === 0) {
-		return (
-			<div className="py-12 text-center text-muted-foreground text-sm">
-				{m.prompt_detail_no_mention_data_available_for_this()}
-			</div>
-		);
+		return <div className="py-12 text-center text-muted-foreground text-sm">{m.no_mention_data_available()}</div>;
 	}
 
 	const brandMentionPct = Math.round(
@@ -516,13 +510,13 @@ function MentionsTab({
 		<Card className="gap-4">
 			<CardHeader>
 				<CardTitle className="flex items-center gap-1.5 text-base">
-					{m.common_mentions()}
+					{m.mentions()}
 					<Tooltip>
 						<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 						<TooltipContent className="max-w-xs text-sm font-normal">
 							<p>
 								<RichMessage
-									message={m.prompt_detail_only_tracked_competitors_are_shown}
+									message={m.only_competitors_from_your}
 									tags={{
 										link: (children) => (
 											<Link
@@ -536,13 +530,13 @@ function MentionsTab({
 									}}
 								/>
 							</p>
-							<p className="mt-2">{m.prompt_detail_if_a_competitor_isnt_showing_up()}</p>
+							<p className="mt-2">{m.if_competitor_isnt_showing()}</p>
 						</TooltipContent>
 					</Tooltip>
 				</CardTitle>
 				<CardDescription>
 					<RichMessage
-						message={m.prompt_detail_brand_mention_rate}
+						message={m.brand_name_was_mentioned_in}
 						inputs={{
 							brandName: brandName ?? "",
 							percent: brandMentionPct,
@@ -602,35 +596,27 @@ function WebQueriesTab({
 
 	if (isLoading && !data) return <TabLoadingSkeleton lines={6} />;
 	if (error && !data) {
-		return (
-			<div className="py-12 text-center text-muted-foreground text-sm">
-				{m.prompt_detail_couldnt_load_web_queries_right_now()}
-			</div>
-		);
+		return <div className="py-12 text-center text-muted-foreground text-sm">{m.couldnt_load_web_queries()}</div>;
 	}
 	if (!data || data.totalQueries === 0) {
-		return (
-			<div className="py-12 text-center text-muted-foreground text-sm">
-				{m.prompt_detail_no_web_query_data_available_for()}
-			</div>
-		);
+		return <div className="py-12 text-center text-muted-foreground text-sm">{m.no_web_query_data()}</div>;
 	}
 
 	return (
 		<Tabs defaultValue="fanout" className="gap-4">
 			<TabsList>
-				<TabsTrigger value="fanout">{m.common_prompt_fan_out()}</TabsTrigger>
-				<TabsTrigger value="words">{m.common_query_words()}</TabsTrigger>
+				<TabsTrigger value="fanout">{m.prompt_fan_out()}</TabsTrigger>
+				<TabsTrigger value="words">{m.query_words()}</TabsTrigger>
 			</TabsList>
 			<TabsContent value="fanout">
 				<Card>
 					<CardHeader>
 						<CardTitle className="flex items-center gap-1.5 text-base">
-							{m.common_prompt_fan_out()}
-							<InfoTip>{m.prompt_detail_every_distinct_search_engines_ran_while()}</InfoTip>
+							{m.prompt_fan_out()}
+							<InfoTip>{m.every_distinct_search_engines()}</InfoTip>
 						</CardTitle>
 						<CardDescription>
-							{m.prompt_detail_distinct_searches({ uniqueQueries: data.uniqueQueries.toLocaleString(getLocale()) })}
+							{m.distinct_searches({ uniqueQueries: data.uniqueQueries.toLocaleString(getLocale()) })}
 						</CardDescription>
 					</CardHeader>
 					<Separator />
@@ -668,11 +654,7 @@ function CitationsTab({
 	if (isLoading) return <TabLoadingSkeleton lines={6} />;
 
 	if (!citationStats || citationStats.totalCitations === 0) {
-		return (
-			<div className="py-12 text-center text-muted-foreground text-sm">
-				{m.prompt_detail_no_citation_data_available_for_this()}
-			</div>
-		);
+		return <div className="py-12 text-center text-muted-foreground text-sm">{m.no_citation_data_available()}</div>;
 	}
 
 	return (
@@ -713,16 +695,12 @@ function ResponsesTab({
 	if (isLoading && runs.length === 0 && !sentimentFilterCounts) return <ResponseCardSkeletons count={3} />;
 
 	if (!sentimentFilterCounts || sentimentFilterCounts.all === 0) {
-		return (
-			<div className="py-12 text-center text-muted-foreground text-sm">
-				{m.prompt_detail_no_prompt_runs_found_for_this()}
-			</div>
-		);
+		return <div className="py-12 text-center text-muted-foreground text-sm">{m.no_prompt_runs_found()}</div>;
 	}
 
 	return (
 		<div className="space-y-4">
-			<h3 className="text-base font-medium">{m.prompt_detail_individual_prompt_runs()}</h3>
+			<h3 className="text-base font-medium">{m.individual_prompt_runs()}</h3>
 
 			<SentimentFilterCard
 				counts={sentimentFilterCounts}
@@ -733,9 +711,7 @@ function ResponsesTab({
 			/>
 
 			{runs.length === 0 && (
-				<div className="py-12 text-center text-muted-foreground text-sm">
-					{m.prompt_detail_no_runs_match_this_filter()}
-				</div>
+				<div className="py-12 text-center text-muted-foreground text-sm">{m.no_runs_match_this()}</div>
 			)}
 
 			{runs.map((run) => (

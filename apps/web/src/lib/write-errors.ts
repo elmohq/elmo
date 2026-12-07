@@ -4,7 +4,7 @@ import { READ_ONLY_ERROR, READ_ONLY_MESSAGE } from "@/lib/read-only-errors";
 import { INVALID_SLUG, TAKEN_SLUG } from "@/lib/slug-errors";
 import { m } from "@/paraglide/messages";
 
-export const readOnlyRefused = () => m.write_errors_edits_are_not_allowed_in_demo_mode();
+export const readOnlyRefused = () => m.edits_are_not_allowed();
 
 function isReadOnlyRefusal(message: string): boolean {
 	return message.includes(READ_ONLY_MESSAGE) || message.includes(READ_ONLY_ERROR);
@@ -12,8 +12,8 @@ function isReadOnlyRefusal(message: string): boolean {
 
 // Server functions throw these as English; the client swaps in the reader's locale.
 const KNOWN_SERVER_ERRORS: Record<string, () => string> = {
-	[INVALID_SLUG]: () => m.write_errors_use_lowercase_letters_numbers_and_hyphens(),
-	[TAKEN_SLUG]: () => m.write_errors_that_url_slug_is_already_taken(),
+	[INVALID_SLUG]: () => m.use_lowercase_letters_numbers(),
+	[TAKEN_SLUG]: () => m.that_url_slug_is(),
 };
 
 export function useWriteErrorMessage(): (error: unknown, fallback: string) => string {

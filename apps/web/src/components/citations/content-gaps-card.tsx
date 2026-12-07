@@ -19,15 +19,13 @@ export function ContentGapsCard({
 		<Card className="h-full flex flex-col">
 			<CardHeader>
 				<CardTitle className="flex items-center gap-1.5">
-					{m.common_content_gaps()}
+					{m.content_gaps()}
 					<Tooltip>
 						<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
-						<TooltipContent className="max-w-xs text-sm font-normal">
-							{m.citations_content_gaps_card_tooltip()}
-						</TooltipContent>
+						<TooltipContent className="max-w-xs text-sm font-normal">{m.content_gaps_tooltip()}</TooltipContent>
 					</Tooltip>
 				</CardTitle>
-				<CardDescription>{m.citations_content_gaps_card_description()}</CardDescription>
+				<CardDescription>{m.content_gaps_description()}</CardDescription>
 			</CardHeader>
 			<Separator />
 			<CardContent className="flex-1 flex flex-col">
@@ -44,8 +42,8 @@ export function ContentGapsCard({
 									</span>
 								</div>
 								<p className="text-xs text-muted-foreground mt-0.5">
-									{m.citations_content_gaps_card_competitors_cited({ uniqueCompetitors: prompt.uniqueCompetitors })}{" "}
-									{m.citations_content_gaps_card_times_your_brand_cited_0_times({
+									{m.competitors_cited({ uniqueCompetitors: prompt.uniqueCompetitors })}{" "}
+									{m.competitor_cited_brand_not({
 										competitorCitationCount: prompt.competitorCitationCount,
 									})}
 								</p>

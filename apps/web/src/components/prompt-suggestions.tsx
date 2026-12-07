@@ -62,8 +62,8 @@ export function usePromptSuggestions({
 			if (fresh.length > 0) setPrompts((prev) => [...fresh, ...prev]);
 		},
 		onError: setError,
-		startErrorFallback: m.prompt_suggestions_couldnt_suggest_prompts(),
-		timeoutMessage: m.prompt_suggestions_suggesting_prompts_timed_out_please_try(),
+		startErrorFallback: m.couldnt_suggest_prompts(),
+		timeoutMessage: m.suggesting_prompts_timed_out(),
 	});
 
 	const suggestedCount = prompts.filter((p) => p.suggested && !p.id).length;
@@ -94,8 +94,8 @@ type Suggestions = ReturnType<typeof usePromptSuggestions>;
 
 function runsLeftLabel(remaining: number | null) {
 	if (remaining === null) return null;
-	if (remaining <= 0) return m.prompt_suggestions_no_runs_left_today();
-	return m.prompt_suggestions_left_today({ remaining });
+	if (remaining <= 0) return m.no_runs_left_today();
+	return m.runs_left_today({ remaining });
 }
 
 function StatusMessage({ suggestions }: { suggestions: Suggestions }) {
@@ -103,7 +103,7 @@ function StatusMessage({ suggestions }: { suggestions: Suggestions }) {
 	if (running) {
 		return (
 			<span className="flex items-center gap-2 text-muted-foreground">
-				<Spinner /> {m.prompt_suggestions_suggesting_prompts_this_usually_takes_about()}
+				<Spinner /> {m.suggesting_prompts_this_usually()}
 			</span>
 		);
 	}
@@ -118,16 +118,14 @@ function StatusMessage({ suggestions }: { suggestions: Suggestions }) {
 		);
 	}
 	if (nothingNew && suggestedCount === 0) {
-		return (
-			<span className="text-muted-foreground">{m.prompt_suggestions_nothing_new_this_time_everything_suggested()}</span>
-		);
+		return <span className="text-muted-foreground">{m.nothing_new_this_time()}</span>;
 	}
 	return (
 		<span className="flex items-center gap-2 text-muted-foreground">
 			<Sparkles className="size-4 shrink-0 text-primary" />
 			<span>
 				<RichMessage
-					message={m.prompt_suggestions_suggested_count_below}
+					message={m.count_suggested_prompts_below}
 					inputs={{ count: suggestedCount }}
 					tags={{ count: (children) => <strong className="text-foreground">{children}</strong> }}
 				/>
@@ -144,7 +142,7 @@ function StatusActions({ suggestions }: { suggestions: Suggestions }) {
 			size="icon"
 			variant="ghost"
 			onClick={suggestions.clearNotice}
-			aria-label={m.prompt_suggestions_close()}
+			aria-label={m.close()}
 			className="size-8"
 		>
 			<X className="size-4" />
@@ -154,7 +152,7 @@ function StatusActions({ suggestions }: { suggestions: Suggestions }) {
 	if (running) {
 		return (
 			<Button type="button" size="sm" variant="ghost" onClick={suggestions.cancel}>
-				{m.common_cancel()}
+				{m.cancel()}
 			</Button>
 		);
 	}
@@ -172,11 +170,11 @@ function StatusActions({ suggestions }: { suggestions: Suggestions }) {
 				disabled={remaining !== null && remaining <= 0}
 				className="flex items-center gap-2"
 			>
-				<RefreshCw className="size-4" /> {m.prompt_suggestions_suggest_more()}
+				<RefreshCw className="size-4" /> {m.suggest_more()}
 			</Button>
 			{suggestedCount > 0 ? (
 				<Button type="button" size="sm" variant="ghost" onClick={suggestions.dismissAll}>
-					{m.prompt_suggestions_dismiss_all()}
+					{m.dismiss_all()}
 				</Button>
 			) : (
 				close
@@ -235,7 +233,7 @@ export function SuggestionsReadyPill({
 			className="fixed top-20 left-1/2 z-20 flex -translate-x-1/2 cursor-pointer items-center gap-1.5 rounded-full border bg-background px-3 py-1.5 text-sm font-medium shadow-lg animate-in fade-in slide-in-from-top-2 hover:bg-accent"
 		>
 			<ArrowUp className="size-4" />
-			{m.prompt_suggestions_suggestions_added({ count: arrived.count })}
+			{m.count_suggestions_added({ count: arrived.count })}
 		</button>
 	);
 }

@@ -39,7 +39,7 @@ export function PromptVariantsMenu({
 				render={
 					<FilterTriggerButton
 						icon={<List className="size-3.5" />}
-						label={m.common_variants()}
+						label={m.variants()}
 						active={!allSelected}
 						badgeCount={allSelected ? undefined : selected.length}
 					/>
@@ -47,14 +47,14 @@ export function PromptVariantsMenu({
 			/>
 			<PopoverContent align="end" className="w-[32rem] max-w-[calc(100vw-2rem)] p-0" initialFocus={false}>
 				<div className="flex h-10 items-center justify-between border-b px-3">
-					<span className="text-sm font-medium">{m.common_variants()}</span>
+					<span className="text-sm font-medium">{m.variants()}</span>
 					{!allSelected && (
 						<button
 							type="button"
 							onClick={() => onChange(variants.map((variant) => variant.id))}
 							className="cursor-pointer text-xs text-muted-foreground hover:text-foreground"
 						>
-							{m.prompt_variants_select_all()}
+							{m.select_all()}
 						</button>
 					)}
 				</div>
@@ -74,7 +74,7 @@ export function PromptVariantsMenu({
 								<Checkbox checked={checked} className="pointer-events-none" />
 								<span className={cn("min-w-0 flex-1", !variant.enabled && "text-muted-foreground")}>
 									{variant.value}
-									{!variant.enabled && <span className="ml-1.5 text-xs">{m.prompt_variants_disabled()}</span>}
+									{!variant.enabled && <span className="ml-1.5 text-xs">{m.disabled_in_parentheses()}</span>}
 								</span>
 								{showLocales && (
 									<span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">

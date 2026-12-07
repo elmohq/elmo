@@ -29,12 +29,12 @@ const FANOUT_TABS = ["fanout", "top-queries", "words"] as const;
 type FanoutTab = (typeof FANOUT_TABS)[number];
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/query-fan-out")({
-	staticData: { crumb: m.common_query_fan_out },
+	staticData: { crumb: m.query_fan_out },
 	validateSearch: (search: Record<string, unknown>): { tab?: FanoutTab } => ({
 		tab: FANOUT_TABS.includes(search.tab as FanoutTab) ? (search.tab as FanoutTab) : undefined,
 	}),
 	head: pageHead({
-		description: m.query_fan_out_see_the_web_searches_ai_engines,
+		description: m.see_web_searches_ai,
 	}),
 	component: QueryFanoutPage,
 });
@@ -66,13 +66,13 @@ function QueryFanoutPage() {
 		model: modelParam,
 	});
 
-	const infoContent = <p>{m.query_fan_out_when_an_ai_engine_with_web()}</p>;
+	const infoContent = <p>{m.when_ai_engine_with()}</p>;
 
 	let content: React.ReactNode;
 	if (isLoading && !data) {
 		content = <LoadingState />;
 	} else if (error && !data) {
-		content = <EmptyState message={m.query_fan_out_couldnt_load_query_fan_out_right()} />;
+		content = <EmptyState message={m.couldnt_load_query_fan()} />;
 	} else if (!data || data.totalRuns === 0) {
 		// totalRuns counts only web-search-enabled runs — a brand whose models all
 		// run without web search lands here even with plenty of runs.
@@ -80,7 +80,7 @@ function QueryFanoutPage() {
 			<TooltipProvider delay={150}>
 				<div className="space-y-6">
 					<FanoutEngineStatusCard targets={trackedTargets} model={modelParam} />
-					<EmptyState message={m.query_fan_out_no_runs_with_web_search_enabled()} />
+					<EmptyState message={m.no_runs_with_web()} />
 				</div>
 			</TooltipProvider>
 		);
@@ -92,7 +92,7 @@ function QueryFanoutPage() {
 				<div className="space-y-6">
 					<StatRow data={data} />
 					<FanoutEngineStatusCard targets={trackedTargets} model={modelParam} />
-					<EmptyState message={m.query_fan_out_no_web_queries_in_this_period()} />
+					<EmptyState message={m.no_web_queries_in()} />
 				</div>
 			</TooltipProvider>
 		);
@@ -107,13 +107,13 @@ function QueryFanoutPage() {
 					<Tabs value={tab} onValueChange={(v) => setTab(v as FanoutTab)} className="gap-4">
 						<TabsList className="max-w-full">
 							<TabsTrigger value="fanout" className="max-[380px]:text-xs">
-								{m.common_prompt_fan_out()}
+								{m.prompt_fan_out()}
 							</TabsTrigger>
 							<TabsTrigger value="top-queries" className="max-[380px]:text-xs">
-								{m.query_fan_out_top_queries()}
+								{m.top_queries()}
 							</TabsTrigger>
 							<TabsTrigger value="words" className="max-[380px]:text-xs">
-								{m.common_query_words()}
+								{m.query_words()}
 							</TabsTrigger>
 						</TabsList>
 						<TabsContent value="fanout">
@@ -132,11 +132,7 @@ function QueryFanoutPage() {
 	}
 
 	return (
-		<PageHeader
-			title={m.common_query_fan_out()}
-			subtitle={m.query_fan_out_the_web_searches_ai_engines_run()}
-			infoContent={infoContent}
-		>
+		<PageHeader title={m.query_fan_out()} subtitle={m.the_web_searches_ai()} infoContent={infoContent}>
 			<FilterSection>
 				<FilterBar availableTags={availableTags} trackedTargets={trackedTargets} showSearch={false} showModelSelector />
 			</FilterSection>
@@ -164,7 +160,7 @@ function StatCard({ label, value, tip }: { label: string; value: React.ReactNode
 function RunsTooltip({ breakdown }: { breakdown: FanoutData["byModel"] }) {
 	return (
 		<>
-			<p>{m.query_fan_out_prompt_runs_that_produced_at_least()}</p>
+			<p>{m.prompt_runs_that_produced()}</p>
 			{breakdown.length > 0 && (
 				<div className="border-border/60 mt-2 space-y-0.5 border-t pt-2">
 					{breakdown.map((m) => (
@@ -186,7 +182,7 @@ function UnknownRunsTooltip({ byModel }: { byModel: FanoutData["byModel"] }) {
 		.sort((a, b) => b.unknown - a.unknown);
 	return (
 		<>
-			<p>{m.query_fan_out_search_enabled_runs_without_known_queries()}</p>
+			<p>{m.search_enabled_runs_without()}</p>
 			{rows.length > 0 && (
 				<div className="border-border/60 mt-2 space-y-0.5 border-t pt-2">
 					{rows.map((m) => (
@@ -209,24 +205,24 @@ function StatRow({ data }: { data: FanoutData }) {
 	return (
 		<div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
 			<StatCard
-				label={m.query_fan_out_search_prompt_runs()}
+				label={m.search_prompt_runs()}
 				value={data.totalRuns.toLocaleString(getLocale())}
-				tip={m.query_fan_out_how_many_times_your_prompts_were()}
+				tip={m.how_many_times_your()}
 			/>
 			<StatCard
-				label={m.query_fan_out_prompt_runs_w_unknown_queries()}
+				label={m.prompt_runs_w_unknown()}
 				value={(data.totalRuns - data.fanoutRuns).toLocaleString(getLocale())}
 				tip={<UnknownRunsTooltip byModel={data.byModel} />}
 			/>
 			<StatCard
-				label={m.query_fan_out_prompt_runs_w_known_queries()}
+				label={m.prompt_runs_w_known()}
 				value={data.fanoutRuns.toLocaleString(getLocale())}
 				tip={<RunsTooltip breakdown={breakdown} />}
 			/>
 			<StatCard
-				label={m.query_fan_out_average_fan_out()}
+				label={m.average_fan_out()}
 				value={data.avgQueriesPerFanoutRun.toLocaleString(getLocale())}
-				tip={m.query_fan_out_average_queries_per_run_that_had()}
+				tip={m.average_queries_per_run()}
 			/>
 		</div>
 	);
@@ -330,17 +326,17 @@ function Prompts({ prompts }: { prompts: PromptFanoutStat[] }) {
 				<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
 					<div>
 						<CardTitle className="flex items-center gap-1.5 text-base">
-							{m.common_prompts()}
-							<InfoTip>{m.query_fan_out_each_prompts_fan_out_how_many()}</InfoTip>
+							{m.prompts()}
+							<InfoTip>{m.each_prompts_fan_out()}</InfoTip>
 						</CardTitle>
-						<CardDescription>{m.query_fan_out_the_web_searches_each_prompt_triggers()}</CardDescription>
+						<CardDescription>{m.the_web_searches_each()}</CardDescription>
 					</div>
 					<div className="relative w-full shrink-0 sm:w-64">
 						<IconSearch className="text-muted-foreground pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2" />
 						<Input
 							value={search}
 							onChange={(e) => setSearch(e.target.value)}
-							placeholder={m.common_search_prompts()}
+							placeholder={m.search_prompts()}
 							className="h-8 pl-8 text-sm"
 						/>
 					</div>
@@ -349,12 +345,12 @@ function Prompts({ prompts }: { prompts: PromptFanoutStat[] }) {
 			<CardContent>
 				<div className={cn(GRID, "text-muted-foreground/80 border-b py-2 text-[11px] font-medium")}>
 					<span />
-					<span className="uppercase tracking-wide">{m.common_prompt()}</span>
+					<span className="uppercase tracking-wide">{m.prompt()}</span>
 					<span className="text-right">
-						<SortHead k="queries" label={m.query_fan_out_queries()} sort={sort} setSort={setSort} />
+						<SortHead k="queries" label={m.queries()} sort={sort} setSort={setSort} />
 					</span>
 					<span className="text-right max-sm:hidden">
-						<SortHead k="avg" label={m.query_fan_out_avg_prompt_run()} sort={sort} setSort={setSort} />
+						<SortHead k="avg" label={m.avg_prompt_run()} sort={sort} setSort={setSort} />
 					</span>
 				</div>
 				<div className="divide-border divide-y">
@@ -374,10 +370,10 @@ function Prompts({ prompts }: { prompts: PromptFanoutStat[] }) {
 									</span>
 									<span className="min-w-0">
 										<span className="line-clamp-2 text-sm font-medium sm:block sm:truncate" title={p.promptValue}>
-											{p.promptValue || m.common_untitled_prompt()}
+											{p.promptValue || m.untitled_prompt()}
 										</span>
 										<span className="text-muted-foreground text-xs">
-											{m.query_fan_out_variations({ uniqueQueries: p.uniqueQueries.toLocaleString(getLocale()) })}
+											{m.variations_count({ uniqueQueries: p.uniqueQueries.toLocaleString(getLocale()) })}
 										</span>
 									</span>
 									<span className="text-right text-sm tabular-nums">{p.totalQueries.toLocaleString(getLocale())}</span>
@@ -392,7 +388,7 @@ function Prompts({ prompts }: { prompts: PromptFanoutStat[] }) {
 										))}
 										{p.uniqueQueries > p.variations.length && (
 											<div className="text-muted-foreground text-xs">
-												{m.query_fan_out_top_of_variations_shown({
+												{m.top_queries_shown({
 													length: p.variations.length,
 													uniqueQueries: p.uniqueQueries.toLocaleString(getLocale()),
 												})}
@@ -407,9 +403,7 @@ function Prompts({ prompts }: { prompts: PromptFanoutStat[] }) {
 						);
 					})}
 					{rows.length === 0 && (
-						<div className="text-muted-foreground py-6 text-center text-sm">
-							{m.query_fan_out_no_prompts_match_your_search()}
-						</div>
+						<div className="text-muted-foreground py-6 text-center text-sm">{m.no_prompts_match_your_search()}</div>
 					)}
 				</div>
 			</CardContent>
@@ -439,20 +433,20 @@ function TopQueries({ data }: { data: FanoutData }) {
 		<Card className="gap-4">
 			<CardHeader>
 				<CardTitle className="flex items-center gap-1.5 text-base">
-					{m.query_fan_out_top_queries()}
-					<InfoTip>{m.query_fan_out_the_searches_with_the_widest_reach()}</InfoTip>
+					{m.top_queries()}
+					<InfoTip>{m.the_searches_with_widest()}</InfoTip>
 				</CardTitle>
-				<CardDescription>{m.query_fan_out_the_searches_that_recur_across_your()}</CardDescription>
+				<CardDescription>{m.the_searches_that_recur()}</CardDescription>
 			</CardHeader>
 			<CardContent>
 				<div className={cn(TOP_GRID, "text-muted-foreground/80 border-b py-2 text-[11px] font-medium")}>
 					<span />
-					<span className="uppercase tracking-wide">{m.common_query()}</span>
+					<span className="uppercase tracking-wide">{m.query()}</span>
 					<span className="text-right">
-						<SortHead k="prompts" label={m.common_prompts()} sort={sort} setSort={setSort} />
+						<SortHead k="prompts" label={m.prompts()} sort={sort} setSort={setSort} />
 					</span>
 					<span className="text-right">
-						<SortHead k="runs" label={m.query_fan_out_prompt_runs()} sort={sort} setSort={setSort} />
+						<SortHead k="runs" label={m.prompt_runs()} sort={sort} setSort={setSort} />
 					</span>
 				</div>
 				<div className="divide-border divide-y">
@@ -484,11 +478,11 @@ function TopQueries({ data }: { data: FanoutData }) {
 													search={{ tab: "web-queries" }}
 													className="min-w-0 truncate text-sm hover:underline"
 												>
-													{p.promptValue || m.common_untitled_prompt()}
+													{p.promptValue || m.untitled_prompt()}
 												</BrandPromptLink>
 												<span
 													className="text-muted-foreground shrink-0 text-sm tabular-nums"
-													title={m.query_fan_out_runs_of_this_prompt_that_issued()}
+													title={m.runs_of_this_prompt()}
 												>
 													{p.runs.toLocaleString(getLocale())}×
 												</span>
@@ -500,9 +494,7 @@ function TopQueries({ data }: { data: FanoutData }) {
 						);
 					})}
 					{rows.length === 0 && (
-						<div className="text-muted-foreground py-6 text-center text-sm">
-							{m.query_fan_out_no_queries_for_this_period()}
-						</div>
+						<div className="text-muted-foreground py-6 text-center text-sm">{m.no_queries_for_this()}</div>
 					)}
 				</div>
 			</CardContent>

@@ -50,7 +50,7 @@ function PromptsSettingsSkeleton() {
 }
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/settings/prompts")({
-	staticData: { crumb: m.common_prompts },
+	staticData: { crumb: m.prompts },
 	loader: async ({ context }) => {
 		const [brandPrompts, premiumPool, marketSupport] = await Promise.all([
 			getPromptsForEditing({ data: { brandId: context.brandId } }),
@@ -72,7 +72,7 @@ export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/setting
 				: undefined,
 		};
 	},
-	head: pageHead({ description: m.settings_prompts_add_edit_or_remove_tracked_prompts }),
+	head: pageHead({ description: m.add_edit_or_remove_tracked }),
 	pendingComponent: PromptsSettingsSkeleton,
 	component: PromptsSettingsPage,
 });
@@ -85,8 +85,8 @@ function PromptsSettingsPage() {
 		<PromptsEditor
 			initialPrompts={brandPrompts}
 			brandId={brandId}
-			pageTitle={m.common_prompts()}
-			pageDescription={m.settings_prompts_add_edit_or_remove_your_brand()}
+			pageTitle={m.prompts()}
+			pageDescription={m.add_edit_or_remove_your()}
 			premium={premium}
 			marketSupport={marketSupport}
 		/>

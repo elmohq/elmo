@@ -69,8 +69,8 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 		const themeColor = hasCustomIcon ? "#000000" : ELMO_THEME_COLOR;
 		const appUrl = branding?.url ? branding.url.replace(/\/$/, "") : undefined;
 
-		const title = m.root_ai_search_optimization({ appName });
-		const description = m.root_track_and_optimize_your_brands_visibility();
+		const title = m.ai_search_optimization({ appName });
+		const description = m.track_and_optimize_your();
 		// Don't pass `title` to /api/og — the renderer already shows the brand
 		// (Elmo logo or whitelabel icon + name), so a "Brand - AI Search Optimization"
 		// title would render redundantly. Pages that override og:image can supply

@@ -15,21 +15,21 @@ import { getLocale } from "@/paraglide/runtime";
 import { cancelInvitationFn, inviteTeamMemberFn, listTeamFn, removeTeamMemberFn, type TeamData } from "@/server/team";
 
 function roleLabel(role: string): string {
-	if (role === "owner") return m.settings_members_owner();
-	if (role === "admin") return m.common_admin();
-	if (role === "member") return m.settings_members_member();
+	if (role === "owner") return m.owner();
+	if (role === "admin") return m.admin();
+	if (role === "member") return m.member();
 	return role;
 }
 
 export const Route = createFileRoute("/_authed/app/org/$org/settings/members")({
-	staticData: { crumb: m.common_team },
+	staticData: { crumb: m.team },
 	beforeLoad: ({ context }) => {
 		if (context.clientConfig && !context.clientConfig.features.teamInvites) {
 			throw notFound();
 		}
 	},
 	loader: ({ context }): Promise<TeamData> => listTeamFn({ data: { organizationId: context.organization.id } }),
-	head: pageHead({ description: m.settings_members_invite_teammates_and_manage_team_members }),
+	head: pageHead({ description: m.invite_teammates_and_manage }),
 	component: TeamSettingsPage,
 });
 
@@ -54,7 +54,7 @@ function TeamSettingsPage() {
 			setInviteRole("member");
 			await router.invalidate();
 		} catch (err) {
-			setError(writeError(err, m.settings_members_failed_to_send_invitation()));
+			setError(writeError(err, m.failed_to_send_invitation()));
 		} finally {
 			setInviting(false);
 		}
@@ -66,7 +66,7 @@ function TeamSettingsPage() {
 			await removeTeamMemberFn({ data: { organizationId, memberId } });
 			await router.invalidate();
 		} catch (err) {
-			setError(writeError(err, m.settings_members_failed_to_remove_member()));
+			setError(writeError(err, m.failed_to_remove_member()));
 		}
 	}
 
@@ -76,13 +76,13 @@ function TeamSettingsPage() {
 			await cancelInvitationFn({ data: { organizationId, invitationId } });
 			await router.invalidate();
 		} catch (err) {
-			setError(writeError(err, m.settings_members_failed_to_cancel_invitation()));
+			setError(writeError(err, m.failed_to_cancel_invitation()));
 		}
 	}
 
 	return (
 		<div className="space-y-6">
-			<h1 className="text-3xl font-bold">{m.common_team()}</h1>
+			<h1 className="text-3xl font-bold">{m.team()}</h1>
 
 			{error && (
 				<Alert variant="destructive">
@@ -94,7 +94,7 @@ function TeamSettingsPage() {
 
 			<form onSubmit={handleInvite} className="flex flex-wrap items-end gap-3">
 				<div className="flex flex-col gap-2">
-					<Label htmlFor="invite-email">{m.common_email()}</Label>
+					<Label htmlFor="invite-email">{m.email()}</Label>
 					<Input
 						id="invite-email"
 						type="email"
@@ -110,9 +110,9 @@ function TeamSettingsPage() {
 					/>
 				</div>
 				<div className="flex flex-col gap-2">
-					<Label htmlFor="invite-role">{m.settings_members_role()}</Label>
+					<Label htmlFor="invite-role">{m.role()}</Label>
 					<Select
-						items={{ member: m.settings_members_member(), admin: m.common_admin() }}
+						items={{ member: m.member(), admin: m.admin() }}
 						value={inviteRole}
 						onValueChange={(value) => setInviteRole(value as "member" | "admin")}
 					>
@@ -120,18 +120,18 @@ function TeamSettingsPage() {
 							<SelectValue />
 						</SelectTrigger>
 						<SelectContent>
-							<SelectItem value="member">{m.settings_members_member()}</SelectItem>
-							<SelectItem value="admin">{m.common_admin()}</SelectItem>
+							<SelectItem value="member">{m.member()}</SelectItem>
+							<SelectItem value="admin">{m.admin()}</SelectItem>
 						</SelectContent>
 					</Select>
 				</div>
 				<Button type="submit" disabled={inviting}>
-					{inviting ? m.settings_members_inviting() : m.settings_members_invite()}
+					{inviting ? m.inviting() : m.invite()}
 				</Button>
 			</form>
 
 			<div className="space-y-3">
-				<h2 className="text-lg font-semibold">{m.settings_members_members()}</h2>
+				<h2 className="text-lg font-semibold">{m.members()}</h2>
 				<div className="divide-y rounded-md border">
 					{members.map((member) => (
 						<div key={member.id} className="flex items-center justify-between gap-3 p-3">
@@ -143,7 +143,7 @@ function TeamSettingsPage() {
 								<Badge variant="secondary">{roleLabel(member.role)}</Badge>
 								{member.userId !== currentUserId && (
 									<Button type="button" variant="outline" size="sm" onClick={() => handleRemove(member.id)}>
-										{m.settings_members_remove()}
+										{m.remove()}
 									</Button>
 								)}
 							</div>
@@ -154,20 +154,20 @@ function TeamSettingsPage() {
 
 			{invitations.length > 0 && (
 				<div className="space-y-3">
-					<h2 className="text-lg font-semibold">{m.settings_members_pending_invitations()}</h2>
+					<h2 className="text-lg font-semibold">{m.pending_invitations()}</h2>
 					<div className="divide-y rounded-md border">
 						{invitations.map((inv) => (
 							<div key={inv.id} className="flex items-center justify-between gap-3 p-3">
 								<div className="min-w-0">
 									<p className="truncate font-medium">{inv.email}</p>
 									<p className="text-sm text-muted-foreground">
-										{m.settings_members_expires({ date: new Date(inv.expiresAt).toLocaleDateString(getLocale()) })}
+										{m.expires_date({ date: new Date(inv.expiresAt).toLocaleDateString(getLocale()) })}
 									</p>
 								</div>
 								<div className="flex shrink-0 items-center gap-3">
 									<Badge variant="secondary">{roleLabel(inv.role ?? "member")}</Badge>
 									<Button type="button" variant="outline" size="sm" onClick={() => handleCancel(inv.id)}>
-										{m.common_cancel()}
+										{m.cancel()}
 									</Button>
 								</div>
 							</div>

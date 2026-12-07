@@ -76,7 +76,7 @@ Before handing work back or opening a PR, run `pnpm lint` and get it passing; CI
 - Use APA Style title case for all non-prose text: titles, headings, buttons, links used as actions, nav items, tabs, form labels, table headers, and chart titles.
 - Sentences and prose stay in sentence case.
 - Elmo has no dark mode. Never design or implement anything for one.
-- Web app UI text lives in `apps/web/messages/en.json` and is rendered through Paraglide (`import { m } from "@/paraglide/messages"`, then `m.some_key()`). Add new strings there instead of inlining them. Call messages at render time, never at module scope, so the text follows the request's locale; a module-level label map uses getters or stores the message function. Use a plural message for count-dependent words rather than a `count === 1 ? … : …` ternary. API responses, MCP tool text, server logs and LLM prompts stay inline English.
+- Web app UI text lives in `apps/web/messages/en.json` and is rendered through Paraglide (`import { m } from "@/paraglide/messages"`, then `m.some_key()`). Add new strings there instead of inlining them. Name a key after what the text says, not where it appears: `add_prompt`, `no_results_found`, `skipped_blank_lines`. Add a short qualifier only when two strings would otherwise collide (`discard_changes_title`). Call messages at render time, never at module scope, so the text follows the request's locale; a module-level label map uses getters or stores the message function. Use a plural message for count-dependent words rather than a `count === 1 ? … : …` ternary. API responses, MCP tool text, server logs and LLM prompts stay inline English.
 
 ## Changesets
 

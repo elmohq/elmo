@@ -25,13 +25,13 @@ export const formatUrlForDisplay = (url: string) => {
 };
 
 export function formatPeriodLabel(days: number): string {
-	if (days === 1) return m.citations_shared_24_hours();
+	if (days === 1) return m.twenty_four_hours();
 	if (days === 7) return "week";
-	if (days === 14) return m.citations_shared_2_weeks();
+	if (days === 14) return m.two_weeks();
 	if (days === 30) return "month";
-	if (days === 60) return m.citations_shared_2_months();
-	if (days === 90) return m.citations_shared_3_months();
-	return m.citations_shared_days({ days });
+	if (days === 60) return m.two_months();
+	if (days === 90) return m.three_months();
+	return m.days_count({ days });
 }
 
 export const extractFilenameFromUrl = (url: string) => {
@@ -65,7 +65,7 @@ export function UnderlineTabs<T extends string>({
 	onSelect: (key: T) => void;
 }) {
 	return (
-		<nav className="-mb-px flex gap-4 overflow-x-auto border-b border-border" aria-label={m.common_tabs()}>
+		<nav className="-mb-px flex gap-4 overflow-x-auto border-b border-border" aria-label={m.tabs()}>
 			{tabs.map(({ key, label }) => (
 				<button
 					key={key}

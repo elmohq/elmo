@@ -37,26 +37,26 @@ const formatDay = (day: string, year = true) =>
 function label(support: FanoutSupport): string {
 	switch (support.status) {
 		case "supported":
-			return m.fanout_engine_status_available();
+			return m.available();
 		case "discontinued":
-			return m.fanout_engine_status_stopped({ since: formatDay(support.since, false) });
+			return m.stopped_since({ since: formatDay(support.since, false) });
 		case "never":
-			return m.fanout_engine_status_not_exposed();
+			return m.not_exposed();
 		case "unknown":
-			return m.fanout_engine_status_unknown();
+			return m.unknown();
 	}
 }
 
 function detail(name: string, support: FanoutSupport): string {
 	switch (support.status) {
 		case "supported":
-			return m.fanout_engine_status_reveals_the_web_searches_behind_its({ name });
+			return m.name_reveals_web_searches({ name });
 		case "discontinued":
-			return m.fanout_engine_status_stopped_revealing_its_web_searches_on({ name, since: formatDay(support.since) });
+			return m.name_stopped_revealing_its({ name, since: formatDay(support.since) });
 		case "never":
-			return m.fanout_engine_status_doesnt_reveal_the_web_searches_behind({ name });
+			return m.name_doesnt_reveal_web({ name });
 		case "unknown":
-			return m.fanout_engine_status_we_havent_confirmed_whether_reveals_its({ name });
+			return m.we_havent_confirmed_whether({ name });
 	}
 }
 
@@ -77,8 +77,8 @@ export function FanoutEngineStatusCard({ targets, model }: { targets: TrackedTar
 		<Card className="gap-3 py-4">
 			<CardHeader className="max-sm:px-4">
 				<CardTitle className="flex items-center gap-1 text-base">
-					{m.fanout_engine_status_query_availability()}
-					<InfoTip>{m.fanout_engine_status_not_every_engine_reveals_the_web()}</InfoTip>
+					{m.query_availability()}
+					<InfoTip>{m.not_every_engine_reveals()}</InfoTip>
 				</CardTitle>
 			</CardHeader>
 			<CardContent className="flex flex-wrap gap-2 text-sm max-sm:px-4">

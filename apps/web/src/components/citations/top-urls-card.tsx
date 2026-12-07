@@ -45,14 +45,14 @@ export function TopUrlsCard({
 				<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
 					<div className="space-y-1 min-w-0">
 						<CardTitle className="flex items-center gap-1.5">
-							{m.citations_top_urls_card_top_cited_urls()}
+							{m.top_cited_urls()}
 							<Tooltip>
 								<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 								<TooltipContent className="max-w-xs text-sm font-normal">
-									<p className="mb-2">{m.citations_top_urls_card_the_specific_pages_most_frequently_cited()}</p>
+									<p className="mb-2">{m.the_specific_pages_most()}</p>
 									<p>
 										<RichMessage
-											message={m.citations_top_urls_card_competitor_domains_are_only_those_in_your_list}
+											message={m.competitor_domains_only_tracked}
 											tags={{
 												competitor: (children) => <strong>{children}</strong>,
 												link: (children) => (
@@ -71,12 +71,12 @@ export function TopUrlsCard({
 							</Tooltip>
 						</CardTitle>
 						<CardDescription>
-							{m.citations_top_urls_card_individual_pages_cited_by_llms()}
+							{m.individual_pages_cited_by()}
 							{brandIsCited && brandName && (
 								<>
 									{" "}
 									<RichMessage
-										message={m.citations_top_urls_card_brand_accounts_for_share_of_all_citations}
+										message={m.brand_name_accounts_for_share}
 										inputs={{ brandName, share: brandShare }}
 										tags={{ share: (children) => <strong>{children}</strong> }}
 									/>
@@ -86,7 +86,7 @@ export function TopUrlsCard({
 					</div>
 					<InputGroup className="h-8 shrink-0 sm:w-48">
 						<InputGroupInput
-							placeholder={m.citations_top_urls_card_search_urls()}
+							placeholder={m.search_urls()}
 							value={list.search}
 							onChange={(e) => list.setSearch(e.target.value)}
 							className="h-8 text-xs"
@@ -141,7 +141,7 @@ export function TopUrlsCard({
 										</Badge>
 										{citation.isNew && (
 											<Badge className="shrink-0 text-[10px] px-1.5 py-0 h-[18px] border-0 shadow-none bg-green-100 text-green-700">
-												{m.citations_new_badge()}
+												{m.new_badge()}
 											</Badge>
 										)}
 										<span className="min-w-0 basis-full text-sm font-medium truncate group-hover:underline sm:basis-auto">
@@ -159,11 +159,9 @@ export function TopUrlsCard({
 											<TooltipTrigger
 												render={<span className="text-[11px] text-muted-foreground tabular-nums max-sm:hidden" />}
 											>
-												{m.citations_top_urls_card_avg({ position: citation.avgPosition.toFixed(1) })}
+												{m.average_position({ position: citation.avgPosition.toFixed(1) })}
 											</TooltipTrigger>
-											<TooltipContent className="text-xs">
-												{m.citations_top_urls_card_average_citation_position_lower_cited_earlier()}
-											</TooltipContent>
+											<TooltipContent className="text-xs">{m.average_citation_position_lower()}</TooltipContent>
 										</Tooltip>
 									)}
 									<Tooltip>
@@ -172,9 +170,7 @@ export function TopUrlsCard({
 										>
 											{citation.count.toLocaleString(getLocale())}
 										</TooltipTrigger>
-										<TooltipContent className="text-xs">
-											{m.citations_top_urls_card_total_times_this_url_was_cited()}
-										</TooltipContent>
+										<TooltipContent className="text-xs">{m.total_times_this_url()}</TooltipContent>
 									</Tooltip>
 									<IconExternalLink className="h-3.5 w-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity max-sm:hidden" />
 								</div>
@@ -182,9 +178,7 @@ export function TopUrlsCard({
 						);
 					})}
 					{list.totalItems === 0 && !list.isFetching && (
-						<p className="text-sm text-muted-foreground text-center pt-8 pb-4">
-							{m.citations_top_urls_card_no_urls_match_the_current_filters()}
-						</p>
+						<p className="text-sm text-muted-foreground text-center pt-8 pb-4">{m.no_urls_match_current()}</p>
 					)}
 				</div>
 				<ListPagination page={list.page} pageSize={maxUrls} totalItems={list.totalItems} onPageChange={list.setPage} />

@@ -21,7 +21,7 @@ export function OrganizationDirectory({ organizations }: { organizations: Organi
 			{features?.canCreateOrganizations && (
 				<Link to="/app/new" className={buttonVariants({ variant: "outline", className: "w-full gap-1.5" })}>
 					<IconPlus className="size-4" />
-					{m.common_new_organization()}
+					{m.new_organization()}
 				</Link>
 			)}
 		</div>
@@ -43,7 +43,7 @@ function OrganizationBlock({ organization }: { organization: OrganizationSummary
 					</span>
 					<IconSettings className="size-4 shrink-0 text-muted-foreground" />
 				</TooltipTrigger>
-				<TooltipContent>{m.common_organization_settings()}</TooltipContent>
+				<TooltipContent>{m.organization_settings()}</TooltipContent>
 			</Tooltip>
 
 			{children.length > 0 && (

@@ -14,13 +14,11 @@ export function SupportChatButton() {
 			variant="ghost"
 			size="sm"
 			onClick={openCrispChat}
-			aria-label={
-				unread > 0 ? m.support_chat_button_support_chat_unread({ unread }) : m.support_chat_button_support_chat()
-			}
+			aria-label={unread > 0 ? m.support_chat_unread({ unread }) : m.support_chat()}
 			className="relative cursor-pointer text-muted-foreground hover:text-foreground"
 		>
 			<IconMessageCircle />
-			<span className="hidden sm:inline">{m.support_chat_button_support()}</span>
+			<span className="hidden sm:inline">{m.support()}</span>
 			{unread > 0 && (
 				<span className="absolute top-1 right-1 size-2 rounded-full bg-primary ring-2 ring-background" aria-hidden />
 			)}

@@ -15,14 +15,14 @@ export function ImpersonationBanner() {
 
 	if (!viewer?.impersonating) return null;
 	const { user } = viewer.session;
-	const label = user.email || user.name || m.impersonation_banner_another_user();
+	const label = user.email || user.name || m.another_user();
 
 	const stop = async () => {
 		setStopping(true);
 		setError(null);
 		const result = await authClient.admin.stopImpersonating();
 		if (result.error) {
-			setError(result.error.message || m.impersonation_banner_couldnt_stop_impersonating());
+			setError(result.error.message || m.couldnt_stop_impersonating());
 			setStopping(false);
 			return;
 		}
@@ -38,7 +38,7 @@ export function ImpersonationBanner() {
 			<span className={error ? "truncate" : "hidden truncate sm:inline"}>
 				{error ?? (
 					<RichMessage
-						message={m.impersonation_banner_viewing_as_user}
+						message={m.viewing_as_user}
 						inputs={{ user: label }}
 						tags={{ user: (children) => <strong className="font-medium">{children}</strong> }}
 					/>
@@ -52,7 +52,7 @@ export function ImpersonationBanner() {
 				className="shrink-0 cursor-pointer rounded-full bg-white"
 			>
 				{stopping && <Spinner />}
-				{m.impersonation_banner_stop_impersonating()}
+				{m.stop_impersonating()}
 			</Button>
 		</div>
 	);

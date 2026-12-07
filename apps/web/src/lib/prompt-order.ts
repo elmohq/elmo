@@ -10,43 +10,43 @@ export const PROMPT_ORDER_OPTIONS = [
 	{
 		value: "default",
 		get label() {
-			return m.prompt_order_default();
+			return m.default_order();
 		},
 	},
 	{
 		value: "brand-desc",
 		get label() {
-			return m.prompt_order_brand_visibility_descending();
+			return m.brand_visibility_descending();
 		},
 	},
 	{
 		value: "brand-asc",
 		get label() {
-			return m.prompt_order_brand_visibility_ascending();
+			return m.brand_visibility_ascending();
 		},
 	},
 	{
 		value: "competitor-desc",
 		get label() {
-			return m.prompt_order_competitor_visibility_descending();
+			return m.competitor_visibility_descending();
 		},
 	},
 	{
 		value: "competitor-asc",
 		get label() {
-			return m.prompt_order_competitor_visibility_ascending();
+			return m.competitor_visibility_ascending();
 		},
 	},
 	{
 		value: "prompt-asc",
 		get label() {
-			return m.prompt_order_prompt_a_z();
+			return m.prompt_az();
 		},
 	},
 	{
 		value: "prompt-desc",
 		get label() {
-			return m.prompt_order_prompt_z_a();
+			return m.prompt_za();
 		},
 	},
 ] as const;

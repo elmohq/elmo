@@ -97,9 +97,7 @@ export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand")({
 				{ title: brandName ? `${brandName} · ${appName}` : appName },
 				{
 					name: "description",
-					content: brandName
-						? m.overview_ai_visibility_tracking_for({ brandName })
-						: m.overview_ai_visibility_tracking_and_optimization(),
+					content: brandName ? m.ai_visibility_tracking_for({ brandName }) : m.ai_visibility_tracking_and(),
 				},
 			],
 		};

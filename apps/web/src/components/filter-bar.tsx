@@ -176,7 +176,7 @@ function TagsDropdown({ availableTags }: { availableTags: readonly string[] }) {
 				render={
 					<FilterTriggerButton
 						icon={<TagIcon className="size-3.5" />}
-						label={m.common_tags()}
+						label={m.tags()}
 						active={selected.length > 0}
 						badgeCount={selected.length > 0 ? selected.length : undefined}
 					/>
@@ -184,19 +184,19 @@ function TagsDropdown({ availableTags }: { availableTags: readonly string[] }) {
 			/>
 			<PopoverContent align="start" className="w-64 p-0" initialFocus={false}>
 				<div className="flex items-center justify-between px-3 h-10 border-b">
-					<span className="font-medium text-sm">{m.common_tags()}</span>
+					<span className="font-medium text-sm">{m.tags()}</span>
 					{selected.length > 0 && (
 						<button
 							type="button"
 							onClick={() => commit([])}
 							className="text-xs text-muted-foreground hover:text-foreground cursor-pointer"
 						>
-							{m.common_clear()}
+							{m.clear()}
 						</button>
 					)}
 				</div>
 				{availableTags.length === 0 ? (
-					<p className="text-sm text-muted-foreground py-6 text-center">{m.filter_bar_no_tags_available()}</p>
+					<p className="text-sm text-muted-foreground py-6 text-center">{m.no_tags_available()}</p>
 				) : (
 					<div className="py-1 max-h-64 overflow-y-auto">
 						{availableTags.map((tag) => {
@@ -231,13 +231,13 @@ type LocaleKind = "countries" | "languages";
 
 const LOCALE_FILTERS = {
 	countries: {
-		label: () => m.filter_bar_countries(),
+		label: () => m.countries(),
 		icon: <Globe className="size-3.5" />,
 		parse: parseCountryFilter,
 		name: countryName,
 	},
 	languages: {
-		label: () => m.filter_bar_languages(),
+		label: () => m.languages(),
 		icon: <Languages className="size-3.5" />,
 		parse: parseLanguageFilter,
 		name: languageName,
@@ -285,7 +285,7 @@ function LocaleDropdown({ kind }: { kind: LocaleKind }) {
 							onClick={() => commit([])}
 							className="text-xs text-muted-foreground hover:text-foreground cursor-pointer"
 						>
-							{m.common_clear()}
+							{m.clear()}
 						</button>
 					)}
 				</div>
@@ -309,7 +309,7 @@ function LocaleDropdown({ kind }: { kind: LocaleKind }) {
 								{kind === "countries" && <CountryFlag country={code} />}
 								<span className="flex-1">{name(code)}</span>
 								<span className="text-xs text-muted-foreground tabular-nums">
-									{m.common_prompt_count({ count: prompts })}
+									{m.count_prompts({ count: prompts })}
 								</span>
 							</button>
 						);
@@ -321,7 +321,7 @@ function LocaleDropdown({ kind }: { kind: LocaleKind }) {
 }
 
 function SearchInput({
-	placeholder = m.common_search_prompts(),
+	placeholder = m.search_prompts(),
 	searching = false,
 	debounceMs = SEARCH_DEBOUNCE_MS,
 }: {
@@ -382,20 +382,11 @@ function SearchInput({
 				className="h-8 text-sm"
 			/>
 			<InputGroupAddon className="pl-2.5">
-				{searching ? (
-					<Spinner className="size-3.5" aria-label={m.filter_bar_searching()} />
-				) : (
-					<Search className="size-3.5" />
-				)}
+				{searching ? <Spinner className="size-3.5" aria-label={m.searching()} /> : <Search className="size-3.5" />}
 			</InputGroupAddon>
 			{local && (
 				<InputGroupAddon align="inline-end" className="pr-1.5">
-					<InputGroupButton
-						size="icon-xs"
-						onClick={clear}
-						className="cursor-pointer"
-						aria-label={m.filter_bar_clear_search()}
-					>
+					<InputGroupButton size="icon-xs" onClick={clear} className="cursor-pointer" aria-label={m.clear_search()}>
 						<X className="size-3.5" />
 					</InputGroupButton>
 				</InputGroupAddon>
@@ -416,11 +407,11 @@ function ResultCount({ count, total }: { count: number | undefined; total?: numb
 	return (
 		<span className="text-xs text-muted-foreground tabular-nums ml-1">
 			{showTotal
-				? m.filter_bar_results_of_total({
+				? m.count_of_total_results({
 						count: count.toLocaleString(getLocale()),
 						total: total.toLocaleString(getLocale()),
 					})
-				: m.filter_bar_results({ count })}
+				: m.results_count({ count })}
 		</span>
 	);
 }

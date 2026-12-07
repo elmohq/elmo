@@ -43,21 +43,21 @@ function groupDomains(domains: readonly FlowDomainOption[]) {
 	const nested = new Set<FlowDomainOption>();
 	const groups: DomainGroup[] = [
 		{
-			value: m.citation_flow_domain_picker_your_brand(),
+			value: m.your_brand(),
 			items: nestSubdomains(
 				domains.filter((d) => d.category === "brand"),
 				nested,
 			),
 		},
 		{
-			value: m.common_competitors(),
+			value: m.competitors(),
 			items: nestSubdomains(
 				domains.filter((d) => d.category === "competitor"),
 				nested,
 			),
 		},
 		{
-			value: m.citation_flow_domain_picker_other_sources(),
+			value: m.other_sources(),
 			items: nestSubdomains(
 				domains.filter((d) => !isBrandOrCompetitor(d)),
 				nested,
@@ -105,18 +105,18 @@ export function DomainPicker({
 						variant="outline"
 						size="sm"
 						className="w-full min-w-0 justify-between gap-2 font-normal @xl/card-header:w-64"
-						aria-label={m.citation_flow_domain_picker_domain_to_analyze()}
+						aria-label={m.domain_to_analyze()}
 					/>
 				}
 			>
 				<span className="flex min-w-0 items-center gap-2">
 					<SiteIcon domain={value} size="xs" />
-					<span className="truncate font-medium">{value ?? m.citation_flow_domain_picker_choose_a_domain()}</span>
+					<span className="truncate font-medium">{value ?? m.choose_domain()}</span>
 				</span>
 			</ComboboxTrigger>
 			<ComboboxContent align="end" className="w-80">
-				<ComboboxInput showTrigger={false} placeholder={m.citation_flow_domain_picker_search_domains()} />
-				<ComboboxEmpty>{m.citation_flow_domain_picker_no_cited_domains_match()}</ComboboxEmpty>
+				<ComboboxInput showTrigger={false} placeholder={m.search_domains()} />
+				<ComboboxEmpty>{m.no_cited_domains_match()}</ComboboxEmpty>
 				<ComboboxList>
 					{(group: DomainGroup) => (
 						<ComboboxGroup key={group.value} items={group.items}>

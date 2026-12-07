@@ -39,7 +39,7 @@ export function AppSidebar({ section, organization, brand }: AppSidebarProps) {
 	const groups: NavGroup[] = [
 		...(section === "brand" && organization && brand ? brandNavGroups(organization, brand) : []),
 		...(section === "organization" && organization ? organizationNavGroups(organization, features, mode) : []),
-		...(section === "admin" && adminItems.length > 0 ? [{ label: m.common_admin(), items: adminItems }] : []),
+		...(section === "admin" && adminItems.length > 0 ? [{ label: m.admin(), items: adminItems }] : []),
 	];
 	const brandmark = (
 		<>

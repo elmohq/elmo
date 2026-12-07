@@ -24,7 +24,7 @@ export function HistoryButton({ promptId, tab }: HistoryButtonProps) {
 			)}
 		>
 			<GoStack className="size-3 mr-0.5" />
-			<span className="text-xs font-normal">{m.history_button_view_details()}</span>
+			<span className="text-xs font-normal">{m.view_details()}</span>
 		</BrandPromptLink>
 	);
 }

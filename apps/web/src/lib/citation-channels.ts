@@ -37,21 +37,21 @@ const PLATFORM_BY_DOMAIN = new Map(
 const PLATFORM_DOMAINS = new Set(PLATFORM_BY_DOMAIN.keys());
 
 const CATEGORY_CHANNEL_LABELS: Record<string, () => string> = {
-	reviews: m.citation_channels_review_sites,
-	editorial: m.citation_channels_editorial,
-	pr: m.citation_channels_pr_wires,
-	ecommerce: m.citation_channels_marketplaces_retail,
-	social: m.citation_channels_forums_communities,
-	developer: m.citation_channels_developer_sites,
-	reference: m.citation_channels_reference,
-	institutional: m.citation_channels_institutional,
-	other: m.citation_channels_other_websites,
+	reviews: m.review_sites,
+	editorial: m.editorial,
+	pr: m.pr_wires,
+	ecommerce: m.marketplaces_retail,
+	social: m.forums_communities,
+	developer: m.developer_sites,
+	reference: m.reference,
+	institutional: m.institutional,
+	other: m.other_websites,
 };
 
 const PLATFORM_LABELS = new Map(PLATFORM_CHANNELS.map((channel) => [channel.key, channel.label]));
 
 function channelLabel(key: string): string {
-	if (key === OWNED_CHANNEL) return m.citation_channels_own_website();
+	if (key === OWNED_CHANNEL) return m.own_website();
 	return PLATFORM_LABELS.get(key) ?? CATEGORY_CHANNEL_LABELS[key]?.() ?? key;
 }
 

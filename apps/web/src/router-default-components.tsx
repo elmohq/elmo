@@ -27,10 +27,6 @@ export function DefaultErrorComponent({ error }: ErrorComponentProps) {
 	}, [error]);
 
 	return (
-		<FullPageCard
-			title={m.router_default_components_something_went_wrong()}
-			subtitle={m.router_default_components_an_unexpected_error_occurred_while_loading()}
-			showBackButton={true}
-		/>
+		<FullPageCard title={m.something_went_wrong()} subtitle={m.an_unexpected_error_occurred()} showBackButton={true} />
 	);
 }

@@ -38,7 +38,7 @@ export function normalizeBrandUpdate(input: BrandUpdateInput): NormalizeBrandUpd
 
 	if (input.name !== undefined) {
 		if (!input.name.trim()) {
-			return { ok: false, error: m.brand_settings_brand_name_must_be_a_non() };
+			return { ok: false, error: m.brand_name_must_be() };
 		}
 		updates.name = input.name.trim();
 	}
@@ -55,7 +55,7 @@ export function normalizeBrandUpdate(input: BrandUpdateInput): NormalizeBrandUpd
 		const cleaned = input.additionalDomains.map((d) => cleanAndValidateDomain(d));
 		const invalid = input.additionalDomains.filter((_, i) => !cleaned[i]);
 		if (invalid.length > 0) {
-			return { ok: false, error: m.brand_settings_invalid_domain_s({ domains: invalid.join(", ") }) };
+			return { ok: false, error: m.invalid_domains({ domains: invalid.join(", ") }) };
 		}
 		updates.additionalDomains = [...new Set(cleaned.filter(Boolean) as string[])];
 	}

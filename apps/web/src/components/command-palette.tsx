@@ -65,21 +65,19 @@ export function CommandPalette() {
 				variant="outline"
 				size="sm"
 				onClick={() => setOpen(true)}
-				aria-label={m.command_palette_search()}
+				aria-label={m.search()}
 				className="cursor-pointer text-muted-foreground shadow-none hover:text-foreground sm:w-44 sm:justify-start"
 			>
 				<IconSearch />
-				<span className="hidden sm:inline">{m.command_palette_search()}</span>
+				<span className="hidden sm:inline">{m.search()}</span>
 				{hydrated && (
-					<Kbd className="ml-auto hidden sm:inline-flex">
-						{/mac/i.test(navigator.platform) ? "⌘K" : m.command_palette_ctrl_k()}
-					</Kbd>
+					<Kbd className="ml-auto hidden sm:inline-flex">{/mac/i.test(navigator.platform) ? "⌘K" : m.ctrl_k()}</Kbd>
 				)}
 			</Button>
 			<Dialog open={open} onOpenChange={setOpen}>
 				<DialogContent showCloseButton={false} className="top-[18%] translate-y-0 overflow-hidden p-0 sm:max-w-xl">
-					<DialogTitle className="sr-only">{m.command_palette_search()}</DialogTitle>
-					<DialogDescription className="sr-only">{m.command_palette_jump_to_a_page_brand_or()}</DialogDescription>
+					<DialogTitle className="sr-only">{m.search()}</DialogTitle>
+					<DialogDescription className="sr-only">{m.jump_to_page_brand()}</DialogDescription>
 					<Command filter={matchesEveryWord}>
 						<PaletteItems scope={scope} onClose={() => setOpen(false)} />
 					</Command>
@@ -117,7 +115,7 @@ function PaletteItems({ scope, onClose }: { scope: ShellScope; onClose: () => vo
 		...(organization && brand ? brandNavGroups(organization, brand) : []),
 		...(organization ? organizationNavGroups(organization, features, mode) : []),
 		{
-			label: m.common_admin(),
+			label: m.admin(),
 			items: adminNavItems({ isAdmin, hasReportAccess, reportsEnabled: features?.reportGeneration ?? true }),
 		},
 	];
@@ -127,15 +125,11 @@ function PaletteItems({ scope, onClose }: { scope: ShellScope; onClose: () => vo
 
 	return (
 		<>
-			<CommandInput
-				value={query}
-				onValueChange={setQuery}
-				placeholder={m.command_palette_search_pages_brands_and_prompts()}
-			/>
+			<CommandInput value={query} onValueChange={setQuery} placeholder={m.search_pages_brands_and()} />
 			<CommandList className="max-h-[min(26rem,60vh)]">
-				<CommandEmpty>{m.command_palette_no_results_found()}</CommandEmpty>
+				<CommandEmpty>{m.no_results_found()}</CommandEmpty>
 				{otherBrands.length > 0 && (
-					<CommandGroup heading={m.command_palette_switch_brand()}>
+					<CommandGroup heading={m.switch_brand()}>
 						{otherBrands.map(({ owner, candidate }) => (
 							<PaletteItem
 								key={candidate.id}
@@ -150,7 +144,7 @@ function PaletteItems({ scope, onClose }: { scope: ShellScope; onClose: () => vo
 						))}
 					</CommandGroup>
 				)}
-				<CommandGroup heading={m.command_palette_go_to_page()}>
+				<CommandGroup heading={m.go_to_page()}>
 					{pageGroups.flatMap((group) =>
 						group.items.map((item) => (
 							<PaletteItem
@@ -166,7 +160,7 @@ function PaletteItems({ scope, onClose }: { scope: ShellScope; onClose: () => vo
 					)}
 				</CommandGroup>
 				{searchesPrompts && organization && brand && prompts.length > 0 && (
-					<CommandGroup heading={m.command_palette_open_prompt()}>
+					<CommandGroup heading={m.open_prompt()}>
 						{prompts.map((prompt) => (
 							<PaletteItem
 								key={prompt.id}
@@ -185,36 +179,32 @@ function PaletteItems({ scope, onClose }: { scope: ShellScope; onClose: () => vo
 						))}
 					</CommandGroup>
 				)}
-				<CommandGroup heading={m.command_palette_actions()}>
+				<CommandGroup heading={m.actions()}>
 					{filtered && (
 						<PaletteItem
-							value={m.command_palette_clear_filters()}
-							keywords={[m.command_palette_clear_filters_keywords()]}
+							value={m.clear_filters()}
+							keywords={[m.reset()]}
 							icon={<IconFilterOff />}
 							onSelect={() => {
 								onClose();
 								setFilters({ q: undefined, tags: undefined, model: undefined });
 							}}
 						>
-							{m.command_palette_clear_filters()}
+							{m.clear_filters()}
 						</PaletteItem>
 					)}
 					{organization?.brandCreation.kind === "allowed" && (
 						<PaletteItem
-							value={m.organizations_tree_new_brand()}
-							keywords={[m.command_palette_new_brand_keywords()]}
+							value={m.new_brand()}
+							keywords={[m.create_add()]}
 							icon={<IconPlus />}
 							onSelect={() => go({ to: "/app/org/$org/new", params: orgLinkParams(organization) })}
 						>
-							{m.organizations_tree_new_brand()}
+							{m.new_brand()}
 						</PaletteItem>
 					)}
-					<PaletteItem
-						value={m.command_palette_view_all_brands()}
-						icon={<IconStatusChange />}
-						onSelect={() => go({ to: "/app" })}
-					>
-						{m.command_palette_view_all_brands()}
+					<PaletteItem value={m.view_all_brands()} icon={<IconStatusChange />} onSelect={() => go({ to: "/app" })}>
+						{m.view_all_brands()}
 					</PaletteItem>
 				</CommandGroup>
 			</CommandList>

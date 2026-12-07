@@ -19,8 +19,8 @@ import { pageHead } from "@/lib/route-head";
 import { m } from "@/paraglide/messages";
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/citations")({
-	staticData: { crumb: m.common_citations },
-	head: pageHead({ description: m.citations_see_which_sources_llms_cite_in }),
+	staticData: { crumb: m.citations },
+	head: pageHead({ description: m.see_which_sources_llms_cite_in }),
 	component: CitationsPage,
 });
 
@@ -65,10 +65,10 @@ function CitationsPage() {
 
 	const infoContent = (
 		<>
-			<p className="mb-2">{m.citations_citations_are_the_links_and_sources()}</p>
+			<p className="mb-2">{m.citations_are_links_and()}</p>
 			<p>
 				<RichMessage
-					message={m.citations_competitor_domains_are_only_those_youve_added}
+					message={m.competitor_domains_only_added}
 					tags={{
 						competitor: (children) => <strong>{children}</strong>,
 						link: (children) => (
@@ -85,11 +85,7 @@ function CitationsPage() {
 	const showFullSkeleton = isLoading && !citationData;
 
 	return (
-		<PageHeader
-			title={m.common_citations()}
-			subtitle={m.citations_see_which_sources_llms_cite_when()}
-			infoContent={infoContent}
-		>
+		<PageHeader title={m.citations()} subtitle={m.see_which_sources_llms_cite_when()} infoContent={infoContent}>
 			<FilteredListShell
 				filters={filters}
 				availableTags={citationData?.availableTags || []}
@@ -114,21 +110,17 @@ function CitationsPage() {
 				errorState={
 					<Card>
 						<CardContent className="pt-6">
-							<div className="text-red-600 text-sm bg-red-50 p-3 rounded-md">
-								{m.citations_failed_to_load_citation_data_please()}
-							</div>
+							<div className="text-red-600 text-sm bg-red-50 p-3 rounded-md">{m.failed_to_load_citation()}</div>
 						</CardContent>
 					</Card>
 				}
 				totalCount={citationData?.totalCitations}
-				noMatchesTitle={m.citations_no_citations_found_for_the_selected()}
-				noMatchesDescription={m.citations_try_adjusting_your_filters_or_time()}
+				noMatchesTitle={m.no_citations_found_for()}
+				noMatchesDescription={m.try_adjusting_your_filters()}
 				emptyState={
 					<Card>
 						<CardContent className="pt-6">
-							<div className="text-muted-foreground text-center py-8">
-								{m.citations_no_citations_found_citations_are_only()}
-							</div>
+							<div className="text-muted-foreground text-center py-8">{m.no_citations_found_citations()}</div>
 						</CardContent>
 					</Card>
 				}

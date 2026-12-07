@@ -17,7 +17,7 @@ export function DemoSignupCta() {
 			className={buttonVariants({ variant: "secondary", size: "sm" })}
 		>
 			<IconCloud />
-			{m.demo_signup_cta_track_your_brand()}
+			{m.track_your_brand()}
 			<IconArrowRight />
 		</a>
 	);

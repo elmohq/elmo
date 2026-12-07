@@ -29,14 +29,14 @@ import { getLocale } from "@/paraglide/runtime";
 import { type BillingState, getBillingStateFn, setPremiumAddonQuantityFn } from "@/server/billing";
 
 export const Route = createFileRoute("/_authed/app/org/$org/settings/billing")({
-	staticData: { crumb: m.common_billing },
+	staticData: { crumb: m.billing },
 	loader: async ({ params, context }): Promise<BillingState> => {
 		if (!context.clientConfig?.features.billing) {
 			throw redirect({ to: "/app/org/$org", params: { org: params.org } });
 		}
 		return getBillingStateFn({ data: { organizationId: context.organization.id } });
 	},
-	head: pageHead({ description: m.settings_billing_manage_your_plan_usage_and_billing }),
+	head: pageHead({ description: m.manage_your_plan_usage }),
 	component: BillingSettingsPage,
 });
 
@@ -62,7 +62,7 @@ function BillingSettingsPage() {
 			returnUrl: window.location.href,
 		});
 		if (portalError) {
-			setError(portalError.message ?? m.settings_billing_could_not_open_the_billing_portal());
+			setError(portalError.message ?? m.could_not_open_billing());
 			setBusy(null);
 		}
 	};
@@ -82,7 +82,7 @@ function BillingSettingsPage() {
 			disableRedirect: false,
 		});
 		if (upgradeError) {
-			setError(upgradeError.message ?? m.settings_billing_could_not_change_the_plan());
+			setError(upgradeError.message ?? m.could_not_change_plan());
 		}
 		setBusy(null);
 		router.invalidate();
@@ -95,8 +95,8 @@ function BillingSettingsPage() {
 	return (
 		<div className="max-w-6xl space-y-8">
 			<div>
-				<h1 className="text-3xl font-bold">{m.common_billing()}</h1>
-				<p className="text-muted-foreground">{m.settings_billing_your_plan_what_it_costs_and()}</p>
+				<h1 className="text-3xl font-bold">{m.billing()}</h1>
+				<p className="text-muted-foreground">{m.your_plan_what_it()}</p>
 			</div>
 
 			<StandingAlerts state={state} error={error} />
@@ -145,26 +145,26 @@ function StandingAlerts({ state, error }: { state: BillingState; error: string |
 		<div className="space-y-3">
 			{entitlements.standing === "grace" && (
 				<Alert variant="destructive">
-					<AlertTitle>{m.settings_billing_payment_failed()}</AlertTitle>
-					<AlertDescription>{m.settings_billing_we_couldnt_renew_your_subscription_tracking()}</AlertDescription>
+					<AlertTitle>{m.payment_failed()}</AlertTitle>
+					<AlertDescription>{m.we_couldnt_renew_your()}</AlertDescription>
 				</Alert>
 			)}
 			{entitlements.standing === "paused" && (
 				<Alert variant="destructive">
-					<AlertTitle>{m.settings_billing_tracking_paused()}</AlertTitle>
-					<AlertDescription>{m.settings_billing_payment_is_more_than_a_week()}</AlertDescription>
+					<AlertTitle>{m.tracking_paused()}</AlertTitle>
+					<AlertDescription>{m.payment_is_more_than()}</AlertDescription>
 				</Alert>
 			)}
 			{entitlements.standing === "none" && (
 				<Alert variant="destructive">
-					<AlertTitle>{m.settings_billing_no_active_subscription()}</AlertTitle>
-					<AlertDescription>{m.settings_billing_tracking_is_stopped_until_a_plan()}</AlertDescription>
+					<AlertTitle>{m.no_active_subscription()}</AlertTitle>
+					<AlertDescription>{m.tracking_is_stopped_until()}</AlertDescription>
 				</Alert>
 			)}
 			{cancelling && (
 				<Alert>
 					<AlertDescription>
-						{m.settings_billing_your_subscription_is_set_to_cancel({ periodEnd: formatDate(subscription.periodEnd) })}
+						{m.your_subscription_is_set({ periodEnd: formatDate(subscription.periodEnd) })}
 					</AlertDescription>
 				</Alert>
 			)}
@@ -193,12 +193,12 @@ function resolveSubscriptionCost(state: BillingState, annual: boolean) {
 function billingCadenceLine(state: BillingState, annual: boolean): string {
 	const { entitlements, subscription } = state;
 	if (subscription)
-		return m.settings_billing_billing_renews({
+		return m.billing_renews({
 			interval: annual ? "Annual" : "Monthly",
 			periodEnd: formatDate(subscription.periodEnd),
 		});
-	if (entitlements.planKey === "custom") return m.settings_billing_custom_agreement_billed_outside_self_serve();
-	return m.settings_billing_no_subscription_on_file();
+	if (entitlements.planKey === "custom") return m.custom_agreement_billed_outside();
+	return m.no_subscription_on_file();
 }
 
 function BillingAction({
@@ -223,13 +223,13 @@ function BillingAction({
 		<div className="flex flex-wrap gap-2">
 			{canChoosePlan && (
 				<Button size="sm" onClick={onChoosePlan}>
-					{m.settings_billing_choose_a_plan()}
+					{m.choose_plan()}
 				</Button>
 			)}
 			{hasBillingAccount && (
 				<Button variant="outline" size="sm" onClick={onOpenPortal} disabled={busy !== null}>
 					{busy === "portal" ? <Spinner /> : <IconExternalLink className="h-4 w-4" />}
-					{m.settings_billing_manage_billing()}
+					{m.manage_billing()}
 				</Button>
 			)}
 		</div>
@@ -260,8 +260,8 @@ function SubscriptionSummary({
 				<div className="flex flex-wrap items-center gap-2">
 					<h2 className="font-semibold">
 						{entitlements.planKey === null
-							? m.settings_billing_no_plan()
-							: m.settings_billing_plan({ planKey: planDisplayName(entitlements.planKey) })}
+							? m.no_plan()
+							: m.plan_name({ planKey: planDisplayName(entitlements.planKey) })}
 					</h2>
 					{subscription && (
 						<Badge variant={entitlements.standing === "active" ? "secondary" : "destructive"}>
@@ -275,7 +275,7 @@ function SubscriptionSummary({
 			{cost && (
 				<div>
 					<span className="text-3xl font-bold tabular-nums">${cost.totalUsd.toLocaleString(getLocale())}</span>
-					<span className="text-muted-foreground"> {annual ? m.common_per_year() : m.common_per_month()}</span>
+					<span className="text-muted-foreground"> {annual ? m.year() : m.month()}</span>
 					{/* The plan price is on its card; the breakdown only earns a line
 					    once an add-on makes the total differ from it. */}
 					{cost.lines.length > 1 && (
@@ -298,7 +298,7 @@ function SubscriptionSummary({
 					/>
 				</div>
 			) : (
-				<p className="text-sm text-muted-foreground">{m.settings_billing_only_organization_admins_can_change_the()}</p>
+				<p className="text-sm text-muted-foreground">{m.only_admins_can_change_plan()}</p>
 			)}
 		</div>
 	);
@@ -312,19 +312,15 @@ function UsagePanel({ state }: { state: BillingState }) {
 	const { entitlements } = state;
 	return (
 		<div className="flex flex-col gap-5 border-t p-6 md:border-t-0 md:border-l">
-			<h2 className="font-semibold">{m.settings_billing_usage()}</h2>
-			<UsageMeter label={m.common_brands()} used={state.usage.brands} limit={entitlements.maxBrands} />
-			<UsageMeter
-				label={m.common_tracked_prompts()}
-				used={state.usage.enabledPrompts}
-				limit={entitlements.maxPrompts}
-			/>
+			<h2 className="font-semibold">{m.usage()}</h2>
+			<UsageMeter label={m.brands()} used={state.usage.brands} limit={entitlements.maxBrands} />
+			<UsageMeter label={m.tracked_prompts()} used={state.usage.enabledPrompts} limit={entitlements.maxPrompts} />
 			{entitlements.premiumPool > 0 && (
 				<UsageMeter
 					label={
 						state.premiumAddonQuantity > 0
-							? m.settings_billing_premium_pairings_purchased({ premiumAddonQuantity: state.premiumAddonQuantity })
-							: m.settings_billing_premium_pairings()
+							? m.premium_pairings_purchased({ premiumAddonQuantity: state.premiumAddonQuantity })
+							: m.premium_pairings()
 					}
 					used={state.usage.premiumAssigned}
 					limit={entitlements.premiumPool}
@@ -384,7 +380,7 @@ function PremiumAddonSection({
 			await setPremiumAddonQuantityFn({ data: { organizationId, quantity: parsed } });
 			router.invalidate();
 		} catch (err) {
-			setError(writeError(err, m.settings_billing_could_not_update_the_add_on()));
+			setError(writeError(err, m.could_not_update_add()));
 		} finally {
 			setSaving(false);
 		}
@@ -394,16 +390,16 @@ function PremiumAddonSection({
 		<div className="space-y-4 border-t p-6">
 			<div className="flex flex-wrap items-center justify-between gap-3">
 				<div>
-					<h2 className="font-semibold">{m.settings_billing_extra_premium_pairings()}</h2>
+					<h2 className="font-semibold">{m.extra_premium_pairings()}</h2>
 					<p className="text-sm text-muted-foreground">
 						{hasSubscription
-							? m.settings_billing_per_pairing_per_month_beyond_what({ PREMIUM_ADDON_MONTHLY_USD })
-							: m.settings_billing_an_active_subscription_is_required_to()}
+							? m.premium_addon_monthly_usd_per({ PREMIUM_ADDON_MONTHLY_USD })
+							: m.an_active_subscription_is()}
 					</p>
 				</div>
 				<div className="flex items-center gap-2">
 					<Input
-						aria-label={m.settings_billing_purchased_pairings()}
+						aria-label={m.purchased_pairings()}
 						type="number"
 						min={0}
 						max={1000}
@@ -413,7 +409,7 @@ function PremiumAddonSection({
 						onChange={(event) => setValue(event.target.value)}
 					/>
 					<Button variant="outline" onClick={save} disabled={!isAdmin || !hasSubscription || !changed || saving}>
-						{saving ? <Spinner /> : m.settings_billing_update()}
+						{saving ? <Spinner /> : m.update()}
 					</Button>
 				</div>
 			</div>
@@ -445,10 +441,8 @@ function PlanPicker({
 	return (
 		<section className="space-y-4">
 			<div>
-				<h2 className="text-lg font-semibold">{m.settings_billing_plans()}</h2>
-				<p className="text-sm text-muted-foreground">
-					{m.settings_billing_switching_takes_effect_immediately_stripe_prorates()}
-				</p>
+				<h2 className="text-lg font-semibold">{m.plans()}</h2>
+				<p className="text-sm text-muted-foreground">{m.switching_takes_effect_immediately()}</p>
 			</div>
 			<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
 				{PLAN_KEYS.map((key) => (
@@ -466,7 +460,7 @@ function PlanPicker({
 				<CollapsibleTrigger
 					className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "group -ml-2 text-muted-foreground")}
 				>
-					{m.settings_billing_compare_all_features()}
+					{m.compare_all_features()}
 					<IconChevronDown className="h-4 w-4 transition-transform group-data-[panel-open]:rotate-180" />
 				</CollapsibleTrigger>
 				<CollapsibleContent className="pt-2">
@@ -495,7 +489,7 @@ function PlanCard({
 			<CardHeader className="px-4">
 				<CardTitle className="flex items-center gap-1.5 text-base">
 					{plan.name}
-					{active && <Badge>{m.common_current()}</Badge>}
+					{active && <Badge>{m.current()}</Badge>}
 				</CardTitle>
 			</CardHeader>
 			<CardContent className="space-y-3 px-4">
@@ -503,22 +497,22 @@ function PlanCard({
 					<span className="text-2xl font-bold tabular-nums">
 						${(annual ? plan.annualPriceUsd : plan.monthlyPriceUsd).toLocaleString(getLocale())}
 					</span>
-					<span className="text-sm text-muted-foreground">{annual ? m.common_per_yr() : m.common_per_mo()}</span>
+					<span className="text-sm text-muted-foreground">{annual ? m.yr() : m.mo()}</span>
 				</div>
 				<p className="text-sm text-muted-foreground">
 					{plan.premiumIncluded > 0
-						? m.settings_billing_plan_limits_with_premium({
+						? m.plan_limits_with_premium({
 								maxBrands: plan.maxBrands,
 								maxPrompts: plan.maxPrompts,
 								premiumIncluded: plan.premiumIncluded,
 							})
-						: m.settings_billing_plan_limits({ maxBrands: plan.maxBrands, maxPrompts: plan.maxPrompts })}
+						: m.plan_limits({ maxBrands: plan.maxBrands, maxPrompts: plan.maxPrompts })}
 				</p>
 			</CardContent>
 			<CardFooter className="px-4">
 				{active ? (
 					<Button className="w-full" size="sm" variant="outline" disabled>
-						{m.settings_billing_your_plan()}
+						{m.your_plan()}
 					</Button>
 				) : (
 					<Button
@@ -527,11 +521,11 @@ function PlanCard({
 						variant="secondary"
 						// The card title carries the plan name; on its own the button
 						// would just be one of three reading "Switch".
-						aria-label={m.settings_billing_switch_to({ name: plan.name })}
+						aria-label={m.switch_to_name({ name: plan.name })}
 						disabled={busy !== null}
 						onClick={() => onSwitch(plan.key)}
 					>
-						{busy === `plan-${plan.key}` ? <Spinner /> : m.settings_billing_switch()}
+						{busy === `plan-${plan.key}` ? <Spinner /> : m.switch_action()}
 					</Button>
 				)}
 			</CardFooter>
@@ -543,14 +537,14 @@ function CustomPlanCallout() {
 	return (
 		<div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-dashed p-4">
 			<div>
-				<p className="text-sm font-medium">{m.settings_billing_need_a_custom_plan()}</p>
-				<p className="text-sm text-muted-foreground">{m.settings_billing_more_brands_any_other_models_higher()}</p>
+				<p className="text-sm font-medium">{m.need_custom_plan()}</p>
+				<p className="text-sm text-muted-foreground">{m.more_brands_any_other()}</p>
 			</div>
 			<a
 				className={buttonVariants({ variant: "outline", size: "sm" })}
 				href="mailto:hello@elmohq.com?subject=Elmo%20Cloud%20custom%20plan"
 			>
-				{m.settings_billing_talk_to_us()}
+				{m.talk_to_us()}
 				<IconArrowUpRight className="h-4 w-4" />
 			</a>
 		</div>

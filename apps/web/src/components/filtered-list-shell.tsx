@@ -81,12 +81,10 @@ export function FilteredListShell({
 			<div className="border-2 border-dashed border-muted rounded-lg min-h-48 flex items-center justify-center">
 				<div className="text-center py-8 text-muted-foreground">
 					<Inbox className="h-12 w-12 mx-auto mb-4 opacity-50" />
-					<p className="mb-2">{noMatchesTitle ?? m.filtered_list_shell_no_results_match_your_filters()}</p>
-					<p className="text-sm mb-4">
-						{noMatchesDescription ?? m.filtered_list_shell_try_adjusting_your_search_or_filters()}
-					</p>
+					<p className="mb-2">{noMatchesTitle ?? m.no_results_match_your()}</p>
+					<p className="text-sm mb-4">{noMatchesDescription ?? m.try_adjusting_your_search_or()}</p>
 					<Button variant="outline" size="sm" onClick={filters.clearFilters} className="cursor-pointer">
-						{m.filtered_list_shell_clear_filters()}
+						{m.clear_filters()}
 					</Button>
 				</div>
 			</div>

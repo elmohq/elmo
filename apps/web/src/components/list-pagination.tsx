@@ -22,7 +22,7 @@ export function ListPagination({ page, pageSize, totalItems, onPageChange }: Lis
 	return (
 		<div className="mt-3 flex items-center justify-between">
 			<span className="text-[11px] text-muted-foreground tabular-nums">
-				{m.list_pagination_of({
+				{m.pagination_range({
 					start: start.toLocaleString(getLocale()),
 					end: end.toLocaleString(getLocale()),
 					totalItems: totalItems.toLocaleString(getLocale()),
@@ -35,7 +35,7 @@ export function ListPagination({ page, pageSize, totalItems, onPageChange }: Lis
 					disabled={page === 0}
 					className={PAGER_BUTTON_CLASS}
 				>
-					{m.list_pagination_previous()}
+					{m.previous()}
 				</button>
 				<button
 					type="button"
@@ -43,7 +43,7 @@ export function ListPagination({ page, pageSize, totalItems, onPageChange }: Lis
 					disabled={page >= totalPages - 1}
 					className={PAGER_BUTTON_CLASS}
 				>
-					{m.list_pagination_next()}
+					{m.next()}
 				</button>
 			</div>
 		</div>

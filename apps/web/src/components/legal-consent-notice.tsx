@@ -20,7 +20,7 @@ export function LegalConsentNotice({ action, className }: { action: string; clas
 	return (
 		<p className={cn("text-center text-xs text-muted-foreground", className)}>
 			<RichMessage
-				message={m.legal_consent_notice_agreement}
+				message={m.legal_consent}
 				inputs={{ action }}
 				tags={{
 					terms: (children) => (

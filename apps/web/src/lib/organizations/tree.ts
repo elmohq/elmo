@@ -36,17 +36,14 @@ export function organizationTree(organization: OrganizationSummary): Organizatio
 			kind: "new-brand",
 			key: "new-brand",
 			link: { to: "/app/org/$org/new", params },
-			label:
-				organization.brands.length > 0
-					? m.organizations_tree_new_brand()
-					: m.organizations_tree_create_your_first_brand(),
+			label: organization.brands.length > 0 ? m.new_brand() : m.create_your_first_brand(),
 		});
 	} else if (needsSetup(organization)) {
 		children.push({
 			kind: "set-up",
 			key: "set-up",
 			link: { to: "/app/org/$org", params },
-			label: m.organizations_tree_set_up({ name: organization.name }),
+			label: m.set_up_name({ name: organization.name }),
 		});
 	}
 
@@ -55,7 +52,7 @@ export function organizationTree(organization: OrganizationSummary): Organizatio
 			key: organization.id,
 			link: { to: "/app/org/$org/settings", params },
 			label: organization.name,
-			ariaLabel: m.organizations_tree_organization_settings({ name: organization.name }),
+			ariaLabel: m.name_organization_settings({ name: organization.name }),
 		},
 		children,
 	};

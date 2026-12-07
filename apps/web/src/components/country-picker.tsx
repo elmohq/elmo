@@ -50,12 +50,7 @@ export function CountrySelect({
 			onValueChange={(next) => onChange(next === defaultCountry ? null : (next as string))}
 			disabled={disabled}
 		>
-			<SelectTrigger
-				id={id}
-				size="sm"
-				aria-label={id ? undefined : m.common_country()}
-				className={cn("w-full", className)}
-			>
+			<SelectTrigger id={id} size="sm" aria-label={id ? undefined : m.country()} className={cn("w-full", className)}>
 				<SelectValue>{(selected: string) => <CountryLabel country={selected} abbreviated={abbreviated} />}</SelectValue>
 			</SelectTrigger>
 			<SelectContent align="start">
@@ -87,7 +82,7 @@ export function LanguageSelect({
 			onValueChange={(next) => onChange(next as string)}
 			disabled={disabled}
 		>
-			<SelectTrigger size="sm" aria-label={m.common_language()} className={cn("w-full", className)}>
+			<SelectTrigger size="sm" aria-label={m.language()} className={cn("w-full", className)}>
 				<SelectValue />
 			</SelectTrigger>
 			<SelectContent>
@@ -108,12 +103,12 @@ function formatMonthlyUsd(amount: number): string {
 export function describePromptCost(support: MarketSupport): string {
 	if (support.promptAllowance) {
 		const { used, max } = support.promptAllowance;
-		return m.country_picker_each_prompt_uses_one_of_your({ max, used });
+		return m.each_prompt_uses_plan_prompt({ max, used });
 	}
 	const cost = promptCost(support);
 	const models = support.targets.length;
 	const calls = Number.isInteger(cost.callsPerDay) ? cost.callsPerDay : Number(cost.callsPerDay.toFixed(1));
 	return cost.monthlyUsd === null
-		? m.country_picker_each_prompt_runs_on_models({ models, calls })
-		: m.country_picker_each_prompt_runs_on_models_priced({ models, calls, amount: formatMonthlyUsd(cost.monthlyUsd) });
+		? m.prompt_cost({ models, calls })
+		: m.prompt_cost_priced({ models, calls, amount: formatMonthlyUsd(cost.monthlyUsd) });
 }

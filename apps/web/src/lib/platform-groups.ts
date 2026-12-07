@@ -25,22 +25,22 @@ export interface PlatformGroup {
 }
 
 const TIER_LABELS: Record<PlanPlatformGroupId, () => string> = {
-	scraped: () => m.platform_groups_scraped_engines(),
-	api: () => m.platform_groups_llm_apis(),
-	premium: () => m.platform_groups_premium_llm_apis(),
+	scraped: () => m.scraped_engines(),
+	api: () => m.llm_apis(),
+	premium: () => m.premium_llm_apis(),
 };
 
 export const platformTierLabel = (id: PlanPlatformGroupId) => TIER_LABELS[id]();
 
 const GROUP_DESCRIPTIONS: Record<PlanPlatformGroupId, string> = {
 	get scraped() {
-		return m.platform_groups_captures_the_response_of_an_llm();
+		return m.captures_response_of_llm();
 	},
 	get api() {
-		return m.platform_groups_llms_called_without_web_search_tools();
+		return m.llms_called_without_web();
 	},
 	get premium() {
-		return m.platform_groups_llms_called_with_their_native_web();
+		return m.llms_called_with_their();
 	},
 };
 

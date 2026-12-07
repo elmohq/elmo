@@ -33,10 +33,10 @@ export interface TrackedTarget {
 /** How often a target runs, as a rate: "4×/day", or "every 3 days" once past one. */
 function describeCadence(intervalHours: number): string {
 	if (intervalHours <= 0) return "—";
-	if (intervalHours >= 48) return m.model_filter_every_n_days({ count: Math.round(intervalHours / 24) });
-	if (intervalHours > 24) return m.model_filter_every_other_day();
+	if (intervalHours >= 48) return m.every_count_days({ count: Math.round(intervalHours / 24) });
+	if (intervalHours > 24) return m.every_other_day();
 	const perDay = 24 / intervalHours;
-	return m.model_filter_runs_per_day({ count: Number.isInteger(perDay) ? perDay : perDay.toFixed(1) });
+	return m.count_day({ count: Number.isInteger(perDay) ? perDay : perDay.toFixed(1) });
 }
 
 /** One line per target: what it is, how often it runs, and how many calls each time. */

@@ -13,7 +13,7 @@ import { viewerTimezone } from "@/lib/viewer-timezone";
 import { m } from "@/paraglide/messages";
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/visibility")({
-	staticData: { crumb: m.common_visibility },
+	staticData: { crumb: m.visibility },
 	validateSearch: (search: Record<string, unknown>): { order?: PromptOrder } => {
 		const order = coercePromptOrder(search.order);
 		return order === DEFAULT_PROMPT_ORDER ? {} : { order };
@@ -31,7 +31,7 @@ export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/visibil
 		void context.queryClient.prefetchQuery(promptsSummaryQuery(context.brandId, filters, timezone));
 		void context.queryClient.prefetchQuery(batchChartDataQuery(context.brandId, filters, timezone));
 	},
-	head: pageHead({ description: m.visibility_track_how_llms_respond_to_prompts }),
+	head: pageHead({ description: m.track_how_llms_respond }),
 	component: VisibilityPage,
 });
 
@@ -41,7 +41,7 @@ function VisibilityPage() {
 	const infoContent = (
 		<>
 			<RichMessage
-				message={m.visibility_track_how_llms_respond}
+				message={m.track_how_different_llms}
 				tags={{
 					link: (children) => (
 						<Link to="/app/org/$org/brand/$brand/settings/competitors" params={params} className="underline">
@@ -54,10 +54,6 @@ function VisibilityPage() {
 	);
 
 	return (
-		<PromptsDisplay
-			pageTitle={m.common_visibility()}
-			pageDescription={m.visibility_see_how_llms_are_evaluating_prompts()}
-			pageInfoContent={infoContent}
-		/>
+		<PromptsDisplay pageTitle={m.visibility()} pageDescription={m.see_how_llms_are()} pageInfoContent={infoContent} />
 	);
 }

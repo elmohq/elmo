@@ -67,7 +67,7 @@ export function ChartExportPreview({
 						className={`${visibilityBadgeProps(visibility).className} shrink-0`}
 						style={{ fontSize: 16, padding: "4px 14px" }}
 					>
-						{m.chart_export_preview_visibility({ visibility })}
+						{m.visibility_percent({ visibility })}
 					</Badge>
 				)}
 			</div>
@@ -94,7 +94,7 @@ export function ChartExportPreview({
 					{isWhitelabel && hasCustomIcon && (
 						<img
 							src={branding.icon}
-							alt={m.common_logo({ name })}
+							alt={m.name_logo({ name })}
 							style={{ width: 28, height: 28 }}
 							className="object-contain"
 							crossOrigin="anonymous"

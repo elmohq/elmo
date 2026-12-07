@@ -106,7 +106,7 @@ export function VisibilityBar({
 			{/* Left side: visibility + chart + info */}
 			<div className="flex items-center gap-2 min-w-0 shrink-0">
 				<span className={`text-base sm:text-lg font-semibold whitespace-nowrap ${colors.text}`}>
-					{currentVisibilityPct}% <span className="font-normal">{m.common_visibility()}</span>
+					{currentVisibilityPct}% <span className="font-normal">{m.visibility()}</span>
 				</span>
 
 				{showChart && (
@@ -141,7 +141,7 @@ export function VisibilityBar({
 				<Tooltip>
 					<TooltipTrigger render={<IconInfoCircle className={`h-3.5 w-3.5 shrink-0 ${colors.muted} cursor-help`} />} />
 					<TooltipContent side="bottom" className="max-w-xs text-sm">
-						{m.visibility_bar_ai_visibility_tooltip({ totalPrompts })}
+						{m.ai_visibility_tooltip({ totalPrompts })}
 					</TooltipContent>
 				</Tooltip>
 			</div>
@@ -150,21 +150,21 @@ export function VisibilityBar({
 			<div className={`flex items-center gap-x-3 whitespace-nowrap text-xs sm:text-sm ${colors.muted}`}>
 				<span>
 					<RichMessage
-						message={m.visibility_bar_prompts_count}
+						message={m.prompts_count}
 						inputs={{ count: totalPrompts, formatted: totalPrompts.toLocaleString(getLocale()) }}
 						tags={{ count: (children) => <span className="font-medium">{children}</span> }}
 					/>
 				</span>
 				<span>
 					<RichMessage
-						message={m.visibility_bar_runs_count}
+						message={m.runs_count}
 						inputs={{ count: totalRuns, formatted: totalRuns.toLocaleString(getLocale()) }}
 						tags={{ count: (children) => <span className="font-medium">{children}</span> }}
 					/>
 				</span>
 				<span>
 					<RichMessage
-						message={m.visibility_bar_citations_count}
+						message={m.citations_count}
 						inputs={{ count: totalCitations, formatted: totalCitations.toLocaleString(getLocale()) }}
 						tags={{ count: (children) => <span className="font-medium">{children}</span> }}
 					/>
@@ -193,7 +193,7 @@ export function VisibilityBarSkeleton() {
 export function VisibilityBarEmpty() {
 	return (
 		<div className="flex items-center min-h-10 px-3 py-2 rounded-lg border border-border/60 bg-muted/20">
-			<span className="text-sm text-muted-foreground">{m.visibility_bar_no_visibility_data_for_the_selected()}</span>
+			<span className="text-sm text-muted-foreground">{m.no_visibility_data_for()}</span>
 		</div>
 	);
 }

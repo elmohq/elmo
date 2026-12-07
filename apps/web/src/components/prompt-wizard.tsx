@@ -54,7 +54,7 @@ const EditableTagsInput = memo(
 	({
 		items,
 		onValueChange,
-		placeholder = m.prompt_wizard_add_item(),
+		placeholder = m.add_item(),
 		maxItems = 10,
 		normalizeValue,
 		pasteSplitter,
@@ -81,7 +81,7 @@ const EditableTagsInput = memo(
 			/>
 			<p className="text-xs text-muted-foreground">
 				<RichMessage
-					message={items.length >= maxItems ? m.prompt_wizard_items_at_capacity : m.prompt_wizard_items_entered_count}
+					message={items.length >= maxItems ? m.count_max_items_added : m.count_max_items_entered}
 					inputs={{ count: items.length, max: maxItems }}
 					tags={{ count: (children) => <strong>{children}</strong> }}
 				/>
@@ -151,8 +151,8 @@ export default function PromptWizard({ onComplete }: PromptWizardProps) {
 			});
 		},
 		onError: setError,
-		startErrorFallback: m.prompt_wizard_analysis_failed(),
-		timeoutMessage: m.prompt_wizard_brand_analysis_timed_out_please_try(),
+		startErrorFallback: m.analysis_failed(),
+		timeoutMessage: m.brand_analysis_timed_out(),
 	});
 
 	const handleAnalyze = () => {
@@ -230,7 +230,7 @@ export default function PromptWizard({ onComplete }: PromptWizardProps) {
 
 			onComplete();
 		} catch (err) {
-			setSubmitError(writeError(err, m.prompt_wizard_failed_to_save()));
+			setSubmitError(writeError(err, m.failed_to_save()));
 		} finally {
 			setIsSaving(false);
 		}
@@ -241,7 +241,7 @@ export default function PromptWizard({ onComplete }: PromptWizardProps) {
 			<div className="max-w-2xl mx-auto space-y-3">
 				<p className="text-sm text-muted-foreground">
 					<RichMessage
-						message={m.prompt_wizard_well_analyze_website}
+						message={m.well_analyze_website_using}
 						inputs={{ website: brand?.website ?? "" }}
 						tags={{ website: (children) => <strong>{children}</strong> }}
 					/>
@@ -262,17 +262,17 @@ export default function PromptWizard({ onComplete }: PromptWizardProps) {
 					>
 						{analysis.running ? (
 							<>
-								<Spinner /> {m.prompt_wizard_analyzing_brand()}
+								<Spinner /> {m.analyzing_brand()}
 							</>
 						) : (
 							<>
-								<Play className="h-4 w-4" /> {m.prompt_wizard_analyze_brand()}
+								<Play className="h-4 w-4" /> {m.analyze_brand()}
 							</>
 						)}
 					</Button>
 					{analysis.running && (
 						<Button variant="outline" onClick={analysis.cancel} className="cursor-pointer">
-							{m.common_cancel()}
+							{m.cancel()}
 						</Button>
 					)}
 				</div>
@@ -283,19 +283,19 @@ export default function PromptWizard({ onComplete }: PromptWizardProps) {
 	return (
 		<div className="max-w-2xl mx-auto space-y-6">
 			<div className="space-y-2">
-				<h2 className="text-2xl font-bold">{m.prompt_wizard_brand_details()}</h2>
-				<p className="text-muted-foreground">{m.prompt_wizard_confirm_the_brand_identity_additional_domains()}</p>
+				<h2 className="text-2xl font-bold">{m.brand_details()}</h2>
+				<p className="text-muted-foreground">{m.confirm_brand_identity_additional()}</p>
 				<div className="space-y-3">
 					<div>
-						<p className="text-xs text-muted-foreground">{m.prompt_wizard_brand_name()}</p>
+						<p className="text-xs text-muted-foreground">{m.brand_name()}</p>
 						<Input
 							value={data.brandName}
 							onChange={(e) => updateBrandName(e.target.value)}
-							placeholder={m.prompt_wizard_brand_name()}
+							placeholder={m.brand_name()}
 						/>
 					</div>
 					<div>
-						<p className="text-xs text-muted-foreground">{m.prompt_wizard_website_url()}</p>
+						<p className="text-xs text-muted-foreground">{m.website_url()}</p>
 						<Input
 							type="url"
 							value={data.website}
@@ -304,11 +304,11 @@ export default function PromptWizard({ onComplete }: PromptWizardProps) {
 						/>
 					</div>
 					<div>
-						<p className="text-xs text-muted-foreground">{m.prompt_wizard_additional_domains()}</p>
+						<p className="text-xs text-muted-foreground">{m.additional_domains()}</p>
 						<EditableTagsInput
 							items={data.additionalDomains}
 							onValueChange={updateAdditionalDomains}
-							placeholder={m.common_add_domain()}
+							placeholder={m.add_domain()}
 							maxItems={10}
 							normalizeValue={normalizeDomain}
 							pasteSplitter={DOMAIN_PASTE_SPLITTER}
@@ -316,11 +316,11 @@ export default function PromptWizard({ onComplete }: PromptWizardProps) {
 						/>
 					</div>
 					<div>
-						<p className="text-xs text-muted-foreground">{m.common_aliases()}</p>
+						<p className="text-xs text-muted-foreground">{m.aliases()}</p>
 						<EditableTagsInput
 							items={data.aliases}
 							onValueChange={updateAliases}
-							placeholder={m.common_add_alias()}
+							placeholder={m.add_alias()}
 							maxItems={10}
 						/>
 					</div>
@@ -331,8 +331,8 @@ export default function PromptWizard({ onComplete }: PromptWizardProps) {
 
 			<div className="space-y-3">
 				<div>
-					<h2 className="text-2xl font-bold">{m.common_competitors()}</h2>
-					<p className="text-muted-foreground">{m.prompt_wizard_companies_you_want_tracked_alongside_your()}</p>
+					<h2 className="text-2xl font-bold">{m.competitors()}</h2>
+					<p className="text-muted-foreground">{m.companies_you_want_tracked()}</p>
 				</div>
 				<CompetitorsEditor competitors={data.competitors} onChange={updateCompetitors} disabled={isSaving} />
 			</div>
@@ -341,8 +341,8 @@ export default function PromptWizard({ onComplete }: PromptWizardProps) {
 
 			<div className="space-y-3">
 				<div>
-					<h2 className="text-2xl font-bold">{m.common_prompts()}</h2>
-					<p className="text-muted-foreground">{m.prompt_wizard_pick_which_ai_tracking_prompts_to()}</p>
+					<h2 className="text-2xl font-bold">{m.prompts()}</h2>
+					<p className="text-muted-foreground">{m.pick_which_ai_tracking()}</p>
 				</div>
 				<PromptsListEditor prompts={data.prompts} onChange={updatePrompts} showSystemTags={false} />
 			</div>
@@ -363,12 +363,11 @@ export default function PromptWizard({ onComplete }: PromptWizardProps) {
 			>
 				{isSaving ? (
 					<>
-						<Spinner /> {m.common_saving()}
+						<Spinner /> {m.saving()}
 					</>
 				) : (
 					<>
-						<Rocket className="h-4 w-4" />{" "}
-						{m.prompt_wizard_start_tracking_new_prompts({ totalNew: previewCounts.totalNew })}
+						<Rocket className="h-4 w-4" /> {m.start_tracking_total_new({ totalNew: previewCounts.totalNew })}
 					</>
 				)}
 			</Button>

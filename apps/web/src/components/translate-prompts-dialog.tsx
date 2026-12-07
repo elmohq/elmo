@@ -98,7 +98,7 @@ export function TranslatePromptsDialog({
 			setSelected([]);
 			onOpenChange(false);
 		} catch (err) {
-			setError(err instanceof Error ? err.message : m.translate_prompts_dialog_couldnt_translate_this_prompt());
+			setError(err instanceof Error ? err.message : m.couldnt_translate_this_prompt());
 		} finally {
 			setWorking(false);
 		}
@@ -108,16 +108,14 @@ export function TranslatePromptsDialog({
 		<Dialog open={open} onOpenChange={close}>
 			<DialogContent className="sm:max-w-md">
 				<DialogHeader>
-					<DialogTitle>{m.translate_prompts_dialog_translate_prompt()}</DialogTitle>
-					<DialogDescription>
-						{m.translate_prompts_dialog_choose_the_languages_to_translate({ prompt: source?.value ?? "" })}
-					</DialogDescription>
+					<DialogTitle>{m.translate_prompt()}</DialogTitle>
+					<DialogDescription>{m.choose_languages_to_translate({ prompt: source?.value ?? "" })}</DialogDescription>
 				</DialogHeader>
 
 				<Command className="rounded-md border">
-					<CommandInput placeholder={m.translate_prompts_dialog_search_languages()} />
+					<CommandInput placeholder={m.search_languages()} />
 					<CommandList className="max-h-60">
-						<CommandEmpty>{m.translate_prompts_dialog_no_language_matches()}</CommandEmpty>
+						<CommandEmpty>{m.no_language_matches()}</CommandEmpty>
 						<CommandGroup>
 							{sortedByName(LANGUAGES, languageName).map((language) => (
 								<CommandItem
@@ -129,7 +127,7 @@ export function TranslatePromptsDialog({
 									<Checkbox checked={selected.includes(language.code)} className="pointer-events-none" />
 									<span className="flex-1">{languageName(language.code)}</span>
 									{taken.has(language.code) && (
-										<span className="text-xs text-muted-foreground">{m.translate_prompts_dialog_already_added()}</span>
+										<span className="text-xs text-muted-foreground">{m.already_added()}</span>
 									)}
 								</CommandItem>
 							))}
@@ -139,7 +137,7 @@ export function TranslatePromptsDialog({
 
 				{overCapacity && (
 					<p role="alert" className="text-sm text-destructive">
-						{m.translate_prompts_dialog_that_is_more_than_the({ count: selected.length - room })}
+						{m.that_is_count_more({ count: selected.length - room })}
 					</p>
 				)}
 				{error && (
@@ -150,11 +148,11 @@ export function TranslatePromptsDialog({
 
 				<DialogFooter>
 					<Button variant="outline" onClick={() => close(false)} disabled={working} className="cursor-pointer">
-						{m.common_cancel()}
+						{m.cancel()}
 					</Button>
 					<Button onClick={run} disabled={selected.length === 0 || overCapacity || working} className="cursor-pointer">
 						{working && <Spinner className="size-3.5" />}
-						{m.translate_prompts_dialog_add_variants({ count: Math.max(selected.length, 1) })}
+						{m.add_count_variants({ count: Math.max(selected.length, 1) })}
 					</Button>
 				</DialogFooter>
 			</DialogContent>

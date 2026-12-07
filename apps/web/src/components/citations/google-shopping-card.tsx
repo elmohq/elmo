@@ -73,17 +73,15 @@ export function GoogleShoppingCard({
 		<Card>
 			<CardHeader>
 				<CardTitle className="flex items-center gap-1.5">
-					{m.citations_google_shopping_card_google_shopping()}
+					{m.google_shopping()}
 					<Tooltip>
 						<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
-						<TooltipContent className="max-w-xs text-sm font-normal">
-							{m.citations_google_shopping_card_product_cards_google_ai_mode_showed()}
-						</TooltipContent>
+						<TooltipContent className="max-w-xs text-sm font-normal">{m.product_cards_google_ai()}</TooltipContent>
 					</Tooltip>
 				</CardTitle>
 				<CardDescription>
 					<RichMessage
-						message={m.citations_google_shopping_card_products_surfaced_for_yours_vs_competitors}
+						message={m.products_google_ai_mode}
 						inputs={{
 							brandCount: googleModule.shopping.brandCount.toLocaleString(getLocale()),
 							competitorCount: googleModule.shopping.competitorCount.toLocaleString(getLocale()),
@@ -100,7 +98,7 @@ export function GoogleShoppingCard({
 				{productCounts.all > 0 && (
 					<div>
 						<div className="flex items-center justify-between mb-2 gap-2">
-							<h4 className="text-sm font-medium shrink-0">{m.citations_google_shopping_card_products()}</h4>
+							<h4 className="text-sm font-medium shrink-0">{m.products()}</h4>
 							<div className="flex items-center gap-1">
 								{(
 									[
@@ -166,7 +164,7 @@ export function GoogleShoppingCard({
 
 				{googleModule.search.queryCount > 0 && (
 					<div>
-						<h4 className="text-sm font-medium mb-2">{m.citations_google_shopping_card_search_queries()}</h4>
+						<h4 className="text-sm font-medium mb-2">{m.search_queries()}</h4>
 						<div className={`divide-y divide-border/50 transition-opacity ${queries.isFetching ? "opacity-60" : ""}`}>
 							{queries.items.map((q) => {
 								const isExpanded = expandedQuery === q.query;

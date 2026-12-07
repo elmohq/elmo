@@ -181,7 +181,7 @@ export function LineChart({
 	return (
 		<Chart
 			definition={definitionFor(data, series, activeSeries)}
-			ariaLabel={m.line_chart_visibility_over_time()}
+			ariaLabel={m.visibility_over_time()}
 			className="min-h-0 w-full flex-1 text-muted-foreground"
 			style={BARE_TOOLTIP}
 			renderTooltipBody={({ points }) => (
