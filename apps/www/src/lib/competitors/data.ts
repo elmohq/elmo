@@ -6515,13 +6515,13 @@ export const competitors: Competitor[] = [
 		name: "Open Forge",
 		domain: "openforge.ai",
 		url: "https://www.openforge.ai/",
-		tagline: "Bootstrapped AEO platform sold on attributed traffic gains",
+		tagline: "AI visibility tracking bundled with content, refresh, and citation agents",
 		description:
-			"Open Forge tracks visibility for a brand and its competitors, turns it into plain-English next steps, and includes the tools to ship the fixes. It states plainly that it is backed by customers rather than venture capital, and leans on named marketing leaders with specific numbers — one director reports a 243% increase in ChatGPT-attributable direct traffic in the first month, growing to 468% at three months. It also runs an AEO newsletter with a claimed 10,000+ readers.",
+			"Open Forge tracks brand mentions, sentiment, citations, and competitor share of voice in AI answers, then pairs the data with ranked recommendations and named agents that write new content, refresh old pages, pursue third-party citations, and target competitive queries. Workflows can publish content directly into a CMS, and the core plans include an API, MCP support, social listening, Google Analytics insights, and multi-location tracking. ChatGPT is the only engine its site names. Pricing is per location for local businesses and per brand for online ones, with a separate $3,999/mo data platform for auditing prospects in bulk and a $4,999/mo managed service. It says it is backed by customers rather than venture capital.",
 		category: "tracking",
 		ahrefsDR: 25,
 		status: "active",
-		checkedAt: "2026-10-20",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -6543,9 +6543,9 @@ export const competitors: Competitor[] = [
 		},
 		pricing: { hasFree: false, startingPrice: "$149/mo", hasEnterprise: true },
 		highlights: [
-			"Explicitly bootstrapped — states it is backed by customers, not venture capital",
-			"Named customers give attributed traffic figures rather than generic praise",
-			"Runs a 10,000+ reader AEO newsletter as its top-of-funnel",
+			"Named agents for new content, content refreshes, and third-party citation outreach",
+			"Workflows that publish generated content straight into a CMS",
+			"Priced per location for local businesses and per brand for online ones",
 		],
 	},
 	{
@@ -7199,11 +7199,11 @@ export const competitors: Competitor[] = [
 		url: "https://www.rivalsee.com/",
 		tagline: "Persona-driven prompts instead of keyword lists, plus an API sister product",
 		description:
-			"RivalSee generates dynamic customer personas that ask questions the way real segments would, rather than tracking a generic keyword list, and reports brand mentions, citations, and competitor share of voice across ChatGPT, Perplexity, Claude, and Google AI. It serves both businesses and agencies, and ships an API-first sister product, BotSee.io, aimed at giving Claude Code and other agents access to visibility data.",
+			"RivalSee generates customer personas from a site's content and has each one ask questions the way that segment would, rather than tracking a fixed keyword list, then reports brand mentions, citations, and competitor share of voice across ChatGPT (standard and Search mode), Google AI Overviews, Claude, Perplexity, and Gemini. Scans run weekly on Startup and twice weekly on Pro, and Agency Mode adds multi-client management, co-branded report URLs, and view-only client access. A sister product, BotSee.io, exposes visibility analyses to Claude Code, Codex, and other agents through an MCP connector and a REST API.",
 		category: "tracking",
 		ahrefsDR: 23,
 		status: "active",
-		checkedAt: "2026-10-20",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -7221,10 +7221,10 @@ export const competitors: Competitor[] = [
 			dataExportApi: true,
 			whiteLabelAgency: true,
 		},
-		pricing: { hasFree: true, startingPrice: "$69.99/mo", hasEnterprise: true },
+		pricing: { hasFree: false, startingPrice: "$69.99/mo", hasEnterprise: true },
 		highlights: [
 			"Auto-generated personas drive the prompt set instead of keywords",
-			"Sister product BotSee.io exposes the same data API-first to coding agents",
+			"Sister product BotSee.io offers an MCP connector and REST API for coding agents",
 			"Returns the specific content moves, not just the gap",
 		],
 	},
@@ -7723,13 +7723,13 @@ export const competitors: Competitor[] = [
 		name: "Trackerly",
 		domain: "trackerly.ai",
 		url: "https://trackerly.ai/",
-		tagline: "High prompt limits, every language, connected to external agents",
+		tagline: "High prompt limits, per-group model and country settings, and a REST API",
 		description:
-			"Trackerly competes on volume and customization — it claims higher prompt limits than comparable tools — tracking daily across models and languages with per-model frequency control and localization settings. Workflow runs from defining what to track through citation analysis, customized reports, and connections out to other tools and agents.",
+			"Trackerly is a credit-based tracker that claims more than twice the prompt limits of competing tools. Each prompt group gets its own models, run frequency, and country (over 60 supported), and prompts can be written in nearly any language. Reports cover mentions, share of voice, position of first mention, sentiment, and citations, split into in-line citations and sources retrieved but not cited, and an AI Search Queries report records the web searches ChatGPT, Claude, and Perplexity ran before answering. A REST API is included from the $97/mo Growth plan; an MCP server is announced but not yet available.",
 		category: "tracking",
 		ahrefsDR: 30,
 		status: "active",
-		checkedAt: "2026-10-20",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -7744,6 +7744,7 @@ export const competitors: Competitor[] = [
 			competitorBenchmarking: true,
 			brandMentionTracking: true,
 			sentimentAnalysis: true,
+			queryFanOut: true,
 			geographicTracking: true,
 			multiLanguage: true,
 			actionRecommendations: true,
@@ -7752,8 +7753,8 @@ export const competitors: Competitor[] = [
 		pricing: { hasFree: false, startingPrice: "$27/mo", hasEnterprise: false },
 		highlights: [
 			"Competes explicitly on prompt limits being higher than rivals",
-			"Per-model tracking frequency rather than one global cadence",
-			"Connects out to other tools and agents",
+			"Model selection and run frequency set per prompt group rather than one global cadence",
+			"Records the fan-out web searches ChatGPT, Claude, and Perplexity run behind each answer",
 		],
 	},
 	{
@@ -9204,7 +9205,7 @@ const aeoPopularityRanking: string[] = [
 	"friction-ai", // A/B prompt experiments, Personas, and Brand Identity diagnosis; customer quotes are small agencies only
 	"omniseo", // WebFX-backed, ten engines on every plan
 	"trakkr", // 8-model tracker that ships approved fixes + GA revenue attribution
-	"rivalsee", // Persona-generated prompts + API-first sister product for coding agents
+	"rivalsee", // Persona-generated prompts + MCP/API sister product for coding agents
 	"trackerly", // Competes on prompt limits and language coverage; no disclosed customers
 	"open-forge", // Bootstrapped, named customers with attributed traffic numbers, 10k newsletter
 	"doppler", // Search-Console model reporting impressions/clicks/CTR; narrower than a full tracker
