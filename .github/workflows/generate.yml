@@ -68,7 +68,7 @@ jobs:
       - name: Use npm 11.19.0, since trusted publishing needs 11.5.1 or later
         run: npm install --global npm@11.19.0
 
-      - uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4 # v10.1.0
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
 
       - name: Check the GitHub App is connected
         env:
@@ -80,7 +80,7 @@ jobs:
 
       - name: Get a token from the GitHub App
         id: app
-        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.HEY_API_APP_CLIENT_ID }}
           owner: elmohq
@@ -116,7 +116,7 @@ jobs:
 
       - name: Get a token from the GitHub App
         id: app
-        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.HEY_API_APP_CLIENT_ID }}
           owner: elmohq
@@ -151,7 +151,7 @@ jobs:
 
       - name: Get a token from the GitHub App
         id: app
-        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.HEY_API_APP_CLIENT_ID }}
           owner: elmohq

@@ -2,7 +2,7 @@
 	"openapi": "3.1.1",
 	"info": {
 		"title": "Elmo API",
-		"description": "Track how AI answer engines like ChatGPT, Claude, Perplexity, Gemini, and Google AI Overviews mention and cite your brands. Manage the brands, prompts, and competitors Elmo tracks, and pull the visibility and citation analytics behind the dashboard.\n\n## Authentication\n\nEvery request carries a Bearer token in the `Authorization` header. Two kinds of token are accepted.\n\n**Instance admin keys** come from the operator's `ADMIN_API_KEYS` environment variable. They reach every organization and every endpoint, including the admin-only ones, and are not subject to plan limits or rate limits.\n\n**Organization keys** (`elmo_…`) are issued from the dashboard. A key acts inside exactly one organization, is issued either read or read-write access, and may be narrowed further to a subset of that organization's brands. Plan limits, read-only mode, and per-key rate limits all apply.\n\n## Scopes\n\nA key holds one of two scopes. `read` reaches every read operation; `write` adds every create, update, and delete one, and is issued alongside `read` rather than instead of it. Each operation lists what it requires in `x-elmo-scopes` — an operation listing none is reachable by any valid key. Admin keys hold both implicitly.\n\n| Scope | Grants |\n| --- | --- |\n| `read` | Read brands, prompts, competitors, runs, citations, analytics, and the organization's plan and usage |\n| `write` | Everything `read` grants, plus creating, updating, and deleting brands, prompts, and competitors |\n\nNothing finer is offered, because the operations actually worth withholding are not ones a scope can withhold. Deleting a *prompt* has no scope at all: it takes every run and citation with it, the dashboard offers no such action, and `PATCH /prompts/{promptId}` with `enabled: false` stops the tracking without losing the history. It is reachable with an instance admin key only.\n\nThere is deliberately no billing write scope: the API cannot change a subscription, an add-on quantity, or a payment method under any key, including an admin key. Operations marked `x-elmo-admin-only` are reachable with an instance admin key only; no scope grants them. Report generation and brand analysis spend provider budget with no organization to bill it to; deleting a prompt destroys tracked history the dashboard itself will not. For the same reason a single *field* can be admin-only: `enabled` on `PATCH /brands/{brandId}` stops a brand being sampled at all, so setting it with an organization key is a `403`.\n\n## Access and errors\n\nA brand outside the calling key's reach answers `404` with the same body a brand that does not exist would, so a key can never probe another tenant's data. A key that is valid but lacks the scope an operation requires answers `403` naming the missing scope.\n\nErrors share one envelope — `{ error, message, code }` — where `code` is a stable machine-readable string. Treat an unrecognized `code` as its HTTP status implies; new values are added without a version bump.\n\n## Conventions\n\nTimestamps are ISO-8601 UTC; dates are `YYYY-MM-DD`. Collections take `page` (1-based) and `limit` (max 100) and answer with a `pagination` object. Analytics endpoints take `start` + `end` as ISO 8601 timestamps, half-open, and answer with the whole window in one response; daily series are labelled in UTC. `/prompts/{promptId}/snapshot` keeps the `startDate`/`endDate` calendar days it shipped with.\n\n## Stability\n\nAn operation whose response shape may still change carries `x-stability: experimental`, and says so in the first line of its description. A schema can carry the same marker when only part of a stable operation's response is experimental. Everything else is stable: its shape will only ever gain fields. The absence of the marker is the promise.",
+		"description": "Track how AI answer engines like ChatGPT, Claude, Perplexity, Gemini, and Google AI Overviews mention and cite your brands. Manage the brands, prompts, and competitors Elmo tracks, and pull the visibility and citation analytics behind the dashboard.\n\n## Authentication\n\nEvery request carries a Bearer token in the `Authorization` header. Two kinds of token are accepted.\n\n**Instance admin keys** come from the operator's `ADMIN_API_KEYS` environment variable. They reach every organization and every endpoint, including the admin-only ones, and are not subject to plan limits or rate limits.\n\n**Organization keys** (`elmo_…`) are issued from the dashboard. A key acts inside exactly one organization, is issued either read or read-write access, and may be narrowed further to a subset of that organization's brands. Plan limits, read-only mode, and per-key rate limits all apply.\n\n## Scopes\n\nA key holds one of two scopes. `read` reaches every read operation; `write` adds every create, update, and delete one, and is issued alongside `read` rather than instead of it. Each operation lists what it requires as the role names of its `BearerAuth` security requirement (OpenAPI's provision for non-OAuth schemes) — an operation listing none is reachable by any valid key, unless it is marked `x-elmo-admin-only` (below). Admin keys hold both implicitly.\n\n| Scope | Grants |\n| --- | --- |\n| `read` | Read brands, prompts, competitors, runs, citations, analytics, and the organization's plan and usage |\n| `write` | Everything `read` grants, plus creating, updating, and deleting brands, prompts, and competitors |\n\nNothing finer is offered, because the operations actually worth withholding are not ones a scope can withhold. Deleting a *prompt* has no scope at all: it takes every run and citation with it, the dashboard offers no such action, and `PATCH /prompts/{promptId}` with `enabled: false` stops the tracking without losing the history. It is reachable with an instance admin key only.\n\nThere is deliberately no billing write scope: the API cannot change a subscription, an add-on quantity, or a payment method under any key, including an admin key. Operations marked `x-elmo-admin-only` are reachable with an instance admin key only; no scope grants them. Report generation and brand analysis spend provider budget with no organization to bill it to; deleting a prompt destroys tracked history the dashboard itself will not. For the same reason a single *field* can be admin-only: `enabled` on `PATCH /brands/{brandId}` stops a brand being sampled at all, so setting it with an organization key is a `403`.\n\n## Access and errors\n\nA brand outside the calling key's reach answers `404` with the same body a brand that does not exist would, so a key can never probe another tenant's data. A key that is valid but lacks the scope an operation requires answers `403` naming the missing scope.\n\nErrors share one envelope — `{ error, message, code }` — where `code` is a stable machine-readable string. Treat an unrecognized `code` as its HTTP status implies; new values are added without a version bump.\n\n## Conventions\n\nTimestamps are ISO-8601 UTC; dates are `YYYY-MM-DD`. Collections take `page` (1-based) and `limit` (max 100) and answer with a `pagination` object. Analytics endpoints take `start` + `end` as ISO 8601 timestamps, half-open, and answer with the whole window in one response; daily series are labelled in UTC. `/prompts/{promptId}/snapshot` keeps the `startDate`/`endDate` calendar days it shipped with.\n\n## Stability\n\nAn operation whose response shape may still change carries `x-stability: experimental`, and says so in the first line of its description. A schema can carry the same marker when only part of a stable operation's response is experimental. Everything else is stable: its shape will only ever gain fields. The absence of the marker is the promise.\n\n## Versioning and deprecation\n\nThe major version is part of the path: `/api/v1`. Changes that would break existing clients generally go into a new version. An operation is marked `deprecated: true` here before it is removed, and the deprecation is announced in the changelog at https://www.elmohq.com/changelog. Experimental operations may change or be removed without being deprecated first. See https://www.elmohq.com/docs/api/versioning.",
 		"version": "1.1.0",
 		"contact": {
 			"name": "Elmo",
@@ -49,6 +49,19 @@
 						"type": "string",
 						"description": "The actual prompt text"
 					},
+					"parentId": {
+						"type": ["string", "null"],
+						"format": "uuid",
+						"description": "Set on a variant: the prompt whose question this one asks in other words. Each variant is tracked and billed as its own prompt. Null on a prompt that isn't a variant. Variants are one level deep, and when a parent is disabled or deleted its oldest enabled variant becomes the parent of the rest."
+					},
+					"country": {
+						"type": "string",
+						"description": "The country the prompt is asked from: its own, or the brand's where it sets none."
+					},
+					"language": {
+						"type": "string",
+						"description": "The language the prompt is written in: its own, or the brand's where it sets none."
+					},
 					"enabled": {
 						"type": "boolean",
 						"description": "Whether the prompt is currently enabled"
@@ -89,6 +102,9 @@
 					"id",
 					"brandId",
 					"value",
+					"parentId",
+					"country",
+					"language",
 					"enabled",
 					"tags",
 					"systemTags",
@@ -102,7 +118,8 @@
 				"properties": {
 					"brandId": {
 						"type": "string",
-						"description": "Brand identifier this prompt belongs to"
+						"description": "Brand identifier this prompt belongs to",
+						"minLength": 1
 					},
 					"value": {
 						"type": "string",
@@ -115,6 +132,19 @@
 							"type": "string"
 						},
 						"description": "User-defined tags for categorizing this prompt"
+					},
+					"parentId": {
+						"type": "string",
+						"format": "uuid",
+						"description": "The id of an existing prompt in the same brand, to add this prompt as a variant of it. Naming a variant adds this one beside it, under the same parent."
+					},
+					"country": {
+						"type": ["string", "null"],
+						"description": "Country to ask the prompt from. ISO 3166-1 alpha-2 country, from the supported list in the countries and languages guide. Omit or send null to follow the brand. Each model uses it where its provider accepts a country."
+					},
+					"language": {
+						"type": ["string", "null"],
+						"description": "Language the prompt is written in. ISO 639-1 language, from the supported list in the countries and languages guide. Omitted, it is detected from the text when that is clearly not the brand's language; send null to follow the brand regardless. The text is sent as written; it is not translated."
 					}
 				},
 				"required": ["brandId", "value"]
@@ -145,6 +175,19 @@
 							"type": "string"
 						},
 						"description": "Replaces the prompt's grounded models. Checked against the organization's premium pool."
+					},
+					"parentId": {
+						"type": ["string", "null"],
+						"format": "uuid",
+						"description": "Makes the prompt a variant of another prompt in the same brand, taking its own variants with it. Naming one of its own variants swaps the two. Null makes a variant stand on its own."
+					},
+					"country": {
+						"type": ["string", "null"],
+						"description": "Country to ask the prompt from. ISO 3166-1 alpha-2 country, from the supported list in the countries and languages guide. Null follows the brand."
+					},
+					"language": {
+						"type": ["string", "null"],
+						"description": "Language the prompt is written in. ISO 639-1 language, from the supported list in the countries and languages guide. Null follows the brand. Changing `value` never changes it. The text is not translated."
 					}
 				}
 			},
@@ -164,7 +207,7 @@
 						"description": "Stable machine-readable code. Deliberately not an enum: new values are added without a version bump, so treat an unrecognized one as its HTTP status implies. Currently: `unauthorized`, `insufficient_scope`, `forbidden`, `not_found`, `validation_error`, `conflict`, `rate_limited`, `method_not_allowed`, `read_only`, `no_active_plan`, `brand_limit`, `prompt_limit`, `model_not_in_plan`, `model_picks_exceeded`, `premium_not_in_plan`, `premium_pool_exhausted`, `cadence_faster_than_plan`, `internal_error`."
 					}
 				},
-				"required": ["error"]
+				"required": ["error", "message", "code"]
 			},
 			"CreateReportRequest": {
 				"type": "object",
@@ -434,7 +477,8 @@
 						"type": "array",
 						"items": {
 							"type": "string"
-						}
+						},
+						"maxItems": 50
 					},
 					"competitors": {
 						"type": "array",
@@ -447,15 +491,18 @@
 								},
 								"domains": {
 									"type": "array",
+									"default": [],
 									"items": {
 										"type": "string"
 									}
 								},
 								"aliases": {
 									"type": "array",
+									"default": [],
 									"items": {
 										"type": "string"
-									}
+									},
+									"maxItems": 50
 								}
 							},
 							"required": ["name"]
@@ -472,6 +519,7 @@
 								},
 								"tags": {
 									"type": "array",
+									"default": [],
 									"items": {
 										"type": "string"
 									}
@@ -484,9 +532,18 @@
 							"required": ["value"]
 						}
 					},
+					"country": {
+						"type": "string",
+						"description": "The country prompts are asked from unless they set their own. ISO 3166-1 alpha-2, from the supported list in the countries and languages guide. Defaults to `US`."
+					},
+					"language": {
+						"type": "string",
+						"description": "The language prompts are written in unless they set their own. ISO 639-1, from the supported list in the countries and languages guide. Defaults to `en`."
+					},
 					"organizationId": {
 						"type": "string",
-						"description": "Organization to create the brand in.\n\n| | Omitted | Present |\n| --- | --- | --- |\n| **Organization key** | creates in the key's own organization | must name the key's own organization; any other value is a `400` |\n| **Admin key** | provisions a new organization named after the brand id | creates in the named organization, which must already exist — `404` if it does not |\n\nAn admin key omitting this field is currently the only way to create an organization over the API."
+						"description": "Organization to create the brand in.\n\n| | Omitted | Present |\n| --- | --- | --- |\n| **Organization key** | creates in the key's own organization | must name the key's own organization; any other value is a `400` |\n| **Admin key** | provisions a new organization named after the brand id | creates in the named organization, which must already exist — `404` if it does not |\n\nAn admin key omitting this field is currently the only way to create an organization over the API.",
+						"minLength": 1
 					}
 				},
 				"required": ["id", "name", "domains"]
@@ -512,11 +569,20 @@
 						"type": "array",
 						"items": {
 							"type": "string"
-						}
+						},
+						"maxItems": 50
 					},
 					"enabled": {
 						"type": "boolean",
 						"description": "Whether the brand is sampled at all. **Modifiable only with an instance admin key**: setting it with an organization key is a `403`, because disabling ends tracking silently while the plan keeps being billed and no dashboard control does it at any role."
+					},
+					"country": {
+						"type": "string",
+						"description": "The brand's default country. ISO 3166-1 alpha-2 country, from the supported list in the countries and languages guide. Changing it moves every prompt that sets none of its own."
+					},
+					"language": {
+						"type": "string",
+						"description": "The brand's default language. ISO 639-1 language, from the supported list in the countries and languages guide. Changing it does not translate any prompt."
 					}
 				}
 			},
@@ -571,6 +637,14 @@
 					"delayOverrideHours": {
 						"type": ["integer", "null"],
 						"description": "Sampling cadence override in hours. Null means the plan cadence."
+					},
+					"country": {
+						"type": "string",
+						"description": "The country prompts are asked from unless they set their own. Defaults to `US`."
+					},
+					"language": {
+						"type": "string",
+						"description": "The language prompts are written in unless they set their own. Defaults to `en`."
 					}
 				},
 				"required": [
@@ -584,7 +658,9 @@
 					"updatedAt",
 					"organizationId",
 					"enabledModels",
-					"delayOverrideHours"
+					"delayOverrideHours",
+					"country",
+					"language"
 				]
 			},
 			"BrandsList": {
@@ -693,7 +769,8 @@
 						"type": "array",
 						"items": {
 							"type": "string"
-						}
+						},
+						"maxItems": 50
 					}
 				},
 				"required": ["brandId", "name"]
@@ -717,7 +794,8 @@
 						"type": "array",
 						"items": {
 							"type": "string"
-						}
+						},
+						"maxItems": 50
 					}
 				}
 			},
@@ -1212,10 +1290,13 @@
 						"items": {
 							"$ref": "#/components/schemas/CitationDomain"
 						},
-						"description": "Every domain cited over the window, ordered by citation count."
+						"description": "This page of the domains cited over the window, ordered by citation count. `totals` covers every domain."
+					},
+					"pagination": {
+						"$ref": "#/components/schemas/Pagination"
 					}
 				},
-				"required": ["brandId", "range", "totals", "data"]
+				"required": ["brandId", "range", "totals", "data", "pagination"]
 			},
 			"CitationUrl": {
 				"type": "object",
@@ -1309,10 +1390,13 @@
 						"items": {
 							"$ref": "#/components/schemas/CitationUrl"
 						},
-						"description": "Every URL cited over the window, ordered by citation count."
+						"description": "This page of the URLs cited over the window, ordered by citation count. `totals` covers every URL."
+					},
+					"pagination": {
+						"$ref": "#/components/schemas/Pagination"
 					}
 				},
-				"required": ["brandId", "range", "totals", "data"]
+				"required": ["brandId", "range", "totals", "data", "pagination"]
 			},
 			"FanoutQuery": {
 				"type": "object",
@@ -1366,7 +1450,10 @@
 						"items": {
 							"$ref": "#/components/schemas/FanoutQuery"
 						},
-						"description": "Every distinct sub-query over the window, ordered by the runs that ran it."
+						"description": "This page of the distinct sub-queries over the window, ordered by the runs that ran them. The totals cover every query."
+					},
+					"pagination": {
+						"$ref": "#/components/schemas/Pagination"
 					}
 				},
 				"required": [
@@ -1378,7 +1465,8 @@
 					"totalRuns",
 					"avgQueriesPerRun",
 					"coverageRate",
-					"data"
+					"data",
+					"pagination"
 				]
 			},
 			"PromptPerformance": {
@@ -1485,6 +1573,10 @@
 						"type": "boolean",
 						"description": "Whether the engine answered with its own web search on."
 					},
+					"country": {
+						"type": ["string", "null"],
+						"description": "The country the provider was asked to answer from. Null where it was told none: a model called without web search, a provider answering from its own default location, or a run from before prompts had a country."
+					},
 					"brandMentioned": {
 						"type": "boolean"
 					},
@@ -1519,6 +1611,7 @@
 					"model",
 					"provider",
 					"webSearchEnabled",
+					"country",
 					"brandMentioned",
 					"competitorsMentioned",
 					"assessments",
@@ -1989,15 +2082,15 @@
 				"type": ["object", "null"],
 				"properties": {
 					"brand": {
-						"oneOf": [
+						"description": "Null when the answer never names the brand.",
+						"anyOf": [
 							{
 								"$ref": "#/components/schemas/MentionAssessment"
 							},
 							{
 								"type": "null"
 							}
-						],
-						"description": "Null when the answer never names the brand."
+						]
 					},
 					"competitors": {
 						"type": "object",
@@ -2181,24 +2274,7 @@
 				"headers": {
 					"Retry-After": {
 						"description": "Seconds until the limit resets.",
-						"schema": {
-							"type": "integer"
-						}
-					},
-					"X-RateLimit-Limit": {
-						"description": "Requests allowed per window.",
-						"schema": {
-							"type": "integer"
-						}
-					},
-					"X-RateLimit-Remaining": {
-						"description": "Requests left in the current window. Counted with a read-modify-write per request, so treat it as a guide and back off on 429 rather than riding it to zero. Sent only when the remainder is known.",
-						"schema": {
-							"type": "integer"
-						}
-					},
-					"X-RateLimit-Reset": {
-						"description": "Unix seconds at which the window resets.",
+						"required": true,
 						"schema": {
 							"type": "integer"
 						}
@@ -2236,19 +2312,18 @@
 			"Page": {
 				"name": "page",
 				"in": "query",
-				"description": "Page number, 1-based.",
-				"required": false,
+				"description": "Page number, 1-based. A value outside the range returns a 400.",
 				"schema": {
 					"type": "integer",
 					"minimum": 1,
+					"maximum": 9007199254740991,
 					"default": 1
 				}
 			},
 			"Limit": {
 				"name": "limit",
 				"in": "query",
-				"description": "Items per page. Values above the maximum are clamped, not rejected.",
-				"required": false,
+				"description": "Items per page. A value outside the range returns a 400.",
 				"schema": {
 					"type": "integer",
 					"minimum": 1,
@@ -2280,7 +2355,6 @@
 				"name": "model",
 				"in": "query",
 				"description": "Restrict to one model, e.g. `chatgpt`. See `GET /models`.",
-				"required": false,
 				"schema": {
 					"type": "string"
 				}
@@ -2289,7 +2363,41 @@
 				"name": "tags",
 				"in": "query",
 				"description": "Comma-separated prompt tags. Only prompts carrying at least one of them are counted.",
-				"required": false,
+				"schema": {
+					"type": "string"
+				}
+			},
+			"CountriesFilter": {
+				"name": "countries",
+				"in": "query",
+				"description": "Comma-separated ISO 3166-1 alpha-2 country codes, e.g. `US,DE`. Only prompts asked from one of them are counted. A code outside the supported list is a `400`.",
+				"schema": {
+					"type": "string"
+				}
+			},
+			"LanguagesFilter": {
+				"name": "languages",
+				"in": "query",
+				"description": "Comma-separated ISO 639-1 language codes, e.g. `en,de`. Only prompts written in one of them are counted. Combined with `countries`, a prompt must match both. A code outside the supported list is a `400`.",
+				"schema": {
+					"type": "string"
+				}
+			},
+			"AnalyticsListLimit": {
+				"name": "limit",
+				"in": "query",
+				"description": "Items per page. A value outside the range returns a 400. The default is large enough that most windows fit on the first page.",
+				"schema": {
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 1000,
+					"default": 1000
+				}
+			},
+			"CitationCategoryFilter": {
+				"name": "category",
+				"in": "query",
+				"description": "Only rows in this category, as the dashboard classifies them for this brand: `brand`, `competitor`, `editorial`, `reviews`, `ecommerce`, `social`, `developer`, `pr`, `reference`, `institutional` or `other`.",
 				"schema": {
 					"type": "string"
 				}
@@ -2382,6 +2490,7 @@
 		"/brands": {
 			"get": {
 				"summary": "List brands",
+				"description": "The brands this key can reach, newest first.",
 				"operationId": "listBrands",
 				"tags": ["Brands"],
 				"parameters": [
@@ -2403,6 +2512,9 @@
 							}
 						}
 					},
+					"400": {
+						"$ref": "#/components/responses/ValidationError"
+					},
 					"401": {
 						"$ref": "#/components/responses/UnauthorizedError"
 					},
@@ -2416,11 +2528,15 @@
 						"$ref": "#/components/responses/InternalServerError"
 					}
 				},
-				"x-elmo-scopes": ["read"],
-				"description": ""
+				"security": [
+					{
+						"BearerAuth": ["read"]
+					}
+				]
 			},
 			"post": {
 				"summary": "Create a brand",
+				"description": "A brand, its competitors and its prompts, created in one request. They are written together, so a request that fails leaves none of them behind, and the prompts are scheduled for execution as soon as the brand exists.\n\nBrand ids are chosen by the caller and unique across the instance: an id that is already taken answers `409`, without saying who holds it. A competitor with no domain other than the brand's own website is skipped.",
 				"operationId": "createBrand",
 				"tags": ["Brands"],
 				"requestBody": {
@@ -2462,13 +2578,17 @@
 						"$ref": "#/components/responses/InternalServerError"
 					}
 				},
-				"x-elmo-scopes": ["write"],
-				"description": ""
+				"security": [
+					{
+						"BearerAuth": ["write"]
+					}
+				]
 			}
 		},
 		"/brands/{brandId}": {
 			"get": {
 				"summary": "Get a brand",
+				"description": "A brand outside the key's reach answers `404`, identically to one that does not exist.",
 				"operationId": "getBrand",
 				"tags": ["Brands"],
 				"parameters": [
@@ -2510,11 +2630,15 @@
 						"$ref": "#/components/responses/InternalServerError"
 					}
 				},
-				"x-elmo-scopes": ["read"],
-				"description": ""
+				"security": [
+					{
+						"BearerAuth": ["read"]
+					}
+				]
 			},
 			"patch": {
 				"summary": "Update a brand",
+				"description": "Change a brand's name, domains or aliases. A brand outside the key's reach answers `404`, identically to one that does not exist.",
 				"operationId": "updateBrand",
 				"tags": ["Brands"],
 				"parameters": [
@@ -2568,8 +2692,11 @@
 						"$ref": "#/components/responses/InternalServerError"
 					}
 				},
-				"x-elmo-scopes": ["write"],
-				"description": ""
+				"security": [
+					{
+						"BearerAuth": ["write"]
+					}
+				]
 			}
 		},
 		"/brands/{brandId}/analytics": {
@@ -2578,7 +2705,11 @@
 				"description": "Visibility, share of voice, the per-model breakdown and the citation totals for one window, in one request.\n\nThe long lists — cited domains and URLs, sub-queries, per-prompt results — are endpoints of their own. Everything else is always included.",
 				"operationId": "getBrandAnalytics",
 				"tags": ["Analytics"],
-				"x-elmo-scopes": ["read"],
+				"security": [
+					{
+						"BearerAuth": ["read"]
+					}
+				],
 				"parameters": [
 					{
 						"$ref": "#/components/parameters/BrandIdPath"
@@ -2594,6 +2725,12 @@
 					},
 					{
 						"$ref": "#/components/parameters/TagsFilter"
+					},
+					{
+						"$ref": "#/components/parameters/CountriesFilter"
+					},
+					{
+						"$ref": "#/components/parameters/LanguagesFilter"
 					}
 				],
 				"responses": {
@@ -2634,7 +2771,11 @@
 				"description": "Domains the engines cited when answering this brand's prompts, categorized and compared against the equal-length window immediately before this one.",
 				"operationId": "listBrandCitationDomains",
 				"tags": ["Analytics"],
-				"x-elmo-scopes": ["read"],
+				"security": [
+					{
+						"BearerAuth": ["read"]
+					}
+				],
 				"parameters": [
 					{
 						"$ref": "#/components/parameters/BrandIdPath"
@@ -2650,6 +2791,29 @@
 					},
 					{
 						"$ref": "#/components/parameters/TagsFilter"
+					},
+					{
+						"$ref": "#/components/parameters/CountriesFilter"
+					},
+					{
+						"$ref": "#/components/parameters/LanguagesFilter"
+					},
+					{
+						"$ref": "#/components/parameters/Page"
+					},
+					{
+						"$ref": "#/components/parameters/AnalyticsListLimit"
+					},
+					{
+						"name": "q",
+						"in": "query",
+						"description": "Case-insensitive substring match on the domain, across every domain cited in the window.",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"$ref": "#/components/parameters/CitationCategoryFilter"
 					}
 				],
 				"responses": {
@@ -2690,7 +2854,11 @@
 				"description": "Individual pages the engines cited, with their category and page type.",
 				"operationId": "listBrandCitationUrls",
 				"tags": ["Analytics"],
-				"x-elmo-scopes": ["read"],
+				"security": [
+					{
+						"BearerAuth": ["read"]
+					}
+				],
 				"parameters": [
 					{
 						"$ref": "#/components/parameters/BrandIdPath"
@@ -2706,6 +2874,37 @@
 					},
 					{
 						"$ref": "#/components/parameters/TagsFilter"
+					},
+					{
+						"$ref": "#/components/parameters/CountriesFilter"
+					},
+					{
+						"$ref": "#/components/parameters/LanguagesFilter"
+					},
+					{
+						"$ref": "#/components/parameters/Page"
+					},
+					{
+						"$ref": "#/components/parameters/AnalyticsListLimit"
+					},
+					{
+						"name": "q",
+						"in": "query",
+						"description": "Case-insensitive substring match on the URL or page title, across every URL cited in the window.",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"$ref": "#/components/parameters/CitationCategoryFilter"
+					},
+					{
+						"name": "pageType",
+						"in": "query",
+						"description": "Only pages of this type, e.g. `article`, `review` or `product`.",
+						"schema": {
+							"type": "string"
+						}
 					}
 				],
 				"responses": {
@@ -2746,7 +2945,11 @@
 				"description": "**Experimental — the response shape may still change.**\n\nThe brand's Opportunities report: a prioritized set of ways to get cited more often, with the tracked prompts and cited pages behind each one. The same analysis the dashboard shows, from the same code.\n\nGeneration is inline and synchronous. A stored report is served while it is fresh and regenerated when it is not, so there is nothing to poll for and no way to be handed a stale one — but a request that triggers a generation waits for it. The freshness window bounds the cost: however many callers ask, one generation per brand per window. There is deliberately no `POST`, which would spend provider budget with nothing metering it per call.",
 				"operationId": "getBrandOpportunities",
 				"tags": ["Opportunities"],
-				"x-elmo-scopes": ["read"],
+				"security": [
+					{
+						"BearerAuth": ["read"]
+					}
+				],
 				"parameters": [
 					{
 						"$ref": "#/components/parameters/BrandIdPath"
@@ -2788,7 +2991,11 @@
 				"description": "Per-prompt mention rates over the window. The analytics counterpart to `GET /prompts?brandId=`, which returns prompt configuration rather than results.\n\nA prompt the brand stopped tracking is not sampled, so it has no results over the window and does not appear here.",
 				"operationId": "listBrandPromptPerformance",
 				"tags": ["Analytics"],
-				"x-elmo-scopes": ["read"],
+				"security": [
+					{
+						"BearerAuth": ["read"]
+					}
+				],
 				"parameters": [
 					{
 						"$ref": "#/components/parameters/BrandIdPath"
@@ -2804,6 +3011,12 @@
 					},
 					{
 						"$ref": "#/components/parameters/TagsFilter"
+					},
+					{
+						"$ref": "#/components/parameters/CountriesFilter"
+					},
+					{
+						"$ref": "#/components/parameters/LanguagesFilter"
 					}
 				],
 				"responses": {
@@ -2844,7 +3057,11 @@
 				"description": "The searches engines ran while answering this brand's prompts. Engines that don't expose their searches still contribute runs, so `coverageRate` is the honest denominator.",
 				"operationId": "getBrandQueryFanout",
 				"tags": ["Analytics"],
-				"x-elmo-scopes": ["read"],
+				"security": [
+					{
+						"BearerAuth": ["read"]
+					}
+				],
 				"parameters": [
 					{
 						"$ref": "#/components/parameters/BrandIdPath"
@@ -2860,6 +3077,26 @@
 					},
 					{
 						"$ref": "#/components/parameters/TagsFilter"
+					},
+					{
+						"$ref": "#/components/parameters/CountriesFilter"
+					},
+					{
+						"$ref": "#/components/parameters/LanguagesFilter"
+					},
+					{
+						"$ref": "#/components/parameters/Page"
+					},
+					{
+						"$ref": "#/components/parameters/AnalyticsListLimit"
+					},
+					{
+						"name": "q",
+						"in": "query",
+						"description": "Case-insensitive substring match on the search, across every search run in the window.",
+						"schema": {
+							"type": "string"
+						}
 					}
 				],
 				"responses": {
@@ -2900,7 +3137,11 @@
 				"description": "Every tag in use on the brand's prompts, with how many carry each — enough to build the same filter the dashboard shows without paging the whole prompt list to derive it.\n\nTags are not a resource of their own: a tag exists exactly as long as some prompt carries it. `branded` and `unbranded` are computed by Elmo and always listed.",
 				"operationId": "listBrandTags",
 				"tags": ["Tags"],
-				"x-elmo-scopes": ["read"],
+				"security": [
+					{
+						"BearerAuth": ["read"]
+					}
+				],
 				"parameters": [
 					{
 						"$ref": "#/components/parameters/BrandIdPath"
@@ -2938,13 +3179,13 @@
 		"/competitors": {
 			"get": {
 				"summary": "List competitors",
+				"description": "The competitors of the brands this key can reach, newest first. Pass `brandId` for one brand's.",
 				"operationId": "listCompetitors",
 				"tags": ["Competitors"],
 				"parameters": [
 					{
 						"name": "brandId",
 						"in": "query",
-						"required": false,
 						"schema": {
 							"type": "string"
 						}
@@ -2967,6 +3208,9 @@
 							}
 						}
 					},
+					"400": {
+						"$ref": "#/components/responses/ValidationError"
+					},
 					"401": {
 						"$ref": "#/components/responses/UnauthorizedError"
 					},
@@ -2980,11 +3224,15 @@
 						"$ref": "#/components/responses/InternalServerError"
 					}
 				},
-				"x-elmo-scopes": ["read"],
-				"description": ""
+				"security": [
+					{
+						"BearerAuth": ["read"]
+					}
+				]
 			},
 			"post": {
 				"summary": "Add a competitor",
+				"description": "A `brandId` outside the key's reach answers `400`, identically to one that does not exist. A brand tracks at most 500 competitors; adding one past that answers `409`.",
 				"operationId": "createCompetitor",
 				"tags": ["Competitors"],
 				"requestBody": {
@@ -3023,13 +3271,17 @@
 						"$ref": "#/components/responses/InternalServerError"
 					}
 				},
-				"x-elmo-scopes": ["write"],
-				"description": ""
+				"security": [
+					{
+						"BearerAuth": ["write"]
+					}
+				]
 			}
 		},
 		"/competitors/{competitorId}": {
 			"get": {
 				"summary": "Get a competitor",
+				"description": "A competitor outside the key's reach answers `404`, identically to one that does not exist.",
 				"operationId": "getCompetitor",
 				"tags": ["Competitors"],
 				"parameters": [
@@ -3074,11 +3326,15 @@
 						"$ref": "#/components/responses/InternalServerError"
 					}
 				},
-				"x-elmo-scopes": ["read"],
-				"description": ""
+				"security": [
+					{
+						"BearerAuth": ["read"]
+					}
+				]
 			},
 			"patch": {
 				"summary": "Update a competitor",
+				"description": "Rename a competitor, or replace its domains or aliases. A competitor outside the key's reach answers `404`, identically to one that does not exist.",
 				"operationId": "updateCompetitor",
 				"tags": ["Competitors"],
 				"parameters": [
@@ -3132,11 +3388,15 @@
 						"$ref": "#/components/responses/InternalServerError"
 					}
 				},
-				"x-elmo-scopes": ["write"],
-				"description": ""
+				"security": [
+					{
+						"BearerAuth": ["write"]
+					}
+				]
 			},
 			"delete": {
 				"summary": "Delete a competitor",
+				"description": "Permanently delete a competitor. The response is the deleted competitor.",
 				"operationId": "deleteCompetitor",
 				"tags": ["Competitors"],
 				"parameters": [
@@ -3187,8 +3447,11 @@
 						"$ref": "#/components/responses/InternalServerError"
 					}
 				},
-				"x-elmo-scopes": ["write"],
-				"description": ""
+				"security": [
+					{
+						"BearerAuth": ["write"]
+					}
+				]
 			}
 		},
 		"/me": {
@@ -3197,7 +3460,6 @@
 				"description": "What this key is, which organization and brands it reaches, and which scopes it holds. Requires no scope, so it is always safe to call first when wiring up an integration.",
 				"operationId": "getMe",
 				"tags": ["Identity"],
-				"x-elmo-scopes": [],
 				"responses": {
 					"200": {
 						"description": "Describe the calling key",
@@ -3230,7 +3492,6 @@
 				"description": "The answer engines this deployment can track, so a client can build a model filter without hardcoding ids that differ between deployments.\n\nRequires no scope.",
 				"operationId": "listModels",
 				"tags": ["Models"],
-				"x-elmo-scopes": [],
 				"responses": {
 					"200": {
 						"description": "List trackable models",
@@ -3263,7 +3524,6 @@
 				"description": "One entry for an organization key — the one it acts inside. Every organization for an instance admin key. No scope required: a key can only ever see the organization it is already bound to.",
 				"operationId": "listOrganizations",
 				"tags": ["Organizations"],
-				"x-elmo-scopes": [],
 				"parameters": [
 					{
 						"$ref": "#/components/parameters/Page"
@@ -3282,6 +3542,9 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"$ref": "#/components/responses/ValidationError"
 					},
 					"401": {
 						"$ref": "#/components/responses/UnauthorizedError"
@@ -3304,7 +3567,6 @@
 				"description": "No scope required. An organization outside the key's reach answers `404`, identically to one that does not exist.",
 				"operationId": "getOrganization",
 				"tags": ["Organizations"],
-				"x-elmo-scopes": [],
 				"parameters": [
 					{
 						"name": "organizationId",
@@ -3350,7 +3612,11 @@
 				"description": "The organization's plan, its limits, and how much of each limit is already spent — enough for an integration to know a write will be rejected before attempting it.\n\nThis endpoint is read-only by construction. No API key of any kind can change a subscription, an add-on quantity, or a payment method; there is no billing write endpoint and no billing write scope. Stripe identifiers, invoices, and payment methods are never returned.\n\nDeployments without billing answer `200` with `billingEnabled: false`, a null plan, and null limits, so callers need no special case.",
 				"operationId": "getOrganizationBilling",
 				"tags": ["Organizations"],
-				"x-elmo-scopes": ["read"],
+				"security": [
+					{
+						"BearerAuth": ["read"]
+					}
+				],
 				"parameters": [
 					{
 						"name": "organizationId",
@@ -3401,7 +3667,6 @@
 						"name": "brandId",
 						"in": "query",
 						"description": "Filter prompts by brand ID",
-						"required": false,
 						"schema": {
 							"type": "string"
 						}
@@ -3412,8 +3677,7 @@
 					{
 						"name": "limit",
 						"in": "query",
-						"description": "Items per page. Values above the maximum are clamped, not rejected. This list had no ceiling before, so the maximum is set to bound a runaway query rather than to change what an existing caller gets back.",
-						"required": false,
+						"description": "Items per page. A value outside the range returns a 400.",
 						"schema": {
 							"type": "integer",
 							"minimum": 1,
@@ -3425,7 +3689,6 @@
 						"name": "enabled",
 						"in": "query",
 						"description": "Only prompts with this tracking state.",
-						"required": false,
 						"schema": {
 							"type": "boolean"
 						}
@@ -3434,7 +3697,31 @@
 						"name": "tags",
 						"in": "query",
 						"description": "Comma-separated tags. A prompt matches if it carries any of them.",
-						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "parentId",
+						"in": "query",
+						"description": "Only the variants of this prompt.",
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					},
+					{
+						"name": "countries",
+						"in": "query",
+						"description": "Comma-separated ISO 3166-1 alpha-2 country codes, e.g. `US,DE`. A prompt matches if it is asked from any of them. A code outside the supported list is a `400`.",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "languages",
+						"in": "query",
+						"description": "Comma-separated ISO 639-1 language codes, e.g. `en,de`. A prompt matches if it is written in any of them. A code outside the supported list is a `400`.",
 						"schema": {
 							"type": "string"
 						}
@@ -3443,7 +3730,6 @@
 						"name": "q",
 						"in": "query",
 						"description": "Case-insensitive substring match on prompt text.",
-						"required": false,
 						"schema": {
 							"type": "string"
 						}
@@ -3496,6 +3782,9 @@
 							}
 						}
 					},
+					"400": {
+						"$ref": "#/components/responses/ValidationError"
+					},
 					"401": {
 						"$ref": "#/components/responses/UnauthorizedError"
 					},
@@ -3509,7 +3798,11 @@
 						"$ref": "#/components/responses/InternalServerError"
 					}
 				},
-				"x-elmo-scopes": ["read"]
+				"security": [
+					{
+						"BearerAuth": ["read"]
+					}
+				]
 			},
 			"post": {
 				"summary": "Create a new prompt",
@@ -3552,7 +3845,11 @@
 						"$ref": "#/components/responses/InternalServerError"
 					}
 				},
-				"x-elmo-scopes": ["write"]
+				"security": [
+					{
+						"BearerAuth": ["write"]
+					}
+				]
 			}
 		},
 		"/prompts/{promptId}": {
@@ -3603,7 +3900,11 @@
 						"$ref": "#/components/responses/InternalServerError"
 					}
 				},
-				"x-elmo-scopes": ["read"]
+				"security": [
+					{
+						"BearerAuth": ["read"]
+					}
+				]
 			},
 			"patch": {
 				"summary": "Update a prompt",
@@ -3661,7 +3962,11 @@
 						"$ref": "#/components/responses/InternalServerError"
 					}
 				},
-				"x-elmo-scopes": ["write"]
+				"security": [
+					{
+						"BearerAuth": ["write"]
+					}
+				]
 			},
 			"delete": {
 				"summary": "Delete a prompt",
@@ -3730,7 +4035,6 @@
 						"$ref": "#/components/responses/InternalServerError"
 					}
 				},
-				"x-elmo-scopes": [],
 				"x-elmo-admin-only": true
 			}
 		},
@@ -3740,7 +4044,11 @@
 				"description": "Individual model answers behind the aggregates, newest first, without their text — the list stays small enough to page through. Fetch `GET /prompts/{promptId}/runs/{runId}` for the answer itself.",
 				"operationId": "listPromptRuns",
 				"tags": ["Runs"],
-				"x-elmo-scopes": ["read"],
+				"security": [
+					{
+						"BearerAuth": ["read"]
+					}
+				],
 				"parameters": [
 					{
 						"name": "promptId",
@@ -3805,7 +4113,11 @@
 				"description": "One model answer, with its text normalized out of the provider’s response and its citations in the order the engine listed them. A run belonging to some other prompt answers `404`. The provider’s raw payload is deliberately not exposed — its shape belongs to the provider, not to this API.",
 				"operationId": "getRun",
 				"tags": ["Runs"],
-				"x-elmo-scopes": ["read"],
+				"security": [
+					{
+						"BearerAuth": ["read"]
+					}
+				],
 				"parameters": [
 					{
 						"name": "promptId",
@@ -3900,8 +4212,7 @@
 					{
 						"name": "kMentions",
 						"in": "query",
-						"required": false,
-						"description": "Number of top competitor entities to return in mentionsTopK",
+						"description": "Number of top competitor entities to return in mentionsTopK. A value outside the range returns a 400.",
 						"schema": {
 							"type": "integer",
 							"minimum": 1,
@@ -3912,8 +4223,7 @@
 					{
 						"name": "kCitations",
 						"in": "query",
-						"required": false,
-						"description": "Number of top cited URLs to return in citedUrlsTopK",
+						"description": "Number of top cited URLs to return in citedUrlsTopK. A value outside the range returns a 400.",
 						"schema": {
 							"type": "integer",
 							"minimum": 1,
@@ -3962,7 +4272,9 @@
 										"mixed": 2,
 										"score": 0.85
 									},
-									"position": { "average": 1.6 },
+									"position": {
+										"average": 1.6
+									},
 									"citations": {
 										"citationsTotal": 1240,
 										"brandCitationsTotal": 85,
@@ -4003,7 +4315,11 @@
 						"$ref": "#/components/responses/InternalServerError"
 					}
 				},
-				"x-elmo-scopes": ["read"]
+				"security": [
+					{
+						"BearerAuth": ["read"]
+					}
+				]
 			}
 		},
 		"/reports": {
@@ -4077,7 +4393,6 @@
 						"$ref": "#/components/responses/InternalServerError"
 					}
 				},
-				"x-elmo-scopes": [],
 				"x-elmo-admin-only": true
 			},
 			"get": {
@@ -4140,6 +4455,9 @@
 							}
 						}
 					},
+					"400": {
+						"$ref": "#/components/responses/ValidationError"
+					},
 					"401": {
 						"$ref": "#/components/responses/UnauthorizedError"
 					},
@@ -4153,7 +4471,6 @@
 						"$ref": "#/components/responses/InternalServerError"
 					}
 				},
-				"x-elmo-scopes": [],
 				"x-elmo-admin-only": true
 			}
 		},
@@ -4177,8 +4494,7 @@
 					{
 						"name": "kMentions",
 						"in": "query",
-						"required": false,
-						"description": "Number of top competitor entities to return in each prompt's mentionsTopK",
+						"description": "Number of top competitor entities to return in each prompt's mentionsTopK. A value outside the range returns a 400.",
 						"schema": {
 							"type": "integer",
 							"minimum": 1,
@@ -4389,7 +4705,6 @@
 						"$ref": "#/components/responses/InternalServerError"
 					}
 				},
-				"x-elmo-scopes": [],
 				"x-elmo-admin-only": true
 			}
 		},
@@ -4435,7 +4750,6 @@
 						"$ref": "#/components/responses/InternalServerError"
 					}
 				},
-				"x-elmo-scopes": [],
 				"x-elmo-admin-only": true
 			}
 		}
