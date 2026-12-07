@@ -1,4 +1,5 @@
-// Mirrors the campaign params and click IDs posthog-js records on a landing pageview, plus our own `ref`.
+// Mirrors the campaign params and click IDs posthog-js records on a landing pageview, plus our own `ref` and the
+// first-touch landing page and referrer the marketing site forwards.
 export const ATTRIBUTION_PARAMS = [
 	"ref",
 	"utm_source",
@@ -26,6 +27,8 @@ export const ATTRIBUTION_PARAMS = [
 	"oppref",
 	"irclid",
 	"_kx",
+	"landing_page",
+	"referrer",
 ] as const;
 
 export type AttributionParams = Partial<Record<(typeof ATTRIBUTION_PARAMS)[number], string | number>>;

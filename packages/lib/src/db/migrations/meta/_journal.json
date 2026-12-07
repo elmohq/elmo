@@ -253,6 +253,13 @@
       "when": 1794852715565,
       "tag": "0035_prompt_markets",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796681656503,
+      "tag": "0036_user_signup_attribution",
+      "breakpoints": true
     }
   ]
 }

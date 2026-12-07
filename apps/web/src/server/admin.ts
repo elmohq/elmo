@@ -13,6 +13,7 @@ import {
 	prompts,
 	rollupPromptRuns,
 	user,
+	userSignupAttribution,
 } from "@workspace/lib/db/schema";
 import { assertCadenceAllowed, getBrandOrganizationId, getOrgEntitlementsMap } from "@workspace/lib/entitlements";
 import { analyzeBrand } from "@workspace/lib/onboarding";
@@ -236,6 +237,27 @@ export const getAdminStatsFn = createServerFn({ method: "GET" }).handler(async (
 			count: row.count,
 		})),
 	};
+});
+
+export const getRecentSignupsFn = createServerFn({ method: "GET" }).handler(async () => {
+	await requireAdmin();
+	return db
+		.select({
+			id: user.id,
+			email: user.email,
+			createdAt: user.createdAt,
+			ref: userSignupAttribution.ref,
+			utmSource: userSignupAttribution.utmSource,
+			utmMedium: userSignupAttribution.utmMedium,
+			utmCampaign: userSignupAttribution.utmCampaign,
+			clickIds: userSignupAttribution.clickIds,
+			landingPage: userSignupAttribution.landingPage,
+			referrer: userSignupAttribution.referrer,
+		})
+		.from(user)
+		.leftJoin(userSignupAttribution, eq(userSignupAttribution.userId, user.id))
+		.orderBy(desc(user.createdAt))
+		.limit(50);
 });
 
 export const updateDelayOverrideFn = createServerFn({ method: "POST" })
