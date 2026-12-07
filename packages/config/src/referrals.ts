@@ -29,6 +29,7 @@ export type ReferralSource =
 	| "marketing-about"
 	| "marketing-support"
 	| "marketing-webmcp"
+	| "marketing-checker"
 	| "demo-chat"
 	| "demo-header"
 	| "demo-read-only"
@@ -51,9 +52,11 @@ export function marketingUrl(path: string, ref: ReferralSource): string {
 	return tagged(new URL(path, MARKETING_SITE_URL).toString(), ref);
 }
 
-/** Routes new visitors to sign-up on its own. */
-export function cloudAppUrl(ref: ReferralSource): string {
-	return tagged(`${CLOUD_APP_URL}/`, ref);
+/** Routes new visitors to sign-up on its own; `website` prefills their first brand. */
+export function cloudAppUrl(ref: ReferralSource, website?: string): string {
+	const link = new URL(tagged(`${CLOUD_APP_URL}/`, ref));
+	if (website) link.searchParams.set("website", website);
+	return link.toString();
 }
 
 export function cloudSignupUrl(ref: ReferralSource): string {

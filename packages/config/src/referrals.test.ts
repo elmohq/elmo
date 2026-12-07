@@ -31,4 +31,10 @@ describe("referral links", () => {
 			"https://demo.elmohq.com/app/org/acme/brand/acme/citations?ref=marketing-demo-frame",
 		);
 	});
+
+	it("carries a website to prefill alongside the source", () => {
+		const link = new URL(cloudAppUrl("marketing-checker", "acme.com"));
+		expect(link.searchParams.get("ref")).toBe("marketing-checker");
+		expect(link.searchParams.get("website")).toBe("acme.com");
+	});
 });

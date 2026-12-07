@@ -60,6 +60,7 @@ import { Route as OffSiteAeoBookRouteImport } from './routes/off-site-aeo_.book'
 import { Route as OgStatusDotpngRouteImport } from './routes/og/status[.]png'
 import { Route as ToolsIndexRouteImport } from './routes/tools/index'
 import { Route as ToolsAiCrawlerCheckerRouteImport } from './routes/tools/ai-crawler-checker'
+import { Route as ToolsAiVisibilityCheckerRouteImport } from './routes/tools/ai-visibility-checker'
 import { Route as ToolsLlmsTxtGeneratorRouteImport } from './routes/tools/llms-txt-generator'
 import { Route as DotwellKnownMcpServerCardDotjsonRouteImport } from './routes/[.]well-known/mcp/server-card[.]json'
 import { Route as AiVisibilityToolsAlternativesIndexRouteImport } from './routes/ai-visibility-tools/alternatives/index'
@@ -72,6 +73,7 @@ import { Route as AiVisibilityToolsCompareSlugRouteImport } from './routes/ai-vi
 import { Route as AiVisibilityToolsFeaturesIndexRouteImport } from './routes/ai-visibility-tools/features/index'
 import { Route as AiVisibilityToolsFeaturesSlugRouteImport } from './routes/ai-visibility-tools/features/$slug'
 import { Route as ApiRepoActivityRefreshRouteImport } from './routes/api/repo-activity/refresh'
+import { Route as ApiToolsAiVisibilityCheckerRouteImport } from './routes/api/tools/ai-visibility-checker'
 import { Route as LlmsDotmdxBlogSplatRouteImport } from './routes/llms[.]mdx.blog.$'
 import { Route as LlmsDotmdxDocsSplatRouteImport } from './routes/llms[.]mdx.docs.$'
 import { Route as OgDocsSplatRouteImport } from './routes/og/docs/$'
@@ -339,6 +341,12 @@ const ToolsAiCrawlerCheckerRoute = ToolsAiCrawlerCheckerRouteImport.update({
   path: '/tools/ai-crawler-checker',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ToolsAiVisibilityCheckerRoute =
+  ToolsAiVisibilityCheckerRouteImport.update({
+    id: '/tools/ai-visibility-checker',
+    path: '/tools/ai-visibility-checker',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ToolsLlmsTxtGeneratorRoute = ToolsLlmsTxtGeneratorRouteImport.update({
   id: '/tools/llms-txt-generator',
   path: '/tools/llms-txt-generator',
@@ -409,6 +417,12 @@ const ApiRepoActivityRefreshRoute = ApiRepoActivityRefreshRouteImport.update({
   path: '/api/repo-activity/refresh',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiToolsAiVisibilityCheckerRoute =
+  ApiToolsAiVisibilityCheckerRouteImport.update({
+    id: '/api/tools/ai-visibility-checker',
+    path: '/api/tools/ai-visibility-checker',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const LlmsDotmdxBlogSplatRoute = LlmsDotmdxBlogSplatRouteImport.update({
   id: '/llms.mdx/blog/$',
   path: '/llms.mdx/blog/$',
@@ -479,6 +493,7 @@ export interface FileRoutesByFullPath {
   '/off-site-aeo/book': typeof OffSiteAeoBookRoute
   '/og/status.png': typeof OgStatusDotpngRoute
   '/tools/ai-crawler-checker': typeof ToolsAiCrawlerCheckerRoute
+  '/tools/ai-visibility-checker': typeof ToolsAiVisibilityCheckerRoute
   '/tools/llms-txt-generator': typeof ToolsLlmsTxtGeneratorRoute
   '/aeo-for/': typeof AeoForIndexRoute
   '/ai-search/': typeof AiSearchIndexRoute
@@ -496,6 +511,7 @@ export interface FileRoutesByFullPath {
   '/ai-visibility-tools/compare/$slug': typeof AiVisibilityToolsCompareSlugRoute
   '/ai-visibility-tools/features/$slug': typeof AiVisibilityToolsFeaturesSlugRoute
   '/api/repo-activity/refresh': typeof ApiRepoActivityRefreshRoute
+  '/api/tools/ai-visibility-checker': typeof ApiToolsAiVisibilityCheckerRoute
   '/llms.mdx/blog/$': typeof LlmsDotmdxBlogSplatRoute
   '/llms.mdx/docs/$': typeof LlmsDotmdxDocsSplatRoute
   '/og/docs/$': typeof OgDocsSplatRoute
@@ -549,6 +565,7 @@ export interface FileRoutesByTo {
   '/off-site-aeo/book': typeof OffSiteAeoBookRoute
   '/og/status.png': typeof OgStatusDotpngRoute
   '/tools/ai-crawler-checker': typeof ToolsAiCrawlerCheckerRoute
+  '/tools/ai-visibility-checker': typeof ToolsAiVisibilityCheckerRoute
   '/tools/llms-txt-generator': typeof ToolsLlmsTxtGeneratorRoute
   '/aeo-for': typeof AeoForIndexRoute
   '/ai-search': typeof AiSearchIndexRoute
@@ -566,6 +583,7 @@ export interface FileRoutesByTo {
   '/ai-visibility-tools/compare/$slug': typeof AiVisibilityToolsCompareSlugRoute
   '/ai-visibility-tools/features/$slug': typeof AiVisibilityToolsFeaturesSlugRoute
   '/api/repo-activity/refresh': typeof ApiRepoActivityRefreshRoute
+  '/api/tools/ai-visibility-checker': typeof ApiToolsAiVisibilityCheckerRoute
   '/llms.mdx/blog/$': typeof LlmsDotmdxBlogSplatRoute
   '/llms.mdx/docs/$': typeof LlmsDotmdxDocsSplatRoute
   '/og/docs/$': typeof OgDocsSplatRoute
@@ -620,6 +638,7 @@ export interface FileRoutesById {
   '/off-site-aeo_/book': typeof OffSiteAeoBookRoute
   '/og/status.png': typeof OgStatusDotpngRoute
   '/tools/ai-crawler-checker': typeof ToolsAiCrawlerCheckerRoute
+  '/tools/ai-visibility-checker': typeof ToolsAiVisibilityCheckerRoute
   '/tools/llms-txt-generator': typeof ToolsLlmsTxtGeneratorRoute
   '/aeo-for/': typeof AeoForIndexRoute
   '/ai-search/': typeof AiSearchIndexRoute
@@ -637,6 +656,7 @@ export interface FileRoutesById {
   '/ai-visibility-tools/compare/$slug': typeof AiVisibilityToolsCompareSlugRoute
   '/ai-visibility-tools/features/$slug': typeof AiVisibilityToolsFeaturesSlugRoute
   '/api/repo-activity/refresh': typeof ApiRepoActivityRefreshRoute
+  '/api/tools/ai-visibility-checker': typeof ApiToolsAiVisibilityCheckerRoute
   '/llms.mdx/blog/$': typeof LlmsDotmdxBlogSplatRoute
   '/llms.mdx/docs/$': typeof LlmsDotmdxDocsSplatRoute
   '/og/docs/$': typeof OgDocsSplatRoute
@@ -692,6 +712,7 @@ export interface FileRouteTypes {
     | '/off-site-aeo/book'
     | '/og/status.png'
     | '/tools/ai-crawler-checker'
+    | '/tools/ai-visibility-checker'
     | '/tools/llms-txt-generator'
     | '/aeo-for/'
     | '/ai-search/'
@@ -709,6 +730,7 @@ export interface FileRouteTypes {
     | '/ai-visibility-tools/compare/$slug'
     | '/ai-visibility-tools/features/$slug'
     | '/api/repo-activity/refresh'
+    | '/api/tools/ai-visibility-checker'
     | '/llms.mdx/blog/$'
     | '/llms.mdx/docs/$'
     | '/og/docs/$'
@@ -762,6 +784,7 @@ export interface FileRouteTypes {
     | '/off-site-aeo/book'
     | '/og/status.png'
     | '/tools/ai-crawler-checker'
+    | '/tools/ai-visibility-checker'
     | '/tools/llms-txt-generator'
     | '/aeo-for'
     | '/ai-search'
@@ -779,6 +802,7 @@ export interface FileRouteTypes {
     | '/ai-visibility-tools/compare/$slug'
     | '/ai-visibility-tools/features/$slug'
     | '/api/repo-activity/refresh'
+    | '/api/tools/ai-visibility-checker'
     | '/llms.mdx/blog/$'
     | '/llms.mdx/docs/$'
     | '/og/docs/$'
@@ -832,6 +856,7 @@ export interface FileRouteTypes {
     | '/off-site-aeo_/book'
     | '/og/status.png'
     | '/tools/ai-crawler-checker'
+    | '/tools/ai-visibility-checker'
     | '/tools/llms-txt-generator'
     | '/aeo-for/'
     | '/ai-search/'
@@ -849,6 +874,7 @@ export interface FileRouteTypes {
     | '/ai-visibility-tools/compare/$slug'
     | '/ai-visibility-tools/features/$slug'
     | '/api/repo-activity/refresh'
+    | '/api/tools/ai-visibility-checker'
     | '/llms.mdx/blog/$'
     | '/llms.mdx/docs/$'
     | '/og/docs/$'
@@ -903,6 +929,7 @@ export interface RootRouteChildren {
   OffSiteAeoBookRoute: typeof OffSiteAeoBookRoute
   OgStatusDotpngRoute: typeof OgStatusDotpngRoute
   ToolsAiCrawlerCheckerRoute: typeof ToolsAiCrawlerCheckerRoute
+  ToolsAiVisibilityCheckerRoute: typeof ToolsAiVisibilityCheckerRoute
   ToolsLlmsTxtGeneratorRoute: typeof ToolsLlmsTxtGeneratorRoute
   AeoForIndexRoute: typeof AeoForIndexRoute
   AiSearchIndexRoute: typeof AiSearchIndexRoute
@@ -920,6 +947,7 @@ export interface RootRouteChildren {
   AiVisibilityToolsCompareSlugRoute: typeof AiVisibilityToolsCompareSlugRoute
   AiVisibilityToolsFeaturesSlugRoute: typeof AiVisibilityToolsFeaturesSlugRoute
   ApiRepoActivityRefreshRoute: typeof ApiRepoActivityRefreshRoute
+  ApiToolsAiVisibilityCheckerRoute: typeof ApiToolsAiVisibilityCheckerRoute
   LlmsDotmdxBlogSplatRoute: typeof LlmsDotmdxBlogSplatRoute
   LlmsDotmdxDocsSplatRoute: typeof LlmsDotmdxDocsSplatRoute
   OgDocsSplatRoute: typeof OgDocsSplatRoute
@@ -1290,6 +1318,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsAiCrawlerCheckerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tools/ai-visibility-checker': {
+      id: '/tools/ai-visibility-checker'
+      path: '/tools/ai-visibility-checker'
+      fullPath: '/tools/ai-visibility-checker'
+      preLoaderRoute: typeof ToolsAiVisibilityCheckerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tools/llms-txt-generator': {
       id: '/tools/llms-txt-generator'
       path: '/tools/llms-txt-generator'
@@ -1374,6 +1409,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiRepoActivityRefreshRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/tools/ai-visibility-checker': {
+      id: '/api/tools/ai-visibility-checker'
+      path: '/api/tools/ai-visibility-checker'
+      fullPath: '/api/tools/ai-visibility-checker'
+      preLoaderRoute: typeof ApiToolsAiVisibilityCheckerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/llms.mdx/blog/$': {
       id: '/llms.mdx/blog/$'
       path: '/llms.mdx/blog/$'
@@ -1456,6 +1498,7 @@ const rootRouteChildren: RootRouteChildren = {
   OffSiteAeoBookRoute: OffSiteAeoBookRoute,
   OgStatusDotpngRoute: OgStatusDotpngRoute,
   ToolsAiCrawlerCheckerRoute: ToolsAiCrawlerCheckerRoute,
+  ToolsAiVisibilityCheckerRoute: ToolsAiVisibilityCheckerRoute,
   ToolsLlmsTxtGeneratorRoute: ToolsLlmsTxtGeneratorRoute,
   AeoForIndexRoute: AeoForIndexRoute,
   AiSearchIndexRoute: AiSearchIndexRoute,
@@ -1475,6 +1518,7 @@ const rootRouteChildren: RootRouteChildren = {
   AiVisibilityToolsCompareSlugRoute: AiVisibilityToolsCompareSlugRoute,
   AiVisibilityToolsFeaturesSlugRoute: AiVisibilityToolsFeaturesSlugRoute,
   ApiRepoActivityRefreshRoute: ApiRepoActivityRefreshRoute,
+  ApiToolsAiVisibilityCheckerRoute: ApiToolsAiVisibilityCheckerRoute,
   LlmsDotmdxBlogSplatRoute: LlmsDotmdxBlogSplatRoute,
   LlmsDotmdxDocsSplatRoute: LlmsDotmdxDocsSplatRoute,
   OgDocsSplatRoute: OgDocsSplatRoute,

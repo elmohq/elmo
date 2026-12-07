@@ -56,6 +56,7 @@ const cols: { heading: string; links: FooterLink[] }[] = [
 	{
 		heading: "Tools",
 		links: [
+			{ label: "AI Visibility Checker", href: "/tools/ai-visibility-checker" },
 			{ label: "Free AEO Tools", href: "/tools" },
 			{ label: "Tool Directory", href: "/ai-visibility-tools" },
 			{ label: "Free & Open-Source Tools", href: "/ai-visibility-tools/category/open-source" },

@@ -8,6 +8,7 @@ import { entryRouteForVisitor } from "@/lib/entry-route";
 export const Route = createFileRoute("/")({
 	validateSearch: (search: Record<string, unknown>) => ({
 		redirect: typeof search.redirect === "string" ? search.redirect : undefined,
+		website: typeof search.website === "string" ? search.website : undefined,
 		...attributionParams(search),
 	}),
 	beforeLoad: async ({ context, search }) => {
@@ -23,6 +24,7 @@ export const Route = createFileRoute("/")({
 				to: entryRoute,
 				search: {
 					...(search.redirect ? { returnTo: search.redirect } : {}),
+					...(search.website ? { website: search.website } : {}),
 					...attributionParams(search),
 				},
 			});

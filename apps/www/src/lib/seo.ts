@@ -175,6 +175,21 @@ export function softwareApplicationJsonLd() {
 	});
 }
 
+export function webApplicationJsonLd({ name, description, path }: { name: string; description: string; path: string }) {
+	return jsonLd({
+		"@type": "WebApplication",
+		name,
+		description,
+		url: canonicalUrl(path),
+		applicationCategory: "BusinessApplication",
+		operatingSystem: "Any",
+		browserRequirements: "Requires JavaScript",
+		isAccessibleForFree: true,
+		offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+		publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+	});
+}
+
 /**
  * SoftwareApplication schema for one of the free tools at /tools. Separate from
  * softwareApplicationJsonLd(), which describes Elmo itself: these are browser
