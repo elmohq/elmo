@@ -48,3 +48,24 @@ describe("titleFromUrl", () => {
 		expect(titleFromUrl("https://example.com/")).toBe("Home");
 	});
 });
+
+describe("extractPageMeta on hostile markup", () => {
+	it("finishes quickly on thousands of unterminated og:title metas", () => {
+		const html = `<head>${'<meta property="og:title" '.repeat(50_000)}`;
+		const started = performance.now();
+		expect(extractPageMeta(html)).toEqual({ title: null, description: null });
+		expect(performance.now() - started).toBeLessThan(200);
+	});
+
+	it("finishes quickly on thousands of unterminated titles", () => {
+		const html = "<title>".repeat(50_000);
+		const started = performance.now();
+		expect(extractPageMeta(html).title).toBeNull();
+		expect(performance.now() - started).toBeLessThan(200);
+	});
+
+	it("reads attributes in any order and quoting", () => {
+		const html = `<head><META content='Single "quoted"' NAME=description></head>`;
+		expect(extractPageMeta(html).description).toBe('Single "quoted"');
+	});
+});

@@ -64,3 +64,26 @@ describe("canonicalizeUrl", () => {
 		expect(canonicalizeUrl("https://example.com/")).toBe("https://example.com/");
 	});
 });
+
+describe("parseSitemap on hostile XML", () => {
+	it("finishes quickly on an unterminated loc full of whitespace", () => {
+		const xml = `<urlset><url><loc>${" ".repeat(200_000)}</url></urlset>`;
+		const started = performance.now();
+		expect(parseSitemap(xml).urls).toEqual([]);
+		expect(performance.now() - started).toBeLessThan(200);
+	});
+
+	it("finishes quickly on thousands of unterminated containers", () => {
+		const xml = `<urlset>${"<url><loc> ".repeat(50_000)}`;
+		const started = performance.now();
+		expect(parseSitemap(xml)).toEqual({ urls: [], sitemaps: [] });
+		expect(performance.now() - started).toBeLessThan(200);
+	});
+
+	it("finishes quickly on many empty containers before a loc", () => {
+		const xml = `<urlset>${"<url></url>".repeat(50_000)}<url><loc>https://example.com/a</loc></url></urlset>`;
+		const started = performance.now();
+		expect(parseSitemap(xml).urls).toEqual(["https://example.com/a"]);
+		expect(performance.now() - started).toBeLessThan(200);
+	});
+});

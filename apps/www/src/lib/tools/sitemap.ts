@@ -1,8 +1,10 @@
 /**
  * Sitemap XML reading, split into the pure part (parsing) and the part that
- * needs the network (walking a sitemap index). Regex over a real XML parser
- * because sitemaps are a fixed, shallow shape and the bodies are byte-capped.
+ * needs the network (walking a sitemap index). String scanning rather than an
+ * XML parser because sitemaps are a fixed, shallow shape; indexOf rather than
+ * regex because the body is someone else's and must not be able to backtrack.
  */
+import { asciiLower, isTagBoundary } from "@/lib/html-scan";
 import { fetchRemoteText } from "./fetch-remote";
 
 export interface ParsedSitemap {
@@ -12,17 +14,41 @@ export interface ParsedSitemap {
 	sitemaps: string[];
 }
 
-const LOC_PATTERN = /<loc>\s*(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?\s*<\/loc>/gi;
+const CDATA_OPEN = "<![CDATA[";
+const CDATA_CLOSE = "]]>";
+
+function firstLoc(block: string): string | null {
+	const lower = asciiLower(block);
+	const open = lower.indexOf("<loc>");
+	if (open === -1) return null;
+	const close = lower.indexOf("</loc>", open);
+	if (close === -1) return null;
+	let text = block.slice(open + "<loc>".length, close).trim();
+	if (text.startsWith(CDATA_OPEN)) text = text.slice(CDATA_OPEN.length);
+	if (text.endsWith(CDATA_CLOSE)) text = text.slice(0, -CDATA_CLOSE.length);
+	return text.trim() || null;
+}
 
 function locsWithin(xml: string, container: "url" | "sitemap"): string[] {
-	const blocks = xml.match(new RegExp(`<${container}\\b[^>]*>[\\s\\S]*?</${container}>`, "gi")) ?? [];
+	const lower = asciiLower(xml);
+	const opener = `<${container}`;
+	const closer = `</${container}>`;
 	const found: string[] = [];
+	let from = 0;
 
-	for (const block of blocks) {
-		LOC_PATTERN.lastIndex = 0;
-		const match = LOC_PATTERN.exec(block);
-		const loc = match?.[1]?.trim();
+	for (;;) {
+		const start = lower.indexOf(opener, from);
+		if (start === -1) break;
+		const after = start + opener.length;
+		if (!isTagBoundary(lower[after])) {
+			from = after;
+			continue;
+		}
+		const end = lower.indexOf(closer, after);
+		if (end === -1) break;
+		const loc = firstLoc(xml.slice(after, end));
 		if (loc) found.push(loc);
+		from = end + closer.length;
 	}
 
 	return found;

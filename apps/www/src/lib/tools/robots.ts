@@ -110,11 +110,30 @@ function selectAgent(groups: RobotsGroup[], userAgent: string): string | null {
 	return groups.some((group) => group.agents.includes("*")) ? "*" : null;
 }
 
-function patternMatches(pattern: string, path: string): boolean {
+/**
+ * RFC 9309 path matching: `*` matches any run of characters and a trailing `$`
+ * anchors the end. Taking each literal segment at its leftmost match is enough
+ * for globs like these, and keeps the work bounded by path length times pattern
+ * length where a regex could backtrack on a hostile pattern.
+ */
+export function patternMatches(pattern: string, path: string): boolean {
 	const anchored = pattern.endsWith("$");
-	const body = anchored ? pattern.slice(0, -1) : pattern;
-	const escaped = body.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*");
-	return new RegExp(`^${escaped}${anchored ? "$" : ""}`).test(path);
+	const segments = (anchored ? pattern.slice(0, -1) : pattern).split("*");
+	const first = segments[0];
+	const last = segments[segments.length - 1];
+
+	if (segments.length === 1) return anchored ? path === first : path.startsWith(first);
+	if (!path.startsWith(first)) return false;
+
+	let position = first.length;
+	for (const segment of segments.slice(1, -1)) {
+		const found = path.indexOf(segment, position);
+		if (found === -1) return false;
+		position = found + segment.length;
+	}
+
+	if (anchored) return path.length - last.length >= position && path.endsWith(last);
+	return path.indexOf(last, position) !== -1;
 }
 
 export function evaluate(robots: ParsedRobots, userAgent: string, path: string): AgentVerdict {
