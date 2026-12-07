@@ -6,6 +6,7 @@ import { Label } from "@workspace/ui/components/label";
 import { useEffect, useState } from "react";
 import FullPageCard from "@/components/full-page-card";
 import { PlatformSelectionStep } from "@/components/platform-selection-step";
+import { WriteErrorMessage } from "@/components/write-error-message";
 import { useOrganizationsChanged } from "@/hooks/use-organizations";
 import { validateWebsiteUrl } from "@/lib/brand-website";
 import { forgetPendingWebsite, pendingWebsite } from "@/lib/pending-website";
@@ -118,7 +119,11 @@ export default function BrandOnboarding({ organizationSlug, brandId, brandName, 
 					<p className="text-xs text-muted-foreground">Enter your brand's website</p>
 				</div>
 
-				{error && <p className="text-sm text-destructive">{error}</p>}
+				{error && (
+					<p className="text-sm text-destructive">
+						<WriteErrorMessage message={error} />
+					</p>
+				)}
 
 				<Button type="submit" className="w-full" disabled={isLoading}>
 					{isLoading ? "Setting up..." : platformState ? "Continue" : "Complete Setup"}

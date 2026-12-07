@@ -1,3 +1,4 @@
+import { PLAN_KEYS, PLANS } from "@workspace/config/plans";
 import { getMarketingOgImage } from "./og";
 
 export const SITE_URL = "https://www.elmohq.com";
@@ -89,6 +90,10 @@ export function organizationJsonLd() {
 			"https://stackshare.io/elmo-mp4ocwtq",
 			"https://x.com/tryelmo",
 			"https://www.linkedin.com/company/elmohq",
+			"https://www.tiktok.com/@elmohq",
+			"https://www.instagram.com/tryelmo",
+			"https://www.facebook.com/tryelmo",
+			"https://www.youtube.com/@TryElmo",
 			"https://discord.gg/s24nubCtKz",
 			"https://www.producthunt.com/products/elmo",
 			"https://www.crunchbase.com/organization/elmo-14db",
@@ -111,6 +116,22 @@ export function organizationJsonLd() {
 			addressRegion: "CA",
 			addressCountry: "US",
 		},
+		contactPoint: [
+			{
+				"@type": "ContactPoint",
+				contactType: "customer support",
+				email: "contact@elmohq.com",
+				url: canonicalUrl("/support"),
+				availableLanguage: "English",
+			},
+			{
+				"@type": "ContactPoint",
+				contactType: "security",
+				email: "security@elmohq.com",
+				url: canonicalUrl("/support"),
+				availableLanguage: "English",
+			},
+		],
 		parentOrganization: {
 			"@type": "Organization",
 			name: "Blue Whale Software, LLC",
@@ -119,7 +140,9 @@ export function organizationJsonLd() {
 	});
 }
 
+/** The prices the homepage pricing section shows. */
 export function softwareApplicationJsonLd() {
+	const cloudPlans = PLAN_KEYS.map((key) => PLANS[key]);
 	return jsonLd({
 		"@type": "SoftwareApplication",
 		name: SITE_NAME,
@@ -127,9 +150,26 @@ export function softwareApplicationJsonLd() {
 		applicationCategory: "BusinessApplication",
 		operatingSystem: "Any",
 		offers: {
-			"@type": "Offer",
-			price: "0",
+			"@type": "AggregateOffer",
 			priceCurrency: "USD",
+			lowPrice: "0",
+			highPrice: String(Math.max(...cloudPlans.map((plan) => plan.monthlyPriceUsd))),
+			offerCount: cloudPlans.length + 1,
+			offers: [
+				{ "@type": "Offer", name: "Self-hosted", price: "0", priceCurrency: "USD" },
+				...cloudPlans.map((plan) => ({
+					"@type": "Offer",
+					name: `Elmo Cloud ${plan.name}`,
+					price: String(plan.monthlyPriceUsd),
+					priceCurrency: "USD",
+					priceSpecification: {
+						"@type": "UnitPriceSpecification",
+						price: String(plan.monthlyPriceUsd),
+						priceCurrency: "USD",
+						unitText: "MONTH",
+					},
+				})),
+			],
 		},
 		url: SITE_URL,
 	});
@@ -150,12 +190,52 @@ export function webApplicationJsonLd({ name, description, path }: { name: string
 	});
 }
 
-export function articleJsonLd({ title, description, path }: { title: string; description: string; path: string }) {
+/**
+ * SoftwareApplication schema for one of the free tools at /tools. Separate from
+ * softwareApplicationJsonLd(), which describes Elmo itself: these are browser
+ * utilities that need no account, and saying so is the differentiator on SERPs
+ * where every other result is gated.
+ */
+export function freeToolJsonLd({ name, description, path }: { name: string; description: string; path: string }) {
+	return jsonLd({
+		"@type": "SoftwareApplication",
+		name,
+		description,
+		applicationCategory: "DeveloperApplication",
+		operatingSystem: "Any",
+		browserRequirements: "Requires a modern web browser",
+		isAccessibleForFree: true,
+		offers: {
+			"@type": "Offer",
+			price: "0",
+			priceCurrency: "USD",
+		},
+		url: canonicalUrl(path),
+		provider: {
+			"@type": "Organization",
+			name: SITE_NAME,
+			url: SITE_URL,
+		},
+	});
+}
+
+export function articleJsonLd({
+	title,
+	description,
+	path,
+	dateModified,
+}: {
+	title: string;
+	description: string;
+	path: string;
+	dateModified?: string;
+}) {
 	return jsonLd({
 		"@type": "TechArticle",
 		headline: title,
 		description,
 		url: canonicalUrl(path),
+		...(dateModified && { dateModified }),
 		publisher: {
 			"@type": "Organization",
 			name: SITE_NAME,
@@ -216,9 +296,14 @@ export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
  * lift verbatim. Pair it with a visibly rendered FAQ (the <Faq> component, or
  * the blog FAQ block) so the markup and the content stay in sync.
  */
-export function faqJsonLd(items: { question: string; answer: string }[]) {
+export function faqJsonLd(
+	items: { question: string; answer: string }[],
+	page?: { path: string; dateModified?: string },
+) {
 	return jsonLd({
 		"@type": "FAQPage",
+		...(page && { url: canonicalUrl(page.path) }),
+		...(page?.dateModified && { dateModified: page.dateModified }),
 		mainEntity: items.map((item) => ({
 			"@type": "Question",
 			name: item.question,
