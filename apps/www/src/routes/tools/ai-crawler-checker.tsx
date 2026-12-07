@@ -23,7 +23,7 @@ export const Route = createFileRoute("/tools/ai-crawler-checker")({
 		scripts: [
 			breadcrumbJsonLd([
 				{ name: "Home", path: "/" },
-				{ name: "Free tools", path: "/tools" },
+				{ name: "Free AEO Tools", path: "/tools" },
 				{ name: tool.name, path },
 			]),
 			freeToolJsonLd({ name: tool.name, description: tool.description, path }),
@@ -39,8 +39,8 @@ function AiCrawlerCheckerPage() {
 			<Navbar />
 			<main>
 				<ToolHero
-					eyebrow="/ Free tools"
-					title="AI crawler checker"
+					eyebrow="/ Free Tools"
+					title="AI Crawler Checker"
 					lead="Paste a domain to see which AI crawlers your robots.txt allows and which it blocks — GPTBot, ClaudeBot, PerplexityBot, Googlebot, and ten more. Free, no signup, nothing stored."
 				/>
 
@@ -48,7 +48,7 @@ function AiCrawlerCheckerPage() {
 					<AiCrawlerChecker />
 				</ToolPanel>
 
-				<ToolSection title="How the check works">
+				<ToolSection title="How the Check Works">
 					<div className="max-w-3xl space-y-5 leading-relaxed text-zinc-600">
 						<p>
 							The checker fetches <code className="font-mono text-xs">/robots.txt</code> and evaluates it the way a
@@ -80,15 +80,15 @@ function AiCrawlerCheckerPage() {
 					</div>
 				</ToolSection>
 
-				<ToolSection title="The crawlers it checks">
+				<ToolSection title="The Crawlers It Checks">
 					<div className="overflow-x-auto">
 						<table className="w-full min-w-[720px] text-sm">
 							<thead>
 								<tr className="border-b border-zinc-200 text-left">
 									<th className="py-3 pr-4 font-semibold text-zinc-950">Crawler</th>
-									<th className="py-3 pr-4 font-semibold text-zinc-950">Run by</th>
+									<th className="py-3 pr-4 font-semibold text-zinc-950">Run By</th>
 									<th className="py-3 pr-4 font-semibold text-zinc-950">Job</th>
-									<th className="py-3 font-semibold text-zinc-950">Blocking it costs you</th>
+									<th className="py-3 font-semibold text-zinc-950">Blocking It Costs You</th>
 								</tr>
 							</thead>
 							<tbody>
@@ -109,7 +109,7 @@ function AiCrawlerCheckerPage() {
 					</p>
 				</ToolSection>
 
-				<ToolSection title="What a block actually costs">
+				<ToolSection title="What a Block Actually Costs">
 					<div className="max-w-3xl space-y-5 leading-relaxed text-zinc-600">
 						<p>
 							The crawlers above do three different jobs, and blocking the wrong one has consequences people rarely

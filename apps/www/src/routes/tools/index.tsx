@@ -17,7 +17,7 @@ export const Route = createFileRoute("/tools/")({
 		scripts: [
 			breadcrumbJsonLd([
 				{ name: "Home", path: "/" },
-				{ name: "Free tools", path: "/tools" },
+				{ name: "Free AEO Tools", path: "/tools" },
 			]),
 			itemListJsonLd(
 				freeTools.map((tool) => ({
@@ -38,8 +38,8 @@ function ToolsIndex() {
 			<main>
 				<section className="border-b border-zinc-200 bg-white py-12 lg:py-20">
 					<div className="mx-auto max-w-6xl px-4 md:px-6">
-						<p className="font-mono text-[11px] uppercase tracking-[0.18em] text-zinc-500">/ Free tools</p>
-						<h1 className="font-heading mt-2 text-4xl text-balance text-zinc-950 md:text-5xl">Free AEO tools</h1>
+						<p className="font-mono text-[11px] uppercase tracking-[0.18em] text-zinc-500">/ Free Tools</p>
+						<h1 className="font-heading mt-2 text-4xl text-balance text-zinc-950 md:text-5xl">Free AEO Tools</h1>
 						<p className="mt-4 max-w-3xl text-lg text-balance text-zinc-600">
 							Small utilities for the technical side of answer engine optimization. Paste a domain, get an answer. No
 							account, no email, nothing stored.
@@ -69,7 +69,7 @@ function ToolsIndex() {
 
 				<section className="border-b border-zinc-200 bg-white py-12">
 					<div className="mx-auto max-w-6xl px-4 md:px-6">
-						<h2 className="font-heading text-2xl text-zinc-950 md:text-3xl">Why these two first</h2>
+						<h2 className="font-heading text-2xl text-zinc-950 md:text-3xl">Why These Two First</h2>
 						<div className="mt-6 max-w-3xl space-y-5 leading-relaxed text-zinc-600">
 							<p>
 								Both answer a question you cannot eyeball reliably. Reading a robots.txt and working out whether{" "}

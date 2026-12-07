@@ -39,7 +39,7 @@ export function RelatedReading({ links }: { links: { label: string; href: string
 	return (
 		<section className="border-b border-zinc-200 bg-zinc-50 py-12">
 			<div className="mx-auto max-w-6xl px-4 md:px-6">
-				<h2 className="font-mono text-[11px] uppercase tracking-[0.18em] text-zinc-500">Keep reading</h2>
+				<h2 className="font-mono text-[11px] uppercase tracking-[0.18em] text-zinc-500">Keep Reading</h2>
 				<div className="mt-5 grid gap-5 sm:grid-cols-2">
 					{links.map((link) => (
 						<a

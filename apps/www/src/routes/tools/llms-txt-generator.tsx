@@ -45,7 +45,7 @@ export const Route = createFileRoute("/tools/llms-txt-generator")({
 		scripts: [
 			breadcrumbJsonLd([
 				{ name: "Home", path: "/" },
-				{ name: "Free tools", path: "/tools" },
+				{ name: "Free AEO Tools", path: "/tools" },
 				{ name: tool.name, path },
 			]),
 			freeToolJsonLd({ name: tool.name, description: tool.description, path }),
@@ -66,8 +66,8 @@ function LlmsTxtGeneratorPage() {
 			<Navbar />
 			<main>
 				<ToolHero
-					eyebrow="/ Free tools"
-					title="llms.txt generator"
+					eyebrow="/ Free Tools"
+					title="llms.txt Generator"
 					lead="Paste a domain and get an llms.txt built from its sitemap, with real page titles and descriptions rather than guesses from slugs. Free, no signup, copy or download in one click."
 				/>
 
@@ -75,7 +75,7 @@ function LlmsTxtGeneratorPage() {
 					<LlmsTxtGenerator />
 				</ToolPanel>
 
-				<ToolSection title="How it builds the file">
+				<ToolSection title="How It Builds the File">
 					<ol className="max-w-3xl space-y-4">
 						{steps.map((step, index) => (
 							<li key={step.name} className="flex gap-4">
@@ -91,7 +91,7 @@ function LlmsTxtGeneratorPage() {
 					</ol>
 				</ToolSection>
 
-				<ToolSection title="What llms.txt is, and what it is not">
+				<ToolSection title="What llms.txt Is, and What It Is Not">
 					<div className="max-w-3xl space-y-5 leading-relaxed text-zinc-600">
 						<p>
 							An llms.txt is a Markdown file at the root of your site that gives an AI agent a map of your contents: an

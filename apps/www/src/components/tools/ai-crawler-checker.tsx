@@ -39,7 +39,7 @@ export function AiCrawlerChecker() {
 				onChange={setInput}
 				onSubmit={check}
 				pending={pending}
-				label="Site to check"
+				label="Site to Check"
 				placeholder="example.com"
 				submitLabel="Check robots.txt"
 				pendingLabel="Checking"
@@ -156,7 +156,7 @@ function CheckResult({ result }: { result: CrawlerCheckResult }) {
 					<thead>
 						<tr className="border-b border-zinc-200 text-left">
 							<th className="py-3 pr-4 font-semibold text-zinc-950">Crawler</th>
-							<th className="py-3 pr-4 font-semibold text-zinc-950">Run by</th>
+							<th className="py-3 pr-4 font-semibold text-zinc-950">Run By</th>
 							<th className="py-3 pr-4 font-semibold text-zinc-950">Job</th>
 							<th className="py-3 font-semibold text-zinc-950">Verdict</th>
 						</tr>
@@ -185,7 +185,7 @@ function CheckResult({ result }: { result: CrawlerCheckResult }) {
 
 			<div className="grid gap-6 md:grid-cols-2">
 				<div>
-					<h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-zinc-500">Declared sitemaps</h3>
+					<h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-zinc-500">Declared Sitemaps</h3>
 					{result.sitemaps.length > 0 ? (
 						<ul className="mt-3 space-y-1.5 text-sm">
 							{result.sitemaps.map((sitemap) => (
@@ -202,7 +202,7 @@ function CheckResult({ result }: { result: CrawlerCheckResult }) {
 					)}
 				</div>
 				<div>
-					<h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-zinc-500">Path checked</h3>
+					<h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-zinc-500">Path Checked</h3>
 					<p className="mt-3 break-all font-mono text-xs text-zinc-600">
 						{result.siteUrl}
 						{result.path}
