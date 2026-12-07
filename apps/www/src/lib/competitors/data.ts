@@ -96,7 +96,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 91,
 		ahrefsTraffic: 4382530,
 		status: "active",
-		checkedAt: "2026-10-20",
+		checkedAt: "2026-12-07",
 		soundbite:
 			"Brand Radar is one tool inside Ahrefs' SEO suite, starting at $129/mo. Elmo is built only for AI visibility, and it's free to self-host.",
 		features: {
@@ -106,9 +106,7 @@ export const competitors: Competitor[] = [
 			googleAiMode: true,
 			gemini: true,
 			perplexity: true,
-			copilot: true,
 			claude: true,
-			grok: true,
 			visibilityScore: true,
 			citationAnalytics: true,
 			competitorBenchmarking: true,
@@ -225,7 +223,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 84,
 		ahrefsTraffic: 129581,
 		status: "active",
-		checkedAt: "2026-11-16",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -255,7 +253,7 @@ export const competitors: Competitor[] = [
 			biConnectors: true,
 			contentGeneration: true,
 		},
-		pricing: { hasFree: false, startingPrice: "$79/mo", hasEnterprise: true },
+		pricing: { hasFree: false, startingPrice: "$99/mo", hasEnterprise: true },
 		highlights: [
 			"Prompt volume estimates from its own AI conversation dataset",
 			"Tracking, site audits, crawler analytics, and content generation in one platform",
@@ -635,7 +633,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 72,
 		ahrefsTraffic: 75823,
 		status: "active",
-		checkedAt: "2026-11-16",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -643,7 +641,6 @@ export const competitors: Competitor[] = [
 			googleAiMode: true,
 			gemini: true,
 			perplexity: true,
-			copilot: true,
 			claude: true,
 			visibilityScore: true,
 			citationAnalytics: true,
@@ -659,7 +656,7 @@ export const competitors: Competitor[] = [
 			biConnectors: true,
 			whiteLabelAgency: true,
 		},
-		pricing: { hasFree: false, startingPrice: "€79/mo", hasEnterprise: true },
+		pricing: { hasFree: false, startingPrice: "€99/mo", hasEnterprise: true },
 		highlights: [
 			"107,000+ tracking locations worldwide",
 			"Unified traditional SEO + AI tracking",
@@ -1030,7 +1027,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 61,
 		ahrefsTraffic: 1030,
 		status: "active",
-		checkedAt: "2026-11-16",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -1062,10 +1059,10 @@ export const competitors: Competitor[] = [
 			whiteLabelAgency: true,
 			contentGeneration: true,
 		},
-		pricing: { hasFree: false, startingPrice: "$295/mo", hasEnterprise: true },
+		pricing: { hasFree: false, startingPrice: "$295/mo, billed annually", hasEnterprise: true },
 		highlights: [
 			"Tracks Amazon Alexa for Shopping (formerly Rufus) and ChatGPT Shopping",
-			"Up to 14 models on Enterprise; 5 on the $295/mo Core plan",
+			"Up to 14 models on Enterprise; 5 on the Core plan ($295/mo billed annually)",
 			"AI crawler analytics and technical site audit",
 		],
 	},
@@ -6977,7 +6974,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 63,
 		status: "active",
-		checkedAt: "2026-11-16",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -7011,7 +7008,7 @@ export const competitors: Competitor[] = [
 			biConnectors: true,
 			whiteLabelAgency: true,
 		},
-		pricing: { hasFree: false, startingPrice: "$20/mo", hasEnterprise: true },
+		pricing: { hasFree: false, startingPrice: "$99/mo", hasEnterprise: true },
 		highlights: [
 			"All 17+ engines in one plan, explicitly with no per-engine upsell",
 			"94 automated technical checkpoints on citation and authority signals",
