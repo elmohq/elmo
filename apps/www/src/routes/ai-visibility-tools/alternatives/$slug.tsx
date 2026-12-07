@@ -59,9 +59,7 @@ export const Route = createFileRoute("/ai-visibility-tools/alternatives/$slug")(
 		const alternatives = getAlternatives(c);
 		const profile = getCompetitorProfile(c.slug);
 		const guide = getAlternativesGuide(c.slug);
-		const faqs = guide
-			? guide.faqs
-			: [...(profile?.alternatives?.faqs ?? []), ...getAlternativesFaqs(c, alternatives)];
+		const faqs = guide ? guide.faqs : [...(profile?.alternatives?.faqs ?? []), ...getAlternativesFaqs(c, alternatives)];
 		return { competitor: c, alternatives, faqs, profile };
 	},
 	head: ({ params, loaderData }) => {
@@ -207,6 +205,28 @@ function PricingSection({
 	);
 }
 
+function alternativesCopy(competitor: Competitor) {
+	const guide = getAlternativesGuide(competitor.slug);
+	return {
+		title: guide?.title ?? `${competitor.name} Alternatives`,
+		lead: guide?.lead ?? getAlternativesVerdict(competitor),
+		listTitle: guide?.listTitle ?? `Top ${competitor.name} Alternatives and Competitors`,
+		pitch: guide?.elmoPitch ?? ELMO_PITCH,
+	};
+}
+
+function AlternativesSections({ competitor, profile }: { competitor: Competitor; profile?: CompetitorProfile }) {
+	const guide = getAlternativesGuide(competitor.slug);
+	if (guide) return <GuideSections guide={guide} />;
+	return (
+		<>
+			{(profile?.alternatives?.sections ?? []).map((section, i) => (
+				<ProfileSectionView key={section.title} section={section} tone={i % 2 === 0 ? "muted" : "white"} />
+			))}
+		</>
+	);
+}
+
 function AlternativesPage() {
 	const { competitor, alternatives, faqs, profile } = Route.useLoaderData() as {
 		competitor: Competitor;
@@ -217,8 +237,7 @@ function AlternativesPage() {
 	const name = competitor.name;
 	const review = profile?.pricing ? profile.review : undefined;
 	const pricing = profile?.pricing;
-	const guide = getAlternativesGuide(competitor.slug);
-	const sections = guide ? [] : (profile?.alternatives?.sections ?? []);
+	const copy = alternativesCopy(competitor);
 	const jumpLinks = [
 		{ id: "alternatives", label: "Alternatives" },
 		{ id: "comparison", label: "Comparison" },
@@ -235,8 +254,8 @@ function AlternativesPage() {
 				<DirectoryBackLink />
 				<CompetitorHero
 					competitor={competitor}
-					title={guide?.title ?? `${name} Alternatives`}
-					lead={guide?.lead ?? getAlternativesVerdict(competitor)}
+					title={copy.title}
+					lead={copy.lead}
 					tiles={competitorGlance(competitor, review)}
 					jumpLinks={jumpLinks}
 				>
@@ -244,7 +263,7 @@ function AlternativesPage() {
 					{review ? <CompetitorPageLinks competitor={competitor} current="alternatives" /> : null}
 				</CompetitorHero>
 
-				<DirectorySection id="alternatives" title={guide?.listTitle ?? `Top ${name} Alternatives and Competitors`} tone="muted">
+				<DirectorySection id="alternatives" title={copy.listTitle} tone="muted">
 					{isMostReplaced(competitor) ? (
 						<p className="mb-6 max-w-3xl leading-relaxed text-zinc-600">
 							Comparing more than one? See{" "}
@@ -257,7 +276,7 @@ function AlternativesPage() {
 							.
 						</p>
 					) : null}
-					<ElmoPickCard competitor={competitor} pitch={guide?.elmoPitch ?? ELMO_PITCH} />
+					<ElmoPickCard competitor={competitor} pitch={copy.pitch} />
 					<div className="mt-6">
 						<AlternativeGrid competitors={alternatives} />
 					</div>
@@ -267,11 +286,7 @@ function AlternativesPage() {
 					<QuickComparisonTable competitor={competitor} alternatives={alternatives.slice(0, 5)} />
 				</DirectorySection>
 
-				{guide ? <GuideSections guide={guide} /> : null}
-
-				{sections.map((section, i) => (
-					<ProfileSectionView key={section.title} section={section} tone={i % 2 === 0 ? "muted" : "white"} />
-				))}
+				<AlternativesSections competitor={competitor} profile={profile} />
 
 				{review ? (
 					<DirectorySection title={`How Elmo Compares With ${name}`} tone="muted">

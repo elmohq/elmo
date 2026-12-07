@@ -33,7 +33,15 @@ function inCategoryOrder(competitors: Competitor[], category: CompetitorCategory
 	return [...competitors].sort((a, b) => rank(a) - rank(b));
 }
 
-export function CompetitorDirectory({ title, lead, afterHero }: { title: string; lead: string; afterHero?: ReactNode }) {
+export function CompetitorDirectory({
+	title,
+	lead,
+	afterHero,
+}: {
+	title: string;
+	lead: string;
+	afterHero?: ReactNode;
+}) {
 	const [selectedCategory, setSelectedCategory] = useState<CompetitorCategory | "all">("all");
 
 	const filteredCompetitors =

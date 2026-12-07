@@ -1,6 +1,6 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { GuidePicks, GuideSections } from "@/components/directory-guide";
 import { CopilotRiskNotice } from "@/components/copilot-risk-notice";
+import { GuidePicks, GuideSections } from "@/components/directory-guide";
 import { DirectoryBackLink, DirectoryHero, DirectorySection, ElmoCta } from "@/components/directory-shell";
 import { Faq } from "@/components/faq";
 import { Footer } from "@/components/footer";
