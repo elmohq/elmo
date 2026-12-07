@@ -6,6 +6,8 @@ export const promptSchema = z.object({
 	brandId: z.string(),
 	value: z.string(),
 	parentId: z.uuid().nullable(),
+	country: z.string(),
+	language: z.string(),
 	enabled: z.boolean(),
 	tags: z.array(z.string()),
 	systemTags: z.array(z.string()),

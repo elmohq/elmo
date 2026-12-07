@@ -57,7 +57,7 @@ function PromptsContent({ brandId }: { brandId: string | undefined }) {
 	const { data: brand } = useBrand(brandId);
 	const brandParams = useBrandParams();
 	const filters = useListFilters();
-	const { model, lookback, tags, search } = filters;
+	const { model, lookback, tags, countries, languages, search } = filters;
 	// `order` is this route's own search key (not a narrowing filter), so it
 	// rides outside `useListFilters` / `isFiltered`.
 	const order = useSearch({
@@ -87,9 +87,13 @@ function PromptsContent({ brandId }: { brandId: string | undefined }) {
 	const matchingPrompts = useMemo(() => {
 		const needle = search.toLowerCase();
 		return (promptsSummary?.prompts ?? []).filter(
-			(prompt) => matchesTagFilter(prompt.tags, tags) && (!needle || prompt.value.toLowerCase().includes(needle)),
+			(prompt) =>
+				matchesTagFilter(prompt.tags, tags) &&
+				(countries.length === 0 || countries.includes(prompt.country)) &&
+				(languages.length === 0 || languages.includes(prompt.language)) &&
+				(!needle || prompt.value.toLowerCase().includes(needle)),
 		);
-	}, [promptsSummary, tags, search]);
+	}, [promptsSummary, tags, countries, languages, search]);
 	const sortedPrompts = useMemo(() => orderPrompts(matchingPrompts, order), [matchingPrompts, order]);
 
 	const visibility = useMemo(() => {
@@ -133,7 +137,7 @@ function PromptsContent({ brandId }: { brandId: string | undefined }) {
 			totalCount={promptsSummary?.prompts?.length}
 			filteredCount={sortedPrompts.length}
 			noMatchesTitle="No prompts match your filters."
-			noMatchesDescription="Try adjusting your search or tag filters."
+			noMatchesDescription="Try adjusting your search, tag, country, or language filters."
 			emptyState={
 				<div className="border-2 border-dashed border-muted rounded-lg min-h-48 flex items-center justify-center">
 					<div className="text-center py-8 text-muted-foreground">

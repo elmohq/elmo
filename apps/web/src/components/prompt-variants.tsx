@@ -1,60 +1,90 @@
-import { useNavigate } from "@tanstack/react-router";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuGroup,
-	DropdownMenuLabel,
-	DropdownMenuRadioGroup,
-	DropdownMenuRadioItem,
-	DropdownMenuTrigger,
-} from "@workspace/ui/components/dropdown-menu";
+import { languageName, type Market, marketId } from "@workspace/config/markets";
+import { Checkbox } from "@workspace/ui/components/checkbox";
+import { Popover, PopoverContent, PopoverTrigger } from "@workspace/ui/components/popover";
 import { cn } from "@workspace/ui/lib/utils";
 import { List } from "lucide-react";
+import { CountryFlag } from "@/components/country-flag";
 import { FilterTriggerButton } from "@/components/filter-bar";
-import { useBrandParams } from "@/hooks/use-route-params";
 
 export interface PromptVariant {
 	id: string;
 	value: string;
 	enabled: boolean;
+	market: Market;
 }
 
-export function PromptVariantsMenu({ promptId, variants }: { promptId: string; variants: PromptVariant[] }) {
-	const params = useBrandParams();
-	const navigate = useNavigate();
+export function PromptVariantsMenu({
+	variants,
+	selected,
+	onChange,
+}: {
+	variants: PromptVariant[];
+	selected: readonly string[];
+	onChange: (selected: string[]) => void;
+}) {
 	if (variants.length <= 1) return null;
 
-	const open = (id: string) =>
-		navigate({
-			to: "/app/org/$org/brand/$brand/prompts/$promptId",
-			params: { ...params, promptId: id },
-			search: true,
-		});
+	const showLocales = new Set(variants.map((variant) => marketId(variant.market))).size > 1;
+	const allSelected = selected.length === variants.length;
+	const toggle = (id: string) => {
+		const next = variants.map((variant) => variant.id).filter((entry) => selected.includes(entry) !== (entry === id));
+		if (next.length > 0) onChange(next);
+	};
 
 	return (
-		<DropdownMenu>
-			<DropdownMenuTrigger
+		<Popover modal={false}>
+			<PopoverTrigger
 				render={
-					<FilterTriggerButton icon={<List className="size-3.5" />} label="Variants" badgeCount={variants.length} />
+					<FilterTriggerButton
+						icon={<List className="size-3.5" />}
+						label="Variants"
+						active={!allSelected}
+						badgeCount={allSelected ? undefined : selected.length}
+					/>
 				}
 			/>
-			<DropdownMenuContent align="end" className="w-96 max-w-[calc(100vw-2rem)]">
-				<DropdownMenuRadioGroup value={promptId} onValueChange={open}>
-					<DropdownMenuGroup>
-						<DropdownMenuLabel className="text-muted-foreground text-xs font-medium">Variants</DropdownMenuLabel>
-						{variants.map((variant) => (
-							<DropdownMenuRadioItem
+			<PopoverContent align="end" className="w-[32rem] max-w-[calc(100vw-2rem)] p-0" initialFocus={false}>
+				<div className="flex h-10 items-center justify-between border-b px-3">
+					<span className="text-sm font-medium">Variants</span>
+					{!allSelected && (
+						<button
+							type="button"
+							onClick={() => onChange(variants.map((variant) => variant.id))}
+							className="cursor-pointer text-xs text-muted-foreground hover:text-foreground"
+						>
+							Select All
+						</button>
+					)}
+				</div>
+				<div className="max-h-80 overflow-y-auto py-1">
+					{variants.map((variant) => {
+						const checked = selected.includes(variant.id);
+						return (
+							<button
 								key={variant.id}
-								value={variant.id}
-								className={cn("cursor-pointer gap-2", !variant.enabled && "opacity-50")}
+								type="button"
+								onClick={() => toggle(variant.id)}
+								className={cn(
+									"flex w-full cursor-pointer items-center gap-2.5 px-3 py-1.5 text-left text-sm",
+									checked ? "bg-accent" : "hover:bg-muted",
+								)}
 							>
-								<span className="min-w-0 flex-1 truncate">{variant.value}</span>
-								{!variant.enabled && <span className="sr-only">Disabled</span>}
-							</DropdownMenuRadioItem>
-						))}
-					</DropdownMenuGroup>
-				</DropdownMenuRadioGroup>
-			</DropdownMenuContent>
-		</DropdownMenu>
+								<Checkbox checked={checked} className="pointer-events-none" />
+								<span className={cn("min-w-0 flex-1", !variant.enabled && "text-muted-foreground")}>
+									{variant.value}
+									{!variant.enabled && <span className="ml-1.5 text-xs">(Disabled)</span>}
+								</span>
+								{showLocales && (
+									<span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
+										<CountryFlag country={variant.market.country} />
+										{languageName(variant.market.language)}
+									</span>
+								)}
+							</button>
+						);
+					})}
+				</div>
+			</PopoverContent>
+		</Popover>
 	);
 }

@@ -9,6 +9,8 @@ export interface SubmittedPrompt {
 	tags?: string[];
 	premiumModels?: string[];
 	variantOf?: string;
+	country?: string | null;
+	language?: string | null;
 }
 
 export interface StoredPrompt {
