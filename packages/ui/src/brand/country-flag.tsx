@@ -1,3 +1,4 @@
+import { cn } from "@workspace/ui/lib/utils";
 import {
 	AE,
 	AR,
@@ -115,9 +116,12 @@ const FLAGS: Record<string, typeof US> = {
 };
 
 /** Drawn rather than an emoji, which Windows renders as the two letters of the code. */
-export function CountryFlag({ country }: { country: string }) {
+export function CountryFlag({ country, className }: { country: string; className?: string }) {
 	const Flag = FLAGS[country];
 	return Flag ? (
-		<Flag aria-hidden className="h-3 w-[1.125rem] shrink-0 rounded-[2px] shadow-[0_0_0_1px_rgb(0_0_0/0.08)]" />
+		<Flag
+			aria-hidden
+			className={cn("h-3 w-[1.125rem] shrink-0 rounded-[2px] shadow-[0_0_0_1px_rgb(0_0_0/0.08)]", className)}
+		/>
 	) : null;
 }

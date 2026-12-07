@@ -1,7 +1,7 @@
 import { COUNTRIES, countryName, LANGUAGES } from "@workspace/config/markets";
+import { CountryFlag } from "@workspace/ui/brand/country-flag";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui/components/select";
 import { cn } from "@workspace/ui/lib/utils";
-import { CountryFlag } from "@/components/country-flag";
 import { type MarketSupport, promptCost } from "@/lib/market-support";
 
 export function CountryLabel({ country, className }: { country: string; className?: string }) {
