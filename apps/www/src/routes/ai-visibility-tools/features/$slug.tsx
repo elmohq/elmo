@@ -1,4 +1,5 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { CopilotRiskNotice } from "@/components/copilot-risk-notice";
 import { DirectoryBackLink, DirectoryHero, DirectorySection, ElmoCta } from "@/components/directory-shell";
 import { Faq } from "@/components/faq";
 import { Footer } from "@/components/footer";
@@ -72,7 +73,9 @@ function FeaturePage() {
 				<DirectoryHero
 					title={`AI visibility tools with ${featurePhrase(featureKey)}`}
 					lead={getFeatureVerdict(featureKey, tools)}
-				/>
+				>
+					{featureKey === "copilot" ? <CopilotRiskNotice tools={tools} /> : null}
+				</DirectoryHero>
 				<DirectorySection title="Tools that offer this feature">
 					<ToolGrid competitors={tools} />
 				</DirectorySection>
