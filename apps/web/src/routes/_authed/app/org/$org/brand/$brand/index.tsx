@@ -23,10 +23,12 @@ import { describeTargetSchedule, type TrackedTarget } from "@/lib/model-filter";
 import { setPersonProperties } from "@/lib/posthog";
 import { pageHead } from "@/lib/route-head";
 import { BRAND_ROUTE_ID } from "@/lib/route-subject";
+import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 import type { DashboardSummaryResponse } from "@/server/dashboard";
 
 function formatRelativeTime(dateString: string | null): string {
-	if (!dateString) return "Never";
+	if (!dateString) return m.never();
 
 	const date = new Date(dateString);
 	const now = new Date();
@@ -35,12 +37,12 @@ function formatRelativeTime(dateString: string | null): string {
 	const diffHours = Math.floor(diffMs / 3600000);
 	const diffDays = Math.floor(diffMs / 86400000);
 
-	if (diffMins < 1) return "Just now";
-	if (diffMins < 60) return `${diffMins}m ago`;
-	if (diffHours < 24) return `${diffHours}h ago`;
-	if (diffDays < 7) return `${diffDays}d ago`;
+	if (diffMins < 1) return m.just_now();
+	if (diffMins < 60) return m.count_m_ago({ count: diffMins });
+	if (diffHours < 24) return m.count_h_ago({ count: diffHours });
+	if (diffDays < 7) return m.count_d_ago({ count: diffDays });
 
-	return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+	return date.toLocaleDateString(getLocale(), { month: "short", day: "numeric" });
 }
 
 function formatRunFrequency(hours: number): string {
@@ -49,16 +51,16 @@ function formatRunFrequency(hours: number): string {
 	const remainingHours = hours % 24;
 
 	const parts: string[] = [];
-	if (weeks > 0) parts.push(`${weeks}w`);
-	if (days > 0) parts.push(`${days}d`);
-	if (remainingHours > 0) parts.push(`${remainingHours}h`);
+	if (weeks > 0) parts.push(m.count_w({ count: weeks }));
+	if (days > 0) parts.push(m.count_d({ count: days }));
+	if (remainingHours > 0) parts.push(m.count_h({ count: remainingHours }));
 
-	return parts.length > 0 ? `~${parts.join(" ")}` : "~1h";
+	return m.value({ value: parts.length > 0 ? parts.join(" ") : m.count_h({ count: 1 }) });
 }
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/")({
-	staticData: { crumb: "Overview" },
-	head: pageHead({ description: "How AI answers talk about your brand and your competitors." }),
+	staticData: { crumb: m.overview },
+	head: pageHead({ description: m.how_ai_answers_talk }),
 	component: DashboardPage,
 });
 
@@ -88,10 +90,30 @@ function StatWithTooltip({
 }
 
 const STAT_PLACEHOLDERS = [
-	{ label: "prompts tracked", icon: IconList },
-	{ label: "evaluations", icon: IconActivity },
-	{ label: "run frequency", icon: IconClock },
-	{ label: "last updated", icon: IconRefresh },
+	{
+		get label() {
+			return m.prompts_tracked();
+		},
+		icon: IconList,
+	},
+	{
+		get label() {
+			return m.evaluations();
+		},
+		icon: IconActivity,
+	},
+	{
+		get label() {
+			return m.run_frequency();
+		},
+		icon: IconClock,
+	},
+	{
+		get label() {
+			return m.last_updated();
+		},
+		icon: IconRefresh,
+	},
 ];
 
 function TrackingStats({
@@ -126,12 +148,12 @@ function TrackingStats({
 		<div className="flex flex-wrap justify-center items-center gap-x-8 gap-y-3 text-sm text-muted-foreground">
 			<StatWithTooltip
 				icon={IconList}
-				label="prompts tracked"
-				value={totalPrompts.toLocaleString()}
+				label={m.prompts_tracked()}
+				value={totalPrompts.toLocaleString(getLocale())}
 				tooltip={
 					trackedTargets.length > 0 ? (
 						<>
-							<p>Prompts monitored for AI visibility, each evaluated on:</p>
+							<p>{m.prompts_monitored_evaluated_on()}</p>
 							<ul className="mt-1 space-y-0.5">
 								{trackedTargets.map((target) => (
 									<li key={target.value}>{labelForModelFilter(target.value)}</li>
@@ -139,19 +161,19 @@ function TrackingStats({
 							</ul>
 						</>
 					) : (
-						"Prompts monitored for AI visibility. No platforms are configured for this brand yet."
+						m.prompts_monitored_no_platforms()
 					)
 				}
 			/>
 			<StatWithTooltip
 				icon={IconActivity}
-				label="evaluations"
-				value={totalRuns.toLocaleString()}
-				tooltip="Total number of times we have evaluated prompts against LLMs in the selected period. Each prompt is evaluated multiple times across different AI models."
+				label={m.evaluations()}
+				value={totalRuns.toLocaleString(getLocale())}
+				tooltip={m.total_number_of_times()}
 			/>
 			<StatWithTooltip
 				icon={IconClock}
-				label="run frequency"
+				label={m.run_frequency()}
 				value={formatRunFrequency(delayHours)}
 				tooltip={
 					trackedTargets.length > 0 ? (
@@ -159,7 +181,7 @@ function TrackingStats({
 							{/* One rate for the brand is a summary, not the truth: a
 							    grounded call samples far less often than a scraped one,
 							    and self-hosted repeats every sample. */}
-							<p>How often each platform is sampled:</p>
+							<p>{m.how_often_each_platform()}</p>
 							<ul className="mt-1 space-y-0.5">
 								{trackedTargets.map((target) => (
 									<li key={target.value}>{describeTargetSchedule(target)}</li>
@@ -167,18 +189,20 @@ function TrackingStats({
 							</ul>
 						</>
 					) : (
-						"No platforms are configured for this brand yet."
+						m.no_platforms_are_configured()
 					)
 				}
 			/>
 			<StatWithTooltip
 				icon={IconRefresh}
-				label="last updated"
+				label={m.last_updated()}
 				value={formatRelativeTime(lastUpdatedAt)}
 				tooltip={
 					lastUpdatedAt
-						? `The last prompts we evaluated for your brand were run on ${new Date(lastUpdatedAt).toLocaleString()}`
-						: "No evaluations have been run yet."
+						? m.the_last_prompts_we({
+								date: new Date(lastUpdatedAt).toLocaleString(getLocale()),
+							})
+						: m.no_evaluations_have_been()
 				}
 			/>
 		</div>
@@ -193,26 +217,28 @@ function AwaitingFirstEvaluation({ totalPrompts, hasPrompts }: { totalPrompts: n
 	const params = useBrandParams();
 	const hasEnabledPrompts = totalPrompts > 0;
 	const message = hasEnabledPrompts
-		? "You are ready to track your AI visibility. We're currently running the first evaluation against AI models. This usually takes a few minutes."
+		? m.you_are_ready_to()
 		: hasPrompts
-			? "You have prompts configured but none are currently enabled. Add or enable some prompts to start tracking your AI visibility."
-			: "Set up prompts to start tracking your AI visibility. Once configured, we'll evaluate them against AI models automatically.";
+			? m.you_have_prompts_configured()
+			: m.set_up_prompts_to();
 
 	return (
 		<div className="flex flex-1 flex-col items-center justify-center p-8 max-w-xl mx-auto text-center">
 			<div className="rounded-full bg-muted p-4 mb-6">
 				<IconClock className="h-10 w-10 text-muted-foreground" />
 			</div>
-			<h2 className="text-2xl font-bold mb-3">{hasEnabledPrompts ? "Waiting for First Evaluation" : "No Data Yet"}</h2>
+			<h2 className="text-2xl font-bold mb-3">
+				{hasEnabledPrompts ? m.waiting_for_first_evaluation() : m.no_data_yet()}
+			</h2>
 			<p className="text-muted-foreground mb-6 text-balance">{message}</p>
 			<div className="flex flex-col gap-3 w-full">
 				{hasEnabledPrompts && (
 					<div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
 						<div className="flex items-center gap-2">
 							<IconList className="h-5 w-5 text-muted-foreground" />
-							<span className="text-sm">Prompts configured and enabled</span>
+							<span className="text-sm">{m.prompts_configured_and_enabled()}</span>
 						</div>
-						<span className="font-semibold">{totalPrompts.toLocaleString()}</span>
+						<span className="font-semibold">{totalPrompts.toLocaleString(getLocale())}</span>
 					</div>
 				)}
 				<Link
@@ -220,15 +246,11 @@ function AwaitingFirstEvaluation({ totalPrompts, hasPrompts }: { totalPrompts: n
 					params={params}
 					className={buttonVariants({ variant: "outline", className: "w-full" })}
 				>
-					{hasEnabledPrompts ? "View Your Prompts" : hasPrompts ? "Edit Prompts" : "Set Up Prompts"}{" "}
+					{hasEnabledPrompts ? m.view_your_prompts() : hasPrompts ? m.edit_prompts() : m.set_up_prompts()}{" "}
 					<IconArrowRight className="h-4 w-4 ml-1" />
 				</Link>
 			</div>
-			{hasEnabledPrompts && (
-				<p className="text-xs text-muted-foreground mt-6">
-					Refresh this page in a few minutes to see your AI visibility data.
-				</p>
-			)}
+			{hasEnabledPrompts && <p className="text-xs text-muted-foreground mt-6">{m.refresh_this_page_in()}</p>}
 		</div>
 	);
 }
@@ -237,11 +259,8 @@ function ResearchBrandData({ brandId, clientConfig }: { brandId: string; clientC
 	return (
 		<div className="space-y-6 max-w-2xl p-4">
 			<div className="space-y-2">
-				<h2 className="text-2xl font-bold">Research Brand Data</h2>
-				<p className="text-muted-foreground text-balance">
-					We will analyze your website and find the best generative AI prompts to track. This process may take a couple
-					of minutes.
-				</p>
+				<h2 className="text-2xl font-bold">{m.research_brand_data()}</h2>
+				<p className="text-muted-foreground text-balance">{m.we_will_analyze_your()}</p>
 			</div>
 			<PromptWizard
 				onComplete={() => {
@@ -270,11 +289,7 @@ function OverviewFigures({
 	failed: boolean;
 }) {
 	if (failed) {
-		return (
-			<p className="py-8 text-center text-sm text-muted-foreground">
-				Couldn't load the overview right now. Reload the page to try again.
-			</p>
-		);
+		return <p className="py-8 text-center text-sm text-muted-foreground">{m.couldnt_load_overview_right()}</p>;
 	}
 	const landscape = summary?.landscape;
 	return (
@@ -342,14 +357,9 @@ function DashboardPage() {
 			    landscape instead of the page. */}
 			<div className="flex w-full max-w-[1600px] flex-col gap-4 xl:h-[max(40rem,calc(100svh-8rem-2px))]">
 				<PageHeader
-					title="Overview"
-					subtitle="How AI answers talk about your brand and your competitors."
-					infoContent={
-						<p>
-							Each figure counts every prompt's latest answers, as of the end of the selected period, for the selected
-							models and tags. The change beside it is from the start of the period to its end.
-						</p>
-					}
+					title={m.overview()}
+					subtitle={m.how_ai_answers_talk()}
+					infoContent={<p>{m.each_figure_counts_every()}</p>}
 				>
 					<FilterSection>
 						<FilterBar

@@ -24,6 +24,7 @@ import { brandLinkParams, orgLinkParams } from "@workspace/lib/app-urls";
 import type { Brand } from "@workspace/lib/db/schema";
 import type { NavGroup, NavItem } from "@/components/nav-main";
 import type { OrganizationSummary } from "@/lib/organizations/types";
+import { m } from "@/paraglide/messages";
 
 export function organizationNavGroups(
 	organization: OrganizationSummary,
@@ -32,19 +33,28 @@ export function organizationNavGroups(
 ): NavGroup[] {
 	const params = orgLinkParams(organization);
 	const items: NavItem[] = [
-		{ title: "Organization", link: { to: "/app/org/$org/settings", params }, icon: IconBriefcase, exact: true },
-		{ title: "Brands", link: { to: "/app/org/$org/settings/brands", params }, icon: IconBuildings },
+		{
+			title: m.organization(),
+			link: { to: "/app/org/$org/settings", params },
+			icon: IconBriefcase,
+			exact: true,
+		},
+		{ title: m.brands(), link: { to: "/app/org/$org/settings/brands", params }, icon: IconBuildings },
 	];
 
 	if (features?.teamInvites) {
-		items.push({ title: "Team", link: { to: "/app/org/$org/settings/members", params }, icon: IconUsers });
+		items.push({ title: m.team(), link: { to: "/app/org/$org/settings/members", params }, icon: IconUsers });
 	}
 
 	if (features?.billing) {
-		items.push({ title: "Billing", link: { to: "/app/org/$org/settings/billing", params }, icon: IconCreditCard });
+		items.push({
+			title: m.billing(),
+			link: { to: "/app/org/$org/settings/billing", params },
+			icon: IconCreditCard,
+		});
 	}
 
-	items.push({ title: "API Keys", link: { to: "/app/org/$org/settings/api-keys", params }, icon: IconKey });
+	items.push({ title: m.api_keys(), link: { to: "/app/org/$org/settings/api-keys", params }, icon: IconKey });
 
 	const docs: NavItem[] = [
 		{ title: "API", link: { to: "/app/org/$org/settings/api", params }, icon: IconCode },
@@ -53,55 +63,80 @@ export function organizationNavGroups(
 
 	// The skill is Elmo's, and whitelabel deployments never point users at Elmo.
 	if (mode !== "whitelabel") {
-		docs.push({ title: "Skill", link: { to: "/app/org/$org/settings/skill", params }, icon: IconSchool });
+		docs.push({ title: m.skill(), link: { to: "/app/org/$org/settings/skill", params }, icon: IconSchool });
 	}
 
 	return [
-		{ label: "Organization Settings", items },
-		{ label: "Docs", items: docs },
+		{ label: m.organization_settings(), items },
+		{ label: m.docs(), items: docs },
 	];
 }
 
 export function brandNavGroups(organization: OrganizationSummary, brand: Brand): NavGroup[] {
 	const params = brandLinkParams(organization, brand);
 	const dashboard: NavItem[] = [
-		{ title: "Overview", link: { to: "/app/org/$org/brand/$brand", params }, icon: IconDashboard, exact: true },
+		{
+			title: m.overview(),
+			link: { to: "/app/org/$org/brand/$brand", params },
+			icon: IconDashboard,
+			exact: true,
+		},
 	];
 
 	if (brand.onboarded) {
 		dashboard.push(
-			{ title: "Visibility", link: { to: "/app/org/$org/brand/$brand/visibility", params }, icon: IconChartBar },
 			{
-				title: "Share of Voice",
+				title: m.visibility(),
+				link: { to: "/app/org/$org/brand/$brand/visibility", params },
+				icon: IconChartBar,
+			},
+			{
+				title: m.share_of_voice(),
 				link: { to: "/app/org/$org/brand/$brand/share-of-voice", params },
 				icon: IconSpeakerphone,
 			},
-			{ title: "Sentiment", link: { to: "/app/org/$org/brand/$brand/sentiment", params }, icon: IconMoodSmile },
-			{ title: "Responses", link: { to: "/app/org/$org/brand/$brand/responses", params }, icon: IconMessages },
-			{ title: "Query Fan-Out", link: { to: "/app/org/$org/brand/$brand/query-fan-out", params }, icon: IconSitemap },
-			{ title: "Citations", link: { to: "/app/org/$org/brand/$brand/citations", params }, icon: IconLink },
-			{ title: "Opportunities", link: { to: "/app/org/$org/brand/$brand/opportunities", params }, icon: IconTarget },
+			{
+				title: m.sentiment(),
+				link: { to: "/app/org/$org/brand/$brand/sentiment", params },
+				icon: IconMoodSmile,
+			},
+			{ title: m.responses(), link: { to: "/app/org/$org/brand/$brand/responses", params }, icon: IconMessages },
+			{
+				title: m.query_fan_out(),
+				link: { to: "/app/org/$org/brand/$brand/query-fan-out", params },
+				icon: IconSitemap,
+			},
+			{ title: m.citations(), link: { to: "/app/org/$org/brand/$brand/citations", params }, icon: IconLink },
+			{
+				title: m.opportunities(),
+				link: { to: "/app/org/$org/brand/$brand/opportunities", params },
+				icon: IconTarget,
+			},
 		);
 	}
 
-	const groups: NavGroup[] = [{ label: "Dashboard", items: dashboard }];
+	const groups: NavGroup[] = [{ label: m.dashboard(), items: dashboard }];
 
 	if (brand.onboarded) {
 		groups.push({
-			label: "Settings",
+			label: m.settings(),
 			items: [
-				{ title: "Brand", link: { to: "/app/org/$org/brand/$brand/settings/brand", params }, icon: IconBuilding },
 				{
-					title: "Competitors",
+					title: m.brand(),
+					link: { to: "/app/org/$org/brand/$brand/settings/brand", params },
+					icon: IconBuilding,
+				},
+				{
+					title: m.competitors(),
 					link: { to: "/app/org/$org/brand/$brand/settings/competitors", params },
 					icon: IconBuildings,
 				},
 				{
-					title: "Prompts",
+					title: m.prompts(),
 					link: { to: "/app/org/$org/brand/$brand/settings/prompts", params },
 					icon: IconListDetails,
 				},
-				{ title: "LLMs", link: { to: "/app/org/$org/brand/$brand/settings/llms", params }, icon: IconCpu },
+				{ title: m.llms(), link: { to: "/app/org/$org/brand/$brand/settings/llms", params }, icon: IconCpu },
 			],
 		});
 	}

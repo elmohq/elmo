@@ -24,6 +24,7 @@ import { type ChartSubject, generateDateRange, visibilityOverWindow } from "@/li
 import type { LookbackPeriod } from "@/lib/lookback";
 import { coercePromptOrder, orderPrompts } from "@/lib/prompt-order";
 import { skeletonRows } from "@/lib/skeleton-rows";
+import { m } from "@/paraglide/messages";
 
 interface PromptsDisplayProps {
 	pageTitle: string;
@@ -129,27 +130,27 @@ function PromptsContent({ brandId }: { brandId: string | undefined }) {
 			errorState={
 				<Card className="p-6">
 					<div className="text-center text-muted-foreground">
-						<p className="mb-2">Failed to load prompts data</p>
-						<p className="text-sm">Try refreshing the page</p>
+						<p className="mb-2">{m.failed_to_load_prompts()}</p>
+						<p className="text-sm">{m.try_refreshing_page()}</p>
 					</div>
 				</Card>
 			}
 			totalCount={promptsSummary?.prompts?.length}
 			filteredCount={sortedPrompts.length}
-			noMatchesTitle="No prompts match your filters."
-			noMatchesDescription="Try adjusting your search, tag, country, or language filters."
+			noMatchesTitle={m.no_prompts_match_your_filters()}
+			noMatchesDescription={m.try_adjusting_your_search_tag()}
 			emptyState={
 				<div className="border-2 border-dashed border-muted rounded-lg min-h-48 flex items-center justify-center">
 					<div className="text-center py-8 text-muted-foreground">
 						<Inbox className="h-12 w-12 mx-auto mb-4 opacity-50" />
-						<p className="mb-4">No prompts yet.</p>
+						<p className="mb-4">{m.no_prompts_yet()}</p>
 						<Link
 							to="/app/org/$org/brand/$brand/settings/prompts"
 							params={brandParams}
 							className={cn(buttonVariants({ size: "sm" }), "h-7 flex cursor-pointer")}
 						>
 							<IconEditCircle />
-							<span>Edit</span>
+							<span>{m.edit()}</span>
 						</Link>
 					</div>
 				</div>

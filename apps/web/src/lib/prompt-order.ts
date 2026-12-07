@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages";
 /** Ordering options for the prompts list. "Default" keeps the server's
  *  smart order (visibility priority → weighted mentions → A–Z); the rest
  *  re-sort the already-fetched summaries client-side, each with an ascending
@@ -6,13 +7,48 @@
  *  the visibility route's own `validateSearch`. The label is used both in the menu and (for a chosen
  *  order) on the bar button. */
 export const PROMPT_ORDER_OPTIONS = [
-	{ value: "default", label: "Default" },
-	{ value: "brand-desc", label: "Brand Visibility ↓" },
-	{ value: "brand-asc", label: "Brand Visibility ↑" },
-	{ value: "competitor-desc", label: "Competitor Visibility ↓" },
-	{ value: "competitor-asc", label: "Competitor Visibility ↑" },
-	{ value: "prompt-asc", label: "Prompt A–Z" },
-	{ value: "prompt-desc", label: "Prompt Z–A" },
+	{
+		value: "default",
+		get label() {
+			return m.default_order();
+		},
+	},
+	{
+		value: "brand-desc",
+		get label() {
+			return m.brand_visibility_descending();
+		},
+	},
+	{
+		value: "brand-asc",
+		get label() {
+			return m.brand_visibility_ascending();
+		},
+	},
+	{
+		value: "competitor-desc",
+		get label() {
+			return m.competitor_visibility_descending();
+		},
+	},
+	{
+		value: "competitor-asc",
+		get label() {
+			return m.competitor_visibility_ascending();
+		},
+	},
+	{
+		value: "prompt-asc",
+		get label() {
+			return m.prompt_az();
+		},
+	},
+	{
+		value: "prompt-desc",
+		get label() {
+			return m.prompt_za();
+		},
+	},
 ] as const;
 
 export type PromptOrder = (typeof PROMPT_ORDER_OPTIONS)[number]["value"];

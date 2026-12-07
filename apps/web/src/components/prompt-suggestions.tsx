@@ -5,9 +5,11 @@ import { Spinner } from "@workspace/ui/components/spinner";
 import { AlertCircle, ArrowUp, RefreshCw, Sparkles, X } from "lucide-react";
 import { type Ref, type RefObject, useEffect, useRef, useState } from "react";
 import { type EditablePrompt, newPromptEntry } from "@/components/prompts-list-editor";
+import { RichMessage } from "@/components/rich-message";
 import { WriteErrorMessage } from "@/components/write-error-message";
 import { usePolledBrandJob } from "@/hooks/use-polled-brand-job";
 import { trackEvent } from "@/lib/posthog";
+import { m } from "@/paraglide/messages";
 import {
 	cancelPromptSuggestionsFn,
 	getPromptSuggestionsStatusFn,
@@ -60,8 +62,8 @@ export function usePromptSuggestions({
 			if (fresh.length > 0) setPrompts((prev) => [...fresh, ...prev]);
 		},
 		onError: setError,
-		startErrorFallback: "Couldn't suggest prompts.",
-		timeoutMessage: "Suggesting prompts timed out. Please try again.",
+		startErrorFallback: m.couldnt_suggest_prompts(),
+		timeoutMessage: m.suggesting_prompts_timed_out(),
 	});
 
 	const suggestedCount = prompts.filter((p) => p.suggested && !p.id).length;
@@ -92,8 +94,8 @@ type Suggestions = ReturnType<typeof usePromptSuggestions>;
 
 function runsLeftLabel(remaining: number | null) {
 	if (remaining === null) return null;
-	if (remaining <= 0) return "No runs left today";
-	return `${remaining} ${remaining === 1 ? "run" : "runs"} left today`;
+	if (remaining <= 0) return m.no_runs_left_today();
+	return m.runs_left_today({ remaining });
 }
 
 function StatusMessage({ suggestions }: { suggestions: Suggestions }) {
@@ -101,7 +103,7 @@ function StatusMessage({ suggestions }: { suggestions: Suggestions }) {
 	if (running) {
 		return (
 			<span className="flex items-center gap-2 text-muted-foreground">
-				<Spinner /> Suggesting prompts. This usually takes about a minute.
+				<Spinner /> {m.suggesting_prompts_this_usually()}
 			</span>
 		);
 	}
@@ -116,19 +118,17 @@ function StatusMessage({ suggestions }: { suggestions: Suggestions }) {
 		);
 	}
 	if (nothingNew && suggestedCount === 0) {
-		return (
-			<span className="text-muted-foreground">
-				Nothing new this time. Everything suggested is already in your list.
-			</span>
-		);
+		return <span className="text-muted-foreground">{m.nothing_new_this_time()}</span>;
 	}
 	return (
 		<span className="flex items-center gap-2 text-muted-foreground">
 			<Sparkles className="size-4 shrink-0 text-primary" />
 			<span>
-				<strong className="text-foreground">{suggestedCount}</strong> suggested{" "}
-				{suggestedCount === 1 ? "prompt" : "prompts"} below. Remove any you don't want, then save to start tracking the
-				rest.
+				<RichMessage
+					message={m.count_suggested_prompts_below}
+					inputs={{ count: suggestedCount }}
+					tags={{ count: (children) => <strong className="text-foreground">{children}</strong> }}
+				/>
 			</span>
 		</span>
 	);
@@ -142,7 +142,7 @@ function StatusActions({ suggestions }: { suggestions: Suggestions }) {
 			size="icon"
 			variant="ghost"
 			onClick={suggestions.clearNotice}
-			aria-label="Close"
+			aria-label={m.close()}
 			className="size-8"
 		>
 			<X className="size-4" />
@@ -152,7 +152,7 @@ function StatusActions({ suggestions }: { suggestions: Suggestions }) {
 	if (running) {
 		return (
 			<Button type="button" size="sm" variant="ghost" onClick={suggestions.cancel}>
-				Cancel
+				{m.cancel()}
 			</Button>
 		);
 	}
@@ -170,11 +170,11 @@ function StatusActions({ suggestions }: { suggestions: Suggestions }) {
 				disabled={remaining !== null && remaining <= 0}
 				className="flex items-center gap-2"
 			>
-				<RefreshCw className="size-4" /> Suggest More
+				<RefreshCw className="size-4" /> {m.suggest_more()}
 			</Button>
 			{suggestedCount > 0 ? (
 				<Button type="button" size="sm" variant="ghost" onClick={suggestions.dismissAll}>
-					Dismiss All
+					{m.dismiss_all()}
 				</Button>
 			) : (
 				close
@@ -233,7 +233,7 @@ export function SuggestionsReadyPill({
 			className="fixed top-20 left-1/2 z-20 flex -translate-x-1/2 cursor-pointer items-center gap-1.5 rounded-full border bg-background px-3 py-1.5 text-sm font-medium shadow-lg animate-in fade-in slide-in-from-top-2 hover:bg-accent"
 		>
 			<ArrowUp className="size-4" />
-			{arrived.count} {arrived.count === 1 ? "suggestion" : "suggestions"} added
+			{m.count_suggestions_added({ count: arrived.count })}
 		</button>
 	);
 }

@@ -25,6 +25,8 @@ import {
 	type FlowDomainOption,
 } from "@/lib/citation-flow";
 import { OTHERS_COLOR, useChartColors } from "@/lib/company-colors";
+import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 
 export const CITATION_FLOW_ID = "citation-flow";
 
@@ -68,7 +70,7 @@ function FlowList({
 							{sectionOf.has(index) && (
 								<span className="shrink-0 truncate text-xs text-muted-foreground">{sectionOf.get(index)}</span>
 							)}
-							<span className="ml-auto shrink-0 tabular-nums">{page.value.toLocaleString()}</span>
+							<span className="ml-auto shrink-0 tabular-nums">{page.value.toLocaleString(getLocale())}</span>
 						</div>
 						<div className="flex h-1.5 gap-0.5" style={{ width: `${(page.value / max) * 100}%` }}>
 							{flow.engines.map(({ model }) =>
@@ -93,10 +95,10 @@ function FlowList({
 				<li className="text-sm text-muted-foreground">
 					{onExpand ? (
 						<button type="button" onClick={onExpand} className="hover:text-foreground">
-							+ {more.name} · {more.value.toLocaleString()} citations
+							{m.name_count_citations({ name: more.name, count: more.value.toLocaleString(getLocale()) })}
 						</button>
 					) : (
-						`+ ${more.name} · ${more.value.toLocaleString()} citations`
+						m.name_count_citations({ name: more.name, count: more.value.toLocaleString(getLocale()) })
 					)}
 				</li>
 			)}
@@ -142,7 +144,7 @@ function EngineLegend({
 	onHover: (focus: Focus | null) => void;
 }) {
 	return (
-		<ul className="flex flex-wrap gap-1" aria-label="Engines">
+		<ul className="flex flex-wrap gap-1" aria-label={m.engines()}>
 			{flow.engines.map(({ model }) => (
 				<li key={model}>
 					<button
@@ -229,7 +231,7 @@ function FlowView({
 						className="h-7 text-xs text-muted-foreground"
 						onClick={() => onExpandedChange(false)}
 					>
-						Show Top {DEFAULT_FLOW_LIMITS.maxPages} Pages
+						{m.show_top_max_pages({ maxPages: DEFAULT_FLOW_LIMITS.maxPages })}
 					</Button>
 				</div>
 			)}
@@ -253,12 +255,12 @@ function FlowBody({
 	expanded: boolean;
 	onExpandedChange: (expanded: boolean) => void;
 }) {
-	if (error && !flow) return <Placeholder>The Citation Flow couldn't load. Try again in a moment.</Placeholder>;
+	if (error && !flow) return <Placeholder>{m.the_citation_flow_couldnt()}</Placeholder>;
 	if (!domain && isLoadingDomains) return <Skeleton className="h-72 w-full" />;
-	if (!domain) return <Placeholder>No domains were cited under the current filters.</Placeholder>;
+	if (!domain) return <Placeholder>{m.no_domains_were_cited()}</Placeholder>;
 	if (!flow) return <Skeleton className="h-72 w-full" />;
 	if (flow.totalCitations === 0) {
-		return <Placeholder>No AI answers cited {domain} under the current filters.</Placeholder>;
+		return <Placeholder>{m.no_ai_answers_cited({ domain })}</Placeholder>;
 	}
 	return <FlowView flow={flow} {...view} />;
 }
@@ -314,22 +316,16 @@ export function CitationFlowCard({
 				<div className="flex flex-col gap-3 @xl/card-header:flex-row @xl/card-header:items-center @xl/card-header:justify-between">
 					<div className="min-w-0 space-y-1">
 						<CardTitle className="flex items-center gap-1.5">
-							Citation Flow
+							{m.citation_flow()}
 							<Tooltip>
 								<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 cursor-help text-muted-foreground" />} />
 								<TooltipContent className="max-w-xs text-sm font-normal">
-									<p className="mb-2">
-										Every citation of one domain, followed from the AI engine that cited it, through the part of the
-										site it points into, to the exact page. Pick your own site, a competitor or any source.
-									</p>
-									<p>
-										Subdomains are their own section; on the domain itself each top-level folder is one. Respects the
-										filters at the top of the page.
-									</p>
+									<p className="mb-2">{m.every_citation_of_one()}</p>
+									<p>{m.subdomains_are_their_own()}</p>
 								</TooltipContent>
 							</Tooltip>
 						</CardTitle>
-						<CardDescription>Which engines cite a domain, and which of its pages they cite</CardDescription>
+						<CardDescription>{m.which_engines_cite_domain()}</CardDescription>
 					</div>
 					<DomainPicker
 						domains={domains}

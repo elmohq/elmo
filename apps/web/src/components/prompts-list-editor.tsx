@@ -1,7 +1,6 @@
 import { IconInfoCircle } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
 import { COUNTRIES_DOCS_URL } from "@workspace/config/constants";
-import { countryName } from "@workspace/config/markets";
 import { getModelMeta } from "@workspace/config/models";
 import {
 	PREMIUM_MODELS,
@@ -10,7 +9,7 @@ import {
 	premiumSlotsUsed,
 	selectPremiumModels,
 } from "@workspace/config/plans";
-import { describeSkipped, parseBulkPrompts } from "@workspace/lib/bulk-prompts";
+import { parseBulkPrompts } from "@workspace/lib/bulk-prompts";
 import { MAX_PROMPTS } from "@workspace/lib/constants";
 import { ModelIcon } from "@workspace/ui/brand/model-icon";
 import { Button } from "@workspace/ui/components/button";
@@ -33,11 +32,15 @@ import { CornerDownRight, Inbox, ListPlus, MoreHorizontal, Plus, Sparkles, X } f
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 import { CountrySelect, describePromptCost, LanguageSelect } from "@/components/country-picker";
+import { RichMessage } from "@/components/rich-message";
 import { type TranslatedDraft, type TranslateFn, TranslatePromptsDialog } from "@/components/translate-prompts-dialog";
 import { useDeploymentMode } from "@/hooks/use-deployment-features";
 import { useBrandParams, useOrganizationParams } from "@/hooks/use-route-params";
+import { describeSkipped } from "@/lib/bulk-paste-notice";
+import { countryName } from "@/lib/market-names";
 import type { MarketSupport } from "@/lib/market-support";
 import { countVariants, groupLeads, insertIntoGroup } from "@/lib/prompt-variants";
+import { m } from "@/paraglide/messages";
 
 export interface EditablePrompt {
 	id?: string;
@@ -122,12 +125,12 @@ function PremiumModelsField({
 						size="sm"
 						disabled={!promptEnabled}
 						className="h-8 w-full justify-center gap-1 px-2"
-						aria-label={`Premium models: ${summary}`}
+						aria-label={m.premium_models_summary({ summary })}
 					/>
 				}
 			>
 				{selected.length === 0 ? (
-					<span className="text-muted-foreground">{showLabel ? "Premium: none" : "—"}</span>
+					<span className="text-muted-foreground">{showLabel ? m.premium_none() : "—"}</span>
 				) : (
 					<>
 						{selected.map((model) => (
@@ -157,14 +160,17 @@ function PremiumModelsField({
 							<ModelIcon iconId={getModelMeta(model).iconId} className="size-4" />
 							<span className="flex-1">{premiumModelLabel(model)}</span>
 							<span className="font-mono text-[10px] text-muted-foreground tabular-nums">
-								{PREMIUM_RUNS_PER_DAY}×/day
+								{m.premium_runs_per_day({ runsPerDay: PREMIUM_RUNS_PER_DAY })}
 							</span>
 						</button>
 					);
 				})}
 				{atCapacity && (
 					<p className="px-2 pt-1 text-xs text-muted-foreground">
-						No premium pairings left. Untick one, or <BillingLink>buy more</BillingLink>.
+						<RichMessage
+							message={m.no_premium_pairings_left}
+							tags={{ billing: (children) => <BillingLink>{children}</BillingLink> }}
+						/>
 					</p>
 				)}
 			</PopoverContent>
@@ -232,10 +238,7 @@ function useBulkPaste(filledValues: string[], onAdd: (values: string[]) => void)
 		setBulkText,
 		bulkPreview,
 		bulkNotice: bulkText.trim().length > 0 ? describeSkipped(bulkPreview.skipped) : null,
-		bulkError:
-			overCapacity > 0
-				? `This paste is ${overCapacity} prompt${overCapacity === 1 ? "" : "s"} over the ${MAX_PROMPTS} limit. Remove ${overCapacity === 1 ? "a line" : "some lines"} to continue.`
-				: null,
+		bulkError: overCapacity > 0 ? m.paste_over_capacity({ overCapacity, max: MAX_PROMPTS }) : null,
 		closeBulk,
 		addBulk: () => {
 			if (bulkPreview.added.length === 0 || overCapacity > 0) return;
@@ -291,59 +294,52 @@ function ColumnHeader({
 					checked={allSelected}
 					onCheckedChange={onToggleSelectAll}
 					disabled={disabled}
-					aria-label={allSelected ? "Deselect all prompts" : "Select all prompts"}
+					aria-label={allSelected ? m.deselect_all_prompts() : m.select_all_prompts()}
 				/>
 			</div>
 			<div className="flex items-center gap-1 min-w-0">
-				Prompt Text
+				{m.prompt_text()}
 				<Tooltip>
 					<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 					<TooltipContent>
-						<p className="max-w-xs">The question or query that will be sent to AI models for evaluation.</p>
+						<p className="max-w-xs">{m.the_question_or_query()}</p>
 					</TooltipContent>
 				</Tooltip>
 			</div>
 			{showSystemTags && (
 				<div className="hidden md:flex items-center gap-1">
-					System
+					{m.system()}
 					<Tooltip>
 						<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 						<TooltipContent>
-							<p className="max-w-xs">
-								Auto-generated tags like &quot;branded&quot; or &quot;unbranded&quot; based on prompt content.
-							</p>
+							<p className="max-w-xs">{m.auto_generated_tags_like()}</p>
 						</TooltipContent>
 					</Tooltip>
 				</div>
 			)}
 			<div className="flex items-center gap-1 min-w-0">
-				Tags
+				{m.tags()}
 				<Tooltip>
 					<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 					<TooltipContent>
-						<p className="max-w-xs">Custom labels to organize and filter prompts.</p>
+						<p className="max-w-xs">{m.custom_labels_to_organize()}</p>
 					</TooltipContent>
 				</Tooltip>
 			</div>
 			{showCountry && <LocaleHeaders />}
 			{premium && (
 				<div className="flex items-center justify-center gap-1">
-					Premium
+					{m.premium()}
 					<Tooltip>
 						<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 						<TooltipContent>
-							<p className="max-w-xs">
-								Also track this prompt on a model called directly with its own web search on, for a grounded answer with
-								citations — {PREMIUM_RUNS_PER_DAY}× a day. Each model you pick here spends one of the
-								organization&apos;s premium pairings. This is on top of the platforms the brand tracks, which run on
-								every prompt either way.
-							</p>
+							<p className="max-w-xs">{m.also_track_this_prompt({ runsPerDay: PREMIUM_RUNS_PER_DAY })}</p>
 						</TooltipContent>
 					</Tooltip>
 				</div>
 			)}
 			<div className="flex justify-center">
-				<span className="sr-only">Enabled</span>
+				<span className="sr-only">{m.enabled()}</span>
 			</div>
 		</div>
 	);
@@ -367,19 +363,25 @@ function RowMenu({
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger
-				render={<button type="button" aria-label={`Actions for "${prompt.value}"`} className={FIELD_ACTION_CLASS} />}
+				render={
+					<button
+						type="button"
+						aria-label={m.actions_for_prompt({ prompt: prompt.value })}
+						className={FIELD_ACTION_CLASS}
+					/>
+				}
 			>
 				<MoreHorizontal className="size-4" />
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end">
 				{onAddVariant && (
 					<DropdownMenuItem onClick={onAddVariant} className="cursor-pointer">
-						Add Variant
+						{m.add_variant()}
 					</DropdownMenuItem>
 				)}
 				{onTranslate && (
 					<DropdownMenuItem onClick={onTranslate} className="cursor-pointer">
-						Translate
+						{m.translate()}
 					</DropdownMenuItem>
 				)}
 			</DropdownMenuContent>
@@ -415,18 +417,18 @@ function PromptTextField({
 						<TooltipTrigger
 							render={
 								<span className="absolute inset-y-0 left-2.5 flex items-center text-primary">
-									<Sparkles className="size-3.5" aria-label="Suggested" />
+									<Sparkles className="size-3.5" aria-label={m.suggested()} />
 								</span>
 							}
 						/>
-						<TooltipContent>Suggested. Save to start tracking it, or remove it.</TooltipContent>
+						<TooltipContent>{m.suggested_save_to_start()}</TooltipContent>
 					</Tooltip>
 				)}
 				<Input
 					value={prompt.value}
 					onChange={(e) => onValueChange(e.target.value)}
-					placeholder={lead ? "Another wording of this question..." : "Enter prompt text..."}
-					aria-label={lead ? `Variant of "${lead.value}"` : undefined}
+					placeholder={lead ? m.another_wording_of_this() : m.enter_prompt_text()}
+					aria-label={lead ? m.variant_of_prompt({ prompt: lead.value }) : undefined}
 					className={cn("min-w-0", prompt.suggested && "pl-8", ACTIONS_PADDING[actions])}
 				/>
 				<div className="absolute inset-y-0 right-1.5 flex items-center gap-0.5">
@@ -435,7 +437,7 @@ function PromptTextField({
 						<button
 							type="button"
 							onClick={onRemove}
-							aria-label={prompt.value ? `Remove "${prompt.value}"` : "Remove prompt"}
+							aria-label={prompt.value ? m.remove_named_prompt({ prompt: prompt.value }) : m.remove_prompt()}
 							className={FIELD_ACTION_CLASS}
 						>
 							<X className="size-3.5" />
@@ -452,18 +454,17 @@ function LocaleHeaders() {
 	return (
 		<>
 			<div className="flex items-center gap-1">
-				Country
+				{m.country()}
 				<Tooltip>
 					<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 					<TooltipContent>
 						<p className="max-w-xs">
-							The country this prompt is asked from. A model that can't be asked from a specific country answers from
-							its usual location.
+							{m.the_country_this_prompt()}
 							{linksToDocs && (
 								<>
 									{" "}
 									<a href={COUNTRIES_DOCS_URL} target="_blank" rel="noopener noreferrer" className="underline">
-										See what each model supports
+										{m.see_what_each_model()}
 									</a>
 								</>
 							)}
@@ -472,13 +473,11 @@ function LocaleHeaders() {
 				</Tooltip>
 			</div>
 			<div className="flex items-center gap-1">
-				Language
+				{m.language()}
 				<Tooltip>
 					<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 					<TooltipContent>
-						<p className="max-w-xs">
-							The language the prompt is written in. It is detected when you save; change it here if it is wrong.
-						</p>
+						<p className="max-w-xs">{m.the_language_prompt_is()}</p>
 					</TooltipContent>
 				</Tooltip>
 			</div>
@@ -605,7 +604,7 @@ function PromptRow({
 				!prompt.enabled && "opacity-60",
 			)}
 		>
-			{changedKeys?.has(prompt._key) && <span className="sr-only">Has unsaved changes</span>}
+			{changedKeys?.has(prompt._key) && <span className="sr-only">{m.has_unsaved_changes()}</span>}
 			<div className={`md:hidden flex flex-col gap-2 pb-3 ${index < total - 1 ? "border-b" : ""}`}>
 				<div className="flex items-start gap-2">
 					<PromptTextField
@@ -621,7 +620,7 @@ function PromptRow({
 						<Switch
 							checked={prompt.enabled}
 							onCheckedChange={(checked) => update(index, { enabled: checked })}
-							aria-label={prompt.enabled ? "Disable prompt" : "Enable prompt"}
+							aria-label={prompt.enabled ? m.disable_prompt() : m.enable_prompt()}
 						/>
 					</div>
 				</div>
@@ -629,8 +628,8 @@ function PromptRow({
 					value={prompt.tags}
 					onValueChange={(tags) => update(index, { tags })}
 					options={allTagOptions}
-					placeholder="Add tag..."
-					searchPlaceholder="Search or create tag..."
+					placeholder={m.add_tag()}
+					searchPlaceholder={m.search_or_create_tag()}
 					normalizeValue={(raw) => raw.toLowerCase().trim()}
 				/>
 				{support && (
@@ -651,7 +650,7 @@ function PromptRow({
 
 			<div className={`hidden md:grid ${gridCols} gap-2 items-start`}>
 				<div className="flex justify-center pt-2">
-					<Checkbox checked={selected} onCheckedChange={onToggleSelect} aria-label="Select prompt" />
+					<Checkbox checked={selected} onCheckedChange={onToggleSelect} aria-label={m.select_prompt()} />
 				</div>
 				<PromptTextField
 					prompt={prompt}
@@ -666,8 +665,8 @@ function PromptRow({
 					value={prompt.tags}
 					onValueChange={(tags) => update(index, { tags })}
 					options={allTagOptions}
-					placeholder="Add tag..."
-					searchPlaceholder="Search or create tag..."
+					placeholder={m.add_tag()}
+					searchPlaceholder={m.search_or_create_tag()}
 					normalizeValue={(raw) => raw.toLowerCase().trim()}
 				/>
 				{support && (
@@ -689,7 +688,7 @@ function PromptRow({
 					<Switch
 						checked={prompt.enabled}
 						onCheckedChange={(checked) => update(index, { enabled: checked })}
-						aria-label={prompt.enabled ? "Disable prompt" : "Enable prompt"}
+						aria-label={prompt.enabled ? m.disable_prompt() : m.enable_prompt()}
 					/>
 				</div>
 			</div>
@@ -703,9 +702,9 @@ function BulkPasteBox({ bulk }: { bulk: ReturnType<typeof useBulkPaste> }) {
 			<Textarea
 				value={bulk.bulkText}
 				onChange={(e) => bulk.setBulkText(e.target.value)}
-				placeholder="One prompt per line"
+				placeholder={m.one_prompt_per_line()}
 				rows={6}
-				aria-label="Prompts to add, one per line"
+				aria-label={m.prompts_to_add_one()}
 			/>
 			<div className="flex flex-wrap items-center gap-2">
 				<Button
@@ -714,11 +713,12 @@ function BulkPasteBox({ bulk }: { bulk: ReturnType<typeof useBulkPaste> }) {
 					onClick={bulk.addBulk}
 					disabled={bulk.bulkPreview.added.length === 0 || bulk.bulkError !== null}
 				>
-					Add {bulk.bulkPreview.added.length > 0 ? `${bulk.bulkPreview.added.length} ` : ""}
-					{bulk.bulkPreview.added.length === 1 ? "Prompt" : "Prompts"}
+					{bulk.bulkPreview.added.length > 0
+						? m.add_count_prompts({ count: bulk.bulkPreview.added.length })
+						: m.add_prompts()}
 				</Button>
 				<Button variant="ghost" size="sm" type="button" onClick={bulk.closeBulk}>
-					Cancel
+					{m.cancel()}
 				</Button>
 				{bulk.bulkNotice && <span className="text-xs text-muted-foreground">{bulk.bulkNotice}</span>}
 			</div>
@@ -743,11 +743,7 @@ function AddControls({
 	bulk: ReturnType<typeof useBulkPaste>;
 }) {
 	if (atCapacity) {
-		return (
-			<p className="text-xs text-muted-foreground">
-				Maximum of {MAX_PROMPTS} prompts allowed. Remove a prompt to add a new one.
-			</p>
-		);
+		return <p className="text-xs text-muted-foreground">{m.maximum_of_max_prompts({ max: MAX_PROMPTS })}</p>;
 	}
 	return (
 		<>
@@ -760,7 +756,7 @@ function AddControls({
 						onClick={onAdd}
 						className="flex items-center gap-2 cursor-pointer"
 					>
-						<Plus className="h-4 w-4" /> Add Prompt
+						<Plus className="h-4 w-4" /> {m.add_prompt()}
 					</Button>
 				)}
 				<Button
@@ -770,7 +766,7 @@ function AddControls({
 					onClick={() => bulk.setBulkOpen((open) => !open)}
 					className="flex items-center gap-2 cursor-pointer"
 				>
-					<ListPlus className="h-4 w-4" /> Add Multiple
+					<ListPlus className="h-4 w-4" /> {m.add_multiple()}
 				</Button>
 			</div>
 			{bulk.bulkOpen && <BulkPasteBox bulk={bulk} />}
@@ -790,11 +786,15 @@ function SelectionBar({
 	return (
 		<div className="hidden md:flex flex-wrap items-center justify-between gap-x-2 gap-y-2 rounded-md border bg-muted/40 px-3 py-2 text-sm">
 			<span className="text-muted-foreground">
-				<strong className="text-foreground">{count}</strong> selected
+				<RichMessage
+					message={m.count_selected}
+					inputs={{ count }}
+					tags={{ count: (children) => <strong className="text-foreground">{children}</strong> }}
+				/>
 			</span>
 			<div className="flex items-center gap-2">
 				<Button type="button" size="sm" variant="outline" onClick={() => onSetEnabled(true)} className="cursor-pointer">
-					Enable
+					{m.enable()}
 				</Button>
 				<Button
 					type="button"
@@ -803,10 +803,10 @@ function SelectionBar({
 					onClick={() => onSetEnabled(false)}
 					className="cursor-pointer"
 				>
-					Disable
+					{m.disable()}
 				</Button>
 				<Button type="button" size="sm" variant="ghost" onClick={onClear} className="cursor-pointer">
-					Clear
+					{m.clear()}
 				</Button>
 			</div>
 		</div>
@@ -818,12 +818,19 @@ function PromptCount({ prompts }: { prompts: EditablePrompt[] }) {
 	const variantCount = countVariants(tracked);
 	return (
 		<p className="text-xs text-muted-foreground">
-			<strong>
-				{tracked.length}/{MAX_PROMPTS}
-			</strong>{" "}
-			prompts configured
-			{variantCount > 0 &&
-				`, including ${variantCount} ${variantCount === 1 ? "variant" : "variants"}. Each variant is tracked as its own prompt.`}
+			{variantCount > 0 ? (
+				<RichMessage
+					message={m.prompts_configured_with_variants}
+					inputs={{ tracked: tracked.length, max: MAX_PROMPTS, variants: variantCount }}
+					tags={{ count: (children) => <strong>{children}</strong> }}
+				/>
+			) : (
+				<RichMessage
+					message={m.prompts_configured}
+					inputs={{ tracked: tracked.length, max: MAX_PROMPTS }}
+					tags={{ count: (children) => <strong>{children}</strong> }}
+				/>
+			)}
 		</p>
 	);
 }
@@ -831,8 +838,7 @@ function PromptCount({ prompts }: { prompts: EditablePrompt[] }) {
 function NewPromptNote({ support }: { support: MarketSupport }) {
 	return (
 		<p className="text-xs text-muted-foreground">
-			New prompts are asked from {countryName(support.brandMarket.country)} unless you choose another country.{" "}
-			{describePromptCost(support)}
+			{m.new_prompts_are_asked({ country: countryName(support.brandMarket.country) })} {describePromptCost(support)}
 		</p>
 	);
 }
@@ -934,15 +940,18 @@ export function PromptsListEditor({
 
 			{premium && (
 				<p className="text-sm text-muted-foreground">
-					Premium:{" "}
-					<span className="font-medium text-foreground">
-						{premiumUsed} of {premium.total}
-					</span>{" "}
-					pairings in use across this organization — one for each model a prompt is tracked on.
+					<RichMessage
+						message={m.premium_used_of_total}
+						inputs={{ used: premiumUsed, total: premium.total }}
+						tags={{ count: (children) => <span className="font-medium text-foreground">{children}</span> }}
+					/>
 					{premiumAtCapacity && (
 						<>
 							{" "}
-							Unassign one to free it up, or <BillingLink>buy more</BillingLink>.
+							<RichMessage
+								message={m.unassign_one_to_free}
+								tags={{ billing: (children) => <BillingLink>{children}</BillingLink> }}
+							/>
 						</>
 					)}
 				</p>
@@ -966,7 +975,7 @@ export function PromptsListEditor({
 				<div className="border-2 border-dashed border-muted rounded-lg min-h-48 flex items-center justify-center">
 					<div className="text-center py-8 text-muted-foreground">
 						<Inbox className="h-12 w-12 mx-auto mb-4 opacity-50" />
-						<p>No prompts yet.</p>
+						<p>{m.no_prompts_yet()}</p>
 					</div>
 				</div>
 			) : (

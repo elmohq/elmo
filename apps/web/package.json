@@ -13,6 +13,7 @@
 		"test:integration": "vitest run --project=integration",
 		"test:storybook": "vitest run --project=storybook",
 		"check-types": "tsc --noEmit",
+		"codegen": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide",
 		"generate-icons": "tsx scripts/generate-brand-icons.tsx",
 		"generate-brand-kit": "tsx scripts/generate-brand-kit.tsx",
 		"storybook": "storybook dev -p 6006",
@@ -23,6 +24,7 @@
 		"@fontsource/geist-mono": "catalog:",
 		"@fontsource/geist-sans": "catalog:",
 		"@fontsource/titan-one": "catalog:",
+		"@inlang/paraglide-js": "^3.2.2",
 		"@marsidev/react-turnstile": "^1.6.3",
 		"@modelcontextprotocol/sdk": "catalog:",
 		"@scalar/api-reference-react": "^0.9.98",
@@ -67,6 +69,7 @@
 		"zod": "catalog:"
 	},
 	"devDependencies": {
+		"@inlang/plugin-message-format": "^4.6.2",
 		"@storybook/addon-vitest": "^10.6.9",
 		"@storybook/react": "^10.6.9",
 		"@storybook/react-vite": "^10.6.9",

@@ -11,6 +11,7 @@ import { useOrganizationsChanged } from "@/hooks/use-organizations";
 import { validateWebsiteUrl } from "@/lib/brand-website";
 import { trackEvent } from "@/lib/posthog";
 import { useWriteErrorMessage } from "@/lib/write-errors";
+import { m } from "@/paraglide/messages";
 import { createBrandFn } from "@/server/brands";
 import type { OnboardingPlatformState } from "@/server/platform-picks";
 
@@ -55,7 +56,7 @@ export default function BrandOnboarding({ organizationSlug, brandId, brandName, 
 				}),
 			);
 		} catch (err) {
-			setError(writeError(err, "Could not create the brand."));
+			setError(writeError(err, m.could_not_create_brand()));
 		} finally {
 			setIsLoading(false);
 		}
@@ -79,7 +80,7 @@ export default function BrandOnboarding({ organizationSlug, brandId, brandName, 
 
 	if (step === "platforms" && platformState) {
 		return (
-			<FullPageCard title={`Setup ${brandName}`} subtitle="Choose which AI platforms to track">
+			<FullPageCard title={m.setup_brand_name({ brandName })} subtitle={m.choose_which_ai_platforms()}>
 				<PlatformSelectionStep
 					state={platformState}
 					selected={selected}
@@ -88,28 +89,32 @@ export default function BrandOnboarding({ organizationSlug, brandId, brandName, 
 					error={error}
 					onBack={() => setStep("website")}
 					onSubmit={() => createBrand([...selected])}
-					submitLabel={isLoading ? "Setting up..." : "Complete Setup"}
+					submitLabel={isLoading ? m.setting_up() : m.complete_setup()}
 				/>
 			</FullPageCard>
 		);
 	}
 
 	return (
-		<FullPageCard title={`Setup ${brandName}`} subtitle="Configure your brand to get started" showBackButton={true}>
+		<FullPageCard
+			title={m.setup_brand_name({ brandName })}
+			subtitle={m.configure_your_brand_to()}
+			showBackButton={true}
+		>
 			<form action={handleWebsiteSubmit} className="space-y-4">
 				<div className="space-y-2">
-					<Label htmlFor="website">Website</Label>
+					<Label htmlFor="website">{m.website()}</Label>
 					<Input
 						id="website"
 						name="website"
 						type="text"
-						placeholder="example.com"
+						placeholder={"example.com"}
 						required
 						disabled={isLoading}
 						value={website}
 						onChange={(e) => setWebsite(e.target.value)}
 					/>
-					<p className="text-xs text-muted-foreground">Enter your brand's website</p>
+					<p className="text-xs text-muted-foreground">{m.enter_your_brands_website()}</p>
 				</div>
 
 				{error && (
@@ -119,7 +124,7 @@ export default function BrandOnboarding({ organizationSlug, brandId, brandName, 
 				)}
 
 				<Button type="submit" className="w-full" disabled={isLoading}>
-					{isLoading ? "Setting up..." : platformState ? "Continue" : "Complete Setup"}
+					{isLoading ? m.setting_up() : platformState ? m.continue_action() : m.complete_setup()}
 				</Button>
 			</form>
 		</FullPageCard>

@@ -21,6 +21,7 @@ import { Spinner } from "@workspace/ui/components/spinner";
 import { Save } from "lucide-react";
 import { useState } from "react";
 import { WriteErrorMessage } from "@/components/write-error-message";
+import { m } from "@/paraglide/messages";
 
 interface UnsavedChangesBarProps {
 	isDirty: boolean;
@@ -57,7 +58,7 @@ export function UnsavedChangesBar({ isDirty, isSaving, summary, error, onSave, o
 									<span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-500 opacity-75" />
 									<span className="relative inline-flex h-2 w-2 rounded-full bg-amber-500" />
 								</span>
-								<span className="font-medium text-amber-700">Unsaved changes</span>
+								<span className="font-medium text-amber-700">{m.unsaved_changes()}</span>
 								{summary && <span className="text-muted-foreground">{summary}</span>}
 							</div>
 
@@ -70,7 +71,7 @@ export function UnsavedChangesBar({ isDirty, isSaving, summary, error, onSave, o
 									onClick={() => setConfirmingDiscard(true)}
 									className="cursor-pointer"
 								>
-									Discard
+									{m.discard()}
 								</Button>
 								<Button
 									type="button"
@@ -81,11 +82,11 @@ export function UnsavedChangesBar({ isDirty, isSaving, summary, error, onSave, o
 								>
 									{isSaving ? (
 										<>
-											<Spinner /> Saving…
+											<Spinner /> {m.saving()}
 										</>
 									) : (
 										<>
-											<Save className="h-4 w-4" /> Save changes
+											<Save className="h-4 w-4" /> {m.save_changes()}
 										</>
 									)}
 								</Button>
@@ -104,14 +105,14 @@ export function UnsavedChangesBar({ isDirty, isSaving, summary, error, onSave, o
 			<Dialog open={confirmingDiscard} onOpenChange={setConfirmingDiscard}>
 				<DialogContent>
 					<DialogHeader>
-						<DialogTitle>Discard changes?</DialogTitle>
+						<DialogTitle>{m.discard_changes_title()}</DialogTitle>
 						<DialogDescription>
-							{summary ? `${summary} will be reverted.` : "Your changes will be reverted."} This can&apos;t be undone.
+							{summary ? m.summary_will_be_reverted({ summary }) : m.your_changes_will_be()} {m.this_cant_be_undone()}
 						</DialogDescription>
 					</DialogHeader>
 					<DialogFooter>
 						<Button variant="outline" onClick={() => setConfirmingDiscard(false)} className="cursor-pointer">
-							Keep editing
+							{m.keep_editing()}
 						</Button>
 						<Button
 							variant="destructive"
@@ -121,7 +122,7 @@ export function UnsavedChangesBar({ isDirty, isSaving, summary, error, onSave, o
 							}}
 							className="cursor-pointer"
 						>
-							Discard changes
+							{m.discard_changes()}
 						</Button>
 					</DialogFooter>
 				</DialogContent>
@@ -130,18 +131,18 @@ export function UnsavedChangesBar({ isDirty, isSaving, summary, error, onSave, o
 			<Dialog open={blocker.status === "blocked"} onOpenChange={(open) => !open && blocker.reset?.()}>
 				<DialogContent>
 					<DialogHeader>
-						<DialogTitle>Leave without saving?</DialogTitle>
+						<DialogTitle>{m.leave_without_saving_title()}</DialogTitle>
 						<DialogDescription>
-							{summary ? `You have unsaved changes (${summary}).` : "You have unsaved changes."} They&apos;ll be lost if
-							you leave this page.
+							{summary ? m.you_have_unsaved_changes_summary({ summary }) : m.you_have_unsaved_changes()}{" "}
+							{m.theyll_be_lost_if()}
 						</DialogDescription>
 					</DialogHeader>
 					<DialogFooter>
 						<Button variant="outline" onClick={() => blocker.reset?.()} className="cursor-pointer">
-							Stay on page
+							{m.stay_on_page()}
 						</Button>
 						<Button variant="destructive" onClick={() => blocker.proceed?.()} className="cursor-pointer">
-							Leave without saving
+							{m.leave_without_saving()}
 						</Button>
 					</DialogFooter>
 				</DialogContent>

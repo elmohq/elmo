@@ -10,6 +10,7 @@ import { cn } from "@workspace/ui/lib/utils";
 import { ArrowUpDown } from "lucide-react";
 import type { ReactNode } from "react";
 import { FilterTriggerButton } from "@/components/filter-bar";
+import { RichMessage } from "@/components/rich-message";
 import {
 	type ResponseSort,
 	SENTIMENT_STYLES,
@@ -20,6 +21,8 @@ import {
 	sentimentTotal,
 } from "@/lib/sentiment";
 import { formatPercent } from "@/lib/utils";
+import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 
 export function SentimentBar({
 	counts,
@@ -64,9 +67,15 @@ export function SentimentBar({
 }
 
 const SORT_LABELS: Record<ResponseSort, string> = {
-	newest: "Newest first",
-	negative: "Most negative first",
-	positive: "Most positive first",
+	get newest() {
+		return m.newest_first();
+	},
+	get negative() {
+		return m.most_negative_first();
+	},
+	get positive() {
+		return m.most_positive_first();
+	},
 };
 
 export function ResponseSortDropdown({
@@ -128,7 +137,7 @@ function FilterOption({
 		>
 			{dot}
 			{label}
-			<span className="tabular-nums text-muted-foreground">{count.toLocaleString()}</span>
+			<span className="tabular-nums text-muted-foreground">{count.toLocaleString(getLocale())}</span>
 		</button>
 	);
 }
@@ -155,11 +164,27 @@ export function SentimentFilterCard({
 				<div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
 					<div className="text-sm">
 						{clear > 0 ? (
-							<span className="font-semibold tabular-nums">{formatPercent(counts.positive, clear)} positive</span>
+							<RichMessage
+								message={m.positive_across_answers}
+								inputs={{
+									positive: formatPercent(counts.positive, clear),
+									all: counts.all.toLocaleString(getLocale()),
+								}}
+								tags={{
+									summary: (children) => <span className="font-semibold tabular-nums">{children}</span>,
+									rest: (children) => <span className="text-muted-foreground">{children}</span>,
+								}}
+							/>
 						) : (
-							<span className="font-semibold">No sentiment yet</span>
+							<RichMessage
+								message={m.no_sentiment_yet_across}
+								inputs={{ all: counts.all.toLocaleString(getLocale()) }}
+								tags={{
+									summary: (children) => <span className="font-semibold">{children}</span>,
+									rest: (children) => <span className="text-muted-foreground">{children}</span>,
+								}}
+							/>
 						)}
-						<span className="text-muted-foreground"> across {counts.all.toLocaleString()} answers</span>
 					</div>
 					<ResponseSortDropdown value={sort} onChange={onSortChange} />
 				</div>
@@ -182,7 +207,7 @@ export function SentimentFilterCard({
 						dimmed={Boolean(value) && value !== "unmentioned"}
 						onClick={() => toggle("unmentioned")}
 						dot={<span className="size-2 rounded-full border border-muted-foreground/60" />}
-						label="Doesn't mention you"
+						label={m.doesnt_mention_you()}
 						count={counts.unmentioned}
 					/>
 				</div>

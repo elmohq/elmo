@@ -2,10 +2,9 @@ import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { useRouteContext } from "@tanstack/react-router";
 import type { ClientConfig } from "@workspace/config/types";
 import { useCallback, useMemo, useRef } from "react";
+import { m } from "@/paraglide/messages";
 
-export const CAPTCHA_FAILED_MESSAGE = "Bot check failed. Please try again.";
-const CAPTCHA_UNAVAILABLE_MESSAGE = "Bot check couldn't load. Check your blockers.";
-const CAPTCHA_INTERACTIVE_MESSAGE = "Complete the bot check, then try again.";
+export const captchaFailedMessage = m.bot_check_failed_please;
 
 const SOLVE_TIMEOUT_MS = 10_000;
 
@@ -43,14 +42,14 @@ export function useTurnstile() {
 			});
 		}
 		const { token, problem } = state.current;
-		if (!token) throw new CaptchaError(problem ?? CAPTCHA_UNAVAILABLE_MESSAGE);
+		if (!token) throw new CaptchaError(problem ?? m.bot_check_couldnt_load());
 		update({});
 		// Tokens are single-use, so start solving the next one right away.
 		ref.current?.reset();
 		return { "x-captcha-response": token };
 	}, [siteKey, update]);
 
-	const scriptOptions = useMemo(() => ({ onError: () => update({ problem: CAPTCHA_UNAVAILABLE_MESSAGE }) }), [update]);
+	const scriptOptions = useMemo(() => ({ onError: () => update({ problem: m.bot_check_couldnt_load() }) }), [update]);
 
 	const widget = siteKey ? (
 		<Turnstile
@@ -60,9 +59,9 @@ export function useTurnstile() {
 			scriptOptions={scriptOptions}
 			onSuccess={(token) => update({ token })}
 			onExpire={() => update({})}
-			onBeforeInteractive={() => update({ problem: CAPTCHA_INTERACTIVE_MESSAGE })}
-			onError={() => update({ problem: CAPTCHA_FAILED_MESSAGE })}
-			onUnsupported={() => update({ problem: CAPTCHA_UNAVAILABLE_MESSAGE })}
+			onBeforeInteractive={() => update({ problem: m.complete_bot_check_then() })}
+			onError={() => update({ problem: captchaFailedMessage() })}
+			onUnsupported={() => update({ problem: m.bot_check_couldnt_load() })}
 		/>
 	) : null;
 

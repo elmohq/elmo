@@ -97,6 +97,9 @@
     "codegen": {
       "outputs": [".source/**"]
     },
+    "@workspace/web#codegen": {
+      "outputs": ["src/paraglide/**"]
+    },
     "@workspace/lib#codegen": {
       "inputs": ["$TURBO_DEFAULT$", "!src/db/schema-auth.ts"],
       "outputs": ["src/db/schema-auth.ts"]

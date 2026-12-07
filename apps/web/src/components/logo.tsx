@@ -3,6 +3,7 @@ import { DEFAULT_APP_ICON, DEFAULT_APP_NAME } from "@workspace/config/constants"
 import type { ClientConfig } from "@workspace/config/types";
 import { cn } from "@workspace/ui/lib/utils";
 import type { ComponentPropsWithoutRef } from "react";
+import { m } from "@/paraglide/messages";
 
 interface LogoProps extends ComponentPropsWithoutRef<"div"> {
 	iconClassName?: string;
@@ -34,7 +35,7 @@ export function Logo({ className, iconClassName, textClassName, ...props }: Logo
 			{branding?.icon && (
 				<img
 					src={branding.icon}
-					alt={`${branding.name} logo`}
+					alt={m.name_logo({ name: branding.name })}
 					className={cn("size-5", iconClassName)}
 					fetchPriority="low"
 				/>

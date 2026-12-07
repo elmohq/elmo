@@ -20,6 +20,7 @@ import { useLooseRouteContext, useViewer } from "@/hooks/use-route-context";
 import { adminNavItems } from "@/lib/admin-nav";
 import { brandNavGroups, organizationNavGroups } from "@/lib/shell-nav";
 import type { ShellScope } from "@/lib/shell-scope";
+import { m } from "@/paraglide/messages";
 
 export type AppSidebarProps = ShellScope;
 
@@ -38,7 +39,7 @@ export function AppSidebar({ section, organization, brand }: AppSidebarProps) {
 	const groups: NavGroup[] = [
 		...(section === "brand" && organization && brand ? brandNavGroups(organization, brand) : []),
 		...(section === "organization" && organization ? organizationNavGroups(organization, features, mode) : []),
-		...(section === "admin" && adminItems.length > 0 ? [{ label: "Admin", items: adminItems }] : []),
+		...(section === "admin" && adminItems.length > 0 ? [{ label: m.admin(), items: adminItems }] : []),
 	];
 	const brandmark = (
 		<>

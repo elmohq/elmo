@@ -1,8 +1,11 @@
-import { COUNTRIES, countryName, LANGUAGES } from "@workspace/config/markets";
+import { COUNTRIES, LANGUAGES } from "@workspace/config/markets";
 import { CountryFlag } from "@workspace/ui/brand/country-flag";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui/components/select";
 import { cn } from "@workspace/ui/lib/utils";
+import { countryName, languageName, sortedByName } from "@/lib/market-names";
 import { type MarketSupport, promptCost } from "@/lib/market-support";
+import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 
 export function CountryLabel({
 	country,
@@ -47,11 +50,11 @@ export function CountrySelect({
 			onValueChange={(next) => onChange(next === defaultCountry ? null : (next as string))}
 			disabled={disabled}
 		>
-			<SelectTrigger id={id} size="sm" aria-label={id ? undefined : "Country"} className={cn("w-full", className)}>
+			<SelectTrigger id={id} size="sm" aria-label={id ? undefined : m.country()} className={cn("w-full", className)}>
 				<SelectValue>{(selected: string) => <CountryLabel country={selected} abbreviated={abbreviated} />}</SelectValue>
 			</SelectTrigger>
 			<SelectContent align="start">
-				{COUNTRIES.map((country) => (
+				{sortedByName(COUNTRIES, countryName).map((country) => (
 					<SelectItem key={country.code} value={country.code}>
 						<CountryLabel country={country.code} />
 					</SelectItem>
@@ -74,18 +77,18 @@ export function LanguageSelect({
 }) {
 	return (
 		<Select
-			items={Object.fromEntries(LANGUAGES.map((language) => [language.code, language.name]))}
+			items={Object.fromEntries(LANGUAGES.map((language) => [language.code, languageName(language.code)]))}
 			value={value}
 			onValueChange={(next) => onChange(next as string)}
 			disabled={disabled}
 		>
-			<SelectTrigger size="sm" aria-label="Language" className={cn("w-full", className)}>
+			<SelectTrigger size="sm" aria-label={m.language()} className={cn("w-full", className)}>
 				<SelectValue />
 			</SelectTrigger>
 			<SelectContent>
-				{LANGUAGES.map((language) => (
+				{sortedByName(LANGUAGES, languageName).map((language) => (
 					<SelectItem key={language.code} value={language.code}>
-						{language.name}
+						{languageName(language.code)}
 					</SelectItem>
 				))}
 			</SelectContent>
@@ -93,27 +96,19 @@ export function LanguageSelect({
 	);
 }
 
-function plural(count: number, noun: string): string {
-	return `${count} ${noun}${count === 1 ? "" : "s"}`;
-}
-
 function formatMonthlyUsd(amount: number): string {
-	return amount < 100 ? `$${amount.toFixed(2)}` : `$${Math.round(amount).toLocaleString()}`;
-}
-
-function describeCost(callsPerDay: number, monthlyUsd: number | null): string {
-	const calls = Number.isInteger(callsPerDay) ? callsPerDay : Number(callsPerDay.toFixed(1));
-	const perDay = `${plural(calls, "provider call")} a day`;
-	return monthlyUsd === null ? perDay : `${perDay}, roughly ${formatMonthlyUsd(monthlyUsd)} a month`;
+	return amount < 100 ? `$${amount.toFixed(2)}` : `$${Math.round(amount).toLocaleString(getLocale())}`;
 }
 
 export function describePromptCost(support: MarketSupport): string {
 	if (support.promptAllowance) {
 		const { used, max } = support.promptAllowance;
-		return `Each prompt uses 1 of your plan's ${max} prompts (${used} in use).`;
+		return m.each_prompt_uses_plan_prompt({ max, used });
 	}
 	const cost = promptCost(support);
-	return `Each prompt runs on ${plural(support.targets.length, "model")}: ${describeCost(cost.callsPerDay, cost.monthlyUsd)}${
-		cost.monthlyUsd === null ? "" : " at estimated provider prices"
-	}.`;
+	const models = support.targets.length;
+	const calls = Number.isInteger(cost.callsPerDay) ? cost.callsPerDay : Number(cost.callsPerDay.toFixed(1));
+	return cost.monthlyUsd === null
+		? m.prompt_cost({ models, calls })
+		: m.prompt_cost_priced({ models, calls, amount: formatMonthlyUsd(cost.monthlyUsd) });
 }

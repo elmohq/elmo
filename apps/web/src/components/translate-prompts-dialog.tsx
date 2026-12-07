@@ -19,7 +19,9 @@ import {
 } from "@workspace/ui/components/dialog";
 import { Spinner } from "@workspace/ui/components/spinner";
 import { useState } from "react";
+import { languageName, sortedByName } from "@/lib/market-names";
 import type { MarketSupport } from "@/lib/market-support";
+import { m } from "@/paraglide/messages";
 
 export interface TranslationSource {
 	groupId: string;
@@ -96,7 +98,7 @@ export function TranslatePromptsDialog({
 			setSelected([]);
 			onOpenChange(false);
 		} catch (err) {
-			setError(err instanceof Error ? err.message : "Couldn't translate this prompt. Please try again.");
+			setError(err instanceof Error ? err.message : m.couldnt_translate_this_prompt());
 		} finally {
 			setWorking(false);
 		}
@@ -106,27 +108,27 @@ export function TranslatePromptsDialog({
 		<Dialog open={open} onOpenChange={close}>
 			<DialogContent className="sm:max-w-md">
 				<DialogHeader>
-					<DialogTitle>Translate Prompt</DialogTitle>
-					<DialogDescription>
-						Choose the languages to translate “{source?.value}” into. Each becomes a variant you can edit before saving.
-					</DialogDescription>
+					<DialogTitle>{m.translate_prompt()}</DialogTitle>
+					<DialogDescription>{m.choose_languages_to_translate({ prompt: source?.value ?? "" })}</DialogDescription>
 				</DialogHeader>
 
 				<Command className="rounded-md border">
-					<CommandInput placeholder="Search languages..." />
+					<CommandInput placeholder={m.search_languages()} />
 					<CommandList className="max-h-60">
-						<CommandEmpty>No language matches.</CommandEmpty>
+						<CommandEmpty>{m.no_language_matches()}</CommandEmpty>
 						<CommandGroup>
-							{LANGUAGES.map((language) => (
+							{sortedByName(LANGUAGES, languageName).map((language) => (
 								<CommandItem
 									key={language.code}
-									value={language.name}
+									value={languageName(language.code)}
 									disabled={taken.has(language.code) || working}
 									onSelect={() => toggle(language.code)}
 								>
 									<Checkbox checked={selected.includes(language.code)} className="pointer-events-none" />
-									<span className="flex-1">{language.name}</span>
-									{taken.has(language.code) && <span className="text-xs text-muted-foreground">Already added</span>}
+									<span className="flex-1">{languageName(language.code)}</span>
+									{taken.has(language.code) && (
+										<span className="text-xs text-muted-foreground">{m.already_added()}</span>
+									)}
 								</CommandItem>
 							))}
 						</CommandGroup>
@@ -135,7 +137,7 @@ export function TranslatePromptsDialog({
 
 				{overCapacity && (
 					<p role="alert" className="text-sm text-destructive">
-						That is {selected.length - room} more than the list has room for. Choose fewer languages.
+						{m.that_is_count_more({ count: selected.length - room })}
 					</p>
 				)}
 				{error && (
@@ -146,11 +148,11 @@ export function TranslatePromptsDialog({
 
 				<DialogFooter>
 					<Button variant="outline" onClick={() => close(false)} disabled={working} className="cursor-pointer">
-						Cancel
+						{m.cancel()}
 					</Button>
 					<Button onClick={run} disabled={selected.length === 0 || overCapacity || working} className="cursor-pointer">
 						{working && <Spinner className="size-3.5" />}
-						{selected.length > 1 ? `Add ${selected.length} Variants` : "Add Variant"}
+						{m.add_count_variants({ count: Math.max(selected.length, 1) })}
 					</Button>
 				</DialogFooter>
 			</DialogContent>

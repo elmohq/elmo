@@ -8,6 +8,7 @@ import { CitationsDisplay } from "@/components/citations-display";
 import { ALL_MODELS_VALUE } from "@/components/filter-bar";
 import { FilteredListShell } from "@/components/filtered-list-shell";
 import { PageHeader } from "@/components/page-header";
+import { RichMessage } from "@/components/rich-message";
 import { useBrandId } from "@/hooks/use-brand-id";
 import { brandKeys, useBrand } from "@/hooks/use-brands";
 import { citationKeys, useCitations } from "@/hooks/use-citations";
@@ -15,10 +16,11 @@ import { dashboardKeys } from "@/hooks/use-dashboard-summary";
 import { useListFilters } from "@/hooks/use-list-filters";
 import { useBrandParams } from "@/hooks/use-route-params";
 import { pageHead } from "@/lib/route-head";
+import { m } from "@/paraglide/messages";
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/citations")({
-	staticData: { crumb: "Citations" },
-	head: pageHead({ description: "See which sources LLMs cite in responses to your prompts." }),
+	staticData: { crumb: m.citations },
+	head: pageHead({ description: m.see_which_sources_llms_cite_in }),
 	component: CitationsPage,
 });
 
@@ -63,16 +65,19 @@ function CitationsPage() {
 
 	const infoContent = (
 		<>
-			<p className="mb-2">
-				Citations are the links and sources that AI models include in their responses when answering your prompts. They
-				show which websites the AI considers authoritative or relevant to your topics.
-			</p>
+			<p className="mb-2">{m.citations_are_links_and()}</p>
 			<p>
-				<strong>Competitor</strong> domains are only those you&apos;ve added to your{" "}
-				<Link to="/app/org/$org/brand/$brand/settings/competitors" params={brandParams} className="underline">
-					tracked competitors list
-				</Link>
-				. Other domains appear under their detected category (Google, Social Media, Institutional, or Other).
+				<RichMessage
+					message={m.competitor_domains_only_added}
+					tags={{
+						competitor: (children) => <strong>{children}</strong>,
+						link: (children) => (
+							<Link to="/app/org/$org/brand/$brand/settings/competitors" params={brandParams} className="underline">
+								{children}
+							</Link>
+						),
+					}}
+				/>
 			</p>
 		</>
 	);
@@ -80,11 +85,7 @@ function CitationsPage() {
 	const showFullSkeleton = isLoading && !citationData;
 
 	return (
-		<PageHeader
-			title="Citations"
-			subtitle="See which sources LLMs cite when responding to your prompts."
-			infoContent={infoContent}
-		>
+		<PageHeader title={m.citations()} subtitle={m.see_which_sources_llms_cite_when()} infoContent={infoContent}>
 			<FilteredListShell
 				filters={filters}
 				availableTags={citationData?.availableTags || []}
@@ -109,21 +110,17 @@ function CitationsPage() {
 				errorState={
 					<Card>
 						<CardContent className="pt-6">
-							<div className="text-red-600 text-sm bg-red-50 p-3 rounded-md">
-								Failed to load citation data. Please try again.
-							</div>
+							<div className="text-red-600 text-sm bg-red-50 p-3 rounded-md">{m.failed_to_load_citation()}</div>
 						</CardContent>
 					</Card>
 				}
 				totalCount={citationData?.totalCitations}
-				noMatchesTitle="No citations found for the selected filters."
-				noMatchesDescription="Try adjusting your filters or time period."
+				noMatchesTitle={m.no_citations_found_for()}
+				noMatchesDescription={m.try_adjusting_your_filters()}
 				emptyState={
 					<Card>
 						<CardContent className="pt-6">
-							<div className="text-muted-foreground text-center py-8">
-								No citations found. Citations are only available from prompts evaluated with web search enabled.
-							</div>
+							<div className="text-muted-foreground text-center py-8">{m.no_citations_found_citations()}</div>
 						</CardContent>
 					</Card>
 				}

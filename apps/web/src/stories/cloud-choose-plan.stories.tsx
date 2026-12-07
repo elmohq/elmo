@@ -4,9 +4,10 @@
  * packages/config/src/plans.ts and the cards follow.
  */
 import type { Meta, StoryObj } from "@storybook/react";
-import { PLAN_KEYS, PLANS, PLATFORM_TIER_LABELS, PREMIUM_RUNS_PER_DAY } from "@workspace/config/plans";
+import { PLAN_KEYS, PLANS, PREMIUM_RUNS_PER_DAY } from "@workspace/config/plans";
 import type { ComponentType, ReactNode } from "react";
 import { expect, userEvent, within } from "storybook/test";
+import { platformTierLabel } from "@/lib/platform-groups";
 import { Route } from "@/routes/_authed/choose-plan";
 import type { PaywallRequired } from "@/server/billing";
 import { getMockSubscriptionCalls, resetMockAuthClient, setMockSubscriptionError } from "./_mocks/auth-client";
@@ -69,8 +70,8 @@ export const ComparesPlansAcrossSharedRows: Story = {
 		const canvas = within(canvasElement);
 
 		// One heading per tier for the whole table, not one per plan.
-		for (const label of [PLATFORM_TIER_LABELS.scraped, PLATFORM_TIER_LABELS.api, PLATFORM_TIER_LABELS.premium]) {
-			await expect(await canvas.findByText(label)).toBeVisible();
+		for (const tier of ["scraped", "api", "premium"] as const) {
+			await expect(await canvas.findByText(platformTierLabel(tier))).toBeVisible();
 		}
 
 		// Picks run at the plan's rate, while the premium tier states its own rate

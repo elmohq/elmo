@@ -2,6 +2,7 @@ import { IconInfoCircle } from "@tabler/icons-react";
 import { useRouteContext } from "@tanstack/react-router";
 import type { ClientConfig } from "@workspace/config/types";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { m } from "@/paraglide/messages";
 
 export function DemoModePill() {
 	const context = useRouteContext({ strict: false }) as { clientConfig?: ClientConfig };
@@ -17,9 +18,9 @@ export function DemoModePill() {
 				}
 			>
 				<IconInfoCircle className="size-3" />
-				Demo
+				{m.demo()}
 			</TooltipTrigger>
-			<TooltipContent>This is a read-only demo. Any edits will fail.</TooltipContent>
+			<TooltipContent>{m.this_is_read_only()}</TooltipContent>
 		</Tooltip>
 	);
 }

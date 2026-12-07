@@ -21,18 +21,20 @@ import { useQueryFanout } from "@/hooks/use-query-fanout";
 import { type PromptFanoutStat, promptKeywords, type TopQueryStat } from "@/lib/fanout-analysis";
 import { pageHead } from "@/lib/route-head";
 import { getModelDisplayName } from "@/lib/utils";
+import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 
 /** The active tab lives in `?tab=` so each tab is directly linkable. */
 const FANOUT_TABS = ["fanout", "top-queries", "words"] as const;
 type FanoutTab = (typeof FANOUT_TABS)[number];
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/query-fan-out")({
-	staticData: { crumb: "Query Fan-Out" },
+	staticData: { crumb: m.query_fan_out },
 	validateSearch: (search: Record<string, unknown>): { tab?: FanoutTab } => ({
 		tab: FANOUT_TABS.includes(search.tab as FanoutTab) ? (search.tab as FanoutTab) : undefined,
 	}),
 	head: pageHead({
-		description: "See the web searches AI engines run when answering your prompts, and how they rewrite your wording.",
+		description: m.see_web_searches_ai,
 	}),
 	component: QueryFanoutPage,
 });
@@ -64,19 +66,13 @@ function QueryFanoutPage() {
 		model: modelParam,
 	});
 
-	const infoContent = (
-		<p>
-			When an AI engine with web search capabilities responds to a prompt, it may choose to make a number of web
-			searches before creating its answer. These underlying web searches, or web queries, are only available for some
-			engines.
-		</p>
-	);
+	const infoContent = <p>{m.when_ai_engine_with()}</p>;
 
 	let content: React.ReactNode;
 	if (isLoading && !data) {
 		content = <LoadingState />;
 	} else if (error && !data) {
-		content = <EmptyState message="Couldn't load query fan-out right now. Reload the page to try again." />;
+		content = <EmptyState message={m.couldnt_load_query_fan()} />;
 	} else if (!data || data.totalRuns === 0) {
 		// totalRuns counts only web-search-enabled runs — a brand whose models all
 		// run without web search lands here even with plenty of runs.
@@ -84,7 +80,7 @@ function QueryFanoutPage() {
 			<TooltipProvider delay={150}>
 				<div className="space-y-6">
 					<FanoutEngineStatusCard targets={trackedTargets} model={modelParam} />
-					<EmptyState message="No runs with web search enabled for the selected filters. Fan-out appears once your prompts have been run by an engine with web search." />
+					<EmptyState message={m.no_runs_with_web()} />
 				</div>
 			</TooltipProvider>
 		);
@@ -96,7 +92,7 @@ function QueryFanoutPage() {
 				<div className="space-y-6">
 					<StatRow data={data} />
 					<FanoutEngineStatusCard targets={trackedTargets} model={modelParam} />
-					<EmptyState message="No web queries in this period — the engines you track didn't expose any searches for these prompts and filters." />
+					<EmptyState message={m.no_web_queries_in()} />
 				</div>
 			</TooltipProvider>
 		);
@@ -111,13 +107,13 @@ function QueryFanoutPage() {
 					<Tabs value={tab} onValueChange={(v) => setTab(v as FanoutTab)} className="gap-4">
 						<TabsList className="max-w-full">
 							<TabsTrigger value="fanout" className="max-[380px]:text-xs">
-								Prompt Fan-Out
+								{m.prompt_fan_out()}
 							</TabsTrigger>
 							<TabsTrigger value="top-queries" className="max-[380px]:text-xs">
-								Top Queries
+								{m.top_queries()}
 							</TabsTrigger>
 							<TabsTrigger value="words" className="max-[380px]:text-xs">
-								Query Words
+								{m.query_words()}
 							</TabsTrigger>
 						</TabsList>
 						<TabsContent value="fanout">
@@ -136,11 +132,7 @@ function QueryFanoutPage() {
 	}
 
 	return (
-		<PageHeader
-			title="Query Fan-Out"
-			subtitle="The web searches AI engines run when answering your prompts."
-			infoContent={infoContent}
-		>
+		<PageHeader title={m.query_fan_out()} subtitle={m.the_web_searches_ai()} infoContent={infoContent}>
 			<FilterSection>
 				<FilterBar availableTags={availableTags} trackedTargets={trackedTargets} showSearch={false} showModelSelector />
 			</FilterSection>
@@ -168,16 +160,13 @@ function StatCard({ label, value, tip }: { label: string; value: React.ReactNode
 function RunsTooltip({ breakdown }: { breakdown: FanoutData["byModel"] }) {
 	return (
 		<>
-			<p>
-				Prompt runs that produced at least one web search. Some engines do not expose web searches, so this number may
-				be lower than expected.
-			</p>
+			<p>{m.prompt_runs_that_produced()}</p>
 			{breakdown.length > 0 && (
 				<div className="border-border/60 mt-2 space-y-0.5 border-t pt-2">
 					{breakdown.map((m) => (
 						<div key={m.model} className="flex items-center justify-between gap-3">
 							<span>{getModelDisplayName(m.model)}</span>
-							<span className="tabular-nums">{m.fanoutRuns.toLocaleString()}</span>
+							<span className="tabular-nums">{m.fanoutRuns.toLocaleString(getLocale())}</span>
 						</div>
 					))}
 				</div>
@@ -193,16 +182,13 @@ function UnknownRunsTooltip({ byModel }: { byModel: FanoutData["byModel"] }) {
 		.sort((a, b) => b.unknown - a.unknown);
 	return (
 		<>
-			<p>
-				Search-enabled runs without known queries. The engine may have chosen not to search at all, searched with just
-				the prompt itself, or searched without revealing its queries.
-			</p>
+			<p>{m.search_enabled_runs_without()}</p>
 			{rows.length > 0 && (
 				<div className="border-border/60 mt-2 space-y-0.5 border-t pt-2">
 					{rows.map((m) => (
 						<div key={m.model} className="flex items-center justify-between gap-3">
 							<span>{getModelDisplayName(m.model)}</span>
-							<span className="tabular-nums">{m.unknown.toLocaleString()}</span>
+							<span className="tabular-nums">{m.unknown.toLocaleString(getLocale())}</span>
 						</div>
 					))}
 				</div>
@@ -219,24 +205,24 @@ function StatRow({ data }: { data: FanoutData }) {
 	return (
 		<div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
 			<StatCard
-				label="Search Prompt Runs"
-				value={data.totalRuns.toLocaleString()}
-				tip="How many times your prompts were run against engines configured with web search. An engine may still choose not to execute a search on a given run."
+				label={m.search_prompt_runs()}
+				value={data.totalRuns.toLocaleString(getLocale())}
+				tip={m.how_many_times_your()}
 			/>
 			<StatCard
-				label="Prompt Runs w/ Unknown Queries"
-				value={(data.totalRuns - data.fanoutRuns).toLocaleString()}
+				label={m.prompt_runs_w_unknown()}
+				value={(data.totalRuns - data.fanoutRuns).toLocaleString(getLocale())}
 				tip={<UnknownRunsTooltip byModel={data.byModel} />}
 			/>
 			<StatCard
-				label="Prompt Runs w/ Known Queries"
-				value={data.fanoutRuns.toLocaleString()}
+				label={m.prompt_runs_w_known()}
+				value={data.fanoutRuns.toLocaleString(getLocale())}
 				tip={<RunsTooltip breakdown={breakdown} />}
 			/>
 			<StatCard
-				label="Average Fan-Out"
-				value={data.avgQueriesPerFanoutRun.toLocaleString()}
-				tip="Average queries per run that had at least one web query."
+				label={m.average_fan_out()}
+				value={data.avgQueriesPerFanoutRun.toLocaleString(getLocale())}
+				tip={m.average_queries_per_run()}
 			/>
 		</div>
 	);
@@ -340,20 +326,17 @@ function Prompts({ prompts }: { prompts: PromptFanoutStat[] }) {
 				<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
 					<div>
 						<CardTitle className="flex items-center gap-1.5 text-base">
-							Prompts
-							<InfoTip>
-								Each prompt's fan-out: how many searches it generates (Queries) and how many per run that searched
-								(Avg/Prompt Run). Expand a prompt to see the searches, with your prompt's keywords bolded.
-							</InfoTip>
+							{m.prompts()}
+							<InfoTip>{m.each_prompts_fan_out()}</InfoTip>
 						</CardTitle>
-						<CardDescription>The web searches each prompt triggers.</CardDescription>
+						<CardDescription>{m.the_web_searches_each()}</CardDescription>
 					</div>
 					<div className="relative w-full shrink-0 sm:w-64">
 						<IconSearch className="text-muted-foreground pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2" />
 						<Input
 							value={search}
 							onChange={(e) => setSearch(e.target.value)}
-							placeholder="Search prompts..."
+							placeholder={m.search_prompts()}
 							className="h-8 pl-8 text-sm"
 						/>
 					</div>
@@ -362,12 +345,12 @@ function Prompts({ prompts }: { prompts: PromptFanoutStat[] }) {
 			<CardContent>
 				<div className={cn(GRID, "text-muted-foreground/80 border-b py-2 text-[11px] font-medium")}>
 					<span />
-					<span className="uppercase tracking-wide">Prompt</span>
+					<span className="uppercase tracking-wide">{m.prompt()}</span>
 					<span className="text-right">
-						<SortHead k="queries" label="Queries" sort={sort} setSort={setSort} />
+						<SortHead k="queries" label={m.queries()} sort={sort} setSort={setSort} />
 					</span>
 					<span className="text-right max-sm:hidden">
-						<SortHead k="avg" label="Avg/Prompt Run" sort={sort} setSort={setSort} />
+						<SortHead k="avg" label={m.avg_prompt_run()} sort={sort} setSort={setSort} />
 					</span>
 				</div>
 				<div className="divide-border divide-y">
@@ -387,13 +370,15 @@ function Prompts({ prompts }: { prompts: PromptFanoutStat[] }) {
 									</span>
 									<span className="min-w-0">
 										<span className="line-clamp-2 text-sm font-medium sm:block sm:truncate" title={p.promptValue}>
-											{p.promptValue || "(untitled prompt)"}
+											{p.promptValue || m.untitled_prompt()}
 										</span>
-										<span className="text-muted-foreground text-xs">{p.uniqueQueries.toLocaleString()} variations</span>
+										<span className="text-muted-foreground text-xs">
+											{m.variations_count({ uniqueQueries: p.uniqueQueries.toLocaleString(getLocale()) })}
+										</span>
 									</span>
-									<span className="text-right text-sm tabular-nums">{p.totalQueries.toLocaleString()}</span>
+									<span className="text-right text-sm tabular-nums">{p.totalQueries.toLocaleString(getLocale())}</span>
 									<span className="text-right text-sm tabular-nums max-sm:hidden">
-										{p.avgQueriesPerFanoutRun.toLocaleString()}
+										{p.avgQueriesPerFanoutRun.toLocaleString(getLocale())}
 									</span>
 								</button>
 								{isOpen && keywords && (
@@ -403,7 +388,10 @@ function Prompts({ prompts }: { prompts: PromptFanoutStat[] }) {
 										))}
 										{p.uniqueQueries > p.variations.length && (
 											<div className="text-muted-foreground text-xs">
-												Top {p.variations.length} of {p.uniqueQueries.toLocaleString()} variations shown
+												{m.top_queries_shown({
+													shown: p.variations.length,
+													uniqueQueries: p.uniqueQueries.toLocaleString(getLocale()),
+												})}
 											</div>
 										)}
 										<div className="pt-1">
@@ -415,7 +403,7 @@ function Prompts({ prompts }: { prompts: PromptFanoutStat[] }) {
 						);
 					})}
 					{rows.length === 0 && (
-						<div className="text-muted-foreground py-6 text-center text-sm">No prompts match your search.</div>
+						<div className="text-muted-foreground py-6 text-center text-sm">{m.no_prompts_match_your_search()}</div>
 					)}
 				</div>
 			</CardContent>
@@ -445,23 +433,20 @@ function TopQueries({ data }: { data: FanoutData }) {
 		<Card className="gap-4">
 			<CardHeader>
 				<CardTitle className="flex items-center gap-1.5 text-base">
-					Top Queries
-					<InfoTip>
-						The searches with the widest reach — sort by how many distinct prompts triggered them, or how many prompt
-						runs issued them. Expand a query to see the prompts behind it.
-					</InfoTip>
+					{m.top_queries()}
+					<InfoTip>{m.the_searches_with_widest()}</InfoTip>
 				</CardTitle>
-				<CardDescription>The searches that recur across your prompts.</CardDescription>
+				<CardDescription>{m.the_searches_that_recur()}</CardDescription>
 			</CardHeader>
 			<CardContent>
 				<div className={cn(TOP_GRID, "text-muted-foreground/80 border-b py-2 text-[11px] font-medium")}>
 					<span />
-					<span className="uppercase tracking-wide">Query</span>
+					<span className="uppercase tracking-wide">{m.query()}</span>
 					<span className="text-right">
-						<SortHead k="prompts" label="Prompts" sort={sort} setSort={setSort} />
+						<SortHead k="prompts" label={m.prompts()} sort={sort} setSort={setSort} />
 					</span>
 					<span className="text-right">
-						<SortHead k="runs" label="Prompt Runs" sort={sort} setSort={setSort} />
+						<SortHead k="runs" label={m.prompt_runs()} sort={sort} setSort={setSort} />
 					</span>
 				</div>
 				<div className="divide-border divide-y">
@@ -481,8 +466,8 @@ function TopQueries({ data }: { data: FanoutData }) {
 									<span className="min-w-0 truncate text-sm" title={q.query}>
 										{q.query}
 									</span>
-									<span className="text-right text-sm tabular-nums">{q.prompts.toLocaleString()}</span>
-									<span className="text-right text-sm tabular-nums">{q.runs.toLocaleString()}</span>
+									<span className="text-right text-sm tabular-nums">{q.prompts.toLocaleString(getLocale())}</span>
+									<span className="text-right text-sm tabular-nums">{q.runs.toLocaleString(getLocale())}</span>
 								</button>
 								{isOpen && (
 									<div className="border-border mb-3 ml-8 mr-2 space-y-1.5 border-l pl-4">
@@ -493,13 +478,13 @@ function TopQueries({ data }: { data: FanoutData }) {
 													search={{ tab: "web-queries" }}
 													className="min-w-0 truncate text-sm hover:underline"
 												>
-													{p.promptValue || "(untitled prompt)"}
+													{p.promptValue || m.untitled_prompt()}
 												</BrandPromptLink>
 												<span
 													className="text-muted-foreground shrink-0 text-sm tabular-nums"
-													title="Runs of this prompt that issued the search"
+													title={m.runs_of_this_prompt()}
 												>
-													{p.runs.toLocaleString()}×
+													{p.runs.toLocaleString(getLocale())}×
 												</span>
 											</div>
 										))}
@@ -509,7 +494,7 @@ function TopQueries({ data }: { data: FanoutData }) {
 						);
 					})}
 					{rows.length === 0 && (
-						<div className="text-muted-foreground py-6 text-center text-sm">No queries for this period.</div>
+						<div className="text-muted-foreground py-6 text-center text-sm">{m.no_queries_for_this()}</div>
 					)}
 				</div>
 			</CardContent>
