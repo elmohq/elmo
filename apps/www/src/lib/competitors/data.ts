@@ -96,7 +96,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 91,
 		ahrefsTraffic: 4382530,
 		status: "active",
-		checkedAt: "2026-10-20",
+		checkedAt: "2026-12-07",
 		soundbite:
 			"Brand Radar is one tool inside Ahrefs' SEO suite, starting at $129/mo. Elmo is built only for AI visibility, and it's free to self-host.",
 		features: {
@@ -106,9 +106,7 @@ export const competitors: Competitor[] = [
 			googleAiMode: true,
 			gemini: true,
 			perplexity: true,
-			copilot: true,
 			claude: true,
-			grok: true,
 			visibilityScore: true,
 			citationAnalytics: true,
 			competitorBenchmarking: true,
@@ -225,7 +223,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 84,
 		ahrefsTraffic: 129581,
 		status: "active",
-		checkedAt: "2026-11-16",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -255,7 +253,7 @@ export const competitors: Competitor[] = [
 			biConnectors: true,
 			contentGeneration: true,
 		},
-		pricing: { hasFree: false, startingPrice: "$79/mo", hasEnterprise: true },
+		pricing: { hasFree: false, startingPrice: "$99/mo", hasEnterprise: true },
 		highlights: [
 			"Prompt volume estimates from its own AI conversation dataset",
 			"Tracking, site audits, crawler analytics, and content generation in one platform",
@@ -353,12 +351,12 @@ export const competitors: Competitor[] = [
 		url: "https://www.tryprofound.com/",
 		tagline: "AI marketing suite with answer engine tracking, prompt volumes, and agents",
 		description:
-			"Profound is an AI marketing platform that raised a $180M Series D at a $1.8B valuation in September 2026. It tracks brand visibility across up to nine answer engines by querying their consumer interfaces, and adds Prompt Volumes, Agent Analytics for AI crawler traffic, ChatGPT Shopping tracking, and an agent builder for content workflows. Brands get a free 7-day trial, and everything after that is a custom Enterprise contract.",
+			"Profound is an AI marketing platform that raised a $180M Series D at a $1.8B valuation in September 2026. It tracks brand visibility across up to ten answer engines by querying their consumer interfaces, and adds Prompt Volumes, Agent Analytics for AI crawler traffic, ChatGPT Shopping tracking, and an agent builder for content workflows. Since retiring its Starter and Growth plans in September 2026, it sells only custom Enterprise contracts.",
 		category: "tracking",
 		ahrefsDR: 79,
 		ahrefsTraffic: 23237,
 		status: "active",
-		checkedAt: "2026-11-09",
+		checkedAt: "2026-12-07",
 		soundbite:
 			"Profound has grown into a sprawling enterprise suite — agents, content, shopping, ads — with enterprise pricing to match. If what you need is AI visibility tracking you can trust, Elmo does that one job well and is free to self-host.",
 		features: {
@@ -417,7 +415,7 @@ export const competitors: Competitor[] = [
 				{
 					headline: "Enterprise pricing for a weekly number",
 					detail:
-						"Profound sells to enterprises and prices accordingly: brands get a free 7-day trial, then a custom Enterprise contract, with no public paid tier. That is a real mismatch for teams who want to watch a few dozen prompts and are not running a procurement cycle to do it.",
+						"Profound sells to enterprises and prices accordingly: every plan is a custom Enterprise contract, with no public paid tier. That is a real mismatch for teams who want to watch a few dozen prompts and are not running a procurement cycle to do it.",
 					elmo: "Self-host Elmo for free with unlimited prompts and pay only for your own infrastructure and model API keys. Managed cloud starts at $29/mo if you would rather not run it. Same data either way.",
 				},
 				{
@@ -574,12 +572,12 @@ export const competitors: Competitor[] = [
 		url: "https://peec.ai/",
 		tagline: "$21M-funded Berlin AI visibility tracker with actions, an agent, and a Data Studio connector",
 		description:
-			"Peec AI is a Berlin-based AI visibility tracker that raised a $21M Series A led by Singular and reports more than 4,000 brands and agencies on the platform. Self-serve plans pick three of six engines collected from consumer interfaces; Perplexity and API-collected models such as Claude, Grok, and DeepSeek are Enterprise-only. It adds prompt volume scores, sentiment, shopping and regional tracking, AI crawler analytics, and a Data Studio connector.",
+			"Peec AI is a Berlin-based AI visibility tracker that raised a $21M Series A led by Singular and reports more than 4,000 brands and agencies on the platform. Self-serve plans run three models at a time, picked from nine collected from consumer interfaces, including ChatGPT, Perplexity, Gemini, and Google AI Mode and AI Overviews; API-collected models such as Claude, Grok, and DeepSeek are Enterprise-only. It adds prompt volume scores, sentiment, shopping and regional tracking, AI crawler analytics, and a Data Studio connector.",
 		category: "tracking",
 		ahrefsDR: 74,
 		ahrefsTraffic: 1055,
 		status: "active",
-		checkedAt: "2026-11-09",
+		checkedAt: "2026-12-07",
 		soundbite:
 			"Peec AI is a closed, hosted tracker. Elmo is the open-source option: your prompts and history can live in your own database, you can read how every number is produced, and it's free to self-host.",
 		features: {
@@ -619,7 +617,7 @@ export const competitors: Competitor[] = [
 		pricing: { hasFree: false, startingPrice: "$95/mo", hasEnterprise: true },
 		highlights: [
 			"$21M Series A led by Singular, 4,000+ brands",
-			"Up to 13 models; Perplexity, Claude, and Grok on Enterprise only",
+			"Three models per self-serve plan; Claude, Grok, and other API models on Enterprise",
 			"Data Studio connector, API, and MCP server",
 		],
 	},
@@ -635,7 +633,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 72,
 		ahrefsTraffic: 75823,
 		status: "active",
-		checkedAt: "2026-11-16",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -643,7 +641,6 @@ export const competitors: Competitor[] = [
 			googleAiMode: true,
 			gemini: true,
 			perplexity: true,
-			copilot: true,
 			claude: true,
 			visibilityScore: true,
 			citationAnalytics: true,
@@ -659,7 +656,7 @@ export const competitors: Competitor[] = [
 			biConnectors: true,
 			whiteLabelAgency: true,
 		},
-		pricing: { hasFree: false, startingPrice: "€79/mo", hasEnterprise: true },
+		pricing: { hasFree: false, startingPrice: "€99/mo", hasEnterprise: true },
 		highlights: [
 			"107,000+ tracking locations worldwide",
 			"Unified traditional SEO + AI tracking",
@@ -711,14 +708,14 @@ export const competitors: Competitor[] = [
 		name: "OtterlyAI",
 		domain: "otterly.ai",
 		url: "https://otterly.ai/",
-		tagline: "Self-serve AI search monitoring from $29/mo, with Gemini, AI Mode, and Claude as add-ons",
+		tagline: "Credit-based AI search monitoring from €29/mo, sized for four engines per plan",
 		description:
-			"OtterlyAI tracks ChatGPT, Perplexity, Google AI Overviews, and Bing AI Mode on every plan, with Gemini, AI Mode, and Claude sold as per-engine add-ons. It collects answers through each engine's public web interface, except Claude, which it queries by API. Prompts are tracked daily, and the $29/mo Lite plan covers 15 of them. API, MCP, Looker Studio, and AI crawler log analytics start on the $189/mo Standard plan.",
+			"OtterlyAI sells plans in credits, where one credit is one prompt checked once on one engine, and every plan can track any of its eleven engines, including ChatGPT, Perplexity, Google AI Overviews and AI Mode, Gemini, Bing AI Mode, and Claude. It collects answers through each engine's public web interface, except Claude, Grok, and DeepSeek, which it queries by API. Prompts are tracked daily, and the €29/mo Lite plan covers about 16 of them on four engines. API, MCP, Looker Studio, and AI crawler analytics start on the €189/mo Standard plan.",
 		category: "tracking",
 		ahrefsDR: 75,
 		ahrefsTraffic: 1726,
 		status: "active",
-		checkedAt: "2026-11-09",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -728,6 +725,9 @@ export const competitors: Competitor[] = [
 			perplexity: true,
 			bingAi: true,
 			claude: true,
+			grok: true,
+			deepseek: true,
+			metaAi: true,
 			uiCapture: true,
 			visibilityScore: true,
 			citationAnalytics: true,
@@ -747,10 +747,10 @@ export const competitors: Competitor[] = [
 			mcpServer: true,
 			biConnectors: true,
 		},
-		pricing: { hasFree: false, startingPrice: "$29/mo", hasEnterprise: true },
+		pricing: { hasFree: false, startingPrice: "€29/mo", hasEnterprise: true },
 		highlights: [
-			"Captures answers from engines' public web interfaces, Claude via API",
-			"Gemini, AI Mode, and Claude are paid add-ons",
+			"Captures answers from engines' public web interfaces; Claude, Grok, and DeepSeek via API",
+			"Credits are shared across engines, and Claude answers cost three",
 			"Content Audit scores pages on 15 structural and 13 AI readiness checks",
 		],
 	},
@@ -1027,7 +1027,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 61,
 		ahrefsTraffic: 1030,
 		status: "active",
-		checkedAt: "2026-11-16",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -1059,10 +1059,10 @@ export const competitors: Competitor[] = [
 			whiteLabelAgency: true,
 			contentGeneration: true,
 		},
-		pricing: { hasFree: false, startingPrice: "$295/mo", hasEnterprise: true },
+		pricing: { hasFree: false, startingPrice: "$295/mo, billed annually", hasEnterprise: true },
 		highlights: [
 			"Tracks Amazon Alexa for Shopping (formerly Rufus) and ChatGPT Shopping",
-			"Up to 14 models on Enterprise; 5 on the $295/mo Core plan",
+			"Up to 14 models on Enterprise; 5 on the Core plan ($295/mo billed annually)",
 			"AI crawler analytics and technical site audit",
 		],
 	},
@@ -6974,7 +6974,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 63,
 		status: "active",
-		checkedAt: "2026-11-16",
+		checkedAt: "2026-12-07",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -7008,7 +7008,7 @@ export const competitors: Competitor[] = [
 			biConnectors: true,
 			whiteLabelAgency: true,
 		},
-		pricing: { hasFree: false, startingPrice: "$20/mo", hasEnterprise: true },
+		pricing: { hasFree: false, startingPrice: "$99/mo", hasEnterprise: true },
 		highlights: [
 			"All 17+ engines in one plan, explicitly with no per-engine upsell",
 			"94 automated technical checkpoints on citation and authority signals",
