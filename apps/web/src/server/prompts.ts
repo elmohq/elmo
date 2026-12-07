@@ -20,7 +20,7 @@ import {
 	getResponseSentimentCounts,
 	type ResponseSearchScope,
 } from "@/lib/postgres-read";
-import { orderByGroup, variantGroupOf } from "@/lib/prompt-variants";
+import { groupBy, orderByGroup, variantGroupOf } from "@/lib/prompt-variants";
 import {
 	type CitationUrlStats,
 	getCitationUrlStats,
@@ -199,12 +199,7 @@ export const getPromptsSummaryFn = createServerFn({ method: "GET" })
 
 		const allUserTags = new Set<string>();
 
-		const groups = new Map<string, typeof allPrompts>();
-		for (const p of orderByGroup(allPrompts)) {
-			const group = groups.get(variantGroupOf(p));
-			if (group) group.push(p);
-			else groups.set(variantGroupOf(p), [p]);
-		}
+		const groups = groupBy(orderByGroup(allPrompts), variantGroupOf);
 
 		const promptSummaries = allPrompts.map((p) => {
 			for (const tag of p.tags || []) allUserTags.add(tag);

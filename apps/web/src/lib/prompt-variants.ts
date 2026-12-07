@@ -37,6 +37,17 @@ export function orderByGroup<T extends StoredRow & { value: string }>(rows: read
 		.flat();
 }
 
+export function groupBy<T>(rows: readonly T[], keyOf: (row: T) => string): Map<string, T[]> {
+	const groups = new Map<string, T[]>();
+	for (const row of rows) {
+		const key = keyOf(row);
+		const group = groups.get(key);
+		if (group) group.push(row);
+		else groups.set(key, [row]);
+	}
+	return groups;
+}
+
 function topOf(row: StoredRow, byId: ReadonlyMap<string, StoredRow>): StoredRow {
 	const seen = new Set<string>();
 	let top = row;
@@ -57,13 +68,7 @@ function topOf(row: StoredRow, byId: ReadonlyMap<string, StoredRow>): StoredRow 
  */
 export function settleParents(rows: readonly StoredRow[], removing?: string): Map<string, string | null> {
 	const byId = new Map(rows.map((row) => [row.id, row]));
-	const groups = new Map<string, StoredRow[]>();
-	for (const row of rows) {
-		const top = topOf(row, byId).id;
-		const group = groups.get(top);
-		if (group) group.push(row);
-		else groups.set(top, [row]);
-	}
+	const groups = groupBy(rows, (row) => topOf(row, byId).id);
 
 	const changes = new Map<string, string | null>();
 	for (const [topId, group] of groups) {
