@@ -57,7 +57,7 @@ export default createServerEntry(
 		// each other, so without its own scope the user set on it would stick to every later one.
 		fetch: (request: Request) =>
 			Sentry.withIsolationScope(async () => {
-				const response = await paraglideMiddleware(request, ({ request }) => handler.fetch(request));
+				const response = await paraglideMiddleware(request, () => handler.fetch(request));
 				return addSecurityHeaders(response);
 			}),
 	}),
