@@ -50,7 +50,8 @@ const CATEGORY_CHANNEL_LABELS: Record<string, () => string> = {
 
 const PLATFORM_LABELS = new Map(PLATFORM_CHANNELS.map((channel) => [channel.key, channel.label]));
 
-function channelLabel(key: string): string {
+/** Looked up where the channel is shown, so the name follows the reader's locale rather than the server's. */
+export function channelLabel(key: string): string {
 	if (key === OWNED_CHANNEL) return m.own_website();
 	return PLATFORM_LABELS.get(key) ?? CATEGORY_CHANNEL_LABELS[key]?.() ?? key;
 }
@@ -97,7 +98,6 @@ export interface ChannelMix {
 	overall: SubjectCounts;
 	channels: {
 		key: string;
-		label: string;
 		citations: number;
 		bySubject: SubjectCounts;
 	}[];
@@ -120,7 +120,7 @@ function channelTally() {
 			const key = owner ? OWNED_CHANNEL : channelFor(row.domain, row.static_category);
 			let entry = channels.get(key);
 			if (!entry) {
-				entry = { key, label: channelLabel(key), citations: 0, bySubject: {} };
+				entry = { key, citations: 0, bySubject: {} };
 				channels.set(key, entry);
 			}
 			return entry;
@@ -185,7 +185,7 @@ function shapeChannelMix(
 		overall: only(overall, shown),
 		channels: channels
 			.filter((entry) => entry.citations > 0)
-			.sort((a, b) => b.citations - a.citations || a.label.localeCompare(b.label))
+			.sort((a, b) => b.citations - a.citations || channelLabel(a.key).localeCompare(channelLabel(b.key)))
 			.slice(0, MAX_CHANNELS)
 			.map((entry) => ({ ...entry, bySubject: only(entry.bySubject, shown) })),
 	};

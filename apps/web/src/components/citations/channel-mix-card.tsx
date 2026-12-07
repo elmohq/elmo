@@ -5,7 +5,7 @@ import { Skeleton } from "@workspace/ui/components/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { SiteIcon } from "@/components/site-icon";
 import { type CitationFilters, useCitationChannels } from "@/hooks/use-citations";
-import { type ChannelMix, OWNED_CHANNEL } from "@/lib/citation-channels";
+import { type ChannelMix, channelLabel, OWNED_CHANNEL } from "@/lib/citation-channels";
 import { m } from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
 
@@ -58,11 +58,11 @@ function RateCell({ subject, channel }: { subject: Subject; channel: Channel }) 
 						: subject.kind === "brand"
 							? m.channel_citations_mention_you({
 									counts,
-									label: channel.label,
+									label: channelLabel(channel.key),
 								})
 							: m.channel_citations_mention_subject({
 									counts,
-									label: channel.label,
+									label: channelLabel(channel.key),
 									subject: subject.name,
 								})}
 				</TooltipContent>
@@ -165,7 +165,7 @@ function ChannelMixCard({ channelMix }: { channelMix: ChannelMix }) {
 							</tr>
 							{channels.map((channel) => (
 								<tr key={channel.key}>
-									<td className="py-1.5 pr-3 pl-2 font-medium whitespace-nowrap">{channel.label}</td>
+									<td className="py-1.5 pr-3 pl-2 font-medium whitespace-nowrap">{channelLabel(channel.key)}</td>
 									<td className="py-1.5 pr-3 text-right whitespace-nowrap tabular-nums">
 										{channel.citations.toLocaleString(getLocale())}
 										<span className="ml-1.5 inline-block w-9 text-xs text-muted-foreground">
