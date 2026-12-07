@@ -8,12 +8,12 @@ export const organizationsQuery = {
 };
 
 /**
- * `refetchType: "all"`, not the default: the pages that create an organization
- * or a brand render outside the shell, so nothing is observing this query when
- * they navigate and the default would mark it stale without re-reading it.
- * `ensureQueryData` then hands back the retained list whatever its age, and
- * `/app/org/$org` 404s on a list that predates the caller's own write.
+ * Fetched with the query's own options rather than invalidated: a list the
+ * server rendered reaches the browser without a queryFn, so a refetch of it
+ * fails and retries for seconds before the caller can move on. Fetching also
+ * re-reads it when nothing observes it, which the pages that create an
+ * organization or a brand rely on, since they render outside the shell.
  */
-export function invalidateOrganizations(queryClient: QueryClient): Promise<void> {
-	return queryClient.invalidateQueries({ queryKey: organizationsQuery.queryKey, refetchType: "all" });
+export async function invalidateOrganizations(queryClient: QueryClient): Promise<void> {
+	await queryClient.prefetchQuery({ ...organizationsQuery, staleTime: 0 });
 }

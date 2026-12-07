@@ -1,5 +1,30 @@
 # @workspace/worker
 
+## 0.8.0
+
+### Minor Changes
+
+- 506eea6: Prompts can now be asked from a chosen country: set a default on the brand or choose one per prompt, translate prompts into other languages, and filter every dashboard page, the API, and MCP by country and language.
+
+### Patch Changes
+
+- @workspace/config@0.8.0
+  - @workspace/deployment@0.8.0
+  - @workspace/lib@0.8.0
+
+## 0.7.13
+
+### Patch Changes
+
+- 556b213: Set `DATABASE_POOL_MAX` to cap how many database connections the web app and worker each keep open; serverless hosts default to 5.
+- Updated dependencies [2dc9af2]
+- Updated dependencies [a6b5d1a]
+- Updated dependencies [1f69943]
+- Updated dependencies [b307dc1]
+  - @workspace/lib@0.7.13
+  - @workspace/deployment@0.7.13
+  - @workspace/config@0.7.13
+
 ## 0.7.12
 
 ### Patch Changes

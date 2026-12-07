@@ -49,6 +49,19 @@
 						"type": "string",
 						"description": "The actual prompt text"
 					},
+					"parentId": {
+						"type": ["string", "null"],
+						"format": "uuid",
+						"description": "Set on a variant: the prompt whose question this one asks in other words. Each variant is tracked and billed as its own prompt. Null on a prompt that isn't a variant. Variants are one level deep, and when a parent is disabled or deleted its oldest enabled variant becomes the parent of the rest."
+					},
+					"country": {
+						"type": "string",
+						"description": "The country the prompt is asked from: its own, or the brand's where it sets none."
+					},
+					"language": {
+						"type": "string",
+						"description": "The language the prompt is written in: its own, or the brand's where it sets none."
+					},
 					"enabled": {
 						"type": "boolean",
 						"description": "Whether the prompt is currently enabled"
@@ -89,6 +102,9 @@
 					"id",
 					"brandId",
 					"value",
+					"parentId",
+					"country",
+					"language",
 					"enabled",
 					"tags",
 					"systemTags",
@@ -116,6 +132,19 @@
 							"type": "string"
 						},
 						"description": "User-defined tags for categorizing this prompt"
+					},
+					"parentId": {
+						"type": "string",
+						"format": "uuid",
+						"description": "The id of an existing prompt in the same brand, to add this prompt as a variant of it. Naming a variant adds this one beside it, under the same parent."
+					},
+					"country": {
+						"type": ["string", "null"],
+						"description": "Country to ask the prompt from. ISO 3166-1 alpha-2 country, from the supported list in the countries and languages guide. Omit or send null to follow the brand. Each model uses it where its provider accepts a country."
+					},
+					"language": {
+						"type": ["string", "null"],
+						"description": "Language the prompt is written in. ISO 639-1 language, from the supported list in the countries and languages guide. Omitted, it is detected from the text when that is clearly not the brand's language; send null to follow the brand regardless. The text is sent as written; it is not translated."
 					}
 				},
 				"required": ["brandId", "value"]
@@ -146,6 +175,19 @@
 							"type": "string"
 						},
 						"description": "Replaces the prompt's grounded models. Checked against the organization's premium pool."
+					},
+					"parentId": {
+						"type": ["string", "null"],
+						"format": "uuid",
+						"description": "Makes the prompt a variant of another prompt in the same brand, taking its own variants with it. Naming one of its own variants swaps the two. Null makes a variant stand on its own."
+					},
+					"country": {
+						"type": ["string", "null"],
+						"description": "Country to ask the prompt from. ISO 3166-1 alpha-2 country, from the supported list in the countries and languages guide. Null follows the brand."
+					},
+					"language": {
+						"type": ["string", "null"],
+						"description": "Language the prompt is written in. ISO 639-1 language, from the supported list in the countries and languages guide. Null follows the brand. Changing `value` never changes it. The text is not translated."
 					}
 				}
 			},
@@ -435,7 +477,8 @@
 						"type": "array",
 						"items": {
 							"type": "string"
-						}
+						},
+						"maxItems": 50
 					},
 					"competitors": {
 						"type": "array",
@@ -458,7 +501,8 @@
 									"default": [],
 									"items": {
 										"type": "string"
-									}
+									},
+									"maxItems": 50
 								}
 							},
 							"required": ["name"]
@@ -487,6 +531,14 @@
 							},
 							"required": ["value"]
 						}
+					},
+					"country": {
+						"type": "string",
+						"description": "The country prompts are asked from unless they set their own. ISO 3166-1 alpha-2, from the supported list in the countries and languages guide. Defaults to `US`."
+					},
+					"language": {
+						"type": "string",
+						"description": "The language prompts are written in unless they set their own. ISO 639-1, from the supported list in the countries and languages guide. Defaults to `en`."
 					},
 					"organizationId": {
 						"type": "string",
@@ -517,11 +569,20 @@
 						"type": "array",
 						"items": {
 							"type": "string"
-						}
+						},
+						"maxItems": 50
 					},
 					"enabled": {
 						"type": "boolean",
 						"description": "Whether the brand is sampled at all. **Modifiable only with an instance admin key**: setting it with an organization key is a `403`, because disabling ends tracking silently while the plan keeps being billed and no dashboard control does it at any role."
+					},
+					"country": {
+						"type": "string",
+						"description": "The brand's default country. ISO 3166-1 alpha-2 country, from the supported list in the countries and languages guide. Changing it moves every prompt that sets none of its own."
+					},
+					"language": {
+						"type": "string",
+						"description": "The brand's default language. ISO 639-1 language, from the supported list in the countries and languages guide. Changing it does not translate any prompt."
 					}
 				}
 			},
@@ -576,6 +637,14 @@
 					"delayOverrideHours": {
 						"type": ["integer", "null"],
 						"description": "Sampling cadence override in hours. Null means the plan cadence."
+					},
+					"country": {
+						"type": "string",
+						"description": "The country prompts are asked from unless they set their own. Defaults to `US`."
+					},
+					"language": {
+						"type": "string",
+						"description": "The language prompts are written in unless they set their own. Defaults to `en`."
 					}
 				},
 				"required": [
@@ -589,7 +658,9 @@
 					"updatedAt",
 					"organizationId",
 					"enabledModels",
-					"delayOverrideHours"
+					"delayOverrideHours",
+					"country",
+					"language"
 				]
 			},
 			"BrandsList": {
@@ -698,7 +769,8 @@
 						"type": "array",
 						"items": {
 							"type": "string"
-						}
+						},
+						"maxItems": 50
 					}
 				},
 				"required": ["brandId", "name"]
@@ -722,7 +794,8 @@
 						"type": "array",
 						"items": {
 							"type": "string"
-						}
+						},
+						"maxItems": 50
 					}
 				}
 			},
@@ -1500,6 +1573,10 @@
 						"type": "boolean",
 						"description": "Whether the engine answered with its own web search on."
 					},
+					"country": {
+						"type": ["string", "null"],
+						"description": "The country the provider was asked to answer from. Null where it was told none: a model called without web search, a provider answering from its own default location, or a run from before prompts had a country."
+					},
 					"brandMentioned": {
 						"type": "boolean"
 					},
@@ -1534,6 +1611,7 @@
 					"model",
 					"provider",
 					"webSearchEnabled",
+					"country",
 					"brandMentioned",
 					"competitorsMentioned",
 					"assessments",
@@ -2289,6 +2367,22 @@
 					"type": "string"
 				}
 			},
+			"CountriesFilter": {
+				"name": "countries",
+				"in": "query",
+				"description": "Comma-separated ISO 3166-1 alpha-2 country codes, e.g. `US,DE`. Only prompts asked from one of them are counted. A code outside the supported list is a `400`.",
+				"schema": {
+					"type": "string"
+				}
+			},
+			"LanguagesFilter": {
+				"name": "languages",
+				"in": "query",
+				"description": "Comma-separated ISO 639-1 language codes, e.g. `en,de`. Only prompts written in one of them are counted. Combined with `countries`, a prompt must match both. A code outside the supported list is a `400`.",
+				"schema": {
+					"type": "string"
+				}
+			},
 			"AnalyticsListLimit": {
 				"name": "limit",
 				"in": "query",
@@ -2631,6 +2725,12 @@
 					},
 					{
 						"$ref": "#/components/parameters/TagsFilter"
+					},
+					{
+						"$ref": "#/components/parameters/CountriesFilter"
+					},
+					{
+						"$ref": "#/components/parameters/LanguagesFilter"
 					}
 				],
 				"responses": {
@@ -2691,6 +2791,12 @@
 					},
 					{
 						"$ref": "#/components/parameters/TagsFilter"
+					},
+					{
+						"$ref": "#/components/parameters/CountriesFilter"
+					},
+					{
+						"$ref": "#/components/parameters/LanguagesFilter"
 					},
 					{
 						"$ref": "#/components/parameters/Page"
@@ -2768,6 +2874,12 @@
 					},
 					{
 						"$ref": "#/components/parameters/TagsFilter"
+					},
+					{
+						"$ref": "#/components/parameters/CountriesFilter"
+					},
+					{
+						"$ref": "#/components/parameters/LanguagesFilter"
 					},
 					{
 						"$ref": "#/components/parameters/Page"
@@ -2899,6 +3011,12 @@
 					},
 					{
 						"$ref": "#/components/parameters/TagsFilter"
+					},
+					{
+						"$ref": "#/components/parameters/CountriesFilter"
+					},
+					{
+						"$ref": "#/components/parameters/LanguagesFilter"
 					}
 				],
 				"responses": {
@@ -2959,6 +3077,12 @@
 					},
 					{
 						"$ref": "#/components/parameters/TagsFilter"
+					},
+					{
+						"$ref": "#/components/parameters/CountriesFilter"
+					},
+					{
+						"$ref": "#/components/parameters/LanguagesFilter"
 					},
 					{
 						"$ref": "#/components/parameters/Page"
@@ -3573,6 +3697,31 @@
 						"name": "tags",
 						"in": "query",
 						"description": "Comma-separated tags. A prompt matches if it carries any of them.",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "parentId",
+						"in": "query",
+						"description": "Only the variants of this prompt.",
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					},
+					{
+						"name": "countries",
+						"in": "query",
+						"description": "Comma-separated ISO 3166-1 alpha-2 country codes, e.g. `US,DE`. A prompt matches if it is asked from any of them. A code outside the supported list is a `400`.",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "languages",
+						"in": "query",
+						"description": "Comma-separated ISO 639-1 language codes, e.g. `en,de`. A prompt matches if it is written in any of them. A code outside the supported list is a `400`.",
 						"schema": {
 							"type": "string"
 						}

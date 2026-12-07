@@ -1,3 +1,5 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "@tanstack/react-router";
 import { MAX_PROMPTS } from "@workspace/lib/constants";
 import { Button } from "@workspace/ui/components/button";
 import { Sparkles } from "lucide-react";
@@ -9,19 +11,28 @@ import {
 	usePromptSuggestions,
 } from "@/components/prompt-suggestions";
 import { type EditablePrompt, type PremiumAllowance, PromptsListEditor } from "@/components/prompts-list-editor";
+import type { TranslateFn } from "@/components/translate-prompts-dialog";
 import { UnsavedChangesBar } from "@/components/unsaved-changes-bar";
+import { brandKeys } from "@/hooks/use-brands";
 import { useInvalidatePromptsSummary } from "@/hooks/use-prompts-summary";
+import type { MarketSupport } from "@/lib/market-support";
 import { trackEvent } from "@/lib/posthog";
+import { orderByGroup, variantGroupOf } from "@/lib/prompt-variants";
 import { useWriteErrorMessage } from "@/lib/write-errors";
+import { detectPromptLanguageFn, translatePromptsFn } from "@/server/prompt-translation";
 import { updatePromptsFn } from "@/server/prompts";
 
 interface PromptRow {
 	id: string;
+	parentId: string | null;
+	createdAt: Date | string;
 	value: string;
 	enabled: boolean;
 	tags?: string[] | null;
 	systemTags?: string[] | null;
 	premiumModels?: string[] | null;
+	country: string | null;
+	language: string | null;
 }
 
 interface PromptsEditorProps {
@@ -30,35 +41,29 @@ interface PromptsEditorProps {
 	pageTitle: string;
 	pageDescription: string;
 	premium?: PremiumAllowance;
+	marketSupport: MarketSupport;
 }
 
 /** Order-insensitive, since the picker appends and the server returns catalog order. */
-function sameModels(a: string[], b: string[]): boolean {
-	return a.length === b.length && [...a].sort().join() === [...b].sort().join();
-}
-
-/** Same ordering the route loader asks Postgres for, so the list a save leaves
- *  behind matches what a reload would show. */
-function toEditablePrompts(rows: PromptRow[]): EditablePrompt[] {
-	return rows
-		.map((p) => ({
-			id: p.id,
-			_key: p.id,
-			value: p.value,
-			enabled: p.enabled,
-			tags: p.tags || [],
-			systemTags: p.systemTags || [],
-			premiumModels: p.premiumModels ?? [],
-		}))
-		.sort(
-			(a, b) => a.value.localeCompare(b.value) || Number(b.enabled) - Number(a.enabled) || a.id.localeCompare(b.id),
-		);
-}
-
-function sameTags(a: string[], b: string[]) {
+function sameMembers(a: string[], b: string[]): boolean {
 	if (a.length !== b.length) return false;
 	const sortedB = [...b].sort();
 	return [...a].sort().every((t, i) => t === sortedB[i]);
+}
+
+function toEditablePrompts(rows: PromptRow[]): EditablePrompt[] {
+	return orderByGroup(rows).map((p) => ({
+		id: p.id,
+		_key: p.id,
+		groupId: variantGroupOf(p),
+		value: p.value,
+		enabled: p.enabled,
+		tags: p.tags || [],
+		systemTags: p.systemTags || [],
+		premiumModels: p.premiumModels ?? [],
+		country: p.country,
+		language: p.language,
+	}));
 }
 
 /** How one row differs from its baseline, or null when it is unchanged.
@@ -73,8 +78,10 @@ function classifyPrompt(
 	const edited =
 		prompt.value.trim() !== prev.value.trim() ||
 		prompt.enabled !== prev.enabled ||
-		!sameModels(prompt.premiumModels, prev.premiumModels) ||
-		!sameTags(prompt.tags, prev.tags);
+		prompt.country !== prev.country ||
+		prompt.language !== prev.language ||
+		!sameMembers(prompt.premiumModels, prev.premiumModels) ||
+		!sameMembers(prompt.tags, prev.tags);
 	return edited ? "edited" : null;
 }
 
@@ -101,7 +108,14 @@ function diffPrompts(baseline: EditablePrompt[], prompts: EditablePrompt[]) {
 	};
 }
 
-export function PromptsEditor({ initialPrompts, brandId, pageTitle, pageDescription, premium }: PromptsEditorProps) {
+export function PromptsEditor({
+	initialPrompts,
+	brandId,
+	pageTitle,
+	pageDescription,
+	premium,
+	marketSupport,
+}: PromptsEditorProps) {
 	const [baseline, setBaseline] = useState<EditablePrompt[]>(() => toEditablePrompts(initialPrompts));
 	const [prompts, setPrompts] = useState<EditablePrompt[]>(baseline);
 	const [isSaving, setIsSaving] = useState(false);
@@ -109,6 +123,8 @@ export function PromptsEditor({ initialPrompts, brandId, pageTitle, pageDescript
 	const suggestionsRef = useRef<HTMLDivElement>(null);
 	const saveInProgress = useRef(false);
 	const invalidatePromptsSummary = useInvalidatePromptsSummary();
+	const queryClient = useQueryClient();
+	const router = useRouter();
 	const writeError = useWriteErrorMessage();
 
 	const { changedKeys, removedCount, addedCount, editedCount } = useMemo(
@@ -117,6 +133,12 @@ export function PromptsEditor({ initialPrompts, brandId, pageTitle, pageDescript
 	);
 
 	const filledValues = useMemo(() => prompts.map((p) => p.value).filter((v) => v.trim().length > 0), [prompts]);
+	const locales = useMemo(() => {
+		const translate: TranslateFn = (market, texts, languages) =>
+			translatePromptsFn({ data: { brandId, market, texts, languages } });
+		const detectLanguage = (text: string) => detectPromptLanguageFn({ data: { brandId, text } });
+		return { support: marketSupport, translate, detectLanguage };
+	}, [brandId, marketSupport]);
 	const suggestions = usePromptSuggestions({ brandId, prompts, setPrompts });
 	const isDirty = changedKeys.size > 0 || removedCount > 0;
 	const summary = [
@@ -141,13 +163,16 @@ export function PromptsEditor({ initialPrompts, brandId, pageTitle, pageDescript
 				.filter((p) => !currentIds.has(p.id))
 				.map((p) => ({ id: p.id, value: p.value, enabled: false, tags: p.tags, premiumModels: [] }));
 
+			const savedLanguages = new Map(baseline.map((p) => [p.id, p.language]));
 			const allPrompts = [
 				...validPrompts.map((p) => ({
-					...(p.id ? { id: p.id } : {}),
+					...(p.id ? { id: p.id } : { variantOf: p.groupId }),
 					value: p.value.trim(),
 					enabled: p.enabled,
 					tags: p.tags,
 					premiumModels: p.premiumModels,
+					country: p.country,
+					...(p.language !== (savedLanguages.get(p.id) ?? null) ? { language: p.language } : {}),
 				})),
 				...removedPrompts,
 			];
@@ -167,6 +192,8 @@ export function PromptsEditor({ initialPrompts, brandId, pageTitle, pageDescript
 			setPrompts(next);
 			setBaseline(next);
 			invalidatePromptsSummary(brandId);
+			queryClient.invalidateQueries({ queryKey: brandKeys.detail(brandId) });
+			router.invalidate();
 		} catch (err) {
 			console.error("Error saving prompts:", err);
 			setError(writeError(err, "Failed to save prompts."));
@@ -199,6 +226,8 @@ export function PromptsEditor({ initialPrompts, brandId, pageTitle, pageDescript
 				onChange={setPrompts}
 				changedKeys={changedKeys}
 				premium={premium}
+				variants
+				locales={locales}
 				leading={<SuggestionsStatus suggestions={suggestions} ref={suggestionsRef} />}
 				pendingRows={suggestions.running ? SUGGESTION_PLACEHOLDER_ROWS : 0}
 			/>
