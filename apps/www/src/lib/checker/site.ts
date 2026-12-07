@@ -1,5 +1,5 @@
+import { fetchRemoteText } from "@/lib/tools/fetch-remote";
 import { aiCrawlerAccess } from "./robots";
-import { safeFetch } from "./safe-fetch";
 import type { SiteSignals } from "./types";
 
 const NAMED_ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
@@ -58,25 +58,25 @@ export function parseHomepage(html: string): Pick<SiteSignals, "title" | "descri
 	};
 }
 
-function looksLikeHtml(contentType: string, text: string): boolean {
-	return contentType.includes("text/html") || /^\s*<(!doctype|html)/i.test(text);
+function looksLikeHtml(contentType: string | null, text: string): boolean {
+	return Boolean(contentType?.includes("text/html")) || /^\s*<(!doctype|html)/i.test(text);
 }
 
 export async function checkSite(host: string): Promise<SiteSignals> {
 	const origin = `https://${host}`;
 	const [homepage, robots, llms] = await Promise.allSettled([
-		safeFetch(`${origin}/`),
-		safeFetch(`${origin}/robots.txt`, { maxBytes: 256 * 1024 }),
-		safeFetch(`${origin}/llms.txt`, { maxBytes: 64 * 1024 }),
+		fetchRemoteText(new URL(`${origin}/`), { accept: "text/html,*/*;q=0.5" }),
+		fetchRemoteText(new URL(`${origin}/robots.txt`), { maxBytes: 256 * 1024, accept: "text/plain,*/*;q=0.5" }),
+		fetchRemoteText(new URL(`${origin}/llms.txt`), { maxBytes: 64 * 1024, accept: "text/plain,*/*;q=0.5" }),
 	]);
 
 	const page = homepage.status === "fulfilled" && homepage.value.status < 400 ? homepage.value : null;
-	const parsed = page ? parseHomepage(page.text) : { title: "", description: "", structuredDataTypes: [] };
+	const parsed = page ? parseHomepage(page.body) : { title: "", description: "", structuredDataTypes: [] };
 
 	let robotsTxt: string | null = null;
 	let robotsState: SiteSignals["robotsTxt"] = "unreachable";
 	if (robots.status === "fulfilled") {
-		const { status, contentType, text } = robots.value;
+		const { status, contentType, body: text } = robots.value;
 		if (status >= 400 && status < 500) {
 			robotsTxt = "";
 			robotsState = "missing";
@@ -92,8 +92,8 @@ export async function checkSite(host: string): Promise<SiteSignals> {
 	const llmsTxt =
 		llms.status === "fulfilled" &&
 		llms.value.status === 200 &&
-		!looksLikeHtml(llms.value.contentType, llms.value.text) &&
-		llms.value.text.trim().length > 0;
+		!looksLikeHtml(llms.value.contentType, llms.value.body) &&
+		llms.value.body.trim().length > 0;
 
 	return {
 		homepageReachable: page !== null,
