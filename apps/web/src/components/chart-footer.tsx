@@ -7,6 +7,7 @@ import { Separator } from "@workspace/ui/components/separator";
 import { Download } from "lucide-react";
 import { useCallback } from "react";
 import { isLookbackPeriod, type LookbackPeriod } from "@/lib/lookback";
+import { browserTimezone } from "@/lib/viewer-timezone";
 import { m } from "@/paraglide/messages";
 import { getPromptWebQueryFn } from "@/server/prompts";
 import { HistoryButton } from "./history-button";
@@ -91,7 +92,7 @@ export function ChartActionsFooter({
 					promptId: pId,
 					lookback: isLookbackPeriod(lb) ? lb : undefined,
 					model,
-					timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+					timezone: browserTimezone(),
 				},
 			});
 		},

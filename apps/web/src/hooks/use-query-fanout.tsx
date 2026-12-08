@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useResolvedBrandId } from "@/hooks/use-brand-id";
 import type { LookbackPeriod } from "@/lib/lookback";
+import { browserTimezone } from "@/lib/viewer-timezone";
 import { getQueryFanoutFn } from "@/server/query-fanout";
 
 export interface QueryFanoutFilters {
@@ -33,7 +34,7 @@ export function useQueryFanout(brandId?: string, filters?: QueryFanoutFilters) {
 					countries: filters?.countries?.join(","),
 					languages: filters?.languages?.join(","),
 					promptIds: filters?.promptIds,
-					timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+					timezone: browserTimezone(),
 				},
 			}),
 		enabled: !!resolvedBrandId,

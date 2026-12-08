@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useResolvedBrandId } from "@/hooks/use-brand-id";
 import type { LookbackPeriod } from "@/lib/lookback";
 import type { ResponseSort, SentimentFilter } from "@/lib/sentiment";
+import { browserTimezone } from "@/lib/viewer-timezone";
 import { getResponseSentimentCountsFn, searchResponsesFn } from "@/server/responses";
 
 export interface ResponseSearchFilters {
@@ -31,7 +32,7 @@ const scopeParams = (brandId: string, filters?: ResponseSearchFilters) => ({
 	countries: filters?.countries?.join(","),
 	languages: filters?.languages?.join(","),
 	prompts: filters?.promptIds?.length ? filters.promptIds.join(",") : undefined,
-	timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+	timezone: browserTimezone(),
 });
 
 /** Independent of the sentiment filter, sort and page. */
