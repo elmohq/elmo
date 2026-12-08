@@ -160,12 +160,18 @@ export const STATUS_TARGETS = [
 	"perplexity:openrouter:perplexity/sonar:online",
 	"mistral:mistral-api:mistral-medium-latest",
 	"mistral:mistral-api:mistral-medium-latest:online",
+	"glm:openrouter:z-ai/glm-5.2",
+];
+
+/** Shipped and documented, but kept off the status page and scheduled tests because we hold no credentials for them. */
+export const UNMONITORED_TARGETS = [
 	"gemini:gemini-api:gemini-3.8-flash",
 	"gemini:gemini-api:gemini-3.8-flash:online",
-	"glm:openrouter:z-ai/glm-5.2",
 	"glm:zai-api:glm-5.2",
 	"glm:zai-api:glm-5.2:online",
 ];
+
+export const SUPPORTED_TARGETS = [...STATUS_TARGETS, ...UNMONITORED_TARGETS];
 
 /** No longer tested, but still listed on the status page so the change is visible. */
 export const RETIRED_STATUS_TARGETS = [
@@ -180,10 +186,9 @@ export const RETIRED_STATUS_TARGETS = [
 	"perplexity:searchapi:online",
 ];
 
-/** Derived from STATUS_TARGETS so it only offers combinations the scheduled provider tests exercise. */
 export function providersByModel(): Map<string, string[]> {
 	const byModel = new Map<string, Set<string>>();
-	for (const target of parseScrapeTargets(STATUS_TARGETS.join(","))) {
+	for (const target of parseScrapeTargets(SUPPORTED_TARGETS.join(","))) {
 		const providers = byModel.get(target.model) ?? new Set<string>();
 		providers.add(target.provider);
 		byModel.set(target.model, providers);
