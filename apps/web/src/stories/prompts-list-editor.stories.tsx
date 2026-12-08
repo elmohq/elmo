@@ -19,7 +19,7 @@ const meta = {
 
 export default meta;
 
-/** The table layout is `hidden md:grid` — widen the canvas past 768px to see it. */
+/** The table layout switches on container width (`hidden @5xl:grid`) — widen the container past 64rem to see it. */
 function Harness({
 	initial,
 	showSystemTags = true,
