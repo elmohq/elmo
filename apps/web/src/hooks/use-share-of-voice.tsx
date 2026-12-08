@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useResolvedBrandId } from "@/hooks/use-brand-id";
 import type { LookbackPeriod } from "@/lib/lookback";
+import { browserTimezone } from "@/lib/viewer-timezone";
 import { getCompetitiveLandscapeFn, getShareOfVoiceFn } from "@/server/analysis";
 
 export interface ShareOfVoiceFilters {
@@ -31,7 +32,7 @@ export function useShareOfVoice(brandId?: string, filters?: ShareOfVoiceFilters)
 					tags: filters?.tags?.join(","),
 					countries: filters?.countries?.join(","),
 					languages: filters?.languages?.join(","),
-					timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+					timezone: browserTimezone(),
 				},
 			}),
 		enabled: !!resolvedBrandId,
@@ -60,7 +61,7 @@ export function useCompetitiveLandscape(brandId?: string, filters?: ShareOfVoice
 					tags: filters?.tags?.join(","),
 					countries: filters?.countries?.join(","),
 					languages: filters?.languages?.join(","),
-					timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+					timezone: browserTimezone(),
 				},
 			}),
 		enabled: !!resolvedBrandId,

@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useResolvedBrandId } from "@/hooks/use-brand-id";
 import type { ShareOfVoiceFilters } from "@/hooks/use-share-of-voice";
+import { browserTimezone } from "@/lib/viewer-timezone";
 import { getBrandSentimentFn } from "@/server/analysis";
 
 export function useBrandSentiment(brandId?: string, filters?: ShareOfVoiceFilters) {
@@ -16,7 +17,7 @@ export function useBrandSentiment(brandId?: string, filters?: ShareOfVoiceFilter
 					tags: filters?.tags?.join(","),
 					countries: filters?.countries?.join(","),
 					languages: filters?.languages?.join(","),
-					timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+					timezone: browserTimezone(),
 				},
 			}),
 		enabled: !!resolvedBrandId,
