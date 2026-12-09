@@ -21,6 +21,7 @@ import { ListPagination } from "@/components/list-pagination";
 import { useAuth } from "@/hooks/use-auth";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { pageHead } from "@/lib/route-head";
+import { getLocale } from "@/paraglide/runtime";
 import { type AdminUser, listAdminUsersFn } from "@/server/admin";
 
 export const Route = createFileRoute("/_authed/admin/users")({
@@ -143,7 +144,7 @@ function UserRow({ user, isViewer, onImpersonate }: { user: AdminUser; isViewer:
 					{user.banned && <Badge variant="destructive">Banned</Badge>}
 				</div>
 			</TableCell>
-			<TableCell className="text-sm">{new Date(user.createdAt).toLocaleDateString()}</TableCell>
+			<TableCell className="text-sm">{new Date(user.createdAt).toLocaleDateString(getLocale())}</TableCell>
 			<TableCell className="text-right">
 				{isViewer ? (
 					<span className="text-sm text-muted-foreground">You</span>

@@ -23,6 +23,7 @@ import { Check, Copy, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { pageHead } from "@/lib/route-head";
 import { useWriteErrorMessage } from "@/lib/write-errors";
+import { getLocale } from "@/paraglide/runtime";
 import { adminAnalyzeBrandFn } from "@/server/admin";
 
 function AnalyzeBrandDialog() {
@@ -215,7 +216,7 @@ function Stat({ label, value }: { label: string; value: number }) {
 	return (
 		<div>
 			<Label className="text-muted-foreground">{label}</Label>
-			<p className="font-medium">{value.toLocaleString()}</p>
+			<p className="font-medium">{value.toLocaleString(getLocale())}</p>
 		</div>
 	);
 }
