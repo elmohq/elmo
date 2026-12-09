@@ -129,6 +129,13 @@ export const ENV_REGISTRY: EnvVarSpec[] = [
 		description: "OpenAI API key.",
 	},
 	{
+		name: "OPENAI_BASE_URL",
+		scope: "server",
+		requiredBy: "optional",
+		description:
+			"OpenAI API base URL. Defaults to https://api.openai.com/v1; set it to send OpenAI requests to an OpenAI-compatible endpoint (a gateway, proxy or self-hosted server) that implements the Responses API.",
+	},
+	{
 		name: "ANTHROPIC_API_KEY",
 		scope: "server",
 		requiredBy: "dynamic-scrape-targets",

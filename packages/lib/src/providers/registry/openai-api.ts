@@ -22,10 +22,13 @@ import { structuredResearch } from "./ai-sdk";
 import { nonEmptyStrings } from "./scrape-shared";
 
 const DEFAULT_RESEARCH_MODEL = "gpt-6-luna";
+const OPENAI_DEFAULT_BASE_URL = "https://api.openai.com/v1";
 
 function getOpenAIResponsesModel(model: string) {
 	const apiKey = getCredential("OPENAI_API_KEY");
-	const provider = apiKey ? createOpenAI({ apiKey }) : openai;
+	// Always passed: the SDK otherwise reads OPENAI_BASE_URL raw and throws on a blank one.
+	const baseURL = process.env.OPENAI_BASE_URL?.trim().replace(/\/+$/, "") || OPENAI_DEFAULT_BASE_URL;
+	const provider = createOpenAI({ apiKey, baseURL });
 	return provider.responses(model);
 }
 
