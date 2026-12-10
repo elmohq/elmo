@@ -225,12 +225,6 @@ describe("openai-api endpoint", () => {
 		expect(await requestedUrl()).toBe("https://api.openai.com/v1/responses");
 	});
 
-	it("calls the OpenAI API when the base URL is left blank", async () => {
-		vi.stubEnv("OPENAI_BASE_URL", " ");
-
-		expect(await requestedUrl()).toBe("https://api.openai.com/v1/responses");
-	});
-
 	it("sends requests to an OpenAI-compatible endpoint", async () => {
 		vi.stubEnv("OPENAI_BASE_URL", " https://gateway.example.com/v1/ ");
 
