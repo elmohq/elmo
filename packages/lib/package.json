@@ -82,7 +82,7 @@
 		"dataforseo-client": "catalog:",
 		"drizzle-orm": "catalog:",
 		"eld": "^2.1.1",
-		"got": "^14.6.6",
+		"got": "^16.2.0",
 		"jose": "6.3.0",
 		"linkedom": "catalog:",
 		"olostep": "catalog:",
