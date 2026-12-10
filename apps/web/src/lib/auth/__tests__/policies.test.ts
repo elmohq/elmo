@@ -17,8 +17,6 @@ function apiReq(method: string, pathname: string): RequestInfo {
 	return req(method, pathname, "Bearer some-token");
 }
 
-const VALID_API_KEY = "test-key-abc123";
-
 describe("evaluateDeploymentPolicy", () => {
 	describe("local mode", () => {
 		const features = LOCAL_FEATURES;

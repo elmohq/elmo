@@ -35,7 +35,7 @@ import { CountrySelect, describePromptCost, LanguageSelect } from "@/components/
 import { RichMessage } from "@/components/rich-message";
 import { type TranslatedDraft, type TranslateFn, TranslatePromptsDialog } from "@/components/translate-prompts-dialog";
 import { useDeploymentMode } from "@/hooks/use-deployment-features";
-import { useBrandParams, useOrganizationParams } from "@/hooks/use-route-params";
+import { useOrganizationParams } from "@/hooks/use-route-params";
 import { describeSkipped } from "@/lib/bulk-paste-notice";
 import { countryName } from "@/lib/market-names";
 import type { MarketSupport } from "@/lib/market-support";

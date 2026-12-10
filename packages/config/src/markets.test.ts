@@ -2,11 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
 	COUNTRIES,
 	countryFilterSchema,
-	DEFAULT_MARKET,
 	googleGeotargetId,
 	LANGUAGES,
 	languageFilterSchema,
-	marketId,
 	parseCountryFilter,
 	parseLanguageFilter,
 	resolveMarket,
