@@ -1,4 +1,4 @@
-import { COUNTRIES, countryName, DEFAULT_MARKET, LANGUAGES, languageName } from "@workspace/config/markets";
+import { COUNTRIES, DEFAULT_MARKET, LANGUAGES } from "@workspace/config/markets";
 import { getModelMeta } from "@workspace/config/models";
 import { type ModelConfig, parseScrapeTargets, SUPPORTED_TARGETS } from "@workspace/config/scrape-targets";
 import { describeCountryHandling } from "../providers";

@@ -1,5 +1,5 @@
 import { PROVIDERS_DOCS_URL } from "@workspace/config/constants";
-import { DEFAULT_MARKET, type Market } from "@workspace/config/markets";
+import { DEFAULT_MARKET } from "@workspace/config/markets";
 import { anthropicApi } from "./registry/anthropic-api";
 import { brightdata } from "./registry/brightdata";
 import { cloro } from "./registry/cloro";

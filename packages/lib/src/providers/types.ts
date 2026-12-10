@@ -1,4 +1,3 @@
-import type { Market } from "@workspace/config/markets";
 import type { ModelConfig } from "@workspace/config/scrape-targets";
 import type { z } from "zod";
 
