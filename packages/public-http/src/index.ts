@@ -153,44 +153,55 @@ function requestOnce(url: URL, request: HttpRequest, options: HttpOptions): Prom
 	if (url.protocol !== "http:" && url.protocol !== "https:") {
 		return Promise.reject(new BlockedAddressError(`Only HTTP and HTTPS URLs can be fetched: ${url}`));
 	}
+	if (url.username || url.password) {
+		return Promise.reject(new Error(`URLs with embedded credentials can't be fetched: ${url.host}`));
+	}
 	const agent = (options.allowPrivateNetwork ? privateAgents : publicAgents)[url.protocol];
 	const transport = url.protocol === "https:" ? https : http;
 
 	return new Promise((resolve, reject) => {
-		// `timeout` only fires on an idle socket, so a server dripping bytes needs a deadline of its own.
-		const deadline = setTimeout(() => req.destroy(new Error(`Took too long fetching ${url}`)), DEADLINE_MS);
+		let deadline: NodeJS.Timeout | undefined;
 		const settle =
 			<T>(fn: (value: T) => void) =>
 			(value: T) => {
 				clearTimeout(deadline);
 				fn(value);
 			};
-		const req = transport.request(
-			url,
-			{
-				agent,
-				method: request.method ?? "GET",
-				headers: { "accept-encoding": "gzip, deflate, br", ...request.headers },
-				timeout: request.timeoutMs ?? DEFAULT_TIMEOUT_MS,
-				signal: request.signal,
-			},
-			(res) => {
-				const headers = flattenHeaders(res.headers);
-				readBody(res, request, headers)
-					.then(
-						settle((bytes: Buffer) =>
-							resolve({
-								url: url.toString(),
-								status: res.statusCode ?? 0,
-								headers,
-								body: bytes.toString("utf8"),
-								bytes,
-							}),
-						),
-					)
-					.catch(settle(reject));
-			},
-		);
+		let req: http.ClientRequest;
+		try {
+			req = transport.request(
+				url,
+				{
+					agent,
+					method: request.method ?? "GET",
+					headers: { "accept-encoding": "gzip, deflate, br", ...request.headers },
+					timeout: request.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+					signal: request.signal,
+				},
+				(res) => {
+					const headers = flattenHeaders(res.headers);
+					readBody(res, request, headers)
+						.then(
+							settle((bytes: Buffer) =>
+								resolve({
+									url: url.toString(),
+									status: res.statusCode ?? 0,
+									headers,
+									body: bytes.toString("utf8"),
+									bytes,
+								}),
+							),
+						)
+						.catch(settle(reject));
+				},
+			);
+		} catch (error) {
+			reject(error);
+			return;
+		}
+		// Armed only once the request exists, since building it can throw. `timeout` only fires on an idle socket, so a
+		// server dripping bytes needs a deadline of its own.
+		deadline = setTimeout(() => req.destroy(new Error(`Took too long fetching ${url}`)), DEADLINE_MS);
 		req.on("timeout", () => req.destroy(new Error(`Timed out fetching ${url}`)));
 		req.on("error", settle(reject));
 		req.end();

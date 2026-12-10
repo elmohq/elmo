@@ -18,6 +18,10 @@ beforeAll(async () => {
 			res.writeHead(302, { location: "/loop" });
 			return res.end();
 		}
+		if (req.url === "/credentials") {
+			res.writeHead(302, { location: `http://%zz@127.0.0.1:${port}/` });
+			return res.end();
+		}
 		if (req.url === "/gzip") {
 			res.writeHead(200, { "content-encoding": "gzip" });
 			return res.end(gzipSync("x".repeat(10_000)));
@@ -107,6 +111,16 @@ describe("httpRequest", () => {
 		await expect(
 			httpRequest({ url: `http://127.0.0.1:${port}/loop`, maxRedirects: 3 }, { allowPrivateNetwork: true }),
 		).rejects.toThrow(/More than 3 redirects/);
+	});
+
+	it("refuses URLs with embedded credentials, including ones a redirect points to", async () => {
+		await expect(
+			httpRequest({ url: `http://user:pass@127.0.0.1:${port}/` }, { allowPrivateNetwork: true }),
+		).rejects.toThrow(/embedded credentials/);
+		await expect(
+			httpRequest({ url: `http://127.0.0.1:${port}/credentials`, maxRedirects: 5 }, { allowPrivateNetwork: true }),
+		).rejects.toThrow(/embedded credentials/);
+		expect(connections).toBe(1);
 	});
 
 	it("returns a redirect as-is without a redirect limit", async () => {
