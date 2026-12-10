@@ -160,14 +160,18 @@ function linePrefix(tag: string): string | undefined {
 	return BLOCK_TAGS.has(tag) ? "" : undefined;
 }
 
-async function readBounded(response: Response): Promise<string> {
+type ByteStream = {
+	getReader(): { read(): Promise<{ done: boolean; value?: Uint8Array }>; cancel(): Promise<void> };
+};
+
+async function readBounded(response: { body: ByteStream | null }): Promise<string> {
 	const reader = response.body?.getReader();
 	if (!reader) return "";
 	const chunks: Uint8Array[] = [];
 	let size = 0;
 	while (size < MAX_RESPONSE_BYTES) {
 		const { done, value } = await reader.read();
-		if (done) break;
+		if (done || !value) break;
 		chunks.push(value);
 		size += value.byteLength;
 	}

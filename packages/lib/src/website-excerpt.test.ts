@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getWebsiteExcerpt } from "./website-excerpt";
 
+// Route the direct fetch through the same stubbed global fetch as the Jina call, so each test sees both tiers.
+vi.mock("undici", async (importOriginal) => ({
+	...(await importOriginal<typeof import("undici")>()),
+	fetch: (...args: Parameters<typeof fetch>) => globalThis.fetch(...args),
+}));
+
 type FakeResponse = Response;
 
 function response(opts: { status?: number; contentType?: string; body?: string | ReadableStream }): FakeResponse {

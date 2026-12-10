@@ -4,6 +4,17 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { fetchPublic, isPublicAddress } from "./public-fetch";
 import { getWebsiteExcerpt } from "./website-excerpt";
 
+const undiciFetch = vi.hoisted(() => ({ stub: undefined as ((...args: unknown[]) => Promise<Response>) | undefined }));
+
+vi.mock("undici", async (importOriginal) => {
+	const undici = await importOriginal<typeof import("undici")>();
+	return {
+		...undici,
+		fetch: (...args: Parameters<typeof undici.fetch>) =>
+			undiciFetch.stub ? undiciFetch.stub(...args) : undici.fetch(...args),
+	};
+});
+
 let server: Server;
 let port: number;
 let requests: number;
@@ -22,6 +33,7 @@ afterAll(() => new Promise<void>((resolve) => server.close(() => resolve())));
 
 afterEach(() => {
 	requests = 0;
+	undiciFetch.stub = undefined;
 	vi.unstubAllGlobals();
 });
 
@@ -74,7 +86,7 @@ describe("fetchPublic", () => {
 		const fetchMock = vi.fn(
 			async () => new Response(null, { status: 302, headers: { location: `http://127.0.0.1:${port}/` } }),
 		);
-		vi.stubGlobal("fetch", fetchMock);
+		undiciFetch.stub = fetchMock;
 
 		await expect(fetchPublic("https://acme.com/")).rejects.toThrow(/non-public/);
 		expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -85,7 +97,7 @@ describe("fetchPublic", () => {
 			.fn()
 			.mockResolvedValueOnce(new Response(null, { status: 301, headers: { location: "/home" } }))
 			.mockResolvedValueOnce(new Response("ok", { status: 200 }));
-		vi.stubGlobal("fetch", fetchMock);
+		undiciFetch.stub = fetchMock;
 
 		const response = await fetchPublic("https://acme.com/");
 		expect(await response.text()).toBe("ok");

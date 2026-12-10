@@ -87,7 +87,7 @@
 		"linkedom": "catalog:",
 		"olostep": "catalog:",
 		"pg": "catalog:",
-		"undici": "^7.30.5",
+		"undici": "^8.14.1",
 		"zod": "catalog:"
 	},
 	"devDependencies": {

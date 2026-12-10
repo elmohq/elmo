@@ -1,7 +1,7 @@
 import { type LookupAddress, type LookupOptions, lookup } from "node:dns";
 import { isIP } from "node:net";
 import ipaddr from "ipaddr.js";
-import { Agent } from "undici";
+import { Agent, fetch, type RequestInit, type Response } from "undici";
 
 const MAX_REDIRECTS = 5;
 
@@ -45,14 +45,16 @@ function assertPublicUrl(url: URL): void {
 	}
 }
 
-export async function fetchPublic(input: string, init: Omit<RequestInit, "redirect"> = {}): Promise<Response> {
+export async function fetchPublic(
+	input: string,
+	init: Omit<RequestInit, "redirect" | "dispatcher"> = {},
+): Promise<Response> {
 	let url = new URL(input);
 	for (let redirects = 0; ; redirects++) {
 		assertPublicUrl(url);
 		const response = await fetch(url, {
 			...init,
 			redirect: "manual",
-			// @ts-expect-error Node's fetch accepts an undici dispatcher, which the DOM RequestInit type doesn't declare.
 			dispatcher: publicOnlyAgent,
 		});
 		const location = response.headers.get("location");
