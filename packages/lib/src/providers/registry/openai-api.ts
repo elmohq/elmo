@@ -25,7 +25,8 @@ const DEFAULT_RESEARCH_MODEL = "gpt-6-luna";
 
 function getOpenAIResponsesModel(model: string) {
 	const apiKey = getCredential("OPENAI_API_KEY");
-	const provider = apiKey ? createOpenAI({ apiKey }) : openai;
+	const baseURL = process.env.OPENAI_BASE_URL?.trim().replace(/\/+$/, "") || undefined;
+	const provider = createOpenAI({ apiKey, baseURL });
 	return provider.responses(model);
 }
 
