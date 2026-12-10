@@ -76,11 +76,13 @@ function pinnedLookup(addresses: LookupAddress[]): LookupFunction {
 function publicOnly<A extends http.Agent>(agent: A): A {
 	const connect = agent.createConnection.bind(agent);
 	agent.createConnection = (options, callback) => {
-		resolvePublic(options.host ?? "localhost").then(
+		resolvePublic(options.host ?? "localhost")
 			// Node's own agents open their socket synchronously.
-			(addresses) => callback?.(null, connect({ ...options, lookup: pinnedLookup(addresses) }) as Duplex),
-			(error: Error) => callback?.(error, undefined as never),
-		);
+			.then((addresses) => connect({ ...options, lookup: pinnedLookup(addresses) }) as Duplex)
+			.then(
+				(socket) => callback?.(null, socket),
+				(error: Error) => callback?.(error, undefined as never),
+			);
 		return undefined;
 	};
 	return agent;
