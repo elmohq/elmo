@@ -1,6 +1,6 @@
 import { Readability } from "@mozilla/readability";
+import { httpRequest } from "@workspace/public-http";
 import { parseHTML } from "linkedom";
-import { fetchPublic } from "./public-fetch";
 
 const MAX_EXCERPT_LINES = 200;
 const JINA_TIMEOUT_MS = 30_000;
@@ -8,6 +8,7 @@ const DIRECT_TIMEOUT_MS = 15_000;
 // Only the first 200 lines are kept, so a larger body is never needed, and an endless or highly compressed one
 // would otherwise exhaust memory before the timeout fires.
 const MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
+const MAX_REDIRECTS = 5;
 
 // A browser UA is less likely than a custom one to be treated as bot traffic.
 const BROWSER_UA =
@@ -61,20 +62,23 @@ async function fromJina(url: string): Promise<string | null> {
 }
 
 async function fromReadability(url: string): Promise<string | null> {
-	const response = await fetchPublic(url, {
+	const response = await httpRequest({
+		url,
 		headers: {
 			"User-Agent": BROWSER_UA,
 			Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
 		},
+		maxBytes: MAX_RESPONSE_BYTES,
+		maxRedirects: MAX_REDIRECTS,
 		signal: AbortSignal.timeout(DIRECT_TIMEOUT_MS),
 	});
-	if (!response.ok) {
+	if (response.status < 200 || response.status >= 300) {
 		return null;
 	}
-	if (!(response.headers.get("content-type") ?? "").includes("html")) {
+	if (!(response.headers["content-type"] ?? "").includes("html")) {
 		return null;
 	}
-	const html = await readBounded(response);
+	const html = response.body;
 	if (!html.trim()) {
 		return null;
 	}

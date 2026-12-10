@@ -1,4 +1,4 @@
-import { BlockedHostError, type HttpResponse, httpRequest } from "./http";
+import { BlockedAddressError, type HttpResponse, httpRequest } from "./http";
 import type { ParsedRobots } from "./parse/robots";
 import type { AuditProgress, RedirectHop } from "./types";
 
@@ -178,7 +178,7 @@ export class Fetcher {
 			return { kind: "response", requestedUrl: url, hops: [], ...response };
 		} catch (error) {
 			if (this.options.signal?.aborted) throw error;
-			const blocked = error instanceof BlockedHostError;
+			const blocked = error instanceof BlockedAddressError;
 			if (blocked) state.stopped = true;
 			else if (!options.userAgent && ++state.consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) state.stopped = true;
 			return { kind: "error", requestedUrl: url, message: (error as Error).message, blocked };

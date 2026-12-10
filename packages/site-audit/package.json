@@ -12,6 +12,7 @@
 		".": "./src/index.ts"
 	},
 	"dependencies": {
+		"@workspace/public-http": "workspace:*",
 		"linkedom": "catalog:",
 		"robots-parser": "catalog:"
 	},

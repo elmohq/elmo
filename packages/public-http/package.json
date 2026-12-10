@@ -1,0 +1,22 @@
+{
+	"name": "@workspace/public-http",
+	"version": "0.8.1",
+	"private": true,
+	"license": "MIT",
+	"type": "module",
+	"scripts": {
+		"check-types": "tsc --noEmit",
+		"test": "vitest run"
+	},
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"dependencies": {
+		"ipaddr.js": "^2.5.0"
+	},
+	"devDependencies": {
+		"@types/node": "catalog:",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	}
+}
