@@ -1,6 +1,6 @@
 import { Readability } from "@mozilla/readability";
 import { parseHTML } from "linkedom";
-import { fetchPublic } from "./public-fetch";
+import { fetchExternal } from "./fetch-external";
 
 const MAX_EXCERPT_LINES = 200;
 const JINA_TIMEOUT_MS = 30_000;
@@ -61,20 +61,21 @@ async function fromJina(url: string): Promise<string | null> {
 }
 
 async function fromReadability(url: string): Promise<string | null> {
-	const response = await fetchPublic(url, {
+	const response = await fetchExternal(url, {
 		headers: {
 			"User-Agent": BROWSER_UA,
 			Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
 		},
 		signal: AbortSignal.timeout(DIRECT_TIMEOUT_MS),
+		maxBytes: MAX_RESPONSE_BYTES,
 	});
-	if (!response.ok) {
+	if (response.status < 200 || response.status >= 300) {
 		return null;
 	}
-	if (!(response.headers.get("content-type") ?? "").includes("html")) {
+	if (!String(response.headers["content-type"] ?? "").includes("html")) {
 		return null;
 	}
-	const html = await readBounded(response);
+	const html = response.body;
 	if (!html.trim()) {
 		return null;
 	}

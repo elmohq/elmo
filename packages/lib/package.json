@@ -82,18 +82,19 @@
 		"dataforseo-client": "catalog:",
 		"drizzle-orm": "catalog:",
 		"eld": "^2.1.1",
-		"ipaddr.js": "^2.5.0",
+		"got": "^14.6.6",
 		"jose": "6.3.0",
 		"linkedom": "catalog:",
 		"olostep": "catalog:",
 		"pg": "catalog:",
-		"undici": "^7.30.5",
+		"request-filtering-agent": "^3.3.1",
 		"zod": "catalog:"
 	},
 	"devDependencies": {
 		"@types/pg": "catalog:",
 		"auth": "1.7.29",
 		"drizzle-kit": "^0.31.11",
+		"msw": "^3.0.9",
 		"stripe": "catalog:",
 		"typescript": "catalog:",
 		"vitest": "catalog:"
