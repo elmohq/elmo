@@ -23,6 +23,44 @@
 					}
 				}
 			}
+		},
+		{
+			"includes": [
+				"src/server/**",
+				"src/lib/**",
+				"src/routes/api/**",
+				"!src/routes/api/og/**",
+				"!src/routes/api/site-icon/**",
+				"!src/routes/api/plausible/**",
+				"!**/*.test.ts"
+			],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"paths": {
+									"node:http": "Fetch URLs that come from users or sites with httpRequest from @workspace/public-http, which refuses internal addresses.",
+									"node:https": "Fetch URLs that come from users or sites with httpRequest from @workspace/public-http, which refuses internal addresses.",
+									"http": "Fetch URLs that come from users or sites with httpRequest from @workspace/public-http, which refuses internal addresses.",
+									"https": "Fetch URLs that come from users or sites with httpRequest from @workspace/public-http, which refuses internal addresses.",
+									"undici": "Fetch URLs that come from users or sites with httpRequest from @workspace/public-http, which refuses internal addresses."
+								}
+							}
+						},
+						"noRestrictedGlobals": {
+							"level": "error",
+							"options": {
+								"deniedGlobals": {
+									"crypto": "Use v4() from uuid — crypto.randomUUID is absent over plain HTTP. Server-only code must import from node:crypto.",
+									"fetch": "Fetch URLs that come from users or sites with httpRequest from @workspace/public-http, which refuses internal addresses."
+								}
+							}
+						}
+					}
+				}
+			}
 		}
 	]
 }

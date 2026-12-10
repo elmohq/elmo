@@ -52,5 +52,61 @@
 				"organizeImports": "on"
 			}
 		}
-	}
+	},
+	"overrides": [
+		{
+			"includes": [
+				"packages/lib/src/**",
+				"packages/site-audit/src/**",
+				"packages/deployment/src/**",
+				"apps/worker/src/**",
+				"!**/*.test.ts",
+				"!packages/lib/src/providers/registry/**"
+			],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"paths": {
+									"node:http": "Fetch URLs that come from users or sites with httpRequest from @workspace/public-http, which refuses internal addresses.",
+									"node:https": "Fetch URLs that come from users or sites with httpRequest from @workspace/public-http, which refuses internal addresses.",
+									"http": "Fetch URLs that come from users or sites with httpRequest from @workspace/public-http, which refuses internal addresses.",
+									"https": "Fetch URLs that come from users or sites with httpRequest from @workspace/public-http, which refuses internal addresses.",
+									"undici": "Fetch URLs that come from users or sites with httpRequest from @workspace/public-http, which refuses internal addresses."
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": [
+				"packages/lib/src/**",
+				"packages/site-audit/src/**",
+				"packages/deployment/src/**",
+				"apps/worker/src/**",
+				"!**/*.test.ts",
+				"!packages/lib/src/providers/registry/**",
+				"!packages/lib/src/website-excerpt.ts",
+				"!packages/lib/src/mention-judge/jev.ts"
+			],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedGlobals": {
+							"level": "error",
+							"options": {
+								"deniedGlobals": {
+									"fetch": "Fetch URLs that come from users or sites with httpRequest from @workspace/public-http, which refuses internal addresses."
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	]
 }
