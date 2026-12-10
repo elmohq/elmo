@@ -268,7 +268,7 @@ For OpenAI, set `OPENAI_BASE_URL` to send requests somewhere other than the defa
 | Helicone AI Gateway | `https://ai-gateway.helicone.ai/v1` | Helicone key |
 | LiteLLM proxy | `https://<your-litellm-host>/v1` | LiteLLM virtual key |
 
-Elmo calls the Responses API, so the endpoint has to implement it, and `:online` targets also need its `web_search` tool. Elmo can't send extra headers, so gateways that need their own auth header (such as Cloudflare's authenticated gateways) don't work. Results are still reported as ChatGPT, so the endpoint should serve OpenAI models — see [Configuration](/docs/developer-guide/configuration#ai-provider-keys).
+Elmo calls the Responses API, so the endpoint has to implement it, and `:online` targets also need its `web_search` tool.
 
 For Gemini, `:online` turns on grounding with Google Search, which Google bills per search query on top of tokens. Get a key from [Google AI Studio](https://aistudio.google.com/apikey).
 
