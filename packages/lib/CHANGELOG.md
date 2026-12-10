@@ -1,5 +1,17 @@
 # @workspace/lib
 
+## 0.8.2
+
+### Patch Changes
+
+- de9837b: Added a direct Gemini API provider (`GEMINI_API_KEY`), so Elmo can now track Gemini through Google's API with optional Google Search grounding.
+- 6e9eb84: The OpenAI API provider can send requests to an OpenAI-compatible endpoint set in `OPENAI_BASE_URL`.
+- d7d5c90: Elmo now tracks GLM directly through the Z.ai API (`ZAI_API_KEY`), with optional web search, and can use it for brand onboarding.
+- Updated dependencies [de9837b]
+- Updated dependencies [6e9eb84]
+- Updated dependencies [d7d5c90]
+  - @workspace/config@0.8.2
+
 ## 0.8.1
 
 ### Patch Changes

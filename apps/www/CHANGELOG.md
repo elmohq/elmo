@@ -1,5 +1,18 @@
 # @workspace/www
 
+## 0.8.2
+
+### Patch Changes
+
+- Updated dependencies [de9837b]
+- Updated dependencies [6e9eb84]
+- Updated dependencies [d7d5c90]
+  - @workspace/config@0.8.2
+  - @workspace/docs@0.8.2
+  - @workspace/og@0.8.2
+  - @workspace/api-spec@0.8.2
+  - @workspace/ui@0.8.2
+
 ## 0.8.1
 
 ### Patch Changes
