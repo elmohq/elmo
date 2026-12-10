@@ -213,6 +213,13 @@ export const ENV_REGISTRY: EnvVarSpec[] = [
 		description: "Cloro API key.",
 	},
 	{
+		name: "MAXAEO_API_KEY",
+		scope: "server",
+		requiredBy: "dynamic-scrape-targets",
+		provider: "maxaeo",
+		description: "MaxAEO Developer API key (starts with gdev_).",
+	},
+	{
 		name: "OPENROUTER_API_KEY",
 		scope: "server",
 		requiredBy: "dynamic-scrape-targets",

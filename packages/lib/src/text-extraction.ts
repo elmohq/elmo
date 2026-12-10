@@ -315,6 +315,21 @@ export function extractTextFromCloro(rawOutput: any): string {
 	}
 }
 
+/** A MaxAEO task object: `answer` is the Markdown answer, `raw_result` the structured result. */
+export function extractTextFromMaxaeo(rawOutput: any): string {
+	return firstText("No text content found in MaxAEO output.", [
+		() => textOrNull(rawOutput?.answer)?.trim() ?? null,
+		() => textOrNull(rawOutput?.raw_result?.rawContent)?.trim() ?? null,
+	]);
+}
+
+/** The search queries the platform reported running, from its `search` agent steps. */
+export function maxaeoQueries(rawOutput: any): string[] {
+	return byType(asArray(rawOutput?.raw_result?.agentSteps), "search")
+		.flatMap((step: any) => asArray(step?.queries))
+		.filter((query: unknown): query is string => typeof query === "string" && query.trim().length > 0);
+}
+
 export function searchapiAnswer(rawOutput: any): Record<string, any> | null {
 	if (!rawOutput || typeof rawOutput !== "object") return null;
 	const answer = "ai_overview" in rawOutput ? rawOutput.ai_overview : rawOutput;
@@ -373,6 +388,7 @@ const EXTRACTION_FAILURE_SENTINELS: ReadonlySet<string> = new Set([
 	"No text content found in DataForSEO LLM output.",
 	"No text content found in DataForSEO Scraper output.",
 	"No text content found in Gemini output.",
+	"No text content found in MaxAEO output.",
 	"No text content found in Mistral output.",
 	"No text content found in Olostep output.",
 	"No text content found in OpenAI output.",
@@ -632,6 +648,20 @@ export function extractCitationsFromCloro(rawOutput: any): Citation[] {
 	});
 }
 
+export function extractCitationsFromMaxaeo(rawOutput: any): Citation[] {
+	return collectCitations((add) => {
+		// `references` is everything the platform found, cited first. `cited: false`
+		// means found but not cited, and a missing `cited` means the platform doesn't
+		// say. Some answers (often Doubao's) mark none as cited and show the whole list
+		// as the answer's sources panel, which is then what a user sees as its sources.
+		const references = asArray(rawOutput?.raw_result?.references);
+		const cited = references.filter((ref) => ref?.cited !== false);
+		for (const ref of cited.length > 0 ? cited : references) {
+			add(ref?.url, ref?.title ?? ref?.source);
+		}
+	});
+}
+
 export function extractCitationsFromSearchapi(rawOutput: any): Citation[] {
 	return collectCitations((add) => {
 		// ChatGPT's `web_results` is everything it retrieved, not what it cited.
@@ -685,6 +715,7 @@ const EXTRACTORS: Record<string, Extractor> = {
 	brightdata: { text: extractTextFromBrightdata, citations: extractCitationsFromBrightdata },
 	oxylabs: { text: extractTextFromOxylabs, citations: extractCitationsFromOxylabs },
 	cloro: { text: extractTextFromCloro, citations: extractCitationsFromCloro },
+	maxaeo: { text: extractTextFromMaxaeo, citations: extractCitationsFromMaxaeo },
 };
 
 /**

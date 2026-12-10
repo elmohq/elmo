@@ -223,6 +223,34 @@ All DataForSEO targets require `:online`.
 
 DataForSEO prompt text is limited to 500 characters.
 
+### MaxAEO
+
+```bash
+MAXAEO_API_KEY=gdev_...
+```
+
+Supported scrape targets:
+
+```
+chatgpt:maxaeo:online
+gemini:maxaeo:online
+claude:maxaeo:online
+perplexity:maxaeo:online
+copilot:maxaeo:online
+grok:maxaeo:online
+google-ai-mode:maxaeo:online
+google-ai-overview:maxaeo:online
+deepseek:maxaeo:online
+kimi:maxaeo:online
+qwen:maxaeo:online
+doubao:maxaeo:online
+yuanbao:maxaeo:online
+```
+
+[MaxAEO](https://maxaeo.ai/ai-visibility-api/?utm_source=github&utm_medium=pr&utm_campaign=elmo) asks each question in the live consumer UI and returns the answer, its sources, and, on platforms that expose them, the search queries the assistant ran. Besides the Western surfaces it also reaches Perplexity and China's assistants (DeepSeek, Doubao, Yuanbao, Qwen, Kimi), so it's the option for tracking a brand in the Chinese market. Every target is the live web-search UI, so the `:online` suffix is required.
+
+Elmo submits each prompt through MaxAEO's [asynchronous task API](https://maxaeo.ai/docs/developers/) and polls until it finishes; only successful tasks are billed. A submit whose outcome is unknown (a dropped connection or a 5xx) is looked up before it is ever resent, since every submission is a separately billed task. Elmo uses the standard tier; each platform's live status, 24-hour success rate and per-run credit price come from `POST /platforms/get`. New accounts get 100 free credits, about 30 standard runs on most platforms.
+
 ## Direct model APIs
 
 These hit the provider API directly — cheaper per token than scrapers, but they don't represent the actual ChatGPT / Google AI Mode experience. Use them alongside a scraper when you want extra Claude or OSS model coverage.
