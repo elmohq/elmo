@@ -71,7 +71,7 @@
 	"devDependencies": {
 		"@inlang/plugin-message-format": "^4.6.2",
 		"@storybook/addon-vitest": "^10.6.9",
-		"@storybook/react": "^10.6.9",
+		"@storybook/react": "^11.0.2",
 		"@storybook/react-vite": "^10.6.9",
 		"@types/archiver": "^8.0.0",
 		"@types/d3-shape": "^3.2.0",
