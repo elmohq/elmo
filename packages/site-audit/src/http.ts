@@ -116,7 +116,6 @@ export function httpRequest(request: HttpRequest, allowPrivateNetwork = false): 
 			{
 				method: request.method ?? "GET",
 				headers: { "accept-encoding": "gzip, deflate, br", ...request.headers },
-				// Refuses to connect to private and reserved addresses, checked after DNS so a hostname can't hide one.
 				agent: allowPrivateNetwork ? undefined : globalHttpsAgent,
 				timeout: request.timeoutMs ?? DEFAULT_TIMEOUT_MS,
 				signal: request.signal,

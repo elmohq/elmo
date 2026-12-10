@@ -7,10 +7,6 @@ export interface ExternalResponse {
 	body: string;
 }
 
-/**
- * Fetches a URL that came from outside Elmo, refusing to connect to private or internal addresses, after redirects too.
- * Reads at most `maxBytes` of the body, so an endless response can't exhaust memory.
- */
 export async function fetchExternal(
 	url: string,
 	options: { headers?: Record<string, string>; signal?: AbortSignal; maxBytes: number },

@@ -18,7 +18,6 @@ let requests: Request[] = [];
 beforeAll(() => network.listen({ onUnhandledFrame: "error" }));
 afterAll(() => network.close());
 
-/** Answers Jina Reader with `jina` and every other host with `site`; a missing one fails the request. */
 function serve(replies: { jina?: Reply; site?: Reply }) {
 	network.use(
 		http.all("*", ({ request }) => {
