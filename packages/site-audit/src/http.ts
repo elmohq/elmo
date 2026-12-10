@@ -1,9 +1,8 @@
-import { lookup as dnsLookup } from "node:dns";
 import http from "node:http";
 import https from "node:https";
-import { BlockList, isIP, type LookupFunction } from "node:net";
 import { pipeline } from "node:stream";
 import zlib from "node:zlib";
+import { globalHttpsAgent } from "request-filtering-agent";
 
 interface HttpRequest {
 	url: string;
@@ -28,63 +27,6 @@ export class BlockedHostError extends Error {}
 const DEFAULT_TIMEOUT_MS = 10_000;
 const DEFAULT_MAX_BYTES = 2 * 1024 * 1024;
 const DEADLINE_MS = 30_000;
-
-const BLOCKED = new BlockList();
-for (const [network, prefix] of [
-	["0.0.0.0", 8],
-	["10.0.0.0", 8],
-	["100.64.0.0", 10],
-	["127.0.0.0", 8],
-	["169.254.0.0", 16],
-	["172.16.0.0", 12],
-	["192.0.0.0", 24],
-	["192.0.2.0", 24],
-	["192.168.0.0", 16],
-	["198.18.0.0", 15],
-	["198.51.100.0", 24],
-	["203.0.113.0", 24],
-	["224.0.0.0", 3],
-] as const) {
-	BLOCKED.addSubnet(network, prefix, "ipv4");
-}
-// BlockList applies the IPv4 rules to IPv4-mapped addresses (::ffff:a.b.c.d) itself.
-// The transition ranges below embed IPv4 addresses too, so they're refused outright.
-for (const [network, prefix] of [
-	["::", 96],
-	["64:ff9b::", 96],
-	["100::", 64],
-	["2001::", 32],
-	["2001:db8::", 32],
-	["2002::", 16],
-	["fc00::", 7],
-	["fe80::", 10],
-	["fec0::", 10],
-	["ff00::", 8],
-] as const) {
-	BLOCKED.addSubnet(network, prefix, "ipv6");
-}
-
-function isPublicAddress(ip: string): boolean {
-	const family = isIP(ip);
-	if (family === 0) return false;
-	return !BLOCKED.check(ip, family === 4 ? "ipv4" : "ipv6");
-}
-
-// Validating inside the socket's own lookup means the address that was checked
-// is the one connected to, so DNS can't be rebound between check and connect.
-const guardedLookup: LookupFunction = (hostname, options, callback) => {
-	dnsLookup(hostname, { ...options, all: true }, (error, addresses) => {
-		if (error) return callback(error, "", 0);
-		const list = addresses as { address: string; family: number }[];
-		const allowed = list.filter((entry) => isPublicAddress(entry.address));
-		if (allowed.length === 0) {
-			return callback(new BlockedHostError(`${hostname} resolves to a private or reserved address`), "", 0);
-		}
-		if (options.all) return callback(null, allowed as never, 0);
-		const first = allowed[0] as { address: string; family: number };
-		callback(null, first.address, first.family);
-	});
-};
 
 function decoderFor(encoding: string | undefined): zlib.Gunzip | zlib.Inflate | zlib.BrotliDecompress | undefined {
 	switch (encoding?.trim().toLowerCase()) {
@@ -145,12 +87,12 @@ function readBody(res: http.IncomingMessage, request: HttpRequest, headers: Reco
 }
 
 function rejectUnsafe(url: URL, allowPrivateNetwork: boolean): BlockedHostError | undefined {
+	// Node throws while building a request whose credentials are malformed, before the request can report an error.
+	if (url.username || url.password)
+		return new BlockedHostError(`URLs with embedded credentials aren't audited: ${url.host}`);
 	if (allowPrivateNetwork) return undefined;
 	if (url.protocol !== "https:") return new BlockedHostError(`Only HTTPS URLs are audited: ${url}`);
 	if (url.port && url.port !== "443") return new BlockedHostError(`Only the default HTTPS port is audited: ${url}`);
-	const literal = url.hostname.replace(/^\[|\]$/g, "");
-	if (isIP(literal) && !isPublicAddress(literal))
-		return new BlockedHostError(`${url.hostname} is a private or reserved address`);
 	return undefined;
 }
 
@@ -174,7 +116,8 @@ export function httpRequest(request: HttpRequest, allowPrivateNetwork = false): 
 			{
 				method: request.method ?? "GET",
 				headers: { "accept-encoding": "gzip, deflate, br", ...request.headers },
-				lookup: allowPrivateNetwork ? undefined : guardedLookup,
+				// Refuses to connect to private and reserved addresses, checked after DNS so a hostname can't hide one.
+				agent: allowPrivateNetwork ? undefined : globalHttpsAgent,
 				timeout: request.timeoutMs ?? DEFAULT_TIMEOUT_MS,
 				signal: request.signal,
 			},
