@@ -258,7 +258,7 @@ OpenAI/Anthropic/Mistral/Z.ai/Gemini/OpenRouter entries all require a version sl
 
 For Z.ai, `:online` turns on its `web_search` tool, which Z.ai bills per search on top of tokens. Citations are the search results the answer marks by reference, or every result it was given when it marks none. Z.ai doesn't report the search query itself, so web queries show as unavailable for these runs. The default endpoint is the international one; a mainland China (BigModel) account or a GLM Coding Plan key needs `ZAI_BASE_URL` set to its endpoint — see [Configuration](/docs/developer-guide/configuration#ai-provider-keys). GLM is also reachable through OpenRouter, e.g. `glm:openrouter:z-ai/glm-5.2`.
 
-For OpenAI, set `OPENAI_BASE_URL` to send requests somewhere other than `api.openai.com`. `OPENAI_API_KEY` holds whatever key that endpoint expects. Supported endpoints:
+For OpenAI, set `OPENAI_BASE_URL` to send requests somewhere other than the default `https://api.openai.com/v1`. `OPENAI_API_KEY` holds whatever key that endpoint expects. Supported endpoints:
 
 | Endpoint | `OPENAI_BASE_URL` | `OPENAI_API_KEY` |
 | --- | --- | --- |
