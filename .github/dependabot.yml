@@ -11,6 +11,11 @@ updates:
         update-types:
           - "minor"
           - "patch"
+    ignore:
+      # public-fetch hands an undici Agent to Node's built-in fetch, which only
+      # accepts dispatchers from the undici major bundled with Node.
+      - dependency-name: "undici"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
