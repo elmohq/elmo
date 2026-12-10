@@ -64,7 +64,7 @@
 	},
 	"dependencies": {
 		"@ai-sdk/anthropic": "catalog:",
-		"@ai-sdk/google": "^4.0.128",
+		"@ai-sdk/google": "^4.0.133",
 		"@ai-sdk/openai": "catalog:",
 		"@anthropic-ai/sdk": "catalog:",
 		"@better-auth/api-key": "1.7.29",
@@ -83,7 +83,7 @@
 		"drizzle-orm": "catalog:",
 		"eld": "^2.1.1",
 		"ipaddr.js": "^2.5.0",
-		"jose": "6.2.18",
+		"jose": "6.3.0",
 		"linkedom": "catalog:",
 		"olostep": "catalog:",
 		"pg": "catalog:",
