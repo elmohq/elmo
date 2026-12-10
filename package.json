@@ -36,9 +36,9 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
     "@changesets/cli": "^3.1.0",
-    "knip": "^6.52.0",
+    "knip": "^6.53.0",
     "tsx": "catalog:",
-    "turbo": "^2.11.13",
+    "turbo": "^2.11.14",
     "typescript": "catalog:"
   }
 }
