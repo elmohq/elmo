@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { countrySchema, languageSchema, type Market, resolveMarket, sameMarket } from "@workspace/config/markets";
 import { extractDomain } from "@workspace/lib/citations/domain-categories";
 import { rollUpCitationDomains, rollUpCitationUrls, tallyCitations } from "@workspace/lib/citations/rollup";
-import { db } from "@workspace/lib/db/db";
+import { db, pgbossSchema } from "@workspace/lib/db/db";
 import { brands, competitors, prompts, SYSTEM_TAGS } from "@workspace/lib/db/schema";
 import { assertAllowed, assertPromptSaveAllowed, decidePromptCap, promptSaveDelta } from "@workspace/lib/entitlements";
 import { bucketStart, markPromptRunsDirty } from "@workspace/lib/rollups";
@@ -57,9 +57,10 @@ export const getPromptMetadataFn = createServerFn({ method: "GET" })
 
 		let nextRunAt: string | null = null;
 		try {
+			const bossSchema = sql.raw(`"${pgbossSchema()}"`);
 			const result = await db.execute(sql`
 				SELECT start_after
-				FROM pgboss.job
+				FROM ${bossSchema}.job
 				WHERE name = 'process-prompt'
 				  AND state IN ('created', 'retry')
 				  AND (data->>'promptId') = ${data.promptId}

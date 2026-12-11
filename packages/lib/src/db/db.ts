@@ -1,6 +1,9 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
 import * as schema from "./schema";
+import { databaseSchema, pgbossSchema, withDatabaseSchema } from "./schema-config";
+
+export { databaseSchema, pgbossSchema, withDatabaseSchema };
 
 const DEFAULT_POOL_MAX = 10;
 const SERVERLESS_POOL_MAX = 5;
@@ -19,10 +22,10 @@ export function databasePoolMax(env: Record<string, string | undefined> = proces
 	return max;
 }
 
-export function createPool(url: string) {
+export function createPool(url: string, env: Record<string, string | undefined> = process.env) {
 	return new pg.Pool({
-		connectionString: url,
-		max: databasePoolMax(),
+		connectionString: withDatabaseSchema(url, databaseSchema(env)),
+		max: databasePoolMax(env),
 		connectionTimeoutMillis: 15_000,
 		idleTimeoutMillis: 5_000,
 	});

@@ -3,7 +3,7 @@ import type { Entitlements } from "@workspace/config/entitlements";
 import { getModelMeta } from "@workspace/config/models";
 import { parseScrapeTargets } from "@workspace/config/scrape-targets";
 import { getDefaultDelayHours } from "@workspace/lib/constants";
-import { db } from "@workspace/lib/db/db";
+import { db, pgbossSchema } from "@workspace/lib/db/db";
 import {
 	type Brand,
 	brands,
@@ -363,9 +363,11 @@ function parseJobData(data: unknown): { promptId?: string } {
 }
 
 async function getQueueStats() {
+	const schema = pgbossSchema();
 	return withPgClient(async (client) => {
 		const tableCheck = await client.query(
-			`SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'pgboss' AND table_name = 'job')`,
+			`SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = $1 AND table_name = 'job')`,
+			[schema],
 		);
 
 		if (!tableCheck.rows[0]?.exists) {
@@ -385,12 +387,13 @@ async function getQueueStats() {
 				COUNT(*) FILTER (WHERE state = 'created') AS created,
 				COUNT(*) FILTER (WHERE state = 'active') AS active,
 				COUNT(*) FILTER (WHERE state = 'retry') AS retry
-			FROM pgboss.job
+			FROM "${schema}".job
 			WHERE name = 'process-prompt'
 		`);
 
 		const archiveCheck = await client.query(
-			`SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'pgboss' AND table_name = 'archive')`,
+			`SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = $1 AND table_name = 'archive')`,
+			[schema],
 		);
 
 		let completed = 0;
@@ -400,7 +403,7 @@ async function getQueueStats() {
 				SELECT
 					COUNT(*) FILTER (WHERE state = 'completed') AS completed,
 					COUNT(*) FILTER (WHERE state = 'failed') AS failed
-				FROM pgboss.archive
+				FROM "${schema}".archive
 				WHERE name = 'process-prompt'
 			`);
 			completed = Number(archiveResult.rows[0]?.completed || 0);
@@ -434,13 +437,16 @@ function failureReason(state: string, output: unknown): string | null {
 }
 
 async function getRecentJobs(limit = 50) {
+	const schema = pgbossSchema();
 	const jobs = await withPgClient(async (client) => {
 		const [jobCheck, archiveCheck] = await Promise.all([
 			client.query(
-				`SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'pgboss' AND table_name = 'job')`,
+				`SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = $1 AND table_name = 'job')`,
+				[schema],
 			),
 			client.query(
-				`SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'pgboss' AND table_name = 'archive')`,
+				`SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = $1 AND table_name = 'archive')`,
+				[schema],
 			),
 		]);
 
@@ -449,7 +455,7 @@ async function getRecentJobs(limit = 50) {
 		if (jobCheck.rows[0]?.exists) {
 			const result = await client.query(
 				`SELECT id, name, data, state, output, retry_count, created_on, started_on, completed_on
-				 FROM pgboss.job
+				 FROM "${schema}".job
 				 WHERE name = 'process-prompt'
 				   AND state IN ('completed', 'failed')
 				 ORDER BY completed_on DESC NULLS LAST
@@ -462,7 +468,7 @@ async function getRecentJobs(limit = 50) {
 		if (archiveCheck.rows[0]?.exists) {
 			const result = await client.query(
 				`SELECT id, name, data, state, output, retry_count, created_on, started_on, completed_on
-				 FROM pgboss.archive
+				 FROM "${schema}".archive
 				 WHERE name = 'process-prompt'
 				 ORDER BY completed_on DESC NULLS LAST
 				 LIMIT $1`,
@@ -556,16 +562,18 @@ function getNextRunFromCron(cron: string, now: Date): number | null {
 }
 
 async function getScheduleMap() {
+	const schema = pgbossSchema();
 	const schedules = await withPgClient(async (client) => {
 		const tableCheck = await client.query(
-			`SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'pgboss' AND table_name = 'schedule')`,
+			`SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = $1 AND table_name = 'schedule')`,
+			[schema],
 		);
 
 		if (!tableCheck.rows[0]?.exists) return [];
 
 		const result = await client.query(`
 			SELECT name, key, data, cron
-			FROM pgboss.schedule
+			FROM "${schema}".schedule
 			WHERE name = 'process-prompt'
 		`);
 		return result.rows;
@@ -589,16 +597,18 @@ async function getScheduleMap() {
 }
 
 async function getActiveJobMap() {
+	const schema = pgbossSchema();
 	const jobs = await withPgClient(async (client) => {
 		const tableCheck = await client.query(
-			`SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'pgboss' AND table_name = 'job')`,
+			`SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = $1 AND table_name = 'job')`,
+			[schema],
 		);
 
 		if (!tableCheck.rows[0]?.exists) return [];
 
 		const result = await client.query(`
 			SELECT id, data, state, created_on, started_on
-			FROM pgboss.job
+			FROM "${schema}".job
 			WHERE name = 'process-prompt'
 			  AND state IN ('created', 'active', 'retry')
 			ORDER BY
@@ -958,16 +968,18 @@ export const getJobLogsFn = createServerFn({ method: "GET" })
 	.handler(async ({ data }) => {
 		await requireAdmin();
 
+		const schema = pgbossSchema();
 		const job = await withPgClient(async (client) => {
 			const schemaCheck = await client.query(
-				`SELECT EXISTS (SELECT 1 FROM information_schema.schemata WHERE schema_name = 'pgboss')`,
+				`SELECT EXISTS (SELECT 1 FROM information_schema.schemata WHERE schema_name = $1)`,
+				[schema],
 			);
 
 			if (!schemaCheck.rows[0]?.exists) return null;
 
 			let result = await client.query(
 				`SELECT id, name, data, state, output, retry_count, created_on, started_on, completed_on
-				 FROM pgboss.job
+				 FROM "${schema}".job
 				 WHERE id = $1`,
 				[data.jobId],
 			);
@@ -975,7 +987,7 @@ export const getJobLogsFn = createServerFn({ method: "GET" })
 			if (result.rows.length === 0) {
 				result = await client.query(
 					`SELECT id, name, data, state, output, retry_count, created_on, started_on, completed_on
-					 FROM pgboss.archive
+					 FROM "${schema}".archive
 					 WHERE id = $1`,
 					[data.jobId],
 				);

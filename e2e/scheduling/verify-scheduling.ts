@@ -7,16 +7,18 @@
 import pg from "pg";
 import { PgBoss } from "pg-boss";
 import { getRunsPerPrompt } from "@workspace/lib/constants";
+import { databaseSchema, pgbossSchema, withDatabaseSchema } from "@workspace/lib/db/schema-config";
 
 const RUNS_PER_PROMPT = getRunsPerPrompt();
 import { DATABASE_URL as FIXTURES_DATABASE_URL } from "../fixtures.js";
 
 const DATABASE_URL = process.env.DATABASE_URL ?? FIXTURES_DATABASE_URL;
+const bossSchema = pgbossSchema();
 const scenario = process.argv[2];
 
-const client = new pg.Client({ connectionString: DATABASE_URL });
+const client = new pg.Client({ connectionString: withDatabaseSchema(DATABASE_URL, databaseSchema()) });
 await client.connect();
-const boss = new PgBoss(DATABASE_URL);
+const boss = new PgBoss({ connectionString: DATABASE_URL, schema: bossSchema });
 boss.on("error", () => {});
 await boss.start();
 
@@ -68,7 +70,7 @@ if (scenario === "local") {
     assert(after === RUNS_PER_PROMPT, `cadence enforcement: an immediate duplicate adds no runs (got ${after})`);
 
     const { rows: pending } = await client.query(
-      "SELECT COUNT(*)::int AS n FROM pgboss.job WHERE name='process-prompt' AND state='created' AND data->>'promptId' = $1",
+      `SELECT COUNT(*)::int AS n FROM "${bossSchema}".job WHERE name='process-prompt' AND state='created' AND data->>'promptId' = $1`,
       [prompt.id]);
     assert(pending[0].n >= 1, "chain alive: a future job is scheduled");
   } finally {

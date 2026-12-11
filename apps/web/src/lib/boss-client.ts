@@ -1,4 +1,4 @@
-import { pool } from "@workspace/lib/db/db";
+import { pgbossSchema, pool } from "@workspace/lib/db/db";
 import { PROCESS_PROMPT_QUEUE, PROMPT_JOB_OPTIONS } from "@workspace/lib/queues/prompt-jobs";
 import { GENERATE_REPORT_QUEUE, REPORT_JOB_OPTIONS } from "@workspace/lib/queues/report-jobs";
 import { PgBoss } from "pg-boss";
@@ -22,7 +22,7 @@ export async function getBoss(): Promise<PgBoss> {
 	bossPromise = (async () => {
 		const boss = new PgBoss({
 			db: { executeSql: (text, values) => pool.query(text, values) },
-			schema: "pgboss",
+			schema: pgbossSchema(),
 			// Web app only needs to send/schedule jobs, not process them
 			supervise: false, // Let worker handle supervision
 		});

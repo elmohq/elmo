@@ -30,7 +30,7 @@ CREATE TABLE "subscription" (
 ALTER TABLE "prompts" ADD COLUMN "premium_models" text[] DEFAULT '{}'::text[] NOT NULL;--> statement-breakpoint
 ALTER TABLE "organization" ADD COLUMN "stripe_customer_id" text;--> statement-breakpoint
 ALTER TABLE "user" ADD COLUMN "stripe_customer_id" text;--> statement-breakpoint
-ALTER TABLE "organization_settings" ADD CONSTRAINT "organization_settings_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organization"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "organization_settings" ADD CONSTRAINT "organization_settings_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "organization"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 -- Entitlement resolution and the billing UI look subscriptions up by their
 -- org (reference_id). The generated schema (schema-auth.ts) can't carry this
 -- index — the better-auth generator doesn't emit indexes — so it lives only
