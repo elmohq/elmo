@@ -24,7 +24,7 @@ export async function findReport(reportId: string): Promise<Report | undefined> 
 }
 
 /** Trimmed, case-insensitively deduped variants, excluding the brand name itself. */
-export function cleanBrandAliases(brandName: string, aliases: readonly string[] = []): string[] {
+function cleanBrandAliases(brandName: string, aliases: readonly string[] = []): string[] {
 	const seen = new Set([brandName.trim().toLowerCase()]);
 	const cleaned: string[] = [];
 	for (const alias of aliases) {
