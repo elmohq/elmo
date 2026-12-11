@@ -41,7 +41,7 @@ export function getDaysFromLookback(lookback: LookbackPeriod): number {
 
 /** Last calendar day a lookback covers (YYYY-MM-DD): a custom range's end,
  *  otherwise today in `timezone`. */
-export function getLookbackEndDate(
+function getLookbackEndDate(
 	lookback: LookbackPeriod,
 	timezone: string = Intl.DateTimeFormat().resolvedOptions().timeZone,
 ): string {
