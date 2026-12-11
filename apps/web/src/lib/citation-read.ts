@@ -76,7 +76,7 @@ export interface CitationSummary {
 
 const rollupScope = (scope: AnalyticsScope, alias?: string) => scopeFilter(scope, { time: "bucket", alias });
 
-export const textList = (values: readonly string[]) =>
+const textList = (values: readonly string[]) =>
 	values.length === 0
 		? sql`ARRAY[]::text[]`
 		: sql`ARRAY[${sql.join(
