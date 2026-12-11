@@ -159,7 +159,7 @@ async function loadBrand(
 }
 
 /** Stately per brand: one job runs and at most one waits, so passes for a brand never interleave. */
-export function sendReprocess(
+function sendReprocess(
 	boss: Pick<PgBoss, "send">,
 	data: ReprocessData,
 	options: { startAfterSeconds?: number } = {},
