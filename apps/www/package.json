@@ -29,6 +29,7 @@
 		"@workspace/api-spec": "workspace:*",
 		"@workspace/config": "workspace:*",
 		"@workspace/docs": "workspace:*",
+		"@workspace/lib": "workspace:*",
 		"@workspace/og": "workspace:*",
 		"@workspace/ui": "workspace:*",
 		"fumadocs-core": "^16.19.11",

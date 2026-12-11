@@ -3,6 +3,7 @@ import { aeoVerticals } from "@/data/aeo-verticals";
 import { aiSearchEngines } from "@/data/ai-search-engines";
 import { productFeatures } from "@/data/features";
 import { glossaryTerms } from "@/data/glossary";
+import { freeTools } from "@/data/tools";
 import upcomingData from "@/data/upcoming-features.json";
 import { blogSource } from "@/lib/blog";
 import {
@@ -63,6 +64,7 @@ const staticPages: SitemapEntry[] = [
 	{ path: "/about", changefreq: "monthly", priority: 0.7, lastmod: "2026-11-04" },
 	{ path: "/vision", changefreq: "monthly", priority: 0.6, lastmod: "2026-10-16" },
 	{ path: "/brand", changefreq: "monthly", priority: 0.5, lastmod: "2026-10-16" },
+	{ path: "/tools", changefreq: "monthly", priority: 0.8, lastmod: newest(freeTools.map((tool) => tool.updated)) },
 	{ path: "/status", changefreq: "daily", priority: 0.5 },
 	{ path: "/support", changefreq: "monthly", priority: 0.5, lastmod: "2026-10-16" },
 	{ path: "/demo", changefreq: "monthly", priority: 0.5, lastmod: "2026-10-16" },
@@ -202,6 +204,13 @@ export const Route = createFileRoute("/sitemap.xml")({
 					})),
 				];
 
+				const toolPages: SitemapEntry[] = freeTools.map((tool) => ({
+					path: `/tools/${tool.slug}`,
+					changefreq: "monthly",
+					priority: 0.8,
+					lastmod: tool.updated,
+				}));
+
 				const releases = await getGitHubReleases();
 				const listingDates: Record<string, string | undefined> = {
 					"/features": newest(productFeatures.map((item) => item.updated)),
@@ -224,6 +233,7 @@ export const Route = createFileRoute("/sitemap.xml")({
 					...glossaryPages,
 					...aiSearchPages,
 					...aeoForPages,
+					...toolPages,
 				];
 
 				const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
