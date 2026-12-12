@@ -5,7 +5,7 @@ import {
 } from "@workspace/lib/citations/domain-categories";
 import { GOOGLE_STATIC_CATEGORY, type StaticCategory } from "@workspace/lib/citations/page-classification";
 import { type SQL, sql } from "drizzle-orm";
-import { type AnalyticsScope, queryPg, scopeFilter } from "@/lib/analytics-sql";
+import { type AnalyticsScope, queryPg, rollupScope } from "@/lib/analytics-sql";
 import type { ChannelRows } from "@/lib/citation-channels";
 import type { CitationFlowRow } from "@/lib/citation-flow";
 
@@ -73,8 +73,6 @@ export interface CitationSummary {
 	droppedDomains: CitationDomainStatsRow[];
 	redditPages: RedditPageRow[];
 }
-
-const rollupScope = (scope: AnalyticsScope, alias?: string) => scopeFilter(scope, { time: "bucket", alias });
 
 const textList = (values: readonly string[]) =>
 	values.length === 0
