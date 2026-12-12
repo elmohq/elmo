@@ -5,7 +5,14 @@
 
 import type { MentionAssessment, RunMentionAssessments } from "@workspace/lib/mentions";
 import { type SQL, sql } from "drizzle-orm";
-import { modelFilter, type PromptListScope, queryPg, scopeFilter, windowFilter } from "@/lib/analytics-sql";
+import {
+	modelFilter,
+	type PromptListScope,
+	queryPg,
+	rollupScope,
+	scopeFilter,
+	windowFilter,
+} from "@/lib/analytics-sql";
 import { UNAVAILABLE_SENTINEL } from "@/lib/fanout-analysis";
 import type { ResponseSort, Sentiment, SentimentFilter, SentimentFilterCounts } from "@/lib/sentiment";
 import { responseOrder, sentimentBucket, sentimentCondition, toSentimentFilterCounts } from "@/lib/sentiment-sql";
@@ -212,7 +219,7 @@ export async function getSentimentQuotes(
 			best AS (
 				SELECT DISTINCT ON (sentiment, prompt_id) run_id, prompt_id, model, created_at, sentiment, confidence
 				FROM rollup_sentiment_quotes
-				WHERE ${scopeFilter(scope, { time: "bucket" })}
+				WHERE ${rollupScope(scope)}
 					AND sentiment IN (${sql.join(
 						sentiments.map((sentiment) => sql`${sentiment}`),
 						sql`, `,
