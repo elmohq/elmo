@@ -21,6 +21,7 @@ export {
 	compareSetSlug,
 	compareSets,
 	competitorsWithOwnPages,
+	directoryCompetitors,
 	FEATURE_SLUGS,
 	featurePhrase,
 	formatFateDate,

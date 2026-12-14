@@ -5,6 +5,7 @@ import {
 	CATEGORY_LABELS,
 	type Competitor,
 	type CompetitorCategory,
+	directoryCompetitors,
 	ELMO_FEATURES,
 	elmoDeclines,
 	FEATURE_CATEGORIES,
@@ -12,21 +13,17 @@ import {
 	getComparisonSlug,
 	getFeatureLabel,
 	getPopularityGrade,
-	isRetired,
-	sortedCompetitors,
 } from "@/lib/competitors";
 import { FeatureMark } from "./feature-mark";
-
-const visibleCompetitors = sortedCompetitors.filter((c) => !isRetired(c) && c.category !== "other");
 
 export function CompetitorDirectory() {
 	const [selectedCategory, setSelectedCategory] = useState<CompetitorCategory | "all">("all");
 
-	const filteredCompetitors = visibleCompetitors.filter(
+	const filteredCompetitors = directoryCompetitors.filter(
 		(c) => selectedCategory === "all" || c.category === selectedCategory,
 	);
 
-	const categories = [...new Set(visibleCompetitors.map((c) => c.category))];
+	const categories = [...new Set(directoryCompetitors.map((c) => c.category))];
 
 	return (
 		<>

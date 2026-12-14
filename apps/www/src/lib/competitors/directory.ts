@@ -1,7 +1,7 @@
 import type { FaqItem } from "@/lib/faqs";
 import { newest } from "@/lib/page-dates";
 import { CATEGORY_NOUN, indefiniteArticle, isOpenSource } from "./content";
-import { competitors, getPopularityRank, graveyardRanking } from "./data";
+import { competitors, getPopularityRank, graveyardRanking, sortedCompetitors } from "./data";
 import {
 	CATEGORY_LABELS,
 	type Competitor,
@@ -30,6 +30,11 @@ export function isIndexed(c: Competitor): boolean {
 }
 
 export const indexedCompetitors: Competitor[] = competitors.filter(isIndexed);
+
+/** Every live tool in the directory's feature matrix, indexed or not. */
+export const directoryCompetitors: Competitor[] = sortedCompetitors.filter(
+	(c) => !isRetired(c) && c.category !== "other",
+);
 
 // Retired tools whose comparison or alternatives pages were earning Search
 // Console impressions (October 2026). "{tool} alternatives" is exactly what a
