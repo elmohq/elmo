@@ -22,7 +22,7 @@ import {
 import type { CitationUrl } from "@workspace/lib/citations/rollup";
 import { db } from "@workspace/lib/db/db";
 import { brands, competitors, prompts, SYSTEM_TAGS } from "@workspace/lib/db/schema";
-import { getEffectiveBrandedStatus } from "@workspace/lib/tag-utils";
+import { effectiveTags, matchesTagFilter } from "@workspace/lib/tag-utils";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { requireBrandSession } from "@/lib/auth/helpers";
@@ -99,33 +99,6 @@ const MIN_COUNT_FOR_WHATS_CHANGED = 2;
 const WHATS_CHANGED_LIMIT = 10;
 
 const MAX_LIST_PAGE_SIZE = 50;
-
-/**
- * Prompt ids matching the tag filter. Branded/unbranded are derived rather than
- * stored, so they resolve through getEffectiveBrandedStatus; every other tag
- * matches against the prompt's own tags or its system tags.
- */
-function promptIdsMatchingTags(
-	allPrompts: { id: string; tags: string[] | null; systemTags: string[] | null }[],
-	tagFilter: string[],
-): string[] {
-	const wantsBranded = tagFilter.includes(SYSTEM_TAGS.BRANDED);
-	const wantsUnbranded = tagFilter.includes(SYSTEM_TAGS.UNBRANDED);
-	const userTagFilter = tagFilter.filter((tag) => tag !== SYSTEM_TAGS.BRANDED && tag !== SYSTEM_TAGS.UNBRANDED);
-
-	return allPrompts
-		.filter((prompt) => {
-			const systemTags = prompt.systemTags || [];
-			const userTags = prompt.tags || [];
-			if (wantsBranded || wantsUnbranded) {
-				const { isBranded } = getEffectiveBrandedStatus(systemTags, userTags);
-				if (isBranded ? wantsBranded : wantsUnbranded) return true;
-			}
-			const allTags = [...systemTags, ...userTags].map((tag) => tag.toLowerCase());
-			return userTagFilter.some((tag) => allTags.includes(tag));
-		})
-		.map((prompt) => prompt.id);
-}
 
 /**
  * Per-day percentage trends over the window, smoothed per prompt so a
@@ -298,7 +271,7 @@ async function resolveCitationScope(data: CitationFilters) {
 
 	const tagFilter = parseTagFilter(data.tags);
 	const inLocale = allPrompts.filter(localeFilter(data, brand ?? DEFAULT_MARKET));
-	const promptIds = tagFilter.length > 0 ? promptIdsMatchingTags(inLocale, tagFilter) : inLocale.map((p) => p.id);
+	const promptIds = inLocale.filter((p) => matchesTagFilter(effectiveTags(p), tagFilter)).map((p) => p.id);
 	const scope = {
 		brandId: data.brandId,
 		from: window.fromDateStr,
