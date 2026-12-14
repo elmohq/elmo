@@ -295,6 +295,14 @@ describe("prompt tag filtering", () => {
 		expect(effectiveTags({ systemTags: null, tags: null })).toEqual(["unbranded"]);
 	});
 
+	it("matches only prompts carrying every selected tag", () => {
+		const prompt = { systemTags: ["branded"], tags: ["pricing", "shoes"] };
+		expect(matches(prompt, ["pricing", "shoes"])).toBe(true);
+		expect(matches(prompt, ["pricing", "branded"])).toBe(true);
+		expect(matches(prompt, ["pricing", "boots"])).toBe(false);
+		expect(matches(prompt, ["pricing", "unbranded"])).toBe(false);
+	});
+
 	it("matches every prompt when no filter is set", () => {
 		expect(matches({ systemTags: null, tags: null }, [])).toBe(true);
 	});
