@@ -1,7 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { CopilotRiskNotice } from "@/components/copilot-risk-notice";
 import { DataProvenance } from "@/components/data-provenance";
-import { DirectoryBackLink, DirectoryHero, ElmoCta } from "@/components/directory-shell";
+import { DirectoryBackLink, DirectoryHero, ElmoCta, ToolExplainers } from "@/components/directory-shell";
 import { Faq } from "@/components/faq";
 import { Footer } from "@/components/footer";
 import { MultiComparison } from "@/components/multi-comparison";
@@ -37,8 +37,11 @@ export const Route = createFileRoute("/ai-visibility-tools/compare/$slug")({
 		const names = tools.map((t) => t.name).join(" vs ");
 		const isPair = tools.length === 2;
 		const title = isPair ? `${names} | AI Visibility Tool Comparison · Elmo` : `${names} · Elmo`;
+		const explainerSummary = tools.find((t) => t.explainer)?.explainer?.summary;
 		const description = isPair
-			? `Compare ${names} for AI visibility tracking — feature by feature, with Elmo as the open-source alternative.`
+			? explainerSummary
+				? `Compare ${names} for AI visibility tracking, feature by feature. ${explainerSummary}`
+				: `Compare ${names} for AI visibility tracking — feature by feature, with Elmo as the open-source alternative.`
 			: `Compare ${names} for AI visibility and answer engine monitoring, feature by feature, with Elmo as the free, open-source alternative.`;
 		const path = `/ai-visibility-tools/compare/${params.slug}`;
 		return {
@@ -72,6 +75,7 @@ function ComparePage() {
 					{tools.some(tracksCopilot) ? <CopilotRiskNotice tools={tools} /> : null}
 				</DirectoryHero>
 				{a && b && tools.length === 2 ? <PairComparison a={a} b={b} /> : <MultiComparison tools={tools} />}
+				<ToolExplainers tools={tools} />
 				<div className="mx-auto max-w-6xl px-4 py-6 md:px-6">
 					<DataProvenance tools={tools} />
 				</div>

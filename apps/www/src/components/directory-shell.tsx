@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { buttonVariants } from "@workspace/ui/components/button";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
 import type { ReactNode } from "react";
+import { type Competitor, getComparisonSlug } from "@/lib/competitors";
 import { SELF_HOST_LINK } from "@/lib/self-host-link";
 
 export function DirectoryBackLink({ label = "AI Visibility Tool Directory" }: { label?: string }) {
@@ -104,6 +105,48 @@ export function DirectorySection({ title, children }: { title?: string; children
 			<div className="mx-auto max-w-6xl px-4 md:px-6">
 				{title ? <h2 className="font-heading mb-8 text-2xl text-zinc-950">{title}</h2> : null}
 				{children}
+			</div>
+		</section>
+	);
+}
+
+export function ToolExplainers({ tools }: { tools: Competitor[] }) {
+	const explainers = tools.flatMap((tool) => (tool.explainer ? [{ tool, ...tool.explainer }] : []));
+	if (explainers.length === 0) return null;
+	return (
+		<section className="border-b border-zinc-200 bg-white py-12">
+			<div className="mx-auto max-w-3xl space-y-10 px-4 md:px-6">
+				{explainers.map(({ tool, heading, body, url, linkLabel }) => (
+					<div key={tool.slug}>
+						<h2 className="font-heading text-2xl text-zinc-950">{heading}</h2>
+						<p className="mt-4 leading-relaxed text-zinc-600">{body}</p>
+						<div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+							<a
+								href={url}
+								target="_blank"
+								rel="noopener noreferrer nofollow"
+								className="inline-flex items-center gap-1 text-zinc-500 transition-colors hover:text-zinc-950"
+							>
+								{linkLabel}
+								<ExternalLink className="h-3 w-3" />
+							</a>
+							<Link
+								to="/ai-visibility-tools/$slug"
+								params={{ slug: getComparisonSlug(tool) }}
+								className="text-zinc-500 underline-offset-2 transition-colors hover:text-zinc-950 hover:underline"
+							>
+								Elmo vs {tool.name}
+							</Link>
+							<Link
+								to="/ai-visibility-tools/alternatives/$slug"
+								params={{ slug: tool.slug }}
+								className="text-zinc-500 underline-offset-2 transition-colors hover:text-zinc-950 hover:underline"
+							>
+								{tool.name} Alternatives
+							</Link>
+						</div>
+					</div>
+				))}
 			</div>
 		</section>
 	);

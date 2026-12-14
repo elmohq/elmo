@@ -106,6 +106,11 @@ export interface Competitor {
 	switching?: {
 		reasons: { headline: string; detail: string; elmo: string }[];
 	};
+	/**
+	 * A related free product people search for by name, explained on this tool's
+	 * comparison pages. `summary` is one sentence for the page's meta description.
+	 */
+	explainer?: { heading: string; body: string; url: string; linkLabel: string; summary: string };
 }
 
 export const FEATURE_CATEGORIES: Record<string, FeatureCategory> = {

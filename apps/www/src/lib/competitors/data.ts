@@ -34,6 +34,13 @@ export const competitors: Competitor[] = [
 			"Share of voice and citation tracking for ChatGPT, Gemini, and Perplexity",
 			"Part of HubSpot's marketing platform and CRM",
 		],
+		explainer: {
+			heading: "What Is the HubSpot AEO Grader?",
+			body: "HubSpot's free AEO Grader is a one-time check of how AI engines describe your brand. You enter your company name, location, industry, and products, and it scores answers from OpenAI, Perplexity, and Gemini models on sentiment, brand recognition, share of voice, and how crowded your market is. It is a snapshot, not tracking: to see whether your visibility rises or falls week to week, you need a tool that reruns your prompts on a schedule, such as HubSpot's paid AEO product or Elmo.",
+			url: "https://www.hubspot.com/aeo-grader",
+			linkLabel: "Try the AEO Grader",
+			summary: "See what HubSpot's free AEO Grader checks and when you need ongoing tracking instead.",
+		},
 	},
 	{
 		slug: "semrush-ai-toolkit",
