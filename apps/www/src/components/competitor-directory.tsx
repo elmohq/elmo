@@ -119,8 +119,7 @@ function CompetitorHeader({ competitor }: { competitor: Competitor }) {
 	);
 }
 
-// The matrix has thousands of cells, and a full inline icon in each one pushed the
-// page's HTML past what crawlers will read, so cells reference one shared symbol.
+// Inline icons in thousands of cells pushed the page's HTML past what crawlers will read.
 function MatrixIconSymbols() {
 	return (
 		<svg aria-hidden="true" className="absolute size-0">

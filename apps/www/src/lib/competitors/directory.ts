@@ -31,7 +31,6 @@ export function isIndexed(c: Competitor): boolean {
 
 export const indexedCompetitors: Competitor[] = competitors.filter(isIndexed);
 
-/** Every live tool in the directory's feature matrix, indexed or not. */
 export const directoryCompetitors: Competitor[] = sortedCompetitors.filter(
 	(c) => !isRetired(c) && c.category !== "other",
 );
