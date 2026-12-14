@@ -92,7 +92,7 @@ const differentiators = [
 	},
 	{
 		title: `Public, self-serve pricing from $${CLOUD_ENTRY_PRICE_USD}/mo`,
-		body: `Elmo Cloud plans are listed publicly at $${starter.monthlyPriceUsd}, $${basic.monthlyPriceUsd}, $${pro.monthlyPriceUsd}, and $${business.monthlyPriceUsd} a month, and you can sign up without a sales call. Profound's pricing page lists a free trial and an Enterprise plan quoted by sales.`,
+		body: `Elmo Cloud plans are listed publicly at $${starter.monthlyPriceUsd}, $${basic.monthlyPriceUsd}, $${pro.monthlyPriceUsd}, and $${business.monthlyPriceUsd} a month, and you can sign up without a sales call. Profound's pricing page lists only an Enterprise plan quoted by sales after a demo.`,
 	},
 	{
 		title: "Month-to-month billing",

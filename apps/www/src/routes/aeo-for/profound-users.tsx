@@ -52,12 +52,12 @@ const REASONS = [
 	},
 ];
 
-// What tryprofound.com/pricing listed as of October 2026: a 7-day trial, then Enterprise through sales.
+// What tryprofound.com/pricing listed as of December 2026: Enterprise only, through a demo with sales.
 const COMPARISON: { label: string; elmo: string; profound: string; profoundHas?: boolean }[] = [
 	{
 		label: "Getting started",
 		elmo: `Sign up and pay by card, from $${CLOUD_ENTRY_PRICE_USD}/mo`,
-		profound: "7-day trial, then a call with sales",
+		profound: "A demo and a call with sales",
 	},
 	{ label: "Published pricing", elmo: "Every plan, on the pricing page", profound: "Enterprise is custom-quoted" },
 	{
