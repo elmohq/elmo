@@ -1349,7 +1349,7 @@
 	"untitled_prompt": "(untitled prompt)",
 	"unverified_it_named_itself": "Unverified — it named itself",
 	"update": "Update",
-	"updating_competitors_will_only": "Updating competitors will only apply to future prompt evaluations. Citation categorization updates retroactively.",
+	"competitor_updates_take_a_few_minutes": "Competitor updates take a few minutes to show.",
 	"upgrade_to_track_more": "Upgrade to track more platforms",
 	"usage": "Usage",
 	"use_lowercase_letters_numbers": "Use lowercase letters, numbers, and hyphens.",
