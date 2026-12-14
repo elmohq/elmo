@@ -8,6 +8,7 @@ import {
 	FEATURE_CATEGORIES,
 	type FeatureKey,
 } from "@/lib/competitors";
+import { ToolExplainers } from "./directory-shell";
 import { FeatureMark } from "./feature-mark";
 
 function Cell({ on, declined, highlight }: { on: boolean; declined?: boolean; highlight?: boolean }) {
@@ -93,6 +94,8 @@ export function PairComparison({ a, b }: { a: Competitor; b: Competitor }) {
 					</div>
 				</div>
 			</section>
+
+			<ToolExplainers tools={[a, b]} />
 
 			{/* 3-way feature table */}
 			<section className="border-b border-zinc-200 bg-white py-12">

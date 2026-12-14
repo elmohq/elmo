@@ -74,8 +74,14 @@ function ComparePage() {
 				<DirectoryHero title={names} lead={getCompareVerdict(tools)}>
 					{tools.some(tracksCopilot) ? <CopilotRiskNotice tools={tools} /> : null}
 				</DirectoryHero>
-				{a && b && tools.length === 2 ? <PairComparison a={a} b={b} /> : <MultiComparison tools={tools} />}
-				<ToolExplainers tools={tools} />
+				{a && b && tools.length === 2 ? (
+					<PairComparison a={a} b={b} />
+				) : (
+					<>
+						<MultiComparison tools={tools} />
+						<ToolExplainers tools={tools} />
+					</>
+				)}
 				<div className="mx-auto max-w-6xl px-4 py-6 md:px-6">
 					<DataProvenance tools={tools} />
 				</div>

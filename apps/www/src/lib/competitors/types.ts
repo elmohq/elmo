@@ -106,7 +106,7 @@ export interface Competitor {
 	switching?: {
 		reasons: { headline: string; detail: string; elmo: string }[];
 	};
-	explainer?: { heading: string; body: string; url: string; linkLabel: string; summary: string; faqNote: string };
+	explainer?: { heading: string; paragraphs: string[]; summary: string; faqNote: string };
 }
 
 export const FEATURE_CATEGORIES: Record<string, FeatureCategory> = {
