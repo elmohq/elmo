@@ -271,3 +271,30 @@ export const WithVariants: StoryObj = {
 		await expect(page.getByText("top project tools for distributed teams")).toBeVisible();
 	},
 };
+
+/** Visibility is a share, so the axis tops out at 100% even when no line ever reaches it. */
+export const AxisReachesFullScale: StoryObj = {
+	render: () => {
+		setupMocks();
+		const chartData = generateChartData(14).map((point) => ({
+			...point,
+			"brand-1": Math.min(Number(point["brand-1"]), 75),
+			"comp-1": Math.min(Number(point["comp-1"]), 40),
+		}));
+		return (
+			<PageFrame>
+				<Chart
+					contextData={{
+						chartData: { chartData, totalRuns: 56, hasVisibilityData: true, lastBrandVisibility: 75 },
+					}}
+				/>
+			</PageFrame>
+		);
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		for (const tick of ["0%", "20%", "40%", "60%", "80%", "100%"]) {
+			await expect(await canvas.findByText(tick)).toBeVisible();
+		}
+	},
+};
