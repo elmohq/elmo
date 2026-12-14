@@ -272,7 +272,6 @@ export const WithVariants: StoryObj = {
 	},
 };
 
-/** Visibility is a share, so the axis tops out at 100% even when no line ever reaches it. */
 export const AxisReachesFullScale: StoryObj = {
 	render: () => {
 		setupMocks();
