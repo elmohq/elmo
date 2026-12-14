@@ -4,13 +4,12 @@ import { CompetitorDirectory } from "@/components/competitor-directory";
 import { Faq } from "@/components/faq";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
-import { competitors, getComparisonSlug, isLowDR, isRetired } from "@/lib/competitors";
+import { competitors, directoryCompetitors, getComparisonSlug, isLowDR, isRetired } from "@/lib/competitors";
 import { DIRECTORY_FAQS } from "@/lib/faqs";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, itemListJsonLd, ogMeta } from "@/lib/seo";
 
 const title = "AI Visibility Tools: Compare Every AEO & GEO Platform · Elmo";
-const description =
-	"Compare 100+ AI visibility tools, AEO software, LLM visibility trackers and GEO platforms side by side — engine coverage, pricing, and features, each head-to-head with Elmo.";
+const description = `Compare ${directoryCompetitors.length} AI visibility, AEO and GEO tools side by side — engine coverage, features, and pricing — in one directory. Includes Elmo's open-source option.`;
 
 // Indexed comparison pages (mirrors the sitemap filter), surfaced as ItemList
 // structured data so AI engines can extract the full directory of tools.

@@ -18,7 +18,7 @@ import { brands, citations, promptRuns, prompts } from "@workspace/lib/db/schema
 import { assertPromptSaveAllowed, withQuotaLock } from "@workspace/lib/entitlements";
 import { lockBrandRollups, markPromptRunsDirty } from "@workspace/lib/rollups";
 import { computeSystemTags, sanitizeUserTags } from "@workspace/lib/tag-utils";
-import { and, arrayOverlaps, count, desc, eq, ilike, inArray, type SQL, sql } from "drizzle-orm";
+import { and, arrayContains, count, desc, eq, ilike, inArray, type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
 import { createPromptJobScheduler, removePromptJobScheduler } from "@/lib/job-scheduler";
 import { variantGroupOf } from "@/lib/prompt-variants";
@@ -181,7 +181,7 @@ export async function listPrompts(filters: ListPromptsFilters): Promise<{ data: 
 	if (filters.brandId) conditions.push(eq(prompts.brandId, filters.brandId));
 	if (filters.enabled !== undefined) conditions.push(eq(prompts.enabled, filters.enabled));
 	const tags = (filters.tags ?? []).map((tag) => tag.trim().toLowerCase()).filter(Boolean);
-	if (tags.length > 0) conditions.push(arrayOverlaps(prompts.tags, tags));
+	if (tags.length > 0) conditions.push(arrayContains(prompts.tags, tags));
 	if (filters.parentId) conditions.push(eq(prompts.parentId, filters.parentId));
 	const countries = parseCountryFilter(filters.countries);
 	if (countries.length > 0) conditions.push(inArray(sql`coalesce(${prompts.country}, ${brands.country})`, countries));

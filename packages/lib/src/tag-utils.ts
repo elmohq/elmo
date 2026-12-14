@@ -113,5 +113,5 @@ export function effectiveTags(prompt: { systemTags: string[] | null; tags: strin
 }
 
 export function matchesTagFilter(tags: string[], tagFilter: string[]): boolean {
-	return tagFilter.length === 0 || tagFilter.some((t) => tags.includes(t));
+	return tagFilter.length === 0 || tagFilter.every((t) => tags.includes(t));
 }

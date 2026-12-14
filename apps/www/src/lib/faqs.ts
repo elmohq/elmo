@@ -27,7 +27,7 @@ export const HOME_FAQS: FaqItem[] = [
 	{
 		question: "Which AI models does Elmo track?",
 		answer:
-			"Elmo tracks ChatGPT, Google AI Mode, Google AI Overviews, Gemini, Perplexity, and Claude, plus models like Grok, Mistral, DeepSeek, Qwen, and Kimi. Consumer products like ChatGPT and Google AI Mode are scraped from the real interface your customers see, not approximated through an API. For each answer, Elmo records whether your brand appears, which competitors show up alongside it, and which sources the model cites.",
+			"Elmo tracks ChatGPT, Google AI Mode, Google AI Overviews, Gemini, Bing AI Mode, Meta AI, Perplexity, and Claude, plus models like Grok, Mistral, DeepSeek, Qwen, and Kimi. Consumer products like ChatGPT and Google AI Mode are scraped from the real interface your customers see, not approximated through an API. For each answer, Elmo records whether your brand appears, which competitors show up alongside it, and which sources the model cites.",
 	},
 	{
 		question: "How is AI visibility measured?",
@@ -42,7 +42,7 @@ export const HOME_FAQS: FaqItem[] = [
 	{
 		question: "How much does Elmo cost compared to Profound?",
 		answer:
-			"Elmo is much cheaper and simpler to buy. Profound's pricing page lists a free trial and an Enterprise plan quoted by sales, while Elmo Cloud is self-serve with public prices, starting at $29/mo for the Starter plan. From the $99/mo Basic plan, every prompt is checked 4× a day, where Profound checks daily. Pro ($299/mo) and Business ($649/mo) add more brands, more prompts, and premium grounded models, and self-hosting Elmo is free.",
+			"Elmo is much cheaper and simpler to buy. Profound's pricing page lists only an Enterprise plan quoted by sales after a demo, while Elmo Cloud is self-serve with public prices, starting at $29/mo for the Starter plan. From the $99/mo Basic plan, every prompt is checked 4× a day, where Profound checks daily. Pro ($299/mo) and Business ($649/mo) add more brands, more prompts, and premium grounded models, and self-hosting Elmo is free.",
 	},
 	{
 		question: "Is Elmo free?",

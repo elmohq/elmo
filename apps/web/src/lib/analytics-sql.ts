@@ -87,6 +87,8 @@ export function scopeFilter(scope: AnalyticsScope, columns: ScopeColumns): SQL {
 		${webSearchFilter(scope.webSearchEnabled, alias)}`;
 }
 
+export const rollupScope = (scope: AnalyticsScope, alias?: string) => scopeFilter(scope, { time: "bucket", alias });
+
 function promptFilter(promptIds: string[] | undefined, alias?: string): SQL {
 	if (!promptIds) return sql``;
 	if (promptIds.length === 0) return sql`AND FALSE`;

@@ -22,6 +22,7 @@ import { usePromptsSummary } from "@/hooks/use-prompts-summary";
 import { useBrandParams } from "@/hooks/use-route-params";
 import { type ChartSubject, generateDateRange, visibilityOverWindow } from "@/lib/chart-utils";
 import type { LookbackPeriod } from "@/lib/lookback";
+import { foldVariantGroups } from "@/lib/prompt-groups";
 import { coercePromptOrder, orderPrompts } from "@/lib/prompt-order";
 import { skeletonRows } from "@/lib/skeleton-rows";
 import { m } from "@/paraglide/messages";
@@ -95,7 +96,10 @@ function PromptsContent({ brandId }: { brandId: string | undefined }) {
 				(!needle || prompt.value.toLowerCase().includes(needle)),
 		);
 	}, [promptsSummary, tags, countries, languages, search]);
-	const sortedPrompts = useMemo(() => orderPrompts(matchingPrompts, order), [matchingPrompts, order]);
+	const sortedPrompts = useMemo(
+		() => orderPrompts(foldVariantGroups(matchingPrompts), order),
+		[matchingPrompts, order],
+	);
 
 	const visibility = useMemo(() => {
 		if (!batchChartData) return undefined;
@@ -136,7 +140,7 @@ function PromptsContent({ brandId }: { brandId: string | undefined }) {
 				</Card>
 			}
 			totalCount={promptsSummary?.prompts?.length}
-			filteredCount={sortedPrompts.length}
+			filteredCount={matchingPrompts.length}
 			noMatchesTitle={m.no_prompts_match_your_filters()}
 			noMatchesDescription={m.try_adjusting_your_search_tag()}
 			emptyState={
@@ -195,6 +199,7 @@ function ChartSection({
 		value: string;
 		firstEvaluatedAt?: Date | string | null;
 		variants?: PromptCardVariant[];
+		memberIds: string[];
 	}[];
 	availableIndividualModels: string[];
 }) {
@@ -224,9 +229,18 @@ function ChartSection({
 			updatedAt: new Date(),
 		})) || [];
 
+	const batchData = useMemo(() => {
+		if (!batchChartData) return null;
+		const cardOf = new Map(sortedPrompts.flatMap((card) => card.memberIds.map((id) => [id, card.id] as const)));
+		return batchChartData.chartData.flatMap((point) => {
+			const card = cardOf.get(point.prompt_id);
+			return card ? [{ ...point, prompt_id: card }] : [];
+		});
+	}, [batchChartData, sortedPrompts]);
+
 	return (
 		<ChartDataProvider
-			batchData={batchChartData?.chartData || null}
+			batchData={batchData}
 			brand={brandForProvider}
 			competitors={competitorsForProvider}
 			startDate={startDate}

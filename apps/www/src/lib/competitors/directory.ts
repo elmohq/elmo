@@ -1,9 +1,10 @@
 import type { FaqItem } from "@/lib/faqs";
 import { newest } from "@/lib/page-dates";
 import { CATEGORY_NOUN, indefiniteArticle, isOpenSource } from "./content";
-import { competitors, getPopularityRank, graveyardRanking } from "./data";
+import { competitors, getPopularityRank, graveyardRanking, sortedCompetitors } from "./data";
 import {
 	CATEGORY_LABELS,
+	type CompareExplainer,
 	type Competitor,
 	type CompetitorCategory,
 	ELMO_FEATURES,
@@ -30,6 +31,10 @@ export function isIndexed(c: Competitor): boolean {
 }
 
 export const indexedCompetitors: Competitor[] = competitors.filter(isIndexed);
+
+export const directoryCompetitors: Competitor[] = sortedCompetitors.filter(
+	(c) => !isRetired(c) && c.category !== "other",
+);
 
 // Retired tools whose comparison or alternatives pages were earning Search
 // Console impressions (October 2026). "{tool} alternatives" is exactly what a
@@ -386,6 +391,22 @@ function getPairVerdict(a: Competitor, b: Competitor): string {
 	return `${a.name} and ${b.name} are both ${clause} that measure how AI answer engines describe your brand. ${a.name} is pitched as "${a.tagline}". ${b.name} leans on "${b.tagline}". Both are closed and hosted, so neither lets you see how its scores are built. Elmo tracks the same engines as an open-source tool you run yourself, which makes it the third option worth weighing here.`;
 }
 
+const compareExplainers: Record<string, CompareExplainer> = {
+	"profound-vs-hubspot-aeo-grader": {
+		heading: "What Is the HubSpot AEO Grader?",
+		paragraphs: [
+			"[HubSpot's AEO tool](https://www.hubspot.com/products/aeo) includes a free grader alongside prompt tracking, share of voice, and citation tracking. The grader is a quick, one-off check: you run it once and get a snapshot of how AI engines see your brand at that moment. That makes it a useful starting point if you want a fast answer.",
+			"A one-off grade tells you where you stand today, but it cannot show whether things are getting better or worse week to week. For that you need ongoing tracking across the engines your buyers actually use, with history you can compare over time. If you want to see how Elmo's approach differs from HubSpot's, read the [Elmo vs HubSpot AEO comparison](/ai-visibility-tools/elmo-vs-hubspot-aeo-grader), or [compare AI visibility tools head-to-head](/ai-visibility-tools/compare) more broadly. You can also try an open-source option like [Elmo](/) yourself.",
+		],
+		summary: "See what HubSpot's free AEO grader does and when a dedicated tracker like Elmo is worth it.",
+		faqNote: "HubSpot AEO also offers a free grader for a quick one-off check",
+	},
+};
+
+export function getCompareExplainer(slug: string): CompareExplainer | undefined {
+	return compareExplainers[slug];
+}
+
 function getPairFaqs(a: Competitor, b: Competitor): FaqItem[] {
 	const aGap = featureGap(a, b);
 	const bGap = featureGap(b, a);
@@ -401,11 +422,13 @@ function getPairFaqs(a: Competitor, b: Competitor): FaqItem[] {
 	if (aGap.length) featureBits.push(`${a.name} stands out for ${formatList(aGap, 2, false)}`);
 	if (bGap.length) featureBits.push(`${b.name} adds ${formatList(bGap, 2, false)}`);
 	const featureSentence = featureBits.length ? ` On features, ${featureBits.join(", while ")}.` : "";
+	const faqNote = compareExplainers[comparePairSlug(a, b)]?.faqNote;
+	const closing = faqNote ? `Both are closed-source and hosted, and ${faqNote}` : "Both are closed-source and hosted";
 
 	return [
 		{
 			question: `What is the difference between ${a.name} and ${b.name}?`,
-			answer: `${overlap}${featureSentence} Both are closed-source and hosted.`,
+			answer: `${overlap}${featureSentence} ${closing}.`,
 		},
 		{
 			question: `Is ${a.name} or ${b.name} better for AI visibility tracking?`,

@@ -136,6 +136,14 @@ export function organizationJsonLd() {
 			"@type": "Organization",
 			name: "Blue Whale Software, LLC",
 			url: "https://bluewhale.dev",
+			address: {
+				"@type": "PostalAddress",
+				streetAddress: "2108 N St Ste 4414",
+				addressLocality: "Sacramento",
+				addressRegion: "CA",
+				postalCode: "95816",
+				addressCountry: "US",
+			},
 		},
 	});
 }

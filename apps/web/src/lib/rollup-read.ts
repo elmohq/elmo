@@ -13,7 +13,7 @@ import {
 	isoInstant,
 	localDate,
 	queryPg,
-	scopeFilter,
+	rollupScope,
 	uuidList,
 } from "@/lib/analytics-sql";
 import { type CitationOwner, containing, type OwnedDomains, ownersCte, pageOf } from "@/lib/citation-read";
@@ -130,8 +130,6 @@ export interface CitationCountByModelRow {
 	model: string;
 	count: number;
 }
-
-const rollupScope = (scope: AnalyticsScope, alias?: string) => scopeFilter(scope, { time: "bucket", alias });
 
 const runSums = sql`
 	coalesce(sum(runs), 0)::int AS runs,

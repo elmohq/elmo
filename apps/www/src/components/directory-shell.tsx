@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { buttonVariants } from "@workspace/ui/components/button";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
+import type { CompareExplainer } from "@/lib/competitors";
 import { SELF_HOST_LINK } from "@/lib/self-host-link";
 
 export function DirectoryBackLink({ label = "AI Visibility Tool Directory" }: { label?: string }) {
@@ -104,6 +105,45 @@ export function DirectorySection({ title, children }: { title?: string; children
 			<div className="mx-auto max-w-6xl px-4 md:px-6">
 				{title ? <h2 className="font-heading mb-8 text-2xl text-zinc-950">{title}</h2> : null}
 				{children}
+			</div>
+		</section>
+	);
+}
+
+function LinkedText({ text }: { text: string }) {
+	const parts = text.split(/(\[[^\]]+\]\([^)]+\))/);
+	return (
+		<>
+			{parts.map((part) => {
+				const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+				if (!link) return part;
+				const [, label, href] = link;
+				const external = href.startsWith("http");
+				return (
+					<a
+						key={`${href}-${label}`}
+						href={href}
+						{...(external ? { target: "_blank", rel: "noopener noreferrer nofollow" } : {})}
+						className="text-zinc-950 underline underline-offset-2 hover:text-blue-600"
+					>
+						{label}
+					</a>
+				);
+			})}
+		</>
+	);
+}
+
+export function CompareExplainerSection({ explainer }: { explainer: CompareExplainer }) {
+	return (
+		<section className="border-b border-zinc-200 bg-white py-12">
+			<div className="mx-auto max-w-3xl px-4 md:px-6">
+				<h2 className="font-heading text-2xl text-zinc-950">{explainer.heading}</h2>
+				{explainer.paragraphs.map((paragraph) => (
+					<p key={paragraph} className="mt-4 leading-relaxed text-zinc-600">
+						<LinkedText text={paragraph} />
+					</p>
+				))}
 			</div>
 		</section>
 	);
