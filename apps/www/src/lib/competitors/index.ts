@@ -34,6 +34,7 @@ export {
 	getCategoryFaqs,
 	getCategoryVerdict,
 	getCompareEntry,
+	getCompareExplainer,
 	getCompareFaqs,
 	getCompareVerdict,
 	getFeatureFaqs,
@@ -56,6 +57,7 @@ export {
 } from "./directory";
 export {
 	CATEGORY_LABELS,
+	type CompareExplainer,
 	type Competitor,
 	type CompetitorCategory,
 	ELMO_DECLINED_FEATURES,

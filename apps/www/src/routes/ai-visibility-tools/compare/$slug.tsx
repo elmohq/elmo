@@ -1,15 +1,17 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { CopilotRiskNotice } from "@/components/copilot-risk-notice";
 import { DataProvenance } from "@/components/data-provenance";
-import { DirectoryBackLink, DirectoryHero, ElmoCta, ToolExplainers } from "@/components/directory-shell";
+import { DirectoryBackLink, DirectoryHero, ElmoCta } from "@/components/directory-shell";
 import { Faq } from "@/components/faq";
 import { Footer } from "@/components/footer";
 import { MultiComparison } from "@/components/multi-comparison";
 import { Navbar } from "@/components/navbar";
 import { PairComparison } from "@/components/pair-comparison";
 import {
+	type CompareExplainer,
 	type Competitor,
 	getCompareEntry,
+	getCompareExplainer,
 	getCompareFaqs,
 	getCompareVerdict,
 	lastChecked,
@@ -29,18 +31,17 @@ export const Route = createFileRoute("/ai-visibility-tools/compare/$slug")({
 	loader: ({ params }) => {
 		const tools = getCompareEntry(params.slug);
 		if (!tools) throw notFound();
-		return { tools, faqs: getCompareFaqs(tools) };
+		return { tools, faqs: getCompareFaqs(tools), explainer: getCompareExplainer(params.slug) };
 	},
 	head: ({ params, loaderData }) => {
 		if (!loaderData) return {};
-		const { tools, faqs } = loaderData;
+		const { tools, faqs, explainer } = loaderData;
 		const names = tools.map((t) => t.name).join(" vs ");
 		const isPair = tools.length === 2;
 		const title = isPair ? `${names} | AI Visibility Tool Comparison · Elmo` : `${names} · Elmo`;
-		const explainerSummary = tools.find((t) => t.explainer)?.explainer?.summary;
 		const description = isPair
-			? explainerSummary
-				? `Compare ${names} for AI visibility tracking, feature by feature. ${explainerSummary}`
+			? explainer
+				? `Compare ${names} for AI visibility tracking, feature by feature. ${explainer.summary}`
 				: `Compare ${names} for AI visibility tracking — feature by feature, with Elmo as the open-source alternative.`
 			: `Compare ${names} for AI visibility and answer engine monitoring, feature by feature, with Elmo as the free, open-source alternative.`;
 		const path = `/ai-visibility-tools/compare/${params.slug}`;
@@ -63,7 +64,7 @@ export const Route = createFileRoute("/ai-visibility-tools/compare/$slug")({
 });
 
 function ComparePage() {
-	const { tools } = Route.useLoaderData() as { tools: Competitor[] };
+	const { tools, explainer } = Route.useLoaderData() as { tools: Competitor[]; explainer?: CompareExplainer };
 	const names = tools.map((t) => t.name).join(" vs ");
 	const [a, b] = tools;
 	return (
@@ -75,12 +76,9 @@ function ComparePage() {
 					{tools.some(tracksCopilot) ? <CopilotRiskNotice tools={tools} /> : null}
 				</DirectoryHero>
 				{a && b && tools.length === 2 ? (
-					<PairComparison a={a} b={b} />
+					<PairComparison a={a} b={b} explainer={explainer} />
 				) : (
-					<>
-						<MultiComparison tools={tools} />
-						<ToolExplainers tools={tools} />
-					</>
+					<MultiComparison tools={tools} />
 				)}
 				<div className="mx-auto max-w-6xl px-4 py-6 md:px-6">
 					<DataProvenance tools={tools} />

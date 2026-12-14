@@ -34,15 +34,6 @@ export const competitors: Competitor[] = [
 			"Share of voice and citation tracking for ChatGPT, Gemini, and Perplexity",
 			"Part of HubSpot's marketing platform and CRM",
 		],
-		explainer: {
-			heading: "What Is the HubSpot AEO Grader?",
-			paragraphs: [
-				"[HubSpot's AEO tool](https://www.hubspot.com/products/aeo) includes a free grader alongside prompt tracking, share of voice, and citation tracking. The grader is a quick, one-off check: you run it once and get a snapshot of how AI engines see your brand at that moment. That makes it a useful starting point if you want a fast answer.",
-				"A one-off grade tells you where you stand today, but it cannot show whether things are getting better or worse week to week. For that you need ongoing tracking across the engines your buyers actually use, with history you can compare over time. If you want to see how Elmo's approach differs from HubSpot's, read the [Elmo vs HubSpot AEO comparison](/ai-visibility-tools/elmo-vs-hubspot-aeo-grader), or [compare AI visibility tools head-to-head](/ai-visibility-tools/compare) more broadly. You can also try an open-source option like [Elmo](/) yourself.",
-			],
-			summary: "See what HubSpot's free AEO grader does and when a dedicated tracker like Elmo is worth it.",
-			faqNote: "HubSpot AEO also offers a free grader for a quick one-off check",
-		},
 	},
 	{
 		slug: "semrush-ai-toolkit",

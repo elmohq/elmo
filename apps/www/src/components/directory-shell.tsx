@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { buttonVariants } from "@workspace/ui/components/button";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
-import type { Competitor } from "@/lib/competitors";
+import type { CompareExplainer } from "@/lib/competitors";
 import { SELF_HOST_LINK } from "@/lib/self-host-link";
 
 export function DirectoryBackLink({ label = "AI Visibility Tool Directory" }: { label?: string }) {
@@ -134,21 +134,15 @@ function LinkedText({ text }: { text: string }) {
 	);
 }
 
-export function ToolExplainers({ tools }: { tools: Competitor[] }) {
-	const explainers = tools.flatMap((tool) => (tool.explainer ? [{ tool, ...tool.explainer }] : []));
-	if (explainers.length === 0) return null;
+export function CompareExplainerSection({ explainer }: { explainer: CompareExplainer }) {
 	return (
 		<section className="border-b border-zinc-200 bg-white py-12">
-			<div className="mx-auto max-w-3xl space-y-10 px-4 md:px-6">
-				{explainers.map(({ tool, heading, paragraphs }) => (
-					<div key={tool.slug}>
-						<h2 className="font-heading text-2xl text-zinc-950">{heading}</h2>
-						{paragraphs.map((paragraph) => (
-							<p key={paragraph} className="mt-4 leading-relaxed text-zinc-600">
-								<LinkedText text={paragraph} />
-							</p>
-						))}
-					</div>
+			<div className="mx-auto max-w-3xl px-4 md:px-6">
+				<h2 className="font-heading text-2xl text-zinc-950">{explainer.heading}</h2>
+				{explainer.paragraphs.map((paragraph) => (
+					<p key={paragraph} className="mt-4 leading-relaxed text-zinc-600">
+						<LinkedText text={paragraph} />
+					</p>
 				))}
 			</div>
 		</section>

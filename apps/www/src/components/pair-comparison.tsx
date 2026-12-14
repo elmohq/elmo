@@ -2,13 +2,14 @@ import { Badge } from "@workspace/ui/components/badge";
 import { ExternalLink } from "lucide-react";
 import {
 	CATEGORY_LABELS,
+	type CompareExplainer,
 	type Competitor,
 	ELMO_FEATURES,
 	elmoDeclines,
 	FEATURE_CATEGORIES,
 	type FeatureKey,
 } from "@/lib/competitors";
-import { ToolExplainers } from "./directory-shell";
+import { CompareExplainerSection } from "./directory-shell";
 import { FeatureMark } from "./feature-mark";
 
 function Cell({ on, declined, highlight }: { on: boolean; declined?: boolean; highlight?: boolean }) {
@@ -58,7 +59,7 @@ function ToolSummary({
 	);
 }
 
-export function PairComparison({ a, b }: { a: Competitor; b: Competitor }) {
+export function PairComparison({ a, b, explainer }: { a: Competitor; b: Competitor; explainer?: CompareExplainer }) {
 	return (
 		<>
 			{/* Quick summary: A, B, Elmo */}
@@ -95,7 +96,7 @@ export function PairComparison({ a, b }: { a: Competitor; b: Competitor }) {
 				</div>
 			</section>
 
-			<ToolExplainers tools={[a, b]} />
+			{explainer ? <CompareExplainerSection explainer={explainer} /> : null}
 
 			{/* 3-way feature table */}
 			<section className="border-b border-zinc-200 bg-white py-12">
