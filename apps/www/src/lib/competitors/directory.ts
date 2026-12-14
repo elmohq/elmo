@@ -401,11 +401,13 @@ function getPairFaqs(a: Competitor, b: Competitor): FaqItem[] {
 	if (aGap.length) featureBits.push(`${a.name} stands out for ${formatList(aGap, 2, false)}`);
 	if (bGap.length) featureBits.push(`${b.name} adds ${formatList(bGap, 2, false)}`);
 	const featureSentence = featureBits.length ? ` On features, ${featureBits.join(", while ")}.` : "";
+	const notes = [a, b].flatMap((tool) => (tool.explainer ? [tool.explainer.faqNote] : []));
+	const closing = ["Both are closed-source and hosted", ...notes].join(", and ");
 
 	return [
 		{
 			question: `What is the difference between ${a.name} and ${b.name}?`,
-			answer: `${overlap}${featureSentence} Both are closed-source and hosted.`,
+			answer: `${overlap}${featureSentence} ${closing}.`,
 		},
 		{
 			question: `Is ${a.name} or ${b.name} better for AI visibility tracking?`,

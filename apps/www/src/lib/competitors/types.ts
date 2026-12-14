@@ -108,9 +108,10 @@ export interface Competitor {
 	};
 	/**
 	 * A related free product people search for by name, explained on this tool's
-	 * comparison pages. `summary` is one sentence for the page's meta description.
+	 * comparison pages. `summary` is one sentence for the page's meta description, and
+	 * `faqNote` a clause appended to the pair FAQ's answer on how the two tools differ.
 	 */
-	explainer?: { heading: string; body: string; url: string; linkLabel: string; summary: string };
+	explainer?: { heading: string; body: string; url: string; linkLabel: string; summary: string; faqNote: string };
 }
 
 export const FEATURE_CATEGORIES: Record<string, FeatureCategory> = {

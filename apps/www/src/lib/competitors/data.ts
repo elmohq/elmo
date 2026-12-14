@@ -40,6 +40,7 @@ export const competitors: Competitor[] = [
 			url: "https://www.hubspot.com/aeo-grader",
 			linkLabel: "Try the AEO Grader",
 			summary: "See what HubSpot's free AEO Grader checks and when you need ongoing tracking instead.",
+			faqNote: "HubSpot AEO also offers a free grader for a quick one-off check",
 		},
 	},
 	{
