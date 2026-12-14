@@ -980,15 +980,15 @@ export const productFeatures: ProductFeature[] = [
 	},
 	{
 		slug: "multi-engine-tracking",
-		updated: "2026-10-27",
+		updated: "2026-12-14",
 		name: "AI engines",
 		title: "Track your brand across every AI engine",
 		metaTitle: "Multi-Engine AI Visibility Tracking: ChatGPT, AI Overviews, Gemini & More · Elmo",
 		metaDescription:
-			"Track your brand in ChatGPT, Google AI Overviews, AI Mode, Gemini, and Bing AI Mode from the real apps, plus Claude, Grok, Perplexity, Mistral, and any OpenRouter model.",
-		lede: "Most AI search happens in ChatGPT and Google, and neither offers a public API for its consumer answers. Elmo scrapes ChatGPT, Google AI Overviews, AI Mode, Gemini, and Bing AI Mode from the interfaces your customers use, and calls Claude, Mistral, Grok, Perplexity, and any OpenRouter model directly.",
+			"Track your brand in ChatGPT, Google AI Overviews, AI Mode, Gemini, Bing AI Mode, and Meta AI from the real apps, plus Claude, Grok, Perplexity, and any OpenRouter model.",
+		lede: "Most AI search happens in ChatGPT and Google, and neither offers a public API for its consumer answers. Elmo scrapes ChatGPT, Google AI Overviews, AI Mode, Gemini, Bing AI Mode, and Meta AI from the interfaces your customers use, and calls Claude, Mistral, Grok, Perplexity, and any OpenRouter model directly.",
 		summary:
-			"ChatGPT, Google AI Overviews, AI Mode, Gemini, and Bing AI Mode from the real apps, plus any model by API.",
+			"ChatGPT, Google AI Overviews, AI Mode, Gemini, Bing AI Mode, and Meta AI from the real apps, plus any model by API.",
 		graphic: "engines",
 		steps: [
 			{
@@ -1007,12 +1007,12 @@ export const productFeatures: ProductFeature[] = [
 		metrics: [
 			{
 				term: "Scraped from the real interface",
-				definition: "ChatGPT, Google AI Overviews, Google AI Mode, Gemini, and Bing AI Mode.",
+				definition: "ChatGPT, Google AI Overviews, Google AI Mode, Gemini, Bing AI Mode, and Meta AI.",
 			},
 			{
 				term: "Direct model APIs",
 				definition:
-					"Claude, OpenAI, and Mistral models, and any model on OpenRouter, like Grok, DeepSeek, Kimi, or Perplexity Sonar, with or without web search.",
+					"Claude, OpenAI, Gemini, Mistral, and Z.ai GLM models, and any model on OpenRouter, like Grok, DeepSeek, Kimi, or Perplexity Sonar, with or without web search.",
 			},
 			{
 				term: "Scraping providers",
