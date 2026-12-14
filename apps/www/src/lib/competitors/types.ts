@@ -440,3 +440,10 @@ export function isLowDR(competitor: Competitor): boolean {
 export function getScreenshotUrl(slug: string): string {
 	return `https://nynjceth7hnajxhe.public.blob.vercel-storage.com/screenshots/${slug}.jpg`;
 }
+
+export interface CompareExplainer {
+	heading: string;
+	paragraphs: string[];
+	summary: string;
+	faqNote: string;
+}

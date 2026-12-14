@@ -96,9 +96,9 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 91,
 		ahrefsTraffic: 4382530,
 		status: "active",
-		checkedAt: "2026-10-20",
+		checkedAt: "2026-12-14",
 		soundbite:
-			"Brand Radar is one tool inside Ahrefs' SEO suite, starting at $129/mo. Elmo is built only for AI visibility, and it's free to self-host.",
+			"Brand Radar is one tool inside Ahrefs' SEO suite, starting at $199/mo per AI platform. Elmo is built only for AI visibility, and it's free to self-host.",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -126,7 +126,7 @@ export const competitors: Competitor[] = [
 			pythonSdk: true,
 			mcpServer: true,
 		},
-		pricing: { hasFree: false, startingPrice: "$129/mo", hasEnterprise: true },
+		pricing: { hasFree: false, startingPrice: "$199/mo", hasEnterprise: true },
 		highlights: [
 			"Integrates with Ahrefs' backlink data",
 			"Reddit and social media brand monitoring",
@@ -353,12 +353,12 @@ export const competitors: Competitor[] = [
 		url: "https://www.tryprofound.com/",
 		tagline: "AI marketing suite with answer engine tracking, prompt volumes, and agents",
 		description:
-			"Profound is an AI marketing platform that raised a $180M Series D at a $1.8B valuation in September 2026. It tracks brand visibility across up to nine answer engines by querying their consumer interfaces, and adds Prompt Volumes, Agent Analytics for AI crawler traffic, ChatGPT Shopping tracking, and an agent builder for content workflows. Brands get a free 7-day trial, and everything after that is a custom Enterprise contract.",
+			"Profound is an AI marketing platform that raised a $180M Series D at a $1.8B valuation in September 2026. It tracks brand visibility across up to eleven answer engines by querying their consumer interfaces, and adds Prompt Volumes, Agent Analytics for AI crawler traffic, ChatGPT Shopping tracking, and an agent builder for content workflows. It retired its Starter and Growth plans for brands in September 2026, so brands now buy a custom Enterprise contract after a demo.",
 		category: "tracking",
 		ahrefsDR: 79,
 		ahrefsTraffic: 23237,
 		status: "active",
-		checkedAt: "2026-11-09",
+		checkedAt: "2026-12-14",
 		soundbite:
 			"Profound has grown into a sprawling enterprise suite — agents, content, shopping, ads — with enterprise pricing to match. If what you need is AI visibility tracking you can trust, Elmo does that one job well and is free to self-host.",
 		features: {
@@ -369,6 +369,7 @@ export const competitors: Competitor[] = [
 			gemini: true,
 			perplexity: true,
 			claude: true,
+			grok: true,
 			deepseek: true,
 			metaAi: true,
 			uiCapture: true,
@@ -417,7 +418,7 @@ export const competitors: Competitor[] = [
 				{
 					headline: "Enterprise pricing for a weekly number",
 					detail:
-						"Profound sells to enterprises and prices accordingly: brands get a free 7-day trial, then a custom Enterprise contract, with no public paid tier. That is a real mismatch for teams who want to watch a few dozen prompts and are not running a procurement cycle to do it.",
+						"Profound sells to enterprises and prices accordingly: brands buy a custom Enterprise contract after a demo, with no public paid tier and no trial on the pricing page. That is a real mismatch for teams who want to watch a few dozen prompts and are not running a procurement cycle to do it.",
 					elmo: "Self-host Elmo for free with unlimited prompts and pay only for your own infrastructure and model API keys. Managed cloud starts at $29/mo if you would rather not run it. Same data either way.",
 				},
 				{
@@ -711,14 +712,14 @@ export const competitors: Competitor[] = [
 		name: "OtterlyAI",
 		domain: "otterly.ai",
 		url: "https://otterly.ai/",
-		tagline: "Self-serve AI search monitoring from $29/mo, with Gemini, AI Mode, and Claude as add-ons",
+		tagline: "Self-serve, credit-based AI search monitoring from $29/mo, on engines you pick from 11",
 		description:
-			"OtterlyAI tracks ChatGPT, Perplexity, Google AI Overviews, and Bing AI Mode on every plan, with Gemini, AI Mode, and Claude sold as per-engine add-ons. It collects answers through each engine's public web interface, except Claude, which it queries by API. Prompts are tracked daily, and the $29/mo Lite plan covers 15 of them. API, MCP, Looker Studio, and AI crawler log analytics start on the $189/mo Standard plan.",
+			"OtterlyAI lets each workspace pick its engines from 11, including ChatGPT, Google AI Overviews and AI Mode, Gemini, Perplexity, Bing AI Mode, Claude, Grok, and DeepSeek, and meters usage in credits: one credit checks one prompt on one engine, and Claude costs three. It collects answers through each engine's public web interface, except Claude, which it queries by API. Prompts are tracked daily, and the $29/mo Lite plan covers 16 of them on 4 engines. API, MCP, Looker Studio, and AI crawler log analytics start on the $189/mo Standard plan.",
 		category: "tracking",
 		ahrefsDR: 75,
 		ahrefsTraffic: 1726,
 		status: "active",
-		checkedAt: "2026-11-09",
+		checkedAt: "2026-12-14",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -728,6 +729,9 @@ export const competitors: Competitor[] = [
 			perplexity: true,
 			bingAi: true,
 			claude: true,
+			grok: true,
+			deepseek: true,
+			metaAi: true,
 			uiCapture: true,
 			visibilityScore: true,
 			citationAnalytics: true,
@@ -750,7 +754,7 @@ export const competitors: Competitor[] = [
 		pricing: { hasFree: false, startingPrice: "$29/mo", hasEnterprise: true },
 		highlights: [
 			"Captures answers from engines' public web interfaces, Claude via API",
-			"Gemini, AI Mode, and Claude are paid add-ons",
+			"Pick 4 of 11 engines on Lite, metered in credits",
 			"Content Audit scores pages on 15 structural and 13 AI readiness checks",
 		],
 	},
