@@ -116,7 +116,7 @@ function CompetitorsSettingsPage() {
 			<Alert variant="default" className="border-yellow-200 bg-yellow-50 text-yellow-800">
 				<AlertTriangle className="h-4 w-4 text-yellow-600" />
 				<AlertTitle>{m.warning()}</AlertTitle>
-				<AlertDescription className="text-yellow-700">{m.updating_competitors_will_only()}</AlertDescription>
+				<AlertDescription className="text-yellow-700">{m.competitor_updates_take_a_few_minutes()}</AlertDescription>
 			</Alert>
 
 			<CompetitorsEditor competitors={competitors} onChange={setCompetitors} disabled={isSaving} />
