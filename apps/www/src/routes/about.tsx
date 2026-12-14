@@ -56,6 +56,7 @@ const ELMO_LINKS = [
 	{ label: "LinkedIn", href: "https://www.linkedin.com/company/elmohq" },
 	{ label: "GitHub", href: GITHUB_URL },
 	{ label: "Discord", href: DISCORD_URL },
+	{ label: "G2", href: "https://www.g2.com/products/blue-whale-software-llc-elmo/reviews" },
 ];
 
 const services = [
