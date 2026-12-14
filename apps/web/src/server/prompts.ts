@@ -21,6 +21,7 @@ import {
 	getResponseSentimentCounts,
 	type ResponseSearchScope,
 } from "@/lib/postgres-read";
+import { byVisibilityThenName, visibilityMetrics } from "@/lib/prompt-groups";
 import { groupBy, orderByGroup, variantGroupOf } from "@/lib/prompt-variants";
 import {
 	type CitationUrlStats,
@@ -131,6 +132,7 @@ export const listPromptNamesFn = createServerFn({ method: "GET" })
 function summarizePrompt(
 	prompt: {
 		id: string;
+		parentId: string | null;
 		value: string;
 		enabled: boolean;
 		createdAt: Date;
@@ -143,23 +145,22 @@ function summarizePrompt(
 	market: Market,
 	variants: { id: string; value: string; market: Market | null }[],
 ) {
-	const totalRuns = stats?.runs ?? 0;
-	const ratio = (count: number | undefined) => (totalRuns > 0 ? (count ?? 0) / totalRuns : 0);
-	const brandMentionPct = Math.round(ratio(stats?.brand_mentioned_runs) * 100);
-	const competitorMentionPct = Math.round(ratio(stats?.competitor_runs) * 100);
-	const weightedMentions = (stats?.brand_mentioned_runs ?? 0) * 2 + (stats?.competitor_mentions ?? 0);
+	const counts = {
+		totalRuns: stats?.runs ?? 0,
+		brandMentionedRuns: stats?.brand_mentioned_runs ?? 0,
+		competitorRuns: stats?.competitor_runs ?? 0,
+		weightedMentions: (stats?.brand_mentioned_runs ?? 0) * 2 + (stats?.competitor_mentions ?? 0),
+	};
 
 	return {
 		id: prompt.id,
+		groupId: variantGroupOf(prompt),
 		value: prompt.value,
 		enabled: prompt.enabled,
 		createdAt: prompt.createdAt,
-		totalRuns,
+		...counts,
+		...visibilityMetrics(counts),
 		citations,
-		brandMentionPct,
-		competitorMentionPct,
-		averageWeightedMentions: totalRuns > 0 ? weightedMentions / totalRuns : 0,
-		hasVisibilityData: totalRuns > 0 && (brandMentionPct > 0 || competitorMentionPct > 0),
 		lastRunAt: stats?.last_run_date ? new Date(stats.last_run_date) : null,
 		firstEvaluatedAt: firstEvaluatedAt ? new Date(firstEvaluatedAt) : null,
 		tags: effectiveTags(prompt),
@@ -167,18 +168,6 @@ function summarizePrompt(
 		language: market.language,
 		variants,
 	};
-}
-
-type PromptSummary = ReturnType<typeof summarizePrompt>;
-
-function byVisibilityThenName(a: PromptSummary, b: PromptSummary): number {
-	const rank = (prompt: PromptSummary) => (prompt.hasVisibilityData ? 1 : prompt.totalRuns === 0 ? 2 : 3);
-	const rankA = rank(a);
-	if (rankA !== rank(b)) return rankA - rank(b);
-	if (rankA === 1 && a.averageWeightedMentions !== b.averageWeightedMentions) {
-		return b.averageWeightedMentions - a.averageWeightedMentions;
-	}
-	return a.value.localeCompare(b.value);
 }
 
 export const getPromptsSummaryFn = createServerFn({ method: "GET" })
