@@ -1,3 +1,5 @@
+import type { FaqItem } from "@/lib/faqs";
+
 export type FeatureKey =
 	| "multiLlmTracking"
 	| "chatgpt"
@@ -446,4 +448,10 @@ export interface CompareExplainer {
 	paragraphs: string[];
 	summary: string;
 	faqNote: string;
+}
+
+/** A block is a paragraph, or a bulleted list when it is an array. */
+export interface FeatureExplainer {
+	sections: { heading: string; blocks: (string | string[])[] }[];
+	faqs: FaqItem[];
 }
