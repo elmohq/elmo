@@ -31,6 +31,7 @@ export interface BlogPostLoaderData {
 	tags: string[];
 	/** SEO <title> override; falls back to `${title} · Elmo` (see source.config.ts). */
 	metaTitle?: string;
+	image?: string;
 	/** Rendered at the foot of the post and emitted as FAQPage JSON-LD. */
 	faq?: BlogPostFaqItem[];
 	/** Emitted as ItemList JSON-LD on roundup posts. */
@@ -47,7 +48,8 @@ export const Route = createFileRoute("/blog/$")({
 		const data = loaderData as BlogPostLoaderData | undefined;
 		if (!data) return {};
 
-		const { title, description, date, updated, author, slugs, metaTitle, faq, itemList, definedTerms, howTo } = data;
+		const { title, description, date, updated, author, slugs, metaTitle, image, faq, itemList, definedTerms, howTo } =
+			data;
 		const pageTitle = metaTitle ?? `${title} · ${SITE_NAME}`;
 		const pageDescription = description || `${title} — from the ${SITE_NAME} blog.`;
 		const path = `/blog/${slugs.join("/")}`;
@@ -78,6 +80,7 @@ export const Route = createFileRoute("/blog/$")({
 					datePublished: date,
 					dateModified: updated,
 					authorName,
+					image,
 				}),
 				breadcrumbJsonLd([
 					{ name: "Home", path: "/" },
@@ -129,6 +132,7 @@ const serverLoader = createServerFn({ method: "GET" })
 			author: page.data.author,
 			tags: page.data.tags ?? [],
 			metaTitle: page.data.metaTitle,
+			image: page.data.image,
 			faq: page.data.faq,
 			itemList: page.data.itemList,
 			definedTerms: page.data.definedTerms,
