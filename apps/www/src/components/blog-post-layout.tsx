@@ -63,6 +63,23 @@ const clientLoader = browserCollections.blog.createClientLoader({
 	},
 });
 
+function FaqAnswer({ text }: { text: string }) {
+	return (
+		<>
+			{text.split(/(\[[^\]]+\]\([^)]+\))/).map((part) => {
+				const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+				if (!link) return part;
+				const [, label, href] = link;
+				return (
+					<BlogLink key={`${href}-${label}`} href={href}>
+						{label}
+					</BlogLink>
+				);
+			})}
+		</>
+	);
+}
+
 // Rendered from frontmatter `faq` so the visible Q&A and the FAQPage JSON-LD
 // (emitted in routes/blog/$.tsx) come from one source. Questions are h3s so
 // they nest under the post's h2 outline and pick up prose styling.
@@ -73,7 +90,9 @@ function PostFaq({ items }: { items: BlogPostFaqItem[] }) {
 			{items.map((item) => (
 				<div key={item.question}>
 					<h3>{item.question}</h3>
-					<p>{item.answer}</p>
+					<p>
+						<FaqAnswer text={item.answer} />
+					</p>
 				</div>
 			))}
 		</section>

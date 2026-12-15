@@ -84,7 +84,9 @@ export const Route = createFileRoute("/blog/$")({
 					{ name: "Blog", path: "/blog" },
 					{ name: title, path },
 				]),
-				...(faq && faq.length > 0 ? [faqJsonLd(faq)] : []),
+				...(faq && faq.length > 0
+					? [faqJsonLd(faq.map((item) => ({ ...item, answer: item.answer.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1") })))]
+					: []),
 				...(itemList && itemList.length > 0 ? [itemListJsonLd(itemList)] : []),
 				...(definedTerms && definedTerms.length > 0
 					? [
