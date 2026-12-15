@@ -118,6 +118,15 @@ export function BlogPostLayout({ data }: { data: BlogPostLoaderData }) {
 						<div className="not-prose mb-10 mt-6 border-b border-zinc-200 pb-8">
 							<AuthorByline author={data.author} date={data.date} updated={data.updated} />
 						</div>
+						{data.cover && (
+							<img
+								src={data.cover}
+								alt={data.title}
+								width={1600}
+								height={900}
+								className="not-prose mb-10 w-full rounded-md"
+							/>
+						)}
 						<Suspense>{clientLoader.useContent(data.path)}</Suspense>
 						{data.faq && data.faq.length > 0 && <PostFaq items={data.faq} />}
 					</article>

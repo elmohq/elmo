@@ -20,6 +20,8 @@ export function ogMeta({
 	description,
 	path,
 	image,
+	imageWidth = 1200,
+	imageHeight = 630,
 	type = "website",
 	label,
 }: {
@@ -27,6 +29,8 @@ export function ogMeta({
 	description: string;
 	path: string;
 	image?: string;
+	imageWidth?: number;
+	imageHeight?: number;
 	type?: "website" | "article";
 	/** Section shown on the generated share image, e.g. "Blog". Ignored when `image` is given. */
 	label?: string;
@@ -43,8 +47,8 @@ export function ogMeta({
 		{ property: "og:type", content: type },
 		{ property: "og:locale", content: "en_US" },
 		{ property: "og:image", content: absoluteImage },
-		{ property: "og:image:width", content: "1200" },
-		{ property: "og:image:height", content: "630" },
+		{ property: "og:image:width", content: String(imageWidth) },
+		{ property: "og:image:height", content: String(imageHeight) },
 		{ property: "og:image:alt", content: title },
 		{ name: "twitter:card", content: "summary_large_image" },
 		{ name: "twitter:title", content: title },
