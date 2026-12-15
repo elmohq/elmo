@@ -207,7 +207,7 @@ export function PromptsEditor({
 	return (
 		<div className="space-y-6">
 			<div className="flex flex-wrap items-center justify-between gap-4">
-				<div>
+				<div className="min-w-0">
 					<h1 className="text-3xl font-bold tracking-tight">{pageTitle}</h1>
 					<p className="text-muted-foreground">{pageDescription}</p>
 				</div>
