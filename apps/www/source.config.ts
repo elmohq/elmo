@@ -44,6 +44,11 @@ export const blog = defineDocs({
 			// when these diverge (e.g. a tighter, click-worthy ≤60-char title)
 			// set this. Falls back to `${title} · Elmo` when omitted.
 			metaTitle: z.string().optional(),
+			// Absolute URL, emitted as the BlogPosting `image` in JSON-LD.
+			image: z.string().url().optional(),
+			// 1600×900 cover image: shown above the post and used as its share
+			// image. Also the BlogPosting `image` when `image` is not set.
+			cover: z.string().url().optional(),
 			// FAQ pairs rendered at the foot of the post AND emitted as FAQPage
 			// JSON-LD — one source of truth for the markup an answer engine lifts.
 			faq: z.array(z.object({ question: z.string(), answer: z.string() })).optional(),
