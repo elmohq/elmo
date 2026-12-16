@@ -3,7 +3,7 @@ export type PolledJobStatus<Done extends { status: "done" }> =
 	| { status: "failed"; error: string }
 	| Done;
 
-export type PolledJobOutcome<Done extends { status: "done" }> =
+type PolledJobOutcome<Done extends { status: "done" }> =
 	| { kind: "done"; done: Done }
 	| { kind: "failed"; error: string }
 	| { kind: "cancelled" }
