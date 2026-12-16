@@ -79,19 +79,39 @@ Every step is code in this repo, and every number can be re-derived from the raw
 
 Most AI visibility platforms are closed SaaS. Here is how Elmo compares to the widely used ones:
 
-| Tool | Open Source | Auditable Metrics | Self-Hosted | Cloud |
-|---|---|---|---|---|
-| [**Elmo**](https://www.elmohq.com/) | Yes (MIT) | Yes | Free | From $29/mo |
-| [Profound](https://www.elmohq.com/ai-visibility-tools/elmo-vs-profound) | No | No | No | Enterprise, custom pricing |
-| [Peec AI](https://www.elmohq.com/ai-visibility-tools/elmo-vs-peec-ai) | No | No | No | From $95/mo |
-| [Otterly AI](https://www.elmohq.com/ai-visibility-tools/elmo-vs-otterly-ai) | No | No | No | From $29/mo |
+| | [**Elmo**](https://www.elmohq.com/) | [Profound](https://www.elmohq.com/ai-visibility-tools/elmo-vs-profound) | [Peec](https://www.elmohq.com/ai-visibility-tools/elmo-vs-peec-ai) | [OtterlyAI](https://www.elmohq.com/ai-visibility-tools/elmo-vs-otterly-ai) |
+|---|:---:|:---:|:---:|:---:|
+| Open Source | ✅ MIT | ❌ | ❌ | ❌ |
+| Auditable Metrics | ✅ | ❌ | ❌ | ❌ |
+| Self-Hosted | ✅ Free | ❌ | ❌ | ❌ |
+| Cloud | From $29/mo | Enterprise, custom pricing | From $95/mo | From $29/mo |
+| Any Model | ✅ | ❌ | ❌ | ❌ |
+| Bring Your Own Keys | ✅ | ❌ | ❌ | ❌ |
+| White Label | ✅ | ❌ | ❌ | ❌ |
+| Python and TypeScript SDKs | ✅ | ✅ | ❌ | ❌ |
+| Query Fan-Out | ✅ | ✅ | ✅ | ❌ |
 
-| Tool | ChatGPT | Google AI Mode | Google AI Overviews | Gemini | Copilot | Claude |
-|---|:---:|:---:|:---:|:---:|:---:|:---:|
-| **Elmo** | ✅ | ✅ | ✅ | ✅ | Bing AI Mode | ✅ |
-| Profound | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Peec AI | ✅ | ✅ | ✅ | ✅ | ✅ | Enterprise |
-| Otterly AI | ✅ | Add-on | ✅ | Add-on | ✅ | Add-on |
+## Supported Models
+
+Elmo tracks each model in up to three ways: scraping the real consumer app, calling the model's API, or calling the API with web search turned on. Scraping is the closest to what people actually see; the APIs are cheaper and reach models no scraper can. You can mix them, and any model on OpenRouter works too. See [providers](https://www.elmohq.com/docs/user-guide/providers) for which providers cover each one.
+
+| Model | Scraping | API | API with Web Search |
+|---|:---:|:---:|:---:|
+| ChatGPT / OpenAI | ✅ | ✅ | ✅ |
+| Google AI Mode | ✅ | – | – |
+| Google AI Overviews | ✅ | – | – |
+| Gemini | ✅ | ✅ | ✅ |
+| Bing AI Mode | ✅ | – | – |
+| Meta AI / Muse | ✅ | ✅ | ✅ |
+| Perplexity | – | – | ✅ |
+| Claude / Anthropic | – | ✅ | ✅ |
+| Mistral | – | ✅ | ✅ |
+| GLM | – | ✅ | ✅ |
+| Grok | – | ✅ | ✅ |
+| DeepSeek | – | ✅ | ✅ |
+| Kimi | – | ✅ | ✅ |
+| Qwen | – | ✅ | ✅ |
+| Any other OpenRouter model | – | ✅ | ✅ |
 
 ## Who Elmo Is For
 
