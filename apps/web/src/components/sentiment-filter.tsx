@@ -78,13 +78,7 @@ const SORT_LABELS: Record<ResponseSort, string> = {
 	},
 };
 
-export function ResponseSortDropdown({
-	value,
-	onChange,
-}: {
-	value: ResponseSort;
-	onChange: (sort: ResponseSort) => void;
-}) {
+function ResponseSortDropdown({ value, onChange }: { value: ResponseSort; onChange: (sort: ResponseSort) => void }) {
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger
