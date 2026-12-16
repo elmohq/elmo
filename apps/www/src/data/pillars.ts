@@ -1,11 +1,11 @@
 import type { FaqItem } from "@/lib/faqs";
 
-export interface PillarStep {
+interface PillarStep {
 	name: string;
 	text: string;
 }
 
-export interface PillarSection {
+interface PillarSection {
 	id: string;
 	heading: string;
 	body: string[];
@@ -444,7 +444,7 @@ const GEO: Pillar = {
 	],
 };
 
-export const pillars: Pillar[] = [AEO, GEO];
+const pillars: Pillar[] = [AEO, GEO];
 
 export function getPillar(slug: string): Pillar | undefined {
 	return pillars.find((p) => p.slug === slug);

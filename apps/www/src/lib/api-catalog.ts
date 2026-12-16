@@ -8,7 +8,7 @@ const MCP_SERVER = `${CLOUD_APP_URL}/api/mcp`;
 
 const status = [{ href: STATUS_URL, type: "text/html", title: "Elmo status" }];
 
-export const apiCatalog = {
+const apiCatalog = {
 	linkset: [
 		{
 			anchor: canonicalUrl(CATALOG_PATH),
