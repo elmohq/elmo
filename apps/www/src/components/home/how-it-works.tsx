@@ -11,19 +11,19 @@ export const HOW_IT_WORKS_STEPS: Step[] = [
 	{
 		title: "Add your brand",
 		body: "Point Elmo at your site. It suggests the prompts your buyers ask and the competitors to track against.",
-		src: "/screenshots/prompt-settings.png",
+		src: "/screenshots/prompt-settings.webp",
 		alt: "Elmo prompts settings listing the buyer prompts tracked for Nike, each tagged by topic",
 	},
 	{
 		title: "See where you stand",
 		body: "Visibility, share of voice, and the sources AI cites, sampled up to 4× daily from the real apps.",
-		src: "/screenshots/visibility.png",
+		src: "/screenshots/visibility.webp",
 		alt: "Elmo visibility page showing per-prompt visibility over time against competitors",
 	},
 	{
 		title: "Know what to fix",
 		body: "Opportunities ranked by impact. Elmo keeps you updated, so you always know what to do next.",
-		src: "/screenshots/opportunities.png",
+		src: "/screenshots/opportunities.webp",
 		alt: "Elmo opportunities page with prioritized recommendations for content and sources",
 	},
 ];
