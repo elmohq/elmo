@@ -7,7 +7,7 @@ import { type MarketSupport, promptCost } from "@/lib/market-support";
 import { m } from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
 
-export function CountryLabel({
+function CountryLabel({
 	country,
 	abbreviated = false,
 	className,

@@ -63,6 +63,23 @@ const clientLoader = browserCollections.blog.createClientLoader({
 	},
 });
 
+function FaqAnswer({ text }: { text: string }) {
+	return (
+		<>
+			{text.split(/(\[[^\]]+\]\([^)]+\))/).map((part) => {
+				const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+				if (!link) return part;
+				const [, label, href] = link;
+				return (
+					<BlogLink key={`${href}-${label}`} href={href}>
+						{label}
+					</BlogLink>
+				);
+			})}
+		</>
+	);
+}
+
 // Rendered from frontmatter `faq` so the visible Q&A and the FAQPage JSON-LD
 // (emitted in routes/blog/$.tsx) come from one source. Questions are h3s so
 // they nest under the post's h2 outline and pick up prose styling.
@@ -73,7 +90,9 @@ function PostFaq({ items }: { items: BlogPostFaqItem[] }) {
 			{items.map((item) => (
 				<div key={item.question}>
 					<h3>{item.question}</h3>
-					<p>{item.answer}</p>
+					<p>
+						<FaqAnswer text={item.answer} />
+					</p>
 				</div>
 			))}
 		</section>
@@ -99,6 +118,15 @@ export function BlogPostLayout({ data }: { data: BlogPostLoaderData }) {
 						<div className="not-prose mb-10 mt-6 border-b border-zinc-200 pb-8">
 							<AuthorByline author={data.author} date={data.date} updated={data.updated} />
 						</div>
+						{data.cover && (
+							<img
+								src={data.cover}
+								alt={data.title}
+								width={1600}
+								height={900}
+								className="not-prose mb-10 w-full rounded-md"
+							/>
+						)}
 						<Suspense>{clientLoader.useContent(data.path)}</Suspense>
 						{data.faq && data.faq.length > 0 && <PostFaq items={data.faq} />}
 					</article>

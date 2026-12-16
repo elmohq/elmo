@@ -1,6 +1,12 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { CopilotRiskNotice } from "@/components/copilot-risk-notice";
-import { DirectoryBackLink, DirectoryHero, DirectorySection, ElmoCta } from "@/components/directory-shell";
+import {
+	DirectoryBackLink,
+	DirectoryHero,
+	DirectorySection,
+	ElmoCta,
+	FeatureExplainerSections,
+} from "@/components/directory-shell";
 import { Faq } from "@/components/faq";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
@@ -9,6 +15,7 @@ import {
 	type Competitor,
 	type FeatureKey,
 	featurePhrase,
+	getFeatureExplainer,
 	getFeatureFaqs,
 	getFeatureKeyBySlug,
 	getFeatureLabel,
@@ -65,6 +72,7 @@ function FeaturePage() {
 		featureKey: FeatureKey;
 		tools: Competitor[];
 	};
+	const explainer = getFeatureExplainer(featureKey, tools);
 	return (
 		<div className="min-h-screen">
 			<Navbar />
@@ -76,6 +84,7 @@ function FeaturePage() {
 				>
 					{featureKey === "copilot" ? <CopilotRiskNotice tools={tools} /> : null}
 				</DirectoryHero>
+				{explainer ? <FeatureExplainerSections explainer={explainer} /> : null}
 				<DirectorySection title="Tools that offer this feature">
 					<ToolGrid competitors={tools} />
 				</DirectorySection>

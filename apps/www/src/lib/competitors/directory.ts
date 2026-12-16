@@ -9,6 +9,7 @@ import {
 	type CompetitorCategory,
 	ELMO_FEATURES,
 	elmoDeclines,
+	type FeatureExplainer,
 	type FeatureKey,
 	getFeatureDescription,
 	getFeatureLabel,
@@ -544,6 +545,57 @@ export function getFeatureVerdict(key: FeatureKey, tools: Competitor[]): string 
 	return `${tools.length} of the AI visibility tools we track offer ${label}, including ${formatList(names)}. ${desc}. ${elmoLine}`;
 }
 
+const featureExplainers: Partial<Record<FeatureKey, (tools: Competitor[]) => FeatureExplainer>> = {
+	chatgpt: (tools) => ({
+		sections: [
+			{
+				heading: "What a ChatGPT rank tracker measures",
+				blocks: [
+					"A ChatGPT rank tracker runs a set of prompts against ChatGPT on a schedule and records what comes back. Tools differ in what they log, but most on this page check some mix of five things:",
+					[
+						"Whether your brand appears in the answer at all",
+						"Where it appears: first mention, further down, or never named",
+						"How the answer describes you, including sentiment",
+						"Which sources ChatGPT cites, so you know which pages to update or pitch",
+						"How competitors show up for the same prompts",
+					],
+					"Elmo covers this through its [AI visibility tracking](/features/ai-visibility-tracking), and because it is open source you can check exactly how it measures visibility instead of taking a vendor's word for it.",
+				],
+			},
+			{
+				heading: "How to choose a ChatGPT tracker",
+				blocks: [
+					`With ${tools.length} tools claiming ChatGPT tracking, price and coverage are what separate them. Five criteria to compare:`,
+					[
+						"**Engine coverage.** If you only care about ChatGPT, any tool here qualifies. If you also want Gemini, Perplexity, Claude, or Google's AI results, check each tool's engine count: several tools on this page track five engines, and Rankscale tracks seventeen. See our [LLM trackers compared across engines](/ai-visibility-tools/features/multi-llm-tracking) for the full multi-engine picture.",
+						"**Prompt coverage.** More prompts per plan means more chances to catch changes. Several tools, like Trackerly, lead with high prompt limits; others, like Attensira, deliberately run smaller prompt sets.",
+						"**Data method.** Some tools query engines through APIs, others collect answers from the live consumer apps (Promptwatch works this way), and a few, like Qwairy, report API and UI results separately. Answers can differ between the two, so ask how a tool collects its data.",
+						"**Pricing.** Entry prices on this page run from $9/mo (AEO Vision) to $1,597/mo (AEO Engine), with managed agency services at the top of that range. Several tools offer free tiers, and Elmo is free to self-host.",
+						"**Export.** If you report to clients or a dashboard, check for connectors: Peec AI offers a Data Studio connector and LLM Pulse a Looker Studio connector. Others rely on CSV export or an API.",
+					],
+				],
+			},
+		],
+		faqs: [
+			{
+				question: "Is there a free ChatGPT rank tracker?",
+				answer:
+					"Yes. Elmo is open source and self-hostable for free, and several tools on this page advertise free tiers, including Promptwatch, AthenaHQ, Waikay, Xofu, Amplitude, RankLens, BrandPeek, and Quno. For a deeper walkthrough, see our guide to free AI visibility tools and free ChatGPT brand monitoring.",
+				links: [
+					{
+						text: "free AI visibility tools and free ChatGPT brand monitoring",
+						href: "/blog/free-ai-visibility-tools",
+					},
+				],
+			},
+		],
+	}),
+};
+
+export function getFeatureExplainer(key: FeatureKey, tools: Competitor[]): FeatureExplainer | undefined {
+	return featureExplainers[key]?.(tools);
+}
+
 export function getFeatureFaqs(key: FeatureKey, tools: Competitor[]): FaqItem[] {
 	const label = featurePhrase(key);
 	const names = tools.map((t) => t.name);
@@ -565,6 +617,7 @@ export function getFeatureFaqs(key: FeatureKey, tools: Competitor[]): FaqItem[] 
 					? `No, on purpose. The platform only answers signed-in users and its terms prohibit scraping, so Elmo doesn't collect this data. Ask any vendor that offers ${label} how it is collected and whether it is authorized.`
 					: `Not currently. Elmo focuses on transparent, independently verifiable tracking of mentions, citations, and competitor share. If ${label} is a hard requirement, the tools listed here cover it.`,
 		},
+		...(getFeatureExplainer(key, tools)?.faqs ?? []),
 	];
 }
 
