@@ -11,7 +11,7 @@ tags:
   - aeo
 faq:
   - question: "Does every Google search fan out?"
-    answer: "No. Google has confirmed fan-out for AI Mode and Deep Search, and says AI Overviews rely on techniques such as fan-out. Classic search does not."
+    answer: "No. Google has confirmed fan-out for AI Mode and Deep Search, and says AI Overviews \"may use\" it. Classic search does not."
   - question: "How many sub-queries does fan-out generate?"
     answer: "Google has never published a number. Figures like \"8 to 20\" circulating in SEO articles are third-party estimates, not documented facts."
   - question: "Does ChatGPT use query fan-out?"
@@ -25,7 +25,7 @@ faq:
 Query fan-out is Google's term for what its AI search does behind the scenes: a model breaks your one question into several related sub-queries, runs them all at once across the web and Google's own data systems, then merges everything into a single answer. Google confirmed the mechanism in March 2025 and has published a formal definition and worked example in its own documentation.
 
 - What it is: concurrent, model-generated sub-queries issued across subtopics and multiple data sources, per [Google's own definition](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide).
-- Where it runs: Google AI Mode, Deep Search, and, per Google's site-owner documentation, AI Overviews.
+- Where it runs: Google AI Mode, Deep Search, and, in Google's hedged wording, possibly AI Overviews.
 - Why it matters to you: most of those hidden sub-queries never show up in keyword tools, so covering subtopics well matters more than ranking for one head keyword.
 - What is not known: Google has never published a fixed number of sub-queries, and some detail circulating online comes from patents, not confirmed behavior.
 
@@ -76,13 +76,13 @@ You never typed any of those. The engine ran them anyway, and the pages it found
 
 ## Where fan-out runs, and how other engines compare
 
-![Where fan-out runs, and how other engines compare. Table with columns Engine, What's documented; rows Google AI Mode, Google Deep Search, AI Overviews, ChatGPT, Perplexity and others](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/what-is-query-fan-out/where-fan-out-runs-comparison.png)
+![Where fan-out runs, and how other engines compare. Table with columns Engine, What's documented; rows Google AI Mode, Google Deep Search, AI Overviews, ChatGPT, Perplexity and others](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/what-is-query-fan-out/where-fan-out-runs-and-how-comparison.png)
 
 | Engine | What's documented |
 | --- | --- |
 | Google AI Mode | Fan-out confirmed by Google since March 2025. |
 | Google Deep Search | The same fan-out technique "taken to the next level": Google says it can issue hundreds of searches and build a fully cited report in minutes ([I/O 2025 announcement](https://blog.google/products-and-platforms/products/search/google-search-ai-mode-update/)). |
-| AI Overviews | Google's site-owner documentation says AI Overviews and AI Mode rely on techniques such as fan-out. It has not confirmed every AI Overview fans out ([AI features guidance](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide)). |
+| AI Overviews | Google's site-owner documentation says AI Overviews and AI Mode "may use" fan-out. The hedge is Google's own; it has not confirmed every AI Overview fans out ([AI features guidance](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide)). |
 | ChatGPT | Not officially documented as using fan-out. ChatGPT shows which sources it used when it searched the web, but OpenAI does not use Google's term, and no one outside OpenAI can confirm the mechanics match. |
 | Perplexity and others | These engines also run multi-step retrieval with visible cited sources, but they publish their own terminology, not Google's. |
 
