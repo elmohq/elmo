@@ -58,7 +58,7 @@ const customers: Customer[] = [
 		linkClass: "group/ah flex h-6 items-center",
 		render: () => (
 			<img
-				src="/askhotel-logo.png"
+				src="/askhotel-logo.webp"
 				width={95}
 				height={24}
 				alt=""
