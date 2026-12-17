@@ -23,7 +23,8 @@
 		"./referrals": "./src/referrals.ts",
 		"./roles": "./src/roles.ts",
 		"./scrape-targets": "./src/scrape-targets.ts",
-		"./types": "./src/types.ts"
+		"./types": "./src/types.ts",
+		"./cdn-proxy": "./src/cdn-proxy.ts"
 	},
 	"dependencies": {
 		"zod": "catalog:"

@@ -72,8 +72,6 @@ import { Route as ApiRepoActivityRefreshRouteImport } from './routes/api/repo-ac
 import { Route as LlmsDotmdxBlogSplatRouteImport } from './routes/llms[.]mdx.blog.$'
 import { Route as LlmsDotmdxDocsSplatRouteImport } from './routes/llms[.]mdx.docs.$'
 import { Route as OgDocsSplatRouteImport } from './routes/og/docs/$'
-import { Route as ApiPlausibleEventIndexRouteImport } from './routes/api/plausible/event/index'
-import { Route as ApiPlausibleJsScriptIndexRouteImport } from './routes/api/plausible/js/script/index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -406,17 +404,6 @@ const OgDocsSplatRoute = OgDocsSplatRouteImport.update({
   path: '/og/docs/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPlausibleEventIndexRoute = ApiPlausibleEventIndexRouteImport.update({
-  id: '/api/plausible/event/',
-  path: '/api/plausible/event/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPlausibleJsScriptIndexRoute =
-  ApiPlausibleJsScriptIndexRouteImport.update({
-    id: '/api/plausible/js/script/',
-    path: '/api/plausible/js/script/',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -482,8 +469,6 @@ export interface FileRoutesByFullPath {
   '/ai-visibility-tools/category/': typeof AiVisibilityToolsCategoryIndexRoute
   '/ai-visibility-tools/compare/': typeof AiVisibilityToolsCompareIndexRoute
   '/ai-visibility-tools/features/': typeof AiVisibilityToolsFeaturesIndexRoute
-  '/api/plausible/event/': typeof ApiPlausibleEventIndexRoute
-  '/api/plausible/js/script/': typeof ApiPlausibleJsScriptIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -549,8 +534,6 @@ export interface FileRoutesByTo {
   '/ai-visibility-tools/category': typeof AiVisibilityToolsCategoryIndexRoute
   '/ai-visibility-tools/compare': typeof AiVisibilityToolsCompareIndexRoute
   '/ai-visibility-tools/features': typeof AiVisibilityToolsFeaturesIndexRoute
-  '/api/plausible/event': typeof ApiPlausibleEventIndexRoute
-  '/api/plausible/js/script': typeof ApiPlausibleJsScriptIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -617,8 +600,6 @@ export interface FileRoutesById {
   '/ai-visibility-tools/category/': typeof AiVisibilityToolsCategoryIndexRoute
   '/ai-visibility-tools/compare/': typeof AiVisibilityToolsCompareIndexRoute
   '/ai-visibility-tools/features/': typeof AiVisibilityToolsFeaturesIndexRoute
-  '/api/plausible/event/': typeof ApiPlausibleEventIndexRoute
-  '/api/plausible/js/script/': typeof ApiPlausibleJsScriptIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -686,8 +667,6 @@ export interface FileRouteTypes {
     | '/ai-visibility-tools/category/'
     | '/ai-visibility-tools/compare/'
     | '/ai-visibility-tools/features/'
-    | '/api/plausible/event/'
-    | '/api/plausible/js/script/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -753,8 +732,6 @@ export interface FileRouteTypes {
     | '/ai-visibility-tools/category'
     | '/ai-visibility-tools/compare'
     | '/ai-visibility-tools/features'
-    | '/api/plausible/event'
-    | '/api/plausible/js/script'
   id:
     | '__root__'
     | '/'
@@ -820,8 +797,6 @@ export interface FileRouteTypes {
     | '/ai-visibility-tools/category/'
     | '/ai-visibility-tools/compare/'
     | '/ai-visibility-tools/features/'
-    | '/api/plausible/event/'
-    | '/api/plausible/js/script/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -888,8 +863,6 @@ export interface RootRouteChildren {
   AiVisibilityToolsCategoryIndexRoute: typeof AiVisibilityToolsCategoryIndexRoute
   AiVisibilityToolsCompareIndexRoute: typeof AiVisibilityToolsCompareIndexRoute
   AiVisibilityToolsFeaturesIndexRoute: typeof AiVisibilityToolsFeaturesIndexRoute
-  ApiPlausibleEventIndexRoute: typeof ApiPlausibleEventIndexRoute
-  ApiPlausibleJsScriptIndexRoute: typeof ApiPlausibleJsScriptIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1335,20 +1308,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OgDocsSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/plausible/event/': {
-      id: '/api/plausible/event/'
-      path: '/api/plausible/event'
-      fullPath: '/api/plausible/event/'
-      preLoaderRoute: typeof ApiPlausibleEventIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/plausible/js/script/': {
-      id: '/api/plausible/js/script/'
-      path: '/api/plausible/js/script'
-      fullPath: '/api/plausible/js/script/'
-      preLoaderRoute: typeof ApiPlausibleJsScriptIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -1420,8 +1379,6 @@ const rootRouteChildren: RootRouteChildren = {
   AiVisibilityToolsCategoryIndexRoute: AiVisibilityToolsCategoryIndexRoute,
   AiVisibilityToolsCompareIndexRoute: AiVisibilityToolsCompareIndexRoute,
   AiVisibilityToolsFeaturesIndexRoute: AiVisibilityToolsFeaturesIndexRoute,
-  ApiPlausibleEventIndexRoute: ApiPlausibleEventIndexRoute,
-  ApiPlausibleJsScriptIndexRoute: ApiPlausibleJsScriptIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

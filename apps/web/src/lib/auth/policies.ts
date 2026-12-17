@@ -99,9 +99,9 @@ function refusesItsOwnWrites(pathname: string): boolean {
 	);
 }
 
-/** Read-only mode blocks API and server-function writes. Analytics events and
- *  the demo auth allowlist stay open; the self-policing routes refuse their own
- *  writes deeper in. */
+/** Read-only mode blocks API and server-function writes. The demo auth
+ *  allowlist stays open; the self-policing routes refuse their own writes
+ *  deeper in. */
 function refuseReadOnlyWrite(
 	features: FeaturesConfig,
 	pathname: string,
@@ -110,8 +110,7 @@ function refuseReadOnlyWrite(
 	if (!features.readOnly || !isWriteMethod || refusesItsOwnWrites(pathname)) return null;
 	if (!pathname.startsWith("/api/") && !pathname.startsWith("/_server")) return null;
 
-	const isPlausibleEventRoute = pathname === "/api/plausible/event" || pathname === "/api/plausible/event/";
-	if (isPlausibleEventRoute || DEMO_AUTH_WRITE_ALLOWLIST.has(pathname)) return null;
+	if (DEMO_AUTH_WRITE_ALLOWLIST.has(pathname)) return null;
 
 	return { action: "block", status: 403, error: READ_ONLY_ERROR, message: READ_ONLY_MESSAGE };
 }

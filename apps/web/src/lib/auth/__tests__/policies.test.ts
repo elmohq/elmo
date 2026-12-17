@@ -89,16 +89,6 @@ describe("evaluateDeploymentPolicy", () => {
 			expect(result.action).toBe("allow");
 		});
 
-		it("exempts plausible events from read-only", () => {
-			const result = evaluateDeploymentPolicy(features, req("POST", "/api/plausible/event"));
-			expect(result.action).toBe("allow");
-		});
-
-		it("exempts plausible events with trailing slash", () => {
-			const result = evaluateDeploymentPolicy(features, req("POST", "/api/plausible/event/"));
-			expect(result.action).toBe("allow");
-		});
-
 		it("exempts better-auth sign-in from read-only (so visitors can log in)", () => {
 			const result = evaluateDeploymentPolicy(features, req("POST", "/api/auth/sign-in/email"));
 			expect(result.action).toBe("allow");
