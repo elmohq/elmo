@@ -48,14 +48,14 @@ export interface CitationClassTotalRow {
 	count: number;
 }
 
-export interface RedditPageRow {
+interface RedditPageRow {
 	url: string;
 	title: string | null;
 	count: number;
 	is_new: boolean;
 }
 
-export interface DroppedCitationPageRow {
+interface DroppedCitationPageRow {
 	url: string;
 	domain: string;
 	static_category: StaticCategory;
