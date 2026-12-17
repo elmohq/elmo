@@ -4,11 +4,14 @@ import tailwindcss from "@tailwindcss/vite";
 import { devtools } from "@tanstack/devtools-vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
+import { cdnProxyConfig, PLAUSIBLE_PROXIES } from "@workspace/config/cdn-proxy";
 import { embedBinaries } from "@workspace/og/vite-plugin";
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 import pkg from "./package.json" with { type: "json" };
 import { paraglide } from "./paraglide.ts";
+
+const cdnProxies = cdnProxyConfig(PLAUSIBLE_PROXIES);
 
 const tslibEsm = fileURLToPath(import.meta.resolve("tslib/tslib.es6.mjs"));
 
@@ -43,6 +46,8 @@ export default defineConfig({
 		tanstackStart(),
 		nitro({
 			traceDeps: ["@takumi-rs/core"],
+			routeRules: cdnProxies.routeRules,
+			vercel: { config: { version: 3, routes: cdnProxies.vercelRoutes } },
 			exportConditions: ["import"],
 			sourcemap: true,
 			alias: {
