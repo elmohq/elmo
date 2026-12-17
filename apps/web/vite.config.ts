@@ -11,7 +11,10 @@ import { defineConfig } from "vite";
 import pkg from "./package.json" with { type: "json" };
 import { paraglide } from "./paraglide.ts";
 
-const cdnProxies = cdnProxyConfig(PLAUSIBLE_PROXIES);
+const cdnProxies = cdnProxyConfig([
+	...PLAUSIBLE_PROXIES,
+	{ path: "/api/site-icon", to: "https://t1.gstatic.com/faviconV2", cache: true },
+]);
 
 const tslibEsm = fileURLToPath(import.meta.resolve("tslib/tslib.es6.mjs"));
 
