@@ -222,7 +222,7 @@ export const competitors: Competitor[] = [
 		url: "https://writesonic.com/",
 		tagline: "Content generation platform with AI visibility tracking, prompt volumes, and crawler analytics",
 		description:
-			"Writesonic combines AI content generation with AI search visibility tracking, built on a dataset it says covers more than 2 billion AI conversations. The platform tracks how AI platforms mention a brand, estimates prompt volumes, audits sites, reports AI crawler traffic, and generates content aimed at closing visibility gaps. Self-serve plans track ChatGPT, Gemini, and Google AI Overviews; AI Mode, Perplexity, Claude, Grok, and Meta's Muse Spark are Enterprise-only.",
+			"Writesonic combines AI content generation with AI search visibility tracking, built on a dataset it says covers more than 2 billion AI conversations. The platform tracks how AI platforms mention a brand, estimates prompt volumes, audits sites, reports AI crawler traffic, and generates content aimed at closing visibility gaps. Self-serve plans track any 3 of ChatGPT, Google AI Overviews, AI Mode, Gemini, Perplexity, Bing, and Meta AI; Claude, Grok, and Meta's Muse Spark are Enterprise-only.",
 		category: "content",
 		ahrefsDR: 84,
 		ahrefsTraffic: 129581,
@@ -261,7 +261,7 @@ export const competitors: Competitor[] = [
 		highlights: [
 			"Prompt volume estimates from its own AI conversation dataset",
 			"Tracking, site audits, crawler analytics, and content generation in one platform",
-			"Five of its eight engines are Enterprise-only",
+			"Six of its thirteen engines are Enterprise-only",
 		],
 	},
 	{
