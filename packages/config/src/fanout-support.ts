@@ -1,10 +1,7 @@
 import type { ModelConfig } from "./scrape-targets";
 
 export type FanoutSupport =
-	| { status: "supported" }
-	| { status: "discontinued"; since: string }
-	| { status: "never" }
-	| { status: "unknown" };
+	{ status: "supported" } | { status: "discontinued"; since: string } | { status: "never" } | { status: "unknown" };
 
 const SUPPORTED = { status: "supported" } as const;
 const NEVER = { status: "never" } as const;

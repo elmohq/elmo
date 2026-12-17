@@ -14,9 +14,7 @@ const WINDOW_MS = 24 * 60 * 60 * 1000;
 const GENERIC_FAILURE = "Couldn't suggest prompts. Please try again.";
 
 export type PromptSuggestionsStatus =
-	| { status: "pending" }
-	| { status: "done"; prompts: OnboardingPrompt[] }
-	| { status: "failed"; error: string };
+	{ status: "pending" } | { status: "done"; prompts: OnboardingPrompt[] } | { status: "failed"; error: string };
 
 export interface PromptSuggestionsInput {
 	brandId: string;
