@@ -1,13 +1,8 @@
 export type PolledJobStatus<Done extends { status: "done" }> =
-	| { status: "pending" }
-	| { status: "failed"; error: string }
-	| Done;
+	{ status: "pending" } | { status: "failed"; error: string } | Done;
 
 type PolledJobOutcome<Done extends { status: "done" }> =
-	| { kind: "done"; done: Done }
-	| { kind: "failed"; error: string }
-	| { kind: "cancelled" }
-	| { kind: "timed-out" };
+	{ kind: "done"; done: Done } | { kind: "failed"; error: string } | { kind: "cancelled" } | { kind: "timed-out" };
 
 export type PolledJobState<Done extends { status: "done" }> =
 	| { status: "idle" }
