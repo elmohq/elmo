@@ -48,7 +48,7 @@ function DocsArticle({
 	description,
 	MDX,
 }: {
-	title: string;
+	title?: string;
 	description?: string;
 	MDX: React.FC<{ components: ReturnType<typeof useMDXComponents> }>;
 }) {
