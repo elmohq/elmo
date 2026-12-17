@@ -2,23 +2,26 @@
 // imports live here, NOT in the route file, so @tanstack/router-plugin can
 // split them into the legal chunk instead of shipping them everywhere.
 
-import browserCollections from "collections/browser";
 import { RootProvider } from "fumadocs-ui/provider/tanstack";
 import { Suspense } from "react";
 import { Footer } from "@/components/footer";
 import { getMDXComponents } from "@/components/mdx";
 import { Navbar } from "@/components/navbar";
+import { legal } from "@/lib/collections";
 import { formatPostDate } from "@/lib/format";
 import type { LegalPageSummary } from "@/lib/legal";
 import type { LegalLoaderData } from "@/routes/legal/$";
 
 const mdxComponents = getMDXComponents();
 
-export const clientLoader = browserCollections.legal.createClientLoader({
-	component({ default: MDX }, _props: undefined) {
-		return <MDX components={mdxComponents} />;
-	},
-});
+const legalClient = legal.client();
+
+function PolicyBody({ path }: { path: string }) {
+	const page = legalClient.getPage(path);
+	if (!page) throw new Error(`Unknown legal page: ${path}`);
+	const MDX = page.body;
+	return <MDX components={mdxComponents} />;
+}
 
 function SiblingPolicies({ pages, currentSlug }: { pages: LegalPageSummary[]; currentSlug: string }) {
 	const others = pages.filter((page) => page.slug !== currentSlug);
@@ -58,7 +61,9 @@ export function LegalPageLayout({ data }: { data: LegalLoaderData }) {
 							Last updated {formatPostDate(data.updated)}
 						</p>
 						<div className="mt-8">
-							<Suspense>{clientLoader.useContent(data.path)}</Suspense>
+							<Suspense>
+								<PolicyBody path={data.path} />
+							</Suspense>
 						</div>
 						<SiblingPolicies pages={data.pages} currentSlug={data.slugs.join("/")} />
 					</article>
