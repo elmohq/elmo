@@ -13,7 +13,13 @@ import { paraglide } from "./paraglide.ts";
 
 const cdnProxies = cdnProxyConfig([
 	...PLAUSIBLE_PROXIES,
-	{ path: "/api/site-icon", to: "https://t1.gstatic.com/faviconV2", cache: true },
+	{
+		path: "/api/site-icon",
+		to: "https://t1.gstatic.com/faviconV2",
+		cache: true,
+		// The service answers bad input with an HTML error page; it must stay inert on our origin.
+		headers: { "Content-Security-Policy": "default-src 'none'; sandbox", "X-Content-Type-Options": "nosniff" },
+	},
 ]);
 
 const tslibEsm = fileURLToPath(import.meta.resolve("tslib/tslib.es6.mjs"));
