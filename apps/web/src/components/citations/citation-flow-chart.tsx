@@ -21,9 +21,7 @@ const FONT = "12px ui-sans-serif, system-ui, sans-serif";
 const BOLD_FONT = `500 ${FONT}`;
 
 export type Focus =
-	| { type: "engine"; model: string }
-	| { type: "node"; index: number }
-	| { type: "link"; index: number };
+	{ type: "engine"; model: string } | { type: "node"; index: number } | { type: "link"; index: number };
 
 export const engineLabel = (model: string) => getModelMeta(model).label;
 

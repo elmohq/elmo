@@ -30,9 +30,7 @@ type TeamAuthorKey = keyof typeof teamAuthors;
 const AI_AUTHOR = "ai";
 
 export type ResolvedAuthor =
-	| { kind: "team"; key: TeamAuthorKey; author: TeamAuthor }
-	| { kind: "ai" }
-	| { kind: "unknown"; name: string };
+	{ kind: "team"; key: TeamAuthorKey; author: TeamAuthor } | { kind: "ai" } | { kind: "unknown"; name: string };
 
 /**
  * Resolve a frontmatter `author` value:

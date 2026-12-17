@@ -44,9 +44,7 @@ function isPromptOverdue(state: MaintenancePromptState, now: number, graceMs: nu
 }
 
 type MaintenanceAction =
-	| { kind: "none" }
-	| { kind: "schedule"; cadenceHours: number }
-	| { kind: "expedite"; jobId: string };
+	{ kind: "none" } | { kind: "schedule"; cadenceHours: number } | { kind: "expedite"; jobId: string };
 
 function actionForPrompt(state: MaintenancePromptState, nowMs: number): MaintenanceAction {
 	// A job that is running or retrying is already being handled.

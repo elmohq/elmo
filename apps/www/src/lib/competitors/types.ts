@@ -43,13 +43,7 @@ export type FeatureKey =
 	| "contentGeneration";
 
 export type CompetitorCategory =
-	| "tracking"
-	| "content"
-	| "api-developer"
-	| "ecommerce"
-	| "seo-traditional"
-	| "open-source"
-	| "other";
+	"tracking" | "content" | "api-developer" | "ecommerce" | "seo-traditional" | "open-source" | "other";
 
 interface FeatureDefinition {
 	label: string;
