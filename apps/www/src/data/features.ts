@@ -139,6 +139,7 @@ export const productFeatures: ProductFeature[] = [
 			},
 			{ kind: "Blog", title: "How often should you run AEO prompt tracking?", href: "/blog/ai-prompt-tracking" },
 			{ kind: "Glossary", title: "Visibility score", href: "/glossary/visibility-score" },
+			{ kind: "Docs", title: "Elmo documentation", href: "/docs" },
 		],
 		directoryFeatures: ["visibilityScore", "multiLlmTracking"],
 		related: ["share-of-voice", "multi-engine-tracking", "prompt-tracking"],
@@ -948,6 +949,7 @@ export const productFeatures: ProductFeature[] = [
 		],
 		docs: { title: "API reference", href: "/docs/api" },
 		guides: [
+			{ kind: "Docs", title: "Elmo documentation", href: "/docs" },
 			{ kind: "Docs", title: "MCP server", href: "/docs/api/mcp" },
 			{ kind: "Docs", title: "TypeScript and Python SDKs", href: "/docs/api/sdks" },
 			{ kind: "Docs", title: "The aeo skill", href: "/docs/api/skill" },

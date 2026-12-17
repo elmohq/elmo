@@ -246,6 +246,11 @@ const AEO: Pillar = {
 			href: "/aeo-for",
 			description: "What the work looks like for SaaS, ecommerce, agencies, and other verticals.",
 		},
+		{
+			label: "Elmo documentation",
+			href: "/docs",
+			description: "How to set up Elmo and start tracking your brand across AI answer engines.",
+		},
 	],
 };
 
