@@ -8,7 +8,7 @@ import { IconWorld } from "@tabler/icons-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@workspace/ui/components/avatar";
 import { cn } from "@workspace/ui/lib/utils";
 import { useState } from "react";
-import { faviconUrl, isLightMark } from "@/lib/site-icon";
+import { faviconUrl, isLightMark, isPlaceholderIcon } from "@/lib/site-icon";
 
 export type SiteIconSize = "xs" | "sm" | "md" | "lg";
 
@@ -59,27 +59,40 @@ export function SiteIcon({
 
 	const [checkedSrc, setCheckedSrc] = useState<string | null>(null);
 	const [needsBackdrop, setNeedsBackdrop] = useState(false);
+	const [missingSrc, setMissingSrc] = useState<string | null>(null);
 	if (checkedSrc !== src) {
 		setCheckedSrc(src);
 		setNeedsBackdrop(false);
 	}
 
-	// Square-ish rather than circular: these are site icons, not people.
+	const showImage = Boolean(src) && src !== missingSrc;
+
+	const handleLoad = async (image: HTMLImageElement) => {
+		setNeedsBackdrop(readIsLightMark(image));
+		if (await isPlaceholderIcon(image)) setMissingSrc(src);
+	};
+
+	// Square-ish rather than circular: these are site icons, not people. Keyed so
+	// that dropping a placeholder resets the loaded state the fallback waits on.
 	return (
-		<Avatar aria-hidden="true" className={cn("shrink-0 rounded-[0.25rem]", box, className)}>
-			{src && (
+		<Avatar
+			key={showImage ? "image" : "glyph"}
+			aria-hidden="true"
+			className={cn("shrink-0 rounded-[0.25rem]", box, className)}
+		>
+			{showImage && src && (
 				<AvatarImage
 					src={src}
 					alt=""
 					loading="lazy"
-					onLoad={(event) => setNeedsBackdrop(readIsLightMark(event.currentTarget))}
+					onLoad={(event) => handleLoad(event.currentTarget)}
 					className={cn("rounded-[inherit] object-contain", needsBackdrop && "bg-foreground")}
 				/>
 			)}
 			{/* Waiting out a request in flight beats flashing the glyph on every
 			    row of a table and then swapping it for an icon. Without a domain
 			    there's nothing to wait for, so those fall back at once. */}
-			<AvatarFallback delay={src ? 300 : 0} className="rounded-[inherit] bg-muted text-muted-foreground">
+			<AvatarFallback delay={showImage ? 300 : 0} className="rounded-[inherit] bg-muted text-muted-foreground">
 				<IconWorld className={GLYPH_SCALE} />
 			</AvatarFallback>
 		</Avatar>

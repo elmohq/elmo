@@ -7,6 +7,8 @@ export interface CdnProxy {
 	to: string;
 	/** Let Vercel's CDN cache the origin's responses as its Cache-Control allows. */
 	cache?: boolean;
+	/** Response headers to add, since our app's own headers never see these responses. */
+	headers?: Record<string, string>;
 }
 
 // Proxied origins are third parties; a visitor's session must never reach them.
@@ -15,11 +17,14 @@ const PRIVATE_REQUEST_HEADERS = ["cookie", "authorization"];
 export function cdnProxyConfig(proxies: CdnProxy[]) {
 	return {
 		routeRules: Object.fromEntries(
-			proxies.map(({ path, to }) => [path, { proxy: { to, filterHeaders: PRIVATE_REQUEST_HEADERS } }]),
+			proxies.map(({ path, to, headers }) => [
+				path,
+				{ headers, proxy: { to, filterHeaders: PRIVATE_REQUEST_HEADERS } },
+			]),
 		),
 		// Nitro only emits CDN rewrites for proxies without header filtering, so the
 		// Vercel routes are spelled out here; they're placed ahead of Nitro's own.
-		vercelRoutes: proxies.map(({ path, to, cache }) => ({
+		vercelRoutes: proxies.map(({ path, to, cache, headers }) => ({
 			src: path,
 			dest: to,
 			transforms: PRIVATE_REQUEST_HEADERS.map((key) => ({
@@ -28,7 +33,9 @@ export function cdnProxyConfig(proxies: CdnProxy[]) {
 				target: { key },
 			})),
 			// Projects created before April 2026 don't cache external rewrites unless asked.
-			...(cache && { headers: { "x-vercel-enable-rewrite-caching": "1" } }),
+			...((cache || headers) && {
+				headers: { ...headers, ...(cache && { "x-vercel-enable-rewrite-caching": "1" }) },
+			}),
 		})),
 	};
 }

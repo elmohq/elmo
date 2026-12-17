@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { buildBrandDomainIndex, domainForName, faviconUrl, isLightMark, upstreamFaviconUrl } from "@/lib/site-icon";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { buildBrandDomainIndex, domainForName, faviconUrl, isLightMark, isPlaceholderIcon } from "@/lib/site-icon";
 
 const iconParams = (url: string | null) => new URL(url!, "https://app.test").searchParams;
 
@@ -7,11 +7,11 @@ describe("faviconUrl", () => {
 	it("loads the icon through our own origin so its pixels can be read", () => {
 		const url = new URL(faviconUrl("example.com")!, "https://app.test");
 		expect(url.origin).toBe("https://app.test");
-		expect(url.searchParams.get("domain")).toBe("example.com");
+		expect(url.searchParams.get("url")).toBe("https://example.com");
 	});
 
 	it("reduces a full website URL to its site", () => {
-		expect(iconParams(faviconUrl("https://www.nike.com/golf?x=1")).get("domain")).toBe("nike.com");
+		expect(iconParams(faviconUrl("https://www.nike.com/golf?x=1")).get("url")).toBe("https://nike.com");
 	});
 
 	it("asks for one size unless told otherwise", () => {
@@ -31,12 +31,32 @@ describe("faviconUrl", () => {
 	});
 });
 
-describe("upstreamFaviconUrl", () => {
-	it("asks the icon service for the site behind a domain", () => {
-		const url = new URL(upstreamFaviconUrl("example.com", 64));
-		expect(url.origin + url.pathname).toBe("https://t1.gstatic.com/faviconV2");
-		expect(url.searchParams.get("url")).toBe("https://example.com");
-		expect(url.searchParams.get("size")).toBe("64");
+describe("isPlaceholderIcon", () => {
+	const loaded = (size: number) =>
+		({ naturalWidth: size, naturalHeight: size, currentSrc: "/api/site-icon?url=x", src: "" }) as HTMLImageElement;
+
+	afterEach(() => vi.unstubAllGlobals());
+
+	it("recognizes the service's globe for a site it has no icon for", async () => {
+		vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 404 })));
+		expect(await isPlaceholderIcon(loaded(16))).toBe(true);
+	});
+
+	it("keeps a real 16px icon", async () => {
+		vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 200 })));
+		expect(await isPlaceholderIcon(loaded(16))).toBe(false);
+	});
+
+	it("keeps larger icons without asking again", async () => {
+		const fetchMock = vi.fn();
+		vi.stubGlobal("fetch", fetchMock);
+		expect(await isPlaceholderIcon(loaded(32))).toBe(false);
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+
+	it("keeps the icon when the check can't be made", async () => {
+		vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
+		expect(await isPlaceholderIcon(loaded(16))).toBe(false);
 	});
 });
 
