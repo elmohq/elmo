@@ -20,7 +20,7 @@
     "@workspace/lib": "workspace:*"
   },
   "devDependencies": {
-    "@better-auth/utils": "0.5.3",
+    "@better-auth/utils": "0.5.2",
     "@modelcontextprotocol/sdk": "catalog:",
     "@playwright/test": "^1.66.0",
     "@types/node": "catalog:",
