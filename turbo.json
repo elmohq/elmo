@@ -96,7 +96,7 @@
       "outputs": []
     },
     "codegen": {
-      "outputs": [".source/**"]
+      "outputs": []
     },
     "@workspace/web#codegen": {
       "outputs": ["src/paraglide/**"]

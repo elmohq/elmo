@@ -4,7 +4,6 @@
 // @tanstack/router-plugin auto-splits into its own chunk, keeping these deps
 // out of the bundle that loads on other marketing pages.
 
-import browserCollections from "collections/browser";
 import { RootProvider } from "fumadocs-ui/provider/tanstack";
 import { ArrowLeft } from "lucide-react";
 import type { ComponentPropsWithoutRef } from "react";
@@ -13,6 +12,7 @@ import { AuthorByline } from "@/components/author-byline";
 import { Footer } from "@/components/footer";
 import { getMDXComponents } from "@/components/mdx";
 import { Navbar } from "@/components/navbar";
+import { blog } from "@/lib/collections";
 import type { BlogPostFaqItem, BlogPostLoaderData } from "@/routes/blog/$";
 
 function isElmoHref(href: string): boolean {
@@ -57,11 +57,14 @@ function BlogLink({ href = "", ...props }: ComponentPropsWithoutRef<"a">) {
 // is built once at module scope rather than per render.
 const mdxComponents = getMDXComponents({ a: BlogLink });
 
-const clientLoader = browserCollections.blog.createClientLoader({
-	component({ default: MDX }, _props: undefined) {
-		return <MDX components={mdxComponents} />;
-	},
-});
+const blogClient = blog.client();
+
+function PostBody({ path }: { path: string }) {
+	const page = blogClient.getPage(path);
+	if (!page) throw new Error(`Unknown blog page: ${path}`);
+	const MDX = page.body;
+	return <MDX components={mdxComponents} />;
+}
 
 function FaqAnswer({ text }: { text: string }) {
 	return (
@@ -127,7 +130,9 @@ export function BlogPostLayout({ data }: { data: BlogPostLoaderData }) {
 								className="not-prose mb-10 w-full rounded-md"
 							/>
 						)}
-						<Suspense>{clientLoader.useContent(data.path)}</Suspense>
+						<Suspense>
+							<PostBody path={data.path} />
+						</Suspense>
 						{data.faq && data.faq.length > 0 && <PostFaq items={data.faq} />}
 					</article>
 				</main>
