@@ -19,8 +19,8 @@ import { countPromptRuns, getPromptRuns } from "@/lib/postgres-read";
 import type { AnalyticsWindow } from "@/server/analytics-core";
 
 export type RunSummary = Omit<z.infer<typeof runSummarySchema>, "createdAt"> & { createdAt: Date };
-export type MentionAssessment = z.infer<typeof mentionAssessmentSchema>;
-export type RunAssessments = NonNullable<z.infer<typeof runAssessmentsSchema>>;
+type MentionAssessment = z.infer<typeof mentionAssessmentSchema>;
+type RunAssessments = NonNullable<z.infer<typeof runAssessmentsSchema>>;
 
 const publicAssessment = (record: StoredAssessment): MentionAssessment => ({
 	mentioned: record.mentioned,
