@@ -2,7 +2,7 @@ import { analyzeBrand } from "@workspace/lib/onboarding";
 import type { Command } from "commander";
 import { suggestionToBrandPack } from "../core/brand-pack.js";
 import { loadElmoEnv } from "../core/env.js";
-import { parseFormat, printCsv, type Row, writeJson, writeStructured } from "../core/output.js";
+import { parseFormat, printCsv, printJson, type Row, writeJson, writeStructured } from "../core/output.js";
 import { applyResearchTarget } from "../core/targets.js";
 import { log, routeLibraryLogsToStderr } from "../core/ui.js";
 import { trackCliEvent } from "../telemetry.js";
@@ -14,6 +14,7 @@ interface BrainstormOptions {
 	output: string;
 	format: string;
 	stdout?: boolean;
+	json?: boolean;
 	dir?: string;
 }
 
@@ -31,6 +32,7 @@ export function registerBrainstorm(lab: Command): void {
 		.option("-o, --output <dir>", "directory to write artifacts to", ".")
 		.option("--format <csv|jsonl>", "structured output format", "csv")
 		.option("--stdout", "print to stdout only; do not write files")
+		.option("--json", "print the result to stdout as a single JSON document")
 		.action(async (website: string, _opts: object, cmd: Command) => {
 			const options = cmd.optsWithGlobals<BrainstormOptions>();
 			await runBrainstorm(website, options);
@@ -63,10 +65,15 @@ async function runBrainstorm(website: string, options: BrainstormOptions): Promi
 		aliases: c.aliases,
 	}));
 
-	printCsv(promptRows, PROMPT_COLUMNS);
+	const outputDir = options.stdout ? null : options.output;
+	if (options.json) {
+		printJson({ brand: pack, prompts: promptRows, competitors: competitorRows, outputDir });
+	} else {
+		printCsv(promptRows, PROMPT_COLUMNS);
+	}
 
-	if (!options.stdout) {
-		const dir = options.output;
+	if (outputDir !== null) {
+		const dir = outputDir;
 		await writeJson(dir, "brand.json", pack);
 		await writeStructured(dir, "prompts", promptRows, PROMPT_COLUMNS, format);
 		await writeStructured(dir, "competitors", competitorRows, COMPETITOR_COLUMNS, format);
@@ -82,6 +89,7 @@ async function runBrainstorm(website: string, options: BrainstormOptions): Promi
 			competitor_count: competitorRows.length,
 			has_model: Boolean(options.model),
 			to_stdout: Boolean(options.stdout),
+			json: Boolean(options.json),
 			format,
 		});
 	}

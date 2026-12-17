@@ -6,6 +6,7 @@ import {
 	pad,
 	parseFormat,
 	printCsv,
+	printJson,
 	serialize,
 	slugify,
 	toCsv,
@@ -111,6 +112,22 @@ describe("printCsv", () => {
 
 	it("leaves piped output byte for byte", () => {
 		expect(printed(false)).toBe(`prompt\n${prompt}\n`);
+	});
+});
+
+describe("printJson", () => {
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
+	it("prints one parseable document that keeps untrusted text intact without raw control characters", () => {
+		const prompt = "best crm\u001b]52;c;ZXZpbA==\u0007 for startups";
+		const write = vi.spyOn(process.stdout, "write").mockImplementation(() => true);
+		printJson({ prompts: [{ prompt }] });
+		const output = String(write.mock.calls[0]?.[0]);
+		expect(JSON.parse(output)).toEqual({ prompts: [{ prompt }] });
+		expect(output).not.toContain("\u001b");
+		expect(output).not.toContain("\u0007");
 	});
 });
 

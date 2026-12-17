@@ -130,6 +130,11 @@ export function printStdout(content: string): void {
 	process.stdout.write(process.stdout.isTTY ? terminalSafe(text) : text);
 }
 
+// JSON.stringify escapes every control character, so the document is safe for a terminal as is.
+export function printJson(value: unknown): void {
+	process.stdout.write(`${JSON.stringify(value, null, 2)}\n`);
+}
+
 export function printCsv(rows: Row[], columns: string[]): void {
 	printStdout(toCsv(rows, columns));
 }

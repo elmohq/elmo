@@ -7,7 +7,15 @@ import type { Command } from "commander";
 import { z } from "zod";
 import { type BrandPack, type PlanSuggestion, readBrandPack } from "../core/brand-pack.js";
 import { loadElmoEnv } from "../core/env.js";
-import { parseFormat, printStdout, type Row, writeJson, writeStructured, writeText } from "../core/output.js";
+import {
+	parseFormat,
+	printJson,
+	printStdout,
+	type Row,
+	writeJson,
+	writeStructured,
+	writeText,
+} from "../core/output.js";
 import { isWithin, reachedThroughSymlink } from "../core/paths.js";
 import { applyResearchTarget } from "../core/targets.js";
 import { log, routeLibraryLogsToStderr } from "../core/ui.js";
@@ -22,6 +30,7 @@ interface PlanOptions {
 	output: string;
 	format: string;
 	stdout?: boolean;
+	json?: boolean;
 	dir?: string;
 }
 
@@ -79,6 +88,7 @@ export function registerPlan(lab: Command): void {
 		.option("-o, --output <dir>", "directory to write artifacts to", ".")
 		.option("--format <csv|jsonl>", "structured output format", "csv")
 		.option("--stdout", "print to stdout only; do not write files")
+		.option("--json", "print the result to stdout as a single JSON document")
 		.action(async (paths: string[], _opts: object, cmd: Command) => {
 			const options = cmd.optsWithGlobals<PlanOptions>();
 			await runPlan(paths, options);
@@ -105,10 +115,21 @@ async function runPlan(paths: string[], options: PlanOptions): Promise<void> {
 	const result = await runStructuredResearchPrompt<PlanResult>(prompt, planSchema);
 
 	const markdown = renderPlanMarkdown(result, pack);
-	printStdout(markdown);
+	const outputDir = options.stdout ? null : options.output;
+	if (options.json) {
+		printJson({
+			brandName: pack?.brandName ?? null,
+			suggestions: result.suggestions,
+			competitors: result.competitors,
+			markdown,
+			outputDir,
+		});
+	} else {
+		printStdout(markdown);
+	}
 
-	if (!options.stdout) {
-		const dir = options.output;
+	if (outputDir !== null) {
+		const dir = outputDir;
 		await writeText(dir, "plan.md", markdown);
 		const suggestionRows: Row[] = result.suggestions.map((s, i) => ({
 			n: i + 1,
@@ -142,6 +163,7 @@ async function runPlan(paths: string[], options: PlanOptions): Promise<void> {
 			has_model: Boolean(options.model),
 			has_eval: Boolean(options.evalDir),
 			to_stdout: Boolean(options.stdout),
+			json: Boolean(options.json),
 			format,
 		});
 	}

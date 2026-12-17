@@ -17,6 +17,7 @@ export interface AuditOptions {
 	delay?: string;
 	maxRequests?: string;
 	format?: string;
+	json?: boolean;
 	failUnder?: string;
 }
 
@@ -108,7 +109,7 @@ export function renderReport(report: SiteAuditReport): string {
 }
 
 export async function runAudit(url: string, options: AuditOptions): Promise<void> {
-	const format = options.format ?? "text";
+	const format = options.json ? "json" : (options.format ?? "text");
 	if (format !== "text" && format !== "json") throw new Error("--format must be text or json.");
 	const json = format === "json";
 	const budget = {

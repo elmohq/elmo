@@ -68,6 +68,7 @@ Run `elmo --help` or `elmo <command> --help` for the full list of flags.
 
 - `--dir <path>` — point any command at a specific config directory (defaults to `~/.elmo`).
 - `elmo init --dev` — build images from a local checkout of the repo instead of pulling from the registry.
+- `--json` — on the `elmo lab` commands, print the result as a single JSON document on stdout (progress goes to stderr), for scripts and AI agents.
 
 ## Telemetry
 

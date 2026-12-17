@@ -1,7 +1,7 @@
 ---
 title: CLI Lab
 description: Run Elmo's core analysis as one-off commands — generate prompts, evaluate them, and plan AEO improvements — straight from your terminal.
-updated: 2026-11-05
+updated: 2026-12-17
 ---
 
 The `elmo lab` commands give you most of Elmo's intelligence in a one-off, no-database capacity. They reuse the providers and API keys you already configured with [`elmo init`](/docs/getting-started) (read from `~/.elmo/.env`), so you can generate tracking prompts, evaluate them across models, and get AEO recommendations without standing up the full stack.
@@ -48,6 +48,23 @@ elmo lab eval --brand-file brand.json \
 By default every command writes its artifacts to the **current directory** and prints a short summary to stdout. Point somewhere else with `-o <dir>`, or pass `--stdout` to skip files and emit only to stdout (handy for piping).
 
 Structured data is written as `--format csv` (default) or `--format jsonl`; model responses are written as Markdown; and the **brand pack** is always `brand.json`.
+
+### JSON Output for Scripts and Agents
+
+Pass `--json` to `brainstorm`, `eval`, `plan`, or `audit` to print the result to stdout as a single JSON document instead of the CSV or Markdown summary. Progress and warnings still go to stderr, so stdout always parses. Files are written as usual unless you also pass `--stdout`; the document's `outputDir` says where they went (`null` when nothing was written).
+
+| Command | JSON result |
+|---|---|
+| `brainstorm` | `brand` (the brand pack), `prompts`, `competitors`, `outputDir` |
+| `eval` | Every prompt, target, and run (full response Markdown, mentions, citations, fan-out queries), plus `overallSov`, `competitorSov`, `totals`, `contentGaps`, and `outputDir` |
+| `plan` | `brandName`, `suggestions`, `competitors`, the rendered `markdown`, and `outputDir` |
+| `audit` | The full audit report (same as `--format json`) |
+
+If a command fails, it prints `{"error": {"message": "..."}}` to stdout and exits with status 1.
+
+```bash
+elmo lab eval --json --stdout --brand-file ./nike/brand.json | jq '.overallSov'
+```
 
 ### The Brand Pack
 

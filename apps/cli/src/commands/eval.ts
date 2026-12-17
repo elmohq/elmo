@@ -28,6 +28,7 @@ import {
 	ensureDir,
 	pad,
 	parseFormat,
+	printJson,
 	printStdout,
 	type Row,
 	slugify,
@@ -61,6 +62,7 @@ interface EvalOptions {
 	output: string;
 	format: string;
 	stdout?: boolean;
+	json?: boolean;
 	concurrency: string;
 	dir?: string;
 }
@@ -86,6 +88,7 @@ export function registerEval(lab: Command): void {
 		.option("-o, --output <dir>", "directory to write artifacts to", ".")
 		.option("--format <csv|jsonl>", "structured output format", "csv")
 		.option("--stdout", "print to stdout only; do not write files")
+		.option("--json", "print the full result, including every response, to stdout as a single JSON document")
 		.option("--concurrency <n>", "max concurrent provider calls", "4")
 		.action(async (prompts: string[], _opts: object, cmd: Command) => {
 			const options = cmd.optsWithGlobals<EvalOptions>();
@@ -187,15 +190,7 @@ async function runEval(positionalPrompts: string[], options: EvalOptions): Promi
 		reportCompetitors,
 	);
 
-	printSummary(report);
-
-	if (!options.stdout) {
-		await writeArtifacts(options.output, report, format, brand);
-		log.success(
-			`Wrote responses/, citations/mentions/share-of-voice/fan-out.${format}, summary.md and index.html to ${options.output}`,
-		);
-		log.info(`Open the report: ${path.join(options.output, "index.html")}`);
-	}
+	await deliverReport(report, brand, options, format);
 
 	if (loaded.configDir) {
 		await trackCliEvent(loaded.configDir, "cli_lab_eval", {
@@ -205,9 +200,32 @@ async function runEval(positionalPrompts: string[], options: EvalOptions): Promi
 			has_brand: Boolean(judge),
 			competitor_count: brand.competitors.length,
 			to_stdout: Boolean(options.stdout),
+			json: Boolean(options.json),
 			format,
 		});
 	}
+}
+
+async function deliverReport(
+	report: EvalReport,
+	brand: BrandContext,
+	options: EvalOptions,
+	format: DataFormat,
+): Promise<void> {
+	const contentGaps = brand.mentionBrand ? findContentGaps(toFullRuns(report), 10) : [];
+	const outputDir = options.stdout ? null : options.output;
+	if (options.json) {
+		printJson({ ...report, contentGaps, outputDir });
+	} else {
+		printSummary(report);
+	}
+	if (outputDir === null) return;
+
+	await writeArtifacts(outputDir, report, format, contentGaps);
+	log.success(
+		`Wrote responses/, citations/mentions/share-of-voice/fan-out.${format}, summary.md and index.html to ${outputDir}`,
+	);
+	log.info(`Open the report: ${path.join(outputDir, "index.html")}`);
 }
 
 async function runOne(
@@ -429,7 +447,28 @@ function mentionRowFor({ p, t, r }: RunInReport): Row {
 	};
 }
 
-async function writeArtifacts(dir: string, report: EvalReport, format: DataFormat, brand: BrandContext): Promise<void> {
+type ContentGap = ReturnType<typeof findContentGaps>[number];
+
+function toFullRuns(report: EvalReport): FullPromptRun[] {
+	return everyRun(report)
+		.filter(({ r }) => !r.error && r.brandMentioned !== null)
+		.map(({ p, t, r }) => ({
+			promptId: String(p.index),
+			promptValue: p.prompt,
+			brandMentioned: Boolean(r.brandMentioned),
+			competitorsMentioned: r.competitorsMentioned,
+			webQueries: r.webQueries,
+			textContent: r.responseMarkdown,
+			model: t.model,
+		}));
+}
+
+async function writeArtifacts(
+	dir: string,
+	report: EvalReport,
+	format: DataFormat,
+	contentGaps: ContentGap[],
+): Promise<void> {
 	await ensureDir(dir);
 
 	// Clear our `responses/` tree first so a re-run (fewer runs/targets, or an
@@ -449,17 +488,6 @@ async function writeArtifacts(dir: string, report: EvalReport, format: DataForma
 	const fanoutRows = runs.flatMap(({ p, t, r }) =>
 		r.webQueries.map((query) => ({ prompt_n: p.index, prompt: p.prompt, model: t.model, provider: t.provider, query })),
 	);
-	const fullRuns: FullPromptRun[] = runs
-		.filter(({ r }) => !r.error && r.brandMentioned !== null)
-		.map(({ p, t, r }) => ({
-			promptId: String(p.index),
-			promptValue: p.prompt,
-			brandMentioned: Boolean(r.brandMentioned),
-			competitorsMentioned: r.competitorsMentioned,
-			webQueries: r.webQueries,
-			textContent: r.responseMarkdown,
-			model: t.model,
-		}));
 
 	await writeStructured(
 		dir,
@@ -486,7 +514,6 @@ async function writeArtifacts(dir: string, report: EvalReport, format: DataForma
 		sovRows.push({ scope: "prompt", name: `${pad(p.index)} ${p.prompt}`, sov: p.sov ?? "", mentions: "" });
 	await writeStructured(dir, "share-of-voice", sovRows, ["scope", "name", "sov", "mentions"], format);
 
-	const contentGaps = brand.mentionBrand ? findContentGaps(fullRuns, 10) : [];
 	await writeJson(dir, "run.json", {
 		generatedAt: report.generatedAt,
 		brandName: report.brandName,
@@ -502,10 +529,7 @@ async function writeArtifacts(dir: string, report: EvalReport, format: DataForma
 	await writeText(dir, "index.html", buildEvalReportHtml(report));
 }
 
-function buildSummaryMarkdown(
-	report: EvalReport,
-	contentGaps: { promptValue: string; competitorsMentioned: string[] }[],
-): string {
+function buildSummaryMarkdown(report: EvalReport, contentGaps: ContentGap[]): string {
 	const lines: string[] = [];
 	lines.push(`# Elmo eval${report.brandName ? ` — ${report.brandName}` : ""}`, "");
 	lines.push(`Generated ${report.generatedAt}`, "");

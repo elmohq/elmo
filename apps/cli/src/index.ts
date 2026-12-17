@@ -13,12 +13,17 @@ import type { DirOption } from "./config.js";
 import { printBanner } from "./util.js";
 import { getPackageVersion, maybeNotifyNewVersion } from "./version.js";
 
+let jsonOutput = false;
+
 async function main() {
 	const version = await getPackageVersion();
 	const program = new Command();
 
 	program
 		.name("elmo")
+		.hook("preAction", (_program, action) => {
+			jsonOutput = Boolean(action.opts().json);
+		})
 		.version(version)
 		.option("--dir <path>", "Config directory")
 		.configureHelp({ showGlobalOptions: true })
@@ -75,6 +80,7 @@ async function main() {
 		.option("--delay <ms>", "minimum milliseconds between requests to a site", "1000")
 		.option("--max-requests <n>", "total request budget", "75")
 		.option("--format <format>", "text or json", "text")
+		.option("--json", "same as --format json")
 		.option("--fail-under <score>", "exit with status 1 when the overall score is below this")
 		.action(async (url: string, opts: AuditOptions) => {
 			await withVersionCheck(version, () => runAudit(url, opts));
@@ -84,6 +90,7 @@ async function main() {
 }
 
 async function withVersionCheck(version: string, fn: () => Promise<void>): Promise<void> {
+	if (jsonOutput) return fn();
 	const notifyPromise = maybeNotifyNewVersion(version);
 	await fn();
 	await notifyPromise.catch(() => undefined);
@@ -91,6 +98,11 @@ async function withVersionCheck(version: string, fn: () => Promise<void>): Promi
 
 main().catch((error) => {
 	const msg = error instanceof Error ? error.message : String(error);
+	if (jsonOutput) {
+		// Exiting only once the write is flushed, since stdout to a pipe can be asynchronous.
+		process.stdout.write(`${JSON.stringify({ error: { message: msg } }, null, 2)}\n`, () => process.exit(1));
+		return;
+	}
 	console.error(`\n${pc.red("Error:")} ${msg}`);
 	process.exit(1);
 });
