@@ -20,8 +20,6 @@ export type ReferralSource =
 	| "marketing-pricing-closing"
 	| "marketing-aeo-for-hero"
 	| "marketing-aeo-for-closing"
-	| "marketing-profound-users-hero"
-	| "marketing-profound-users-closing"
 	| "marketing-features-hero"
 	| "marketing-features-closing"
 	| "marketing-page-cta"
