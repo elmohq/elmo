@@ -251,9 +251,9 @@ function AboutPage() {
 						<div className="max-w-3xl">
 							<h1 className="font-heading text-4xl text-balance text-zinc-950 md:text-5xl lg:text-6xl">About Elmo</h1>
 							<p className="mt-6 max-w-2xl text-lg text-pretty text-zinc-600 md:text-xl">
-								Elmo (elmohq.com) is the open-source AI visibility tracker: an answer engine optimization (AEO)
-								platform that tracks how ChatGPT, Google AI Overviews, Perplexity, Gemini, Claude, and other AI answer
-								engines mention, cite, and describe brands, for marketing teams, agencies, and software companies.
+								Elmo (elmohq.com) is the open-source AI visibility tracker: an answer engine optimization (AEO) platform
+								that tracks how ChatGPT, Google AI Overviews, Perplexity, Gemini, Claude, and other AI answer engines
+								mention, cite, and describe brands, for marketing teams, agencies, and software companies.
 							</p>
 							<p className="mt-4 max-w-2xl text-lg text-pretty text-zinc-600">
 								Teams use Elmo for{" "}
