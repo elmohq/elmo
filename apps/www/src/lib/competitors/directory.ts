@@ -22,21 +22,6 @@ import {
 // Selection helpers
 // ---------------------------------------------------------------------------
 
-/**
- * The indexed, market-relevant set. Mirrors the filter used by the sitemap and
- * the directory index so the programmatic sub-pages never surface a tool we've
- * decided not to index (shutting down, off-topic, or no real market presence).
- */
-export function isIndexed(c: Competitor): boolean {
-	return !isRetired(c) && c.category !== "other" && !isLowDR(c);
-}
-
-export const indexedCompetitors: Competitor[] = competitors.filter(isIndexed);
-
-export const directoryCompetitors: Competitor[] = sortedCompetitors.filter(
-	(c) => !isRetired(c) && c.category !== "other",
-);
-
 // Retired tools whose comparison or alternatives pages were earning Search
 // Console impressions (October 2026). "{tool} alternatives" is exactly what a
 // stranded customer searches, so these keep their pages; the rest only live on
@@ -55,6 +40,21 @@ const RETIRED_WITH_SEARCH_DEMAND = new Set([
 export function hasComparisonPage(c: Competitor): boolean {
 	return !graveyardFate(c) || RETIRED_WITH_SEARCH_DEMAND.has(c.slug);
 }
+
+/**
+ * The indexed, market-relevant set. Mirrors the filter used by the sitemap and
+ * the directory index so the programmatic sub-pages never surface a tool we've
+ * decided not to index (shutting down, off-topic, or no real market presence).
+ */
+export function isIndexed(c: Competitor): boolean {
+	return !isRetired(c) && c.category !== "other" && !isLowDR(c) && hasComparisonPage(c);
+}
+
+export const indexedCompetitors: Competitor[] = competitors.filter(isIndexed);
+
+export const directoryCompetitors: Competitor[] = sortedCompetitors.filter(
+	(c) => !isRetired(c) && c.category !== "other" && hasComparisonPage(c),
+);
 
 /** Whether a tool's pages are indexed: comparison, plus alternatives. */
 export function hasOwnPages(c: Competitor): boolean {

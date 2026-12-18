@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { getAlternatives, getCompetitorBySlug } from "@/lib/competitors";
+import {
+	directoryCompetitors,
+	getAlternatives,
+	getCompetitorBySlug,
+	hasComparisonPage,
+	indexableCategories,
+	toolsInCategory,
+} from "@/lib/competitors";
 
 describe("getAlternatives", () => {
 	it("lists RankSpot last among the Sight AI alternatives", () => {
@@ -14,5 +21,12 @@ describe("getAlternatives", () => {
 		const rankSpot = getCompetitorBySlug("rankspot");
 		if (!rankSpot) throw new Error("rankspot missing");
 		expect(getAlternatives(rankSpot).map((c) => c.slug)).not.toContain("rankspot");
+	});
+});
+
+describe("directory links", () => {
+	it("only lists tools whose comparison page exists", () => {
+		const listed = [...directoryCompetitors, ...indexableCategories.flatMap((category) => toolsInCategory(category))];
+		expect(listed.filter((c) => !hasComparisonPage(c)).map((c) => c.slug)).toEqual([]);
 	});
 });
