@@ -110,7 +110,7 @@ export function DirectorySection({ title, children }: { title?: string; children
 	);
 }
 
-function LinkedText({ text }: { text: string }) {
+export function LinkedText({ text }: { text: string }) {
 	const parts = text.split(/(\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*)/);
 	return (
 		<>

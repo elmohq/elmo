@@ -14,6 +14,7 @@ export {
 	sortedCompetitors,
 } from "./data";
 export {
+	alternativesPath,
 	CATEGORY_HEADINGS,
 	CATEGORY_SLUGS,
 	comparePairSlug,
@@ -22,6 +23,7 @@ export {
 	compareSets,
 	competitorsWithOwnPages,
 	directoryCompetitors,
+	elmoComparisonPath,
 	FEATURE_SLUGS,
 	featurePhrase,
 	formatFateDate,
@@ -44,6 +46,7 @@ export {
 	graveyardFate,
 	graveyardTools,
 	hasComparisonPage,
+	hasOnwardLinks,
 	hasOwnPages,
 	indexableCategories,
 	indexableFeatureKeys,
