@@ -1,6 +1,7 @@
 import { Check, Minus } from "lucide-react";
 import type { ReactNode } from "react";
 import {
+	alternativesPath,
 	type Competitor,
 	ELMO_PRICE_FACTS,
 	type ElmoVsRow,
@@ -171,6 +172,67 @@ export function PriceListTable({ tools }: { tools: Competitor[] }) {
 					<td className={TD}>
 						<PriceCell tool={tool} />
 					</td>
+				</tr>
+			))}
+		</Table>
+	);
+}
+
+/** Elmo next to the tools buyers most often price it against, for the pricing page. */
+export function RivalPriceTable({ tools }: { tools: Competitor[] }) {
+	return (
+		<Table
+			head={
+				<tr>
+					<th scope="col" className={TH}>
+						Tool
+					</th>
+					<th scope="col" className={TH}>
+						Starts At
+					</th>
+					<th scope="col" className={TH}>
+						Engines
+					</th>
+					<th scope="col" className={TH}>
+						Runs a Day
+					</th>
+					<th scope="col" className={TH}>
+						API
+					</th>
+				</tr>
+			}
+		>
+			<tr className={`${ROW} bg-blue-50/40`}>
+				<td className={`${TD} font-medium text-zinc-950`}>Elmo</td>
+				<td className={TD}>{ELMO_PRICE_FACTS.startingPrice}</td>
+				<td className={TD}>{ELMO_PRICE_FACTS.engines}</td>
+				<td className={TD}>{ELMO_PRICE_FACTS.runs}</td>
+				<td className={TD}>{ELMO_PRICE_FACTS.api}</td>
+			</tr>
+			{tools.map((tool) => (
+				<tr key={tool.slug} className={ROW}>
+					<td className={`${TD} font-medium text-zinc-950`}>
+						{tool.name}
+						<span className="mt-1 block text-xs font-normal">
+							<a href={alternativesPath(tool)} className={LINK}>
+								Alternatives
+							</a>
+							{hasPricingPage(tool) ? (
+								<>
+									{" · "}
+									<a href={pricingPagePath(tool)} className={LINK}>
+										Pricing
+									</a>
+								</>
+							) : null}
+						</span>
+					</td>
+					<td className={TD}>
+						<PriceCell tool={tool} />
+					</td>
+					<td className={TD}>{tool.priceSummary?.engines ?? "—"}</td>
+					<td className={TD}>{tool.priceSummary?.runs ?? "—"}</td>
+					<td className={TD}>{tool.priceSummary?.api ?? "—"}</td>
 				</tr>
 			))}
 		</Table>
