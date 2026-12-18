@@ -60,6 +60,13 @@ export {
 	toolsWithFeature,
 } from "./directory";
 export {
+	type ElmoFeatureCard,
+	getElmoFeatureCard,
+	getFeatureListHeading,
+	getTopPicks,
+	type TopPick,
+} from "./list-pages";
+export {
 	CATEGORY_LABELS,
 	type CompareExplainer,
 	type Competitor,

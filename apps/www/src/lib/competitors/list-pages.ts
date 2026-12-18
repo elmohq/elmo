@@ -1,0 +1,222 @@
+import { PLAN_KEYS, PLANS, type PlanDefinition, PREMIUM_MODELS, sellsPremium } from "@workspace/config/plans";
+import { featurePhrase } from "./directory";
+import {
+	type Competitor,
+	ELMO_FEATURES,
+	elmoDeclines,
+	type FeatureKey,
+	getFeatureLabel,
+	getFeatureSearchTerm,
+} from "./types";
+
+interface ElmoFeaturePage {
+	href: string;
+	linkText: string;
+	pitch: string;
+}
+
+const PAGES = {
+	chatgpt: {
+		href: "/features/chatgpt-visibility-tracker",
+		linkText: "ChatGPT visibility tracker",
+		pitch:
+			"Elmo runs your prompts through ChatGPT on a schedule and shows whether it mentions your brand, how it describes you, and which sources it cites.",
+	},
+	aiOverviews: {
+		href: "/features/ai-overview-tracker",
+		linkText: "AI Overview tracker",
+		pitch:
+			"Elmo tracks whether Google's AI Overviews and AI Mode mention your brand and which pages they cite, prompt by prompt.",
+	},
+	engines: {
+		href: "/features/multi-engine-tracking",
+		linkText: "multi-engine AI tracking",
+		pitch:
+			"Elmo tracks your brand across ChatGPT, Google AI Overviews and AI Mode, Gemini, Claude, and more, in one dashboard.",
+	},
+	citations: {
+		href: "/features/citation-tracking",
+		linkText: "AI citation tracking",
+		pitch:
+			"Elmo records which domains and pages AI engines cite for your prompts, including your own, and tracks them over time.",
+	},
+	sentiment: {
+		href: "/features/sentiment-analysis",
+		linkText: "AI brand sentiment tracking",
+		pitch:
+			"Elmo reads every answer that names you for praise or criticism and scores it, with the passages behind each score.",
+	},
+	visibility: {
+		href: "/features/ai-visibility-tracking",
+		linkText: "AI visibility tracking",
+		pitch:
+			"Elmo measures how often AI answers mention your brand, per prompt and per engine, with trends over time against every competitor.",
+	},
+	fanOut: {
+		href: "/features/query-fan-out",
+		linkText: "query fan-out tracking",
+		pitch:
+			"Elmo shows the web searches AI engines run behind each answer, and the words they add to or drop from your prompts.",
+	},
+	shareOfVoice: {
+		href: "/features/share-of-voice",
+		linkText: "AI share of voice",
+		pitch: "Elmo ranks your share of AI mentions against every tracked competitor, per engine and over time.",
+	},
+	recommendations: {
+		href: "/features/aeo-recommendations",
+		linkText: "AEO recommendations",
+		pitch:
+			"Elmo suggests content to create, pages to refresh, and sources to pitch, generated from your own visibility and citation data.",
+	},
+	reporting: {
+		href: "/features/ai-visibility-reporting",
+		linkText: "AI visibility reporting",
+		pitch:
+			"Elmo gives you an overview dashboard, branded chart exports, and printable share-of-voice reports for clients.",
+	},
+	api: {
+		href: "/features/api-and-mcp",
+		linkText: "AI visibility API and MCP server",
+		pitch:
+			"Elmo exposes its tracking data through a REST API, TypeScript and Python SDKs, and an MCP server for AI assistants.",
+	},
+	prompts: {
+		href: "/features/prompt-tracking",
+		linkText: "AI prompt tracking",
+		pitch:
+			"Elmo suggests the prompts buyers ask AI from your website, then tracks every answer so you can search and inspect it.",
+	},
+} satisfies Record<string, ElmoFeaturePage>;
+
+const ALL_FEATURES: ElmoFeaturePage = {
+	href: "/features",
+	linkText: "features",
+	pitch: "Elmo tracks how AI engines mention, cite, and describe your brand, open source and free to self-host.",
+};
+
+const FEATURE_PAGE: Partial<Record<FeatureKey, ElmoFeaturePage>> = {
+	chatgpt: PAGES.chatgpt,
+	googleAiOverviews: PAGES.aiOverviews,
+	googleAiMode: PAGES.aiOverviews,
+	multiLlmTracking: PAGES.engines,
+	perplexity: PAGES.engines,
+	copilot: PAGES.engines,
+	gemini: PAGES.engines,
+	bingAi: PAGES.engines,
+	claude: PAGES.engines,
+	grok: PAGES.engines,
+	deepseek: PAGES.engines,
+	metaAi: PAGES.engines,
+	anyModel: PAGES.engines,
+	uiCapture: PAGES.engines,
+	byoKeys: PAGES.engines,
+	geographicTracking: PAGES.engines,
+	multiLanguage: PAGES.engines,
+	citationAnalytics: PAGES.citations,
+	sentimentAnalysis: PAGES.sentiment,
+	visibilityScore: PAGES.visibility,
+	brandMentionTracking: PAGES.visibility,
+	queryFanOut: PAGES.fanOut,
+	competitorBenchmarking: PAGES.shareOfVoice,
+	actionRecommendations: PAGES.recommendations,
+	contentGapAnalysis: PAGES.recommendations,
+	emailAlerts: PAGES.reporting,
+	whiteLabelAgency: PAGES.reporting,
+	biConnectors: PAGES.reporting,
+	dataExportApi: PAGES.api,
+	typescriptSdk: PAGES.api,
+	pythonSdk: PAGES.api,
+	mcpServer: PAGES.api,
+	keywordResearch: PAGES.prompts,
+};
+
+const ENGINE_MODEL: Partial<Record<FeatureKey, string>> = {
+	chatgpt: "chatgpt",
+	googleAiOverviews: "google-ai-overview",
+	googleAiMode: "google-ai-mode",
+	gemini: "gemini",
+	bingAi: "bing-ai-mode",
+	claude: "claude",
+	grok: "grok",
+	deepseek: "deepseek",
+	metaAi: "meta",
+	perplexity: "perplexity",
+};
+
+function planCovers(plan: PlanDefinition, key: FeatureKey): boolean {
+	if (key === "multiLlmTracking") return plan.platformPicks > 1;
+	const model = ENGINE_MODEL[key];
+	if (!model) return true;
+	return plan.platformMenu.includes(model) || (sellsPremium(plan) && PREMIUM_MODELS.includes(model));
+}
+
+/** The cheapest Elmo Cloud plan that includes the feature, so an engine page never quotes a plan without that engine. */
+function elmoStartingPlan(key: FeatureKey): PlanDefinition {
+	const plans = PLAN_KEYS.map((planKey) => PLANS[planKey]).sort((a, b) => a.monthlyPriceUsd - b.monthlyPriceUsd);
+	return plans.find((plan) => planCovers(plan, key)) ?? plans[0];
+}
+
+export interface ElmoFeatureCard {
+	heading: string;
+	pitch: string;
+	monthlyPriceUsd: number;
+	link: { href: string; text: string };
+}
+
+export function getElmoFeatureCard(key: FeatureKey): ElmoFeatureCard {
+	const page = FEATURE_PAGE[key] ?? ALL_FEATURES;
+	const link = { href: page.href, text: page.linkText };
+	const monthlyPriceUsd = elmoStartingPlan(key).monthlyPriceUsd;
+	if (ELMO_FEATURES[key]) {
+		return { heading: "Elmo Does This Too", pitch: page.pitch, monthlyPriceUsd, link };
+	}
+	const pitch = elmoDeclines(key)
+		? `Elmo leaves ${getFeatureLabel(key)} out on purpose, since its terms don't permit collecting answers, and tracks ChatGPT, Google AI Overviews, Gemini, Claude, and more instead.`
+		: `Elmo doesn't offer ${featurePhrase(key)}, but it tracks how AI engines mention, cite, and describe your brand.`;
+	return { heading: "Looking for an Open-Source Option?", pitch, monthlyPriceUsd, link };
+}
+
+/** The visible H1 and the title tag share this wording so the page says what it was found for. */
+export function getFeatureListHeading(key: FeatureKey, toolCount: number): string {
+	if (key === "multiLlmTracking") return `Best LLM Visibility Tracking Tools (2026): ${toolCount} Compared`;
+	const term = getFeatureSearchTerm(key);
+	if (!term) return `AI Visibility Tools with ${getFeatureLabel(key)}`;
+	return toolCount <= 25 ? `${toolCount} Best ${term} (2026)` : `${term} Compared: ${toolCount} Tools (2026)`;
+}
+
+export interface TopPick {
+	name: string;
+	price: string;
+	fit: string;
+	competitor?: Competitor;
+}
+
+const TOP_PICKS = 10;
+
+function startingPriceLabel(c: Competitor): string {
+	if (c.pricing?.startingPrice) return c.pricing.startingPrice;
+	if (c.pricing?.hasFree) return "Free plan";
+	if (c.pricing?.hasEnterprise) return "Custom";
+	return "Not listed";
+}
+
+/** Elmo first when it has the feature, then the most popular tools; `tools` arrives sorted by popularity. */
+export function getTopPicks(key: FeatureKey, tools: Competitor[]): TopPick[] {
+	const elmo: TopPick[] = ELMO_FEATURES[key]
+		? [
+				{
+					name: "Elmo",
+					price: `$${elmoStartingPlan(key).monthlyPriceUsd}/mo, or free to self-host`,
+					fit: "Open-source AI visibility tracking you can self-host or run on Elmo Cloud",
+				},
+			]
+		: [];
+	const rest = tools.slice(0, TOP_PICKS - elmo.length).map((c) => ({
+		name: c.name,
+		price: startingPriceLabel(c),
+		fit: c.tagline,
+		competitor: c,
+	}));
+	return [...elmo, ...rest];
+}
