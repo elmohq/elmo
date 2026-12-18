@@ -1,4 +1,5 @@
 import type { PlanKey } from "@workspace/config/plans";
+import { titleCase } from "@/lib/format";
 
 export interface AeoVertical {
 	slug: string;
@@ -1022,16 +1023,6 @@ export const aeoVerticals: AeoVertical[] = [
 		],
 	},
 ];
-
-const MINOR_WORDS = new Set(["a", "an", "and", "for", "in", "of", "on", "or", "the", "to", "vs"]);
-
-/** Capitalises each word and each hyphenated part, leaving minor words and existing capitals (SaaS, HR) alone. */
-function titleCase(text: string) {
-	return text
-		.split(" ")
-		.map((word, i) => (i > 0 && MINOR_WORDS.has(word) ? word : word.replace(/(^|-)(\w)/g, (m) => m.toUpperCase())))
-		.join(" ");
-}
 
 /** The page's title, as its <h1> and wherever the page is listed. */
 export function aeoHeadline(v: AeoVertical): string {
