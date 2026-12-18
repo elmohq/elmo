@@ -29,6 +29,7 @@ export type ReferralSource =
 	| "marketing-about"
 	| "marketing-support"
 	| "marketing-webmcp"
+	| "marketing-blog"
 	| "demo-chat"
 	| "demo-header"
 	| "demo-read-only"
