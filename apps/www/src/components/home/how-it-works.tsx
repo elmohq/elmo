@@ -1,10 +1,11 @@
-import { CARD, SectionHeading } from "./ui";
+import { CARD, FeatureLink, SectionHeading } from "./ui";
 
 interface Step {
 	title: string;
 	body: string;
 	src: string;
 	alt: string;
+	feature: string;
 }
 
 export const HOW_IT_WORKS_STEPS: Step[] = [
@@ -13,18 +14,21 @@ export const HOW_IT_WORKS_STEPS: Step[] = [
 		body: "Point Elmo at your site. It suggests the prompts your buyers ask and the competitors to track against.",
 		src: "/screenshots/prompt-settings.webp",
 		alt: "Elmo prompts settings listing the buyer prompts tracked for Nike, each tagged by topic",
+		feature: "prompt-tracking",
 	},
 	{
 		title: "See where you stand",
 		body: "Visibility, share of voice, and the sources AI cites, sampled up to 4× daily from the real apps.",
 		src: "/screenshots/visibility.webp",
 		alt: "Elmo visibility page showing per-prompt visibility over time against competitors",
+		feature: "ai-visibility-tracking",
 	},
 	{
 		title: "Know what to fix",
 		body: "Opportunities ranked by impact. Elmo keeps you updated, so you always know what to do next.",
 		src: "/screenshots/opportunities.webp",
 		alt: "Elmo opportunities page with prioritized recommendations for content and sources",
+		feature: "aeo-recommendations",
 	},
 ];
 
@@ -71,6 +75,7 @@ export function HowItWorks() {
 									{step.title}
 								</p>
 								<p className="mt-2 text-pretty text-[15px]/6 text-zinc-600">{step.body}</p>
+								<FeatureLink slug={step.feature} className="mt-3" />
 							</div>
 						</li>
 					))}
