@@ -21,6 +21,8 @@ export interface AeoVertical {
 	examplePrompts: string[];
 	plays: { name: string; text: string }[];
 	elmoFit: string;
+	/** Elmo's product page that fits this audience best, linked from "Where Elmo fits". */
+	featurePage?: { label: string; href: string };
 	faqs: { question: string; answer: string }[];
 }
 
@@ -62,6 +64,7 @@ export const aeoVerticals: AeoVertical[] = [
 		],
 		elmoFit:
 			"Elmo is open source with white-label support, so you can run one instance for an entire book of clients, brand the dashboards as your own, and skip the per-seat pricing that does not scale across an agency.",
+		featurePage: { label: "AI visibility tracking", href: "/features/ai-visibility-tracking" },
 		faqs: [
 			{
 				question: "Can agencies white-label AI visibility reports?",

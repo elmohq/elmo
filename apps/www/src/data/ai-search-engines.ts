@@ -12,6 +12,8 @@ export interface AiSearchEngine {
 	steps: { name: string; text: string }[];
 	/** How Elmo tracks this engine. */
 	tracking: string;
+	/** Elmo's product page for tracking this engine, linked from the tracking section. */
+	featurePage?: { label: string; href: string };
 	related?: string[];
 }
 
@@ -51,6 +53,7 @@ export const aiSearchEngines: AiSearchEngine[] = [
 		],
 		tracking:
 			"Elmo runs your prompts through ChatGPT on a schedule and records whether it mentions your brand, cites your site, and how it frames you. Tracking the same prompts repeatedly turns noisy one-off answers into a trend you can act on.",
+		featurePage: { label: "ChatGPT visibility tracker", href: "/features/chatgpt-visibility-tracker" },
 		related: ["perplexity", "google-ai-overviews", "claude"],
 	},
 	{
@@ -123,6 +126,7 @@ export const aiSearchEngines: AiSearchEngine[] = [
 		],
 		tracking:
 			"Elmo tracks whether your brand appears in Google AI Overviews for your prompts, which sources are cited alongside or instead of you, and how that changes over time.",
+		featurePage: { label: "AI Overview tracker", href: "/features/ai-overview-tracker" },
 		related: ["gemini", "chatgpt", "perplexity"],
 	},
 	{

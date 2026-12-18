@@ -106,7 +106,19 @@ function EnginePage() {
 
 						<div className="mt-12 rounded-md border border-zinc-200 bg-zinc-50 p-6">
 							<h2 className="font-heading text-xl text-zinc-950">Tracking your visibility in {engine.name}</h2>
-							<p className="mt-2 leading-relaxed text-zinc-600">{engine.tracking}</p>
+							<p className="mt-2 leading-relaxed text-zinc-600">
+								{engine.tracking}
+								{engine.featurePage && (
+									<>
+										{" "}
+										Learn more about Elmo's{" "}
+										<a href={engine.featurePage.href} className="font-medium text-blue-700 hover:text-blue-900">
+											{engine.featurePage.label}
+										</a>
+										.
+									</>
+								)}
+							</p>
 							<div className="mt-4">
 								<Link
 									{...SELF_HOST_LINK}
