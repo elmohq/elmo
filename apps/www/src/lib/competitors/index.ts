@@ -70,6 +70,7 @@ export {
 	CATEGORY_LABELS,
 	type CompareExplainer,
 	type Competitor,
+	type CompetitorPlan,
 	type CompetitorCategory,
 	ELMO_DECLINED_FEATURES,
 	ELMO_FEATURES,
@@ -84,3 +85,20 @@ export {
 	isLowDR,
 	isRetired,
 } from "./types";
+export {
+	type CostPerAnswerRow,
+	costPerAnswerRows,
+	ELMO_PRICE_FACTS,
+	type ElmoVsRow,
+	elmoPlanLine,
+	getElmoVsRows,
+	getPricingPage,
+	getRankedAlternatives,
+	hasPricingPage,
+	type PricingPage,
+	pricingPagePath,
+	pricingPageSlugs,
+	pricingVsRows,
+	type RankedAlternatives,
+	startingPriceLabel,
+} from "./pricing";
