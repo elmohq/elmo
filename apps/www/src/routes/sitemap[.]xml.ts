@@ -15,6 +15,7 @@ import {
 	competitorsWithOwnPages,
 	FEATURE_SLUGS,
 	getComparisonSlug,
+	getPricingPage,
 	graveyardTools,
 	hasOwnPages,
 	indexableCategories,
@@ -22,6 +23,7 @@ import {
 	indexedCompetitors,
 	lastChecked,
 	openSourceTools,
+	pricingPageSlugs,
 	toolsInCategory,
 	toolsWithFeature,
 } from "@/lib/competitors";
@@ -128,6 +130,15 @@ export const Route = createFileRoute("/sitemap.xml")({
 						priority: 0.6,
 						lastmod: lastChecked(tools),
 					})),
+					...pricingPageSlugs.map((slug) => {
+						const page = getPricingPage(slug);
+						return {
+							path: `/ai-visibility-tools/pricing/${slug}`,
+							changefreq: "monthly",
+							priority: 0.6,
+							lastmod: page?.competitor.plans?.checkedAt,
+						};
+					}),
 					...competitorsWithOwnPages.map((c) => ({
 						path: `/ai-visibility-tools/alternatives/${c.slug}`,
 						changefreq: "monthly",
@@ -193,7 +204,6 @@ export const Route = createFileRoute("/sitemap.xml")({
 						priority: 0.7,
 						lastmod: newest(aeoVerticals.map((item) => item.updated)),
 					},
-					{ path: "/aeo-for/profound-users", changefreq: "monthly", priority: 0.6, lastmod: "2026-10-08" },
 					...aeoVerticals.map((v) => ({
 						path: `/aeo-for/${v.slug}`,
 						changefreq: "monthly",
