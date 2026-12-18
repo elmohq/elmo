@@ -4,7 +4,7 @@ import { getMarketingOgImage } from "./og";
 export const SITE_URL = "https://www.elmohq.com";
 export const SITE_NAME = "Elmo";
 // Fallback description for pages without their own, and the description on the
-// WebSite/Organization/SoftwareApplication entities. Spells out "answer engine
+// WebSite and SoftwareApplication entities. Spells out "answer engine
 // optimization" because answer engines expand the acronym when they search, and
 // carries no pricing so it stays true wherever it is reused.
 export const SITE_DESCRIPTION =

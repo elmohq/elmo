@@ -179,7 +179,7 @@ export function Outcomes({ feature }: { feature: ProductFeature }) {
 						<tbody>
 							{feature.outcomes.map((o) => (
 								<tr key={o.see}>
-									<th scope="row" className={`${TABLE_CELL} font-medium text-zinc-950`}>
+									<th scope="row" className={`${TABLE_CELL} text-left font-medium text-zinc-950`}>
 										{o.see}
 									</th>
 									<td className={TABLE_CELL}>{o.means}</td>
@@ -243,7 +243,7 @@ export function WaysToTrack({ feature }: { feature: ProductFeature }) {
 						<tbody>
 							{rows.map((row) => (
 								<tr key={row.label}>
-									<th scope="row" className={`${TABLE_CELL} font-medium text-zinc-950`}>
+									<th scope="row" className={`${TABLE_CELL} text-left font-medium text-zinc-950`}>
 										{row.label}
 									</th>
 									{row.cells.map((cell, i) => (
