@@ -2,14 +2,20 @@ import { createFileRoute } from "@tanstack/react-router";
 import { DirectoryBackLink, DirectoryHero, DirectorySection, ElmoCta, LinkedText } from "@/components/directory-shell";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
-import { CATEGORY_LABELS, indexableCategories, indexedCompetitors, toolsInCategory } from "@/lib/competitors";
+import {
+	CATEGORY_LABELS,
+	hasOwnPages,
+	indexableCategories,
+	indexedCompetitors,
+	toolsInCategory,
+} from "@/lib/competitors";
 import { breadcrumbJsonLd, canonicalUrl, itemListJsonLd, ogMeta } from "@/lib/seo";
 
 const title = "AI Visibility Tool Alternatives · Elmo";
 const description =
 	"Find open-source and self-hosted alternatives to the AI visibility tools you're evaluating. Each guide compares the closest options, with Elmo as the free, auditable pick.";
 
-const items = indexedCompetitors.map((c) => ({
+const items = indexedCompetitors.filter(hasOwnPages).map((c) => ({
 	name: `${c.name} alternatives`,
 	path: `/ai-visibility-tools/alternatives/${c.slug}`,
 }));
@@ -68,16 +74,18 @@ function AlternativesHub() {
 				{indexableCategories.map((category) => (
 					<DirectorySection key={category} title={CATEGORY_LABELS[category]}>
 						<ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-							{toolsInCategory(category).map((c) => (
-								<li key={c.slug}>
-									<a
-										href={`/ai-visibility-tools/alternatives/${c.slug}`}
-										className="block rounded-md border border-zinc-200 bg-white px-4 py-3 text-sm font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:text-zinc-950"
-									>
-										{c.name} alternatives
-									</a>
-								</li>
-							))}
+							{toolsInCategory(category)
+								.filter(hasOwnPages)
+								.map((c) => (
+									<li key={c.slug}>
+										<a
+											href={`/ai-visibility-tools/alternatives/${c.slug}`}
+											className="block rounded-md border border-zinc-200 bg-white px-4 py-3 text-sm font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:text-zinc-950"
+										>
+											{c.name} alternatives
+										</a>
+									</li>
+								))}
 						</ul>
 					</DirectorySection>
 				))}
