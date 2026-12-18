@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { DirectoryBackLink, DirectoryHero, DirectorySection, ElmoCta } from "@/components/directory-shell";
+import { DirectoryBackLink, DirectoryHero, DirectorySection, ElmoCta, LinkedText } from "@/components/directory-shell";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
 import { CATEGORY_LABELS, indexableCategories, indexedCompetitors, toolsInCategory } from "@/lib/competitors";
@@ -54,6 +54,17 @@ function AlternativesHub() {
 					title="Alternatives to every AI visibility tool"
 					lead="Shopping for a replacement, or just want to know your options? Pick a tool to see its closest alternatives, including the open-source, self-hosted option you can run for free."
 				/>
+				<DirectorySection title="How to use this directory">
+					<div className="max-w-3xl space-y-4 leading-relaxed text-zinc-600">
+						<p>
+							Each tool below links to a dedicated alternatives page, where you will find its closest competitors side
+							by side with the free, open-source option. Start there if you already know the tool you are replacing.
+						</p>
+						<p>
+							<LinkedText text="If you have narrowed it down to two tools, go straight to the [head-to-head AI visibility tool comparisons](/ai-visibility-tools/compare). And if you came for the free route, the shortlist of the [best free and open-source AI visibility tools](/ai-visibility-tools/category/open-source) saves you scrolling through the full list." />
+						</p>
+					</div>
+				</DirectorySection>
 				{indexableCategories.map((category) => (
 					<DirectorySection key={category} title={CATEGORY_LABELS[category]}>
 						<ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
