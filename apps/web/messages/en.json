@@ -1427,6 +1427,26 @@
 	"youre_not_cited_for": "You're not cited for these prompts yet.",
 	"youre_signed_out": "You're signed out",
 	"youve_been_invited_to": "You've been invited to join {organizationName}",
+	"youve_used_all_hours": [
+		{
+			"declarations": ["input runsPerDay", "input hours", "local hoursPlural = hours: plural"],
+			"selectors": ["hoursPlural"],
+			"match": {
+				"hoursPlural=one": "You've used all {runsPerDay} prompt suggestion runs for today. Try again in {hours} hour.",
+				"hoursPlural=other": "You've used all {runsPerDay} prompt suggestion runs for today. Try again in {hours} hours."
+			}
+		}
+	],
+	"youve_used_all_minutes": [
+		{
+			"declarations": ["input runsPerDay", "input minutes", "local minutesPlural = minutes: plural"],
+			"selectors": ["minutesPlural"],
+			"match": {
+				"minutesPlural=one": "You've used all {runsPerDay} prompt suggestion runs for today. Try again in {minutes} minute.",
+				"minutesPlural=other": "You've used all {runsPerDay} prompt suggestion runs for today. Try again in {minutes} minutes."
+			}
+		}
+	],
 	"youve_used_every_brand": "You've used every brand on your plan",
 	"yr": "/yr"
 }
