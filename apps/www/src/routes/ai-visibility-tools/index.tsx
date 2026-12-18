@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AiVisibilitySoftwareHub } from "@/components/ai-visibility-software-hub";
-import { CompetitorDirectory } from "@/components/competitor-directory";
+import { CompetitorDirectory, DIRECTORY_HEADING } from "@/components/competitor-directory";
 import { Faq } from "@/components/faq";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
@@ -8,7 +8,7 @@ import { competitors, directoryCompetitors, getComparisonSlug, isLowDR, isRetire
 import { DIRECTORY_FAQS } from "@/lib/faqs";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, itemListJsonLd, ogMeta } from "@/lib/seo";
 
-const title = "AI Visibility Tools: Compare Every AEO & GEO Platform · Elmo";
+const title = `${DIRECTORY_HEADING} · Elmo`;
 const description = `Compare ${directoryCompetitors.length} AI visibility, AEO and GEO tools side by side — engine coverage, features, and pricing — in one directory. Includes Elmo's open-source option.`;
 
 // Indexed comparison pages (mirrors the sitemap filter), surfaced as ItemList
