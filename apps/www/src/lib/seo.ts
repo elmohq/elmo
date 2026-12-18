@@ -190,6 +190,34 @@ export function softwareApplicationJsonLd() {
 	});
 }
 
+/** A product feature page: the app it belongs to, offered from the cheapest plan that includes it. */
+export function featureSoftwareJsonLd({
+	name,
+	description,
+	path,
+	price,
+}: {
+	name: string;
+	description: string;
+	path: string;
+	price: number;
+}) {
+	return jsonLd({
+		"@type": "SoftwareApplication",
+		name: `${SITE_NAME} ${name}`,
+		description,
+		applicationCategory: "BusinessApplication",
+		operatingSystem: "Any",
+		url: canonicalUrl(path),
+		offers: {
+			"@type": "Offer",
+			price: String(price),
+			priceCurrency: "USD",
+			url: canonicalUrl("/pricing"),
+		},
+	});
+}
+
 export function articleJsonLd({
 	title,
 	description,

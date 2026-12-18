@@ -1,6 +1,17 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { PLANS } from "@workspace/config/plans";
 import { cloudAppUrl, demoSiteUrl } from "@workspace/config/referrals";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from "lucide-react";
+import {
+	ExplainedSections,
+	MetricLines,
+	Notes,
+	Outcomes,
+	PlanLine,
+	ProofStrip,
+	WaysToTrack,
+	WorkedExample,
+} from "@/components/feature-sections";
 import { FeatureGraphic, featurePath } from "@/components/features";
 import { Footer } from "@/components/footer";
 import { Closing } from "@/components/home/closing";
@@ -11,7 +22,7 @@ import { Navbar } from "@/components/navbar";
 import { type FeatureLink, getProductFeature, type ProductFeature } from "@/data/features";
 import { FEATURE_SLUGS, getFeatureLabel, indexableFeatureKeys } from "@/lib/competitors";
 import { externalRel } from "@/lib/external-link";
-import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, ogMeta } from "@/lib/seo";
+import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, featureSoftwareJsonLd, ogMeta } from "@/lib/seo";
 
 const FROM = "marketing-features-hero";
 
@@ -54,6 +65,12 @@ export const Route = createFileRoute("/features/$slug")({
 					{ name: f.name, path },
 				]),
 				faqJsonLd(f.faqs, { path, dateModified: f.updated }),
+				featureSoftwareJsonLd({
+					name: f.name,
+					description: f.metaDescription,
+					path,
+					price: PLANS[f.plan ?? "starter"].monthlyPriceUsd,
+				}),
 			],
 		};
 	},
@@ -266,9 +283,22 @@ function FeaturePage() {
 			<Navbar />
 			<main>
 				<FeatureHero feature={feature} />
+				<ProofStrip feature={feature} />
 				<Steps feature={feature} />
-				<Metrics feature={feature} />
+				{feature.sections ? (
+					<>
+						<ExplainedSections feature={feature} />
+						<MetricLines feature={feature} />
+					</>
+				) : (
+					<Metrics feature={feature} />
+				)}
+				<Notes feature={feature} />
+				<WorkedExample feature={feature} />
+				<Outcomes feature={feature} />
+				<WaysToTrack feature={feature} />
 				<UseCasesAndWhy feature={feature} />
+				<PlanLine feature={feature} />
 				<LearnMore links={links} />
 				<RelatedFeatures related={related} />
 				<Faq items={feature.faqs} />
