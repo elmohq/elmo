@@ -84,7 +84,10 @@ export function organizationJsonLd() {
 		// character, so spell out the alternate names and what we actually do —
 		// the signals search engines use to tell entities apart.
 		alternateName: ["ElmoHQ", "Elmo AEO"],
-		description: SITE_DESCRIPTION,
+		description:
+			"Elmo (elmohq.com) is the open-source AI visibility tracker: an answer engine optimization (AEO) platform that tracks how AI answers mention and cite your brand.",
+		disambiguatingDescription:
+			"Elmo (elmohq.com) is open-source AI visibility tracking software made by Blue Whale Software, LLC. It is not the Sesame Street character and is not affiliated with ELMO Software, the HR and payroll software company.",
 		url: SITE_URL,
 		logo: SITE_LOGO_URL,
 		sameAs: [
