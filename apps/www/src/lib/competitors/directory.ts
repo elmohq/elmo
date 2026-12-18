@@ -1,7 +1,7 @@
 import type { FaqItem } from "@/lib/faqs";
 import { newest } from "@/lib/page-dates";
 import { CATEGORY_NOUN, indefiniteArticle, isOpenSource } from "./content";
-import { competitors, getPopularityRank, graveyardRanking, sortedCompetitors } from "./data";
+import { competitors, getComparisonSlug, getPopularityRank, graveyardRanking, sortedCompetitors } from "./data";
 import {
 	CATEGORY_LABELS,
 	type CompareExplainer,
@@ -408,6 +408,21 @@ export function getCompareExplainer(slug: string): CompareExplainer | undefined 
 	return compareExplainers[slug];
 }
 
+const PAIRS_WITH_ONWARD_LINKS = new Set(["profound-vs-airops"]);
+
+/** Whether a pair page also points readers to each tool's alternatives page and its Elmo comparison. */
+export function hasOnwardLinks(a: Competitor, b: Competitor): boolean {
+	return PAIRS_WITH_ONWARD_LINKS.has(comparePairSlug(a, b));
+}
+
+export function alternativesPath(c: Competitor): string {
+	return `/ai-visibility-tools/alternatives/${c.slug}`;
+}
+
+export function elmoComparisonPath(c: Competitor): string {
+	return `/ai-visibility-tools/${getComparisonSlug(c)}`;
+}
+
 function getPairFaqs(a: Competitor, b: Competitor): FaqItem[] {
 	const aGap = featureGap(a, b);
 	const bGap = featureGap(b, a);
@@ -425,6 +440,9 @@ function getPairFaqs(a: Competitor, b: Competitor): FaqItem[] {
 	const featureSentence = featureBits.length ? ` On features, ${featureBits.join(", while ")}.` : "";
 	const faqNote = compareExplainers[comparePairSlug(a, b)]?.faqNote;
 	const closing = faqNote ? `Both are closed-source and hosted, and ${faqNote}` : "Both are closed-source and hosted";
+	const onward = hasOnwardLinks(a, b);
+	const elmoVsA = `Elmo vs ${a.name}`;
+	const elmoVsB = `Elmo vs ${b.name}`;
 
 	return [
 		{
@@ -437,7 +455,13 @@ function getPairFaqs(a: Competitor, b: Competitor): FaqItem[] {
 		},
 		{
 			question: `Is there an open-source alternative to ${a.name} and ${b.name}?`,
-			answer: `Yes. Elmo is an open-source AI visibility platform you can self-host for free. It tracks mentions, citations, and competitor share across ChatGPT, Google AI Overviews and AI Mode, Gemini, Perplexity, Bing AI Mode, and Claude, and every metric is auditable in the code.`,
+			answer: `Yes. Elmo is an open-source AI visibility platform you can self-host for free. It tracks mentions, citations, and competitor share across ChatGPT, Google AI Overviews and AI Mode, Gemini, Perplexity, Bing AI Mode, and Claude, and every metric is auditable in the code.${onward ? ` For a deeper head-to-head, see ${elmoVsA} and ${elmoVsB}.` : ""}`,
+			...(onward && {
+				links: [
+					{ text: elmoVsA, href: elmoComparisonPath(a) },
+					{ text: elmoVsB, href: elmoComparisonPath(b) },
+				],
+			}),
 		},
 	];
 }

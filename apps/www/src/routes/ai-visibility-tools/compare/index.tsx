@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { DirectoryBackLink, DirectoryHero, DirectorySection, ElmoCta } from "@/components/directory-shell";
+import { DirectoryBackLink, DirectoryHero, DirectorySection, ElmoCta, LinkedText } from "@/components/directory-shell";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
 import { comparePairSlug, comparePairs, compareSetSlug, compareSets } from "@/lib/competitors";
@@ -79,6 +79,9 @@ function CompareHub() {
 							</li>
 						))}
 					</ul>
+					<p className="mt-8 text-sm text-zinc-600">
+						<LinkedText text="Looking to replace one tool rather than pick between two? [Browse alternatives to every AI visibility tool](/ai-visibility-tools/alternatives)." />
+					</p>
 				</DirectorySection>
 				<ElmoCta />
 			</main>
