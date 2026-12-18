@@ -412,7 +412,7 @@ const PAIRS_WITH_ONWARD_LINKS = new Set(["profound-vs-airops"]);
 
 /** Whether a pair page also points readers to each tool's alternatives page and its Elmo comparison. */
 export function hasOnwardLinks(a: Competitor, b: Competitor): boolean {
-	return PAIRS_WITH_ONWARD_LINKS.has(comparePairSlug(a, b));
+	return PAIRS_WITH_ONWARD_LINKS.has(comparePairSlug(a, b)) || isMostReplaced(a) || isMostReplaced(b);
 }
 
 export function alternativesPath(c: Competitor): string {

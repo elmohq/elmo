@@ -17,7 +17,10 @@ import {
 	getSoundbite,
 	graveyardFate,
 	hasOwnPages,
+	hasPricingPage,
 	isLowDR,
+	isMostReplaced,
+	pricingPagePath,
 } from "@/lib/competitors";
 import { SELF_HOST_LINK } from "@/lib/self-host-link";
 import { CopilotRiskNotice } from "./copilot-risk-notice";
@@ -165,6 +168,27 @@ export function CompetitorComparison({ competitor }: { competitor: Competitor })
 							)}
 						</div>
 						<p className="mt-3 text-sm text-zinc-600">{competitor.tagline}</p>
+						{hasPricingPage(competitor) || (isMostReplaced(competitor) && hasOwnPages(competitor)) ? (
+							<p className="mt-3 text-sm text-zinc-600">
+								See{" "}
+								{hasPricingPage(competitor) ? (
+									<a href={pricingPagePath(competitor)} className="underline underline-offset-2 hover:text-zinc-950">
+										{competitor.name} pricing
+									</a>
+								) : null}
+								{hasPricingPage(competitor) && hasOwnPages(competitor) ? " and " : null}
+								{hasOwnPages(competitor) ? (
+									<Link
+										to="/ai-visibility-tools/alternatives/$slug"
+										params={{ slug: competitor.slug }}
+										className="underline underline-offset-2 hover:text-zinc-950"
+									>
+										{competitor.name} alternatives with prices
+									</Link>
+								) : null}
+								.
+							</p>
+						) : null}
 					</div>
 				</div>
 			</section>
