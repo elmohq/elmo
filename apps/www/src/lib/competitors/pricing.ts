@@ -39,7 +39,10 @@ export const ELMO_PRICE_FACTS = {
 export function elmoPlanLine(): string {
 	const plans = PLAN_KEYS.map((key) => PLANS[key]);
 	const list = plans
-		.map((p) => `${p.name} $${p.monthlyPriceUsd}/mo (${p.maxPrompts} prompts, ${p.maxBrands === 1 ? "1 brand" : `${p.maxBrands} brands`})`)
+		.map(
+			(p) =>
+				`${p.name} $${p.monthlyPriceUsd}/mo (${p.maxPrompts} prompts, ${p.maxBrands === 1 ? "1 brand" : `${p.maxBrands} brands`})`,
+		)
 		.join(", ");
 	return `Elmo Cloud plans: ${list}. Paying yearly saves two months.`;
 }
@@ -63,16 +66,7 @@ interface RankedConfig {
 const RANKED_ALTERNATIVES: Record<string, RankedConfig> = {
 	profound: {
 		priceLead: "Profound sells only custom Enterprise plans.",
-		slugs: [
-			"peec-ai",
-			"otterly-ai",
-			"promptwatch",
-			"athenahq",
-			"evertune",
-			"scrunch",
-			"ahrefs-brand-radar",
-			"llmrefs",
-		],
+		slugs: ["peec-ai", "otterly-ai", "promptwatch", "athenahq", "evertune", "scrunch", "ahrefs-brand-radar", "llmrefs"],
 	},
 	"peec-ai": {
 		priceLead: "Peec AI starts at $95/mo and tracks 3 engines on every self-serve plan.",
@@ -146,7 +140,12 @@ const ELMO_VS_ROWS: Record<string, ElmoVsRow[]> = {
 		{ ...OPEN_SOURCE, competitor: "Closed, hosted only" },
 	],
 	"peec-ai": [
-		{ label: "Getting started", elmo: SELF_SERVE, competitor: "Sign up and pay by card, from $95/mo", competitorHas: true },
+		{
+			label: "Getting started",
+			elmo: SELF_SERVE,
+			competitor: "Sign up and pay by card, from $95/mo",
+			competitorHas: true,
+		},
 		{
 			label: "Engines per brand",
 			elmo: `Any ${BASIC.platformPicks} from $${BASIC.monthlyPriceUsd}/mo`,
@@ -158,7 +157,12 @@ const ELMO_VS_ROWS: Record<string, ElmoVsRow[]> = {
 		{ ...OPEN_SOURCE, competitor: "Closed, hosted only" },
 	],
 	"otterly-ai": [
-		{ label: "Getting started", elmo: SELF_SERVE, competitor: "Sign up and pay by card, from $29/mo", competitorHas: true },
+		{
+			label: "Getting started",
+			elmo: SELF_SERVE,
+			competitor: "Sign up and pay by card, from $29/mo",
+			competitorHas: true,
+		},
 		{
 			label: "Entry plan",
 			elmo: `${PLANS.starter.maxPrompts} prompts on ChatGPT for $${PLANS.starter.monthlyPriceUsd}/mo`,
@@ -267,7 +271,9 @@ const PRICING_COPY: Record<string, (c: Competitor) => PricingPageCopy> = {
 		],
 	}),
 	"peec-ai": (c) => {
-		const priced = (c.plans?.list ?? []).filter((p): p is CompetitorPlan & { monthlyUsd: number } => p.monthlyUsd !== undefined);
+		const priced = (c.plans?.list ?? []).filter(
+			(p): p is CompetitorPlan & { monthlyUsd: number } => p.monthlyUsd !== undefined,
+		);
 		const prices = priced.map((p) => `$${p.monthlyUsd}`);
 		const apiFrom = priced.find((p) => p.api);
 		return {
@@ -369,7 +375,12 @@ export function pricingVsRows(c: Competitor): ElmoVsRow[] {
 	const firstApi = plans.find((p) => p.api);
 	const lowest = priced.length > 0 ? `$${Math.min(...priced.map((p) => p.monthlyUsd ?? 0))}/mo` : "Custom quote";
 	return [
-		{ label: "Public price", elmo: "Yes", competitor: priced.length > 0 ? "Yes" : "No", competitorHas: priced.length > 0 },
+		{
+			label: "Public price",
+			elmo: "Yes",
+			competitor: priced.length > 0 ? "Yes" : "No",
+			competitorHas: priced.length > 0,
+		},
 		{ label: "Lowest plan", elmo: `$${CLOUD_ENTRY_PRICE_USD}/mo, or free self-hosted`, competitor: lowest },
 		{
 			label: "How to start",
@@ -385,7 +396,12 @@ export function pricingVsRows(c: Competitor): ElmoVsRow[] {
 			competitor: firstApi ? `${firstApi.name} plan${firstApi === plans.at(-1) ? "" : " and up"}` : "Not listed",
 			competitorHas: firstApi === entry,
 		},
-		{ label: "Seats", elmo: "Unlimited", competitor: entry?.users ?? "Not published", competitorHas: entry?.users === "Unlimited" },
+		{
+			label: "Seats",
+			elmo: "Unlimited",
+			competitor: entry?.users ?? "Not published",
+			competitorHas: entry?.users === "Unlimited",
+		},
 		{
 			label: "Self-hosted option",
 			elmo: "Yes, free and open source (MIT)",

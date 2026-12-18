@@ -67,25 +67,6 @@ export {
 	type TopPick,
 } from "./list-pages";
 export {
-	CATEGORY_LABELS,
-	type CompareExplainer,
-	type Competitor,
-	type CompetitorPlan,
-	type CompetitorCategory,
-	ELMO_DECLINED_FEATURES,
-	ELMO_FEATURES,
-	elmoDeclines,
-	FEATURE_CATEGORIES,
-	type FeatureExplainer,
-	type FeatureKey,
-	getFeatureLabel,
-	getFeaturePhrase,
-	getFeatureSearchTerm,
-	getScreenshotUrl,
-	isLowDR,
-	isRetired,
-} from "./types";
-export {
 	type CostPerAnswerRow,
 	costPerAnswerRows,
 	ELMO_PRICE_FACTS,
@@ -102,3 +83,22 @@ export {
 	type RankedAlternatives,
 	startingPriceLabel,
 } from "./pricing";
+export {
+	CATEGORY_LABELS,
+	type CompareExplainer,
+	type Competitor,
+	type CompetitorCategory,
+	type CompetitorPlan,
+	ELMO_DECLINED_FEATURES,
+	ELMO_FEATURES,
+	elmoDeclines,
+	FEATURE_CATEGORIES,
+	type FeatureExplainer,
+	type FeatureKey,
+	getFeatureLabel,
+	getFeaturePhrase,
+	getFeatureSearchTerm,
+	getScreenshotUrl,
+	isLowDR,
+	isRetired,
+} from "./types";

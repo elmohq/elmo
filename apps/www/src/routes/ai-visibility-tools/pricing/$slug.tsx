@@ -113,8 +113,8 @@ function CostPerAnswer({ page }: { page: PricingPage }) {
 	return (
 		<DirectorySection title="What You Pay per Answer">
 			<p className="mb-8 max-w-3xl leading-relaxed text-zinc-600">
-				{page.competitor.name} counts AI answers: prompts times models times runs. Elmo's figures are the most a plan can
-				store in a 30-day month, worked out the same way from its limits.
+				{page.competitor.name} counts AI answers: prompts times models times runs. Elmo's figures are the most a plan
+				can store in a 30-day month, worked out the same way from its limits.
 			</p>
 			<div className="overflow-x-auto rounded-md border border-zinc-200">
 				<table className="w-full min-w-[40rem] text-sm">
@@ -211,7 +211,9 @@ function PricingPageView() {
 
 				<section className="border-b border-zinc-200 bg-white py-16 lg:py-24">
 					<div className="mx-auto max-w-3xl px-4 text-center md:px-6">
-						<h2 className="font-heading text-3xl text-zinc-950 md:text-4xl">Track Your AI Visibility Without a Sales Call</h2>
+						<h2 className="font-heading text-3xl text-zinc-950 md:text-4xl">
+							Track Your AI Visibility Without a Sales Call
+						</h2>
 						<p className="mx-auto mt-4 max-w-xl text-lg text-balance text-zinc-600">
 							Plans start at ${CLOUD_ENTRY_PRICE_USD}/mo, or self-host for free.
 						</p>

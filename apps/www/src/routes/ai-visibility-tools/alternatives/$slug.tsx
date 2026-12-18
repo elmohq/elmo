@@ -50,7 +50,7 @@ export const Route = createFileRoute("/ai-visibility-tools/alternatives/$slug")(
 			? `${c.name} Alternatives (${ranked.year}): ${ranked.count} Tools Compared, With Prices`
 			: `${c.name} Alternatives | Open-Source AI Visibility · Elmo`;
 		const description = ranked
-			? `${ranked.priceLead} Compare ${ranked.count} alternatives with public prices, from free and open-source Elmo to full suites: engines, limits, and who each one fits.`
+			? `${ranked.priceLead} Compare ${ranked.count} alternatives${ranked.tools.every((t) => t.pricing?.startingPrice || t.pricing?.hasFree) ? " with public prices" : ""}, from free and open-source Elmo to full suites: prices, engines, limits, and who each one fits.`
 			: `The best ${c.name} alternatives for AI visibility tracking, including Elmo — the open-source, self-hosted option you can run for free.`;
 		const path = `/ai-visibility-tools/alternatives/${params.slug}`;
 		return {
