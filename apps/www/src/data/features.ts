@@ -1,4 +1,4 @@
-import type { PlanKey } from "@workspace/config/plans";
+import { PLANS, type PlanKey } from "@workspace/config/plans";
 import type { PEOPLE } from "@/components/home/reviews";
 import type { FeatureKey } from "@/lib/competitors";
 import type { FaqItem } from "@/lib/faqs";
@@ -60,7 +60,23 @@ export interface ProductFeature {
 	/** The cheapest plan that includes the feature; drives the plan line and the product schema. */
 	plan?: PlanKey;
 	/** Explained sections with their own visual, shown in place of the "Data you can act on" list. */
-	sections?: { heading: string; text: string; graphic: FeatureGraphicKey }[];
+	sections?: { heading: string; text: string; graphic: FeatureGraphicKey; link?: { text: string; href: string } }[];
+	/** Heading above the explained sections. */
+	sectionsHeading?: string;
+	/** One line under the explained sections. */
+	sectionsFootnote?: string;
+	/** What the "Sees the real …" row of the by-hand comparison names. */
+	appName?: string;
+	/** A plan table for the feature, shown in place of the one-line plan summary. */
+	planTable?: { heading: string; columns: string[]; rows: string[][] };
+	/** Link text for a matching tool-directory slice; "{count}" becomes how many tools it lists. */
+	directoryTitles?: Partial<Record<FeatureKey, string>>;
+	/** Shown after "All features" in the hero breadcrumb. */
+	parent?: { slug: string; name: string };
+	/** Links the provider status page next to the docs link. */
+	statusLink?: boolean;
+	/** The closing band's line, when the page has its own. */
+	closing?: string;
 	/** Short prose sections, such as how Elmo reads an engine or a definition buyers ask about first. */
 	notes?: {
 		heading: string;
@@ -82,7 +98,7 @@ export const productFeatures: ProductFeature[] = [
 		title: "AI visibility tracking and brand monitoring",
 		metaTitle: "AI Brand Monitoring & AI Visibility Tracking · Elmo",
 		metaDescription:
-			"Monitor how often ChatGPT, Google AI Overviews, Gemini, and other AI engines mention your brand, per prompt and per engine, against your competitors.",
+			"Monitor how often ChatGPT, Google AI Overviews, Gemini and other AI engines mention your brand, per prompt and per engine, against competitors. From $29/mo.",
 		lede: "Elmo runs the questions your buyers ask through every AI engine you track, on a schedule, and measures how often the answers mention your brand. See your visibility per prompt and per model, and watch how it moves over weeks and months against your competitors.",
 		summary:
 			"How often AI answers mention your brand, per prompt and per model, with trends over time against every competitor.",
@@ -171,54 +187,62 @@ export const productFeatures: ProductFeature[] = [
 			{
 				question: "What is AI visibility tracking?",
 				answer:
-					"It is measuring how often AI engines such as ChatGPT, Gemini, and Google AI Overviews mention your brand when people ask the questions your buyers ask, and how that changes over time.",
+					"It is measuring how often AI engines such as ChatGPT, Gemini and Google's AI Overviews mention your brand when people ask the questions your buyers ask, and how that changes over time.",
 			},
 			{
 				question: "What is the difference between AI visibility tracking and AI brand monitoring?",
 				answer:
-					"Visibility tracking counts how often you are mentioned. Brand monitoring also reads what is said: the tone, the competitors named next to you, and the sources behind the answer. Elmo does both from the same stored answers.",
+					"Visibility tracking counts how often you are mentioned. Brand monitoring also reads what is said: the tone, the competitors named next to you and the sources behind the answer. Elmo does both from the same stored answers.",
 			},
 			{
 				question: "How do I track my brand's visibility in ChatGPT?",
 				answer:
-					"Add the questions your buyers ask as prompts and pick ChatGPT as an engine. Elmo runs them on a schedule and reports how often you are mentioned and where. The ChatGPT visibility tracker page and the guide on tracking your brand in ChatGPT go into detail.",
+					"Add the questions your buyers ask as prompts and pick ChatGPT as an engine. Elmo runs them on a schedule and reports how often you are mentioned. See the ChatGPT visibility tracker and our guide on how to track your brand in ChatGPT.",
+				links: [
+					{ text: "ChatGPT visibility tracker", href: "/features/chatgpt-visibility-tracker" },
+					{ text: "how to track your brand in ChatGPT", href: "/blog/how-to-track-brand-visibility-in-chatgpt" },
+				],
 			},
 			{
 				question: "What are the best AI visibility tracking tools?",
 				answer:
-					"Elmo's blog keeps a ranked list of the best AI visibility tools with prices and engines, and the AI visibility tool directory compares every tool feature by feature.",
+					"We compare them, with prices and engines, in the best AI visibility tools and in our directory of AI visibility tools.",
+				links: [
+					{ text: "the best AI visibility tools", href: "/blog/best-ai-visibility-tools" },
+					{ text: "directory of AI visibility tools", href: "/ai-visibility-tools" },
+				],
 			},
 			{
 				question: "Is AI visibility the same as an SEO ranking?",
 				answer:
-					"No. A Google ranking is a place in a list of links. AI visibility is the share of AI answers that mention you. A page can rank well in Google and still be left out of AI answers.",
+					"No. A Google ranking is a fixed place in a list of links. AI visibility is the share of AI answers that mention you. A page can rank well in Google and still be left out of AI answers.",
 			},
 			{
 				question: "Can agencies monitor several brands?",
 				answer:
-					"Yes. The Pro plan covers 2 brands and the Business plan 5, and custom plans go further. White label is available on request.",
+					"Yes. The Pro plan covers 2 brands and the Business plan 5. A white-label option is available on request.",
 			},
 		],
 		quote: "borys",
 		sections: [
 			{
 				heading: "Your AI Visibility Score",
-				text: "The share of AI answers to your prompts that mention your brand, counting each prompt's latest answer on each engine. One number for the brand, with a trend line beside your top competitors.",
+				text: "The share of AI answers to your prompts that mention your brand. 50 prompts on 4 engines, once a day, is 200 answers a day. If 72 of them name your brand, your visibility is 36%.",
 				graphic: "overview",
 			},
 			{
 				heading: "Visibility for Every Prompt",
-				text: "Each prompt has its own score and trend, so you can see which buyer questions you win, which you lose, and which are slipping.",
+				text: "Each prompt has its own score and trend, so you can see which questions you win and which you lose.",
 				graphic: "visibility",
 			},
 			{
 				heading: "Visibility by AI Engine",
-				text: "ChatGPT, Google AI Overviews, AI Mode, Gemini, and the other engines you track can tell different stories. See you and every competitor side by side for each one.",
+				text: "You and every tracked competitor, side by side for ChatGPT, Google AI Overviews, AI Mode, Gemini and the other engines you track.",
 				graphic: "engines",
 			},
 			{
 				heading: "You Against Your Competitors",
-				text: "Your share of all the mentions of you and the competitors you track, and where you come in answers that name several brands.",
+				text: "Your share of all mentions of you and the competitors you track, and where you come in the answers that name several brands.",
 				graphic: "share-of-voice",
 			},
 		],
@@ -227,50 +251,36 @@ export const productFeatures: ProductFeature[] = [
 				heading: "AI Brand Monitoring: What AI Says When Buyers Ask",
 				paragraphs: [
 					"Buyers now ask ChatGPT and Google's AI which product to pick. Elmo monitors what those answers say about your brand: how often you are mentioned, in what tone, next to which competitors, and based on which sources. Open any answer to read exactly what was said.",
-					"Social listening tools read posts, news, and reviews written by people. AI brand monitoring reads the answers AI engines give when someone asks about your category. The two meet in one place: AI answers are built from sources, and Elmo shows you which ones.",
 				],
-				points: [
-					{
-						name: "Catch a wrong statement",
-						text: "Find an outdated or wrong claim about your product, and the source page it came from.",
-					},
-					{
-						name: "Compare before a launch",
-						text: "See how AI describes you and your top competitors before a launch or a pricing change.",
-					},
-					{
-						name: "Report one number",
-						text: "Give leadership a monthly AI visibility figure, with the answers behind it.",
-					},
+				list: [
+					"Catch a wrong or outdated statement about your product, and find the source page it came from.",
+					"Compare how AI describes you and your top three competitors before a launch or a pricing change.",
+					"Give leadership one monthly number for AI visibility, with the answers behind it.",
+				],
+			},
+			{
+				heading: "How This Differs From Social Listening",
+				paragraphs: [
+					"Social listening tools read posts, news and reviews written by people. AI brand monitoring reads the answers AI engines give when someone asks about your category. The two meet in one place: AI answers are built from sources, and Elmo shows you which ones.",
 				],
 			},
 		],
-		example: {
-			heading: "Your Visibility Score, Worked Out",
-			intro: "Visibility counts the latest answer to each prompt on each engine you track. With example numbers:",
-			rows: [
-				{ label: "Prompts", value: "50" },
-				{ label: "Engines", value: "ChatGPT, Google AI Overviews, AI Mode, and Gemini" },
-				{ label: "Latest answers", value: "50 prompts × 4 engines = 200 answers" },
-				{ label: "Answers that name you", value: "72" },
-			],
-			result: "Your AI visibility is 72 ÷ 200 = 36%.",
-		},
+
 		outcomes: [
 			{
 				see: "Low visibility on every engine",
 				means: "You are missing from the sources AI uses",
-				next: "Open citation tracking and see which pages AI cites for your prompts, then get onto them.",
+				next: "Open citation tracking and see which pages AI cites for your prompts",
 			},
 			{
 				see: "Low on one engine only",
-				means: "That engine draws on different sources",
-				next: "Compare what that engine cites with the engines where you do well.",
+				means: "That engine uses different sources",
+				next: "Compare what it cites with the other engines",
 			},
 			{
 				see: "High visibility, low position",
 				means: "You are named, but late",
-				next: "See which brands are named first, and for which prompts.",
+				next: "See who is named first, and for which prompts",
 			},
 		],
 	},
@@ -383,7 +393,7 @@ export const productFeatures: ProductFeature[] = [
 		title: "AI brand sentiment tracking",
 		metaTitle: "AI Brand Sentiment Tracking for ChatGPT & AI Search · Elmo",
 		metaDescription:
-			"See how ChatGPT and other AI engines describe your brand. Elmo scores every answer that names you, beside each competitor, with the passages behind it.",
+			"See how ChatGPT and other AI engines describe your brand. Elmo scores every answer that names you, next to each competitor, and shows the passages behind the score.",
 		lede: "Being mentioned is half the story; how AI describes you is the other half. Elmo reads every answer that names your brand for praise or criticism, scores it from 0 to 100 beside each competitor and per model, and shows you the exact passages behind the score.",
 		summary:
 			"Every answer that names you, read for praise or criticism and scored 0 to 100, with the passages behind it.",
@@ -580,7 +590,7 @@ export const productFeatures: ProductFeature[] = [
 		metaTitle: "AI Citation Tracker: See the Sources AI Engines Cite · Elmo",
 		metaDescription:
 			"See which domains and URLs ChatGPT, Perplexity, and Google AI cite for your prompts, which of your own pages get cited, and how sources shift over time.",
-		lede: "AI answers are built from sources. Elmo records every URL the engines cite for your prompts, so you can see which pages they trust in your category, which of your own pages get cited, and where competitors are cited and you aren't. A mention is your brand named in an answer; a citation is a link to a source. Your page can be cited without your brand being named, and Elmo tracks both.",
+		lede: "AI answers are built from sources. Elmo records every URL the engines cite for your prompts, so you can see which pages they trust in your category, which of your own pages get cited, and where competitors are cited and you aren't. A mention is your brand named in the answer; a citation is a link to a source. A page can be cited without your brand being named.",
 		summary:
 			"Which domains and pages AI cites for your prompts, including your own, broken down by category and tracked over time.",
 		graphic: "citations",
@@ -767,13 +777,12 @@ export const productFeatures: ProductFeature[] = [
 		],
 		example: {
 			heading: "Brand Citation Share, Worked Out",
-			intro:
-				"Brand citation share is the percentage of all citations that link to your domains. With example numbers for one week:",
+			intro: "Brand citation share is the percentage of all citations that link to your brand's domains.",
 			rows: [
-				{ label: "Pages cited across your prompts", value: "400" },
-				{ label: "Citations to your domains", value: "28" },
+				{ label: "Pages AI engines cited for your prompts this week", value: "400" },
+				{ label: "Pages that were yours", value: "28" },
 			],
-			result: "Your brand citation share is 28 ÷ 400 = 7%.",
+			result: "AI engines cited 400 pages for your prompts this week. 28 were yours. Your citation share is 7%.",
 		},
 		outcomes: [
 			{
@@ -989,7 +998,7 @@ export const productFeatures: ProductFeature[] = [
 			{
 				question: "How many prompts can I track?",
 				answer:
-					"Elmo Cloud plans include 50 to 350 prompts, depending on the plan. As a starting point, about 25 prompts cover one product and 50 is a common start; several products need 100 or more. Keep a few branded prompts as a control. Self-hosted, you pay your scraping and model providers for each run instead of a plan.",
+					"Elmo Cloud plans include 50 to 350 prompts, depending on the plan. As a starting point: about 25 for one product, 50 as the usual start, 100 or more for several products. Keep a few branded prompts as a control. Self-hosted, you pay your scraping and model providers for each run instead of a plan.",
 			},
 			{
 				question: "What's the difference between branded and unbranded prompts?",
@@ -1380,35 +1389,26 @@ export const productFeatures: ProductFeature[] = [
 		title: "ChatGPT visibility tracker",
 		metaTitle: "ChatGPT Visibility Tracker & Rank Tracker · Elmo",
 		metaDescription:
-			"Track how often ChatGPT mentions your brand, where it ranks you against competitors, and which pages it cites. Read from the real ChatGPT app.",
-		lede: "Elmo asks ChatGPT the questions your buyers ask, on a schedule, and records every answer. See how often ChatGPT mentions your brand, where it ranks you against competitors, and which pages it cites. Answers come from the ChatGPT app your customers use, not only the API.",
+			"Track how often ChatGPT mentions your brand, where it ranks you against competitors and which pages it cites. Read from the real ChatGPT app. From $29/mo.",
+		lede: "Elmo asks ChatGPT the questions your buyers ask, on a schedule, and records every answer. You see how often ChatGPT mentions your brand, where it ranks you against competitors, and which pages it cites. Answers come from the real ChatGPT app, not only the API.",
 		summary: "How often ChatGPT mentions you, where it ranks you against competitors, and which pages it cites.",
 		graphic: "visibility",
 		secondaryGraphic: "responses",
 		steps: [
 			{
 				name: "Add the questions buyers ask ChatGPT",
-				text: "Type your prompts, or let Elmo suggest them from your website. Tag them by product, market, or funnel stage.",
+				text: "Type your prompts, or let Elmo suggest them from your website. Tag them by product, market or funnel stage.",
 			},
 			{
 				name: "Read the answer ChatGPT gives",
-				text: "Elmo runs each prompt in ChatGPT once a day, or up to four times a day from the Basic plan, and keeps the full answer and its sources.",
+				text: "Elmo runs each prompt in ChatGPT once a day, or up to four times a day on higher plans, and keeps the full answer and its sources.",
 			},
 			{
 				name: "See where you stand",
-				text: "Check your visibility, position, and sentiment in ChatGPT for every prompt, next to the competitors you track.",
+				text: "Check your visibility, position and sentiment in ChatGPT for every prompt, next to the competitors you track.",
 			},
 		],
-		metrics: [
-			{
-				term: "Share of voice",
-				definition: "Your share of every mention of you and your tracked competitors in ChatGPT answers.",
-			},
-			{
-				term: "Sentiment",
-				definition: "How favorably ChatGPT describes your brand when it names you, from 0 to 100.",
-			},
-		],
+		metrics: [],
 		useCases: [
 			"Find the buyer questions where ChatGPT recommends a competitor and leaves you out.",
 			"See which third-party pages ChatGPT cites for your category, then get your brand onto them.",
@@ -1421,7 +1421,7 @@ export const productFeatures: ProductFeature[] = [
 			},
 			{
 				name: "Open methodology",
-				text: "How a mention is counted is documented, and the code is open source under the MIT license.",
+				text: "How a mention is counted is documented and the code is open source under the MIT license.",
 			},
 			{
 				name: "Every answer behind the number",
@@ -1449,7 +1449,7 @@ export const productFeatures: ProductFeature[] = [
 			{
 				question: "Can you track rankings in ChatGPT?",
 				answer:
-					"Yes, but a ChatGPT ranking is not one fixed spot. Answers change from run to run. Elmo runs the same prompts on a schedule and reports how often you are mentioned and your average position among the brands named.",
+					'Yes, but a ChatGPT "ranking" is not one fixed spot. Answers change from run to run. Elmo runs the same prompts on a schedule and reports how often you are mentioned and your average position among the brands named.',
 			},
 			{
 				question: "How does Elmo check ChatGPT?",
@@ -1469,12 +1469,12 @@ export const productFeatures: ProductFeature[] = [
 			{
 				question: "How often do ChatGPT answers change?",
 				answer:
-					"Every run can differ, even for the same prompt on the same day. That is why Elmo reports a share of answers over time, not one result.",
+					"Every run can differ, even for the same prompt on the same day. That is why Elmo reports a share of answers over time and not one result.",
 			},
 			{
 				question: "Does ChatGPT rank brands the way Google does?",
 				answer:
-					"No. There is no fixed list of ten. ChatGPT names a few brands inside a written answer, in an order that changes. Position in Elmo is your average place among the tracked brands an answer names.",
+					"No. There is no fixed list of ten. ChatGPT names a few brands inside a written answer, in an order that changes. Position in Elmo is your average place among the brands named.",
 			},
 			{
 				question: "Does Elmo see my customers' chats?",
@@ -1488,14 +1488,18 @@ export const productFeatures: ProductFeature[] = [
 			{
 				question: "How much does ChatGPT tracking cost?",
 				answer:
-					"The Starter plan is $29 a month for 50 prompts in ChatGPT, checked once a day. Self-hosting Elmo is free, with unlimited prompts.",
+					"The Starter plan is $29 a month for 50 prompts in ChatGPT. Self-hosting Elmo is free, with unlimited prompts.",
 			},
 		],
+		directoryTitles: { chatgpt: "All {count} ChatGPT trackers compared" },
+		parent: { slug: "multi-engine-tracking", name: "AI engines" },
+		statusLink: true,
 		quote: "borys",
+		sectionsHeading: "What You See for ChatGPT",
 		sections: [
 			{
 				heading: "ChatGPT Visibility",
-				text: "The share of ChatGPT answers to your prompts that mention your brand, for every prompt, with a trend line next to each competitor.",
+				text: "The share of ChatGPT answers to your prompts that mention your brand. You see it for every prompt, with a trend line next to each competitor.",
 				graphic: "visibility",
 			},
 			{
@@ -1504,26 +1508,29 @@ export const productFeatures: ProductFeature[] = [
 				graphic: "trend",
 			},
 			{
-				heading: "Citations From ChatGPT Search",
-				text: "When ChatGPT searches the web, it links to its sources. See the pages and domains it cites for your prompts, yours and everyone else's.",
+				heading: "Citations",
+				text: "The pages and domains ChatGPT links to when it answers your prompts, yours and everyone else's.",
 				graphic: "citations",
+				link: { text: "See citation tracking", href: "/features/citation-tracking" },
 			},
 			{
 				heading: "Query Fan-Out",
 				text: "The web searches ChatGPT runs behind an answer, and the words it adds to your prompt. These are the searches to rank for.",
 				graphic: "query-fan-out",
+				link: { text: "See query fan-out", href: "/features/query-fan-out" },
 			},
 		],
+		sectionsFootnote: "Share of voice and sentiment are tracked for ChatGPT too.",
 		notes: [
 			{
 				heading: "How Elmo Reads ChatGPT",
 				points: [
 					{
 						name: "The app, not only the API",
-						text: "ChatGPT has no public API for the answers people get in the app. Elmo collects answers from the ChatGPT interface, since the same model called by API can answer differently.",
+						text: "ChatGPT has no public API for the answers people get in the app. Elmo collects answers from the ChatGPT interface your customers use. The same model called by API can answer differently.",
 					},
 					{
-						name: "Sources and searches kept",
+						name: "With web search",
 						text: "When ChatGPT searches the web for an answer, Elmo keeps the pages it cites and the searches it ran.",
 					},
 					{
@@ -1532,7 +1539,7 @@ export const productFeatures: ProductFeature[] = [
 					},
 					{
 						name: "Checked twice",
-						text: "Elmo finds your name, aliases, and domains in each answer, then a language model confirms the answer is really about your brand.",
+						text: "Elmo finds your name, aliases and domains in each answer, then a language model confirms the answer is really about your brand. A different company with the same name is not counted.",
 					},
 				],
 			},
@@ -1548,12 +1555,20 @@ export const productFeatures: ProductFeature[] = [
 			heading: "One ChatGPT Answer, Read by Elmo",
 			intro: "What Elmo records from a single answer, shown with made-up brands:",
 			rows: [
-				{ label: "Prompt", value: "What's the best CRM for a 10-person sales team?" },
+				{ label: "The prompt, word for word", value: "What's the best CRM for a 10-person sales team?" },
+				{ label: "Date and country of the run", value: "December 18, 2026, United States" },
+				{
+					label: "The first words of the ChatGPT answer",
+					value:
+						"For a 10-person sales team, the most common picks are Globex, Acme and Initech. Globex is the safest choice if…",
+				},
 				{ label: "Brands named, in order", value: "Globex, Acme (you), Initech" },
-				{ label: "Your position", value: "2" },
-				{ label: "Your sentiment", value: "Positive" },
-				{ label: "Pages cited", value: "6 pages from 4 domains, one of them yours" },
-				{ label: "Searches ChatGPT ran", value: "best crm small sales team, acme vs globex pricing" },
+				{ label: "Your position and your sentiment score", value: "2, positive" },
+				{ label: "Pages cited, with the domain of each", value: "6 pages from 4 domains, one of them yours" },
+				{
+					label: "The web searches ChatGPT ran behind the answer",
+					value: "best crm small sales team, acme vs globex pricing",
+				},
 			],
 			result:
 				"This answer counts as a mention at position 2, and adds to your ChatGPT visibility, position, sentiment, and citation share.",
@@ -1561,20 +1576,41 @@ export const productFeatures: ProductFeature[] = [
 		outcomes: [
 			{
 				see: "Not mentioned for a prompt",
-				means: "The sources ChatGPT uses don't include you",
-				next: "Open the citations for that prompt. Get onto the pages it cites, or publish a page that answers the question.",
+				means: "The sources ChatGPT uses do not include you",
+				next: "Open Citations for that prompt. Get onto the pages it cites, or publish a page that answers the question",
 			},
 			{
 				see: "Mentioned, but late",
 				means: "ChatGPT knows you and prefers others",
-				next: "Read what it says about the brands named first, and which pages that came from.",
+				next: "Read the answers. See what it says about the brands named first, and which pages that came from",
 			},
 			{
-				see: "Mentioned, with low sentiment",
+				see: "Mentioned, with a low sentiment score",
 				means: "A source says something negative or out of date",
-				next: "Open the answer, find the source page, and correct it or answer it.",
+				next: "Open the answer, find the source page, and correct it or answer it",
 			},
 		],
+		appName: "ChatGPT app",
+		planTable: {
+			heading: "Pricing for ChatGPT Tracking",
+			columns: ["Plan", "Price", "Prompts", "ChatGPT checks"],
+			rows: [
+				[
+					"Starter",
+					`$${PLANS.starter.monthlyPriceUsd}/mo`,
+					String(PLANS.starter.maxPrompts),
+					"Once a day, ChatGPT only",
+				],
+				[
+					"Basic",
+					`$${PLANS.basic.monthlyPriceUsd}/mo`,
+					String(PLANS.basic.maxPrompts),
+					"Up to 4 times a day, plus 3 more engines of your choice",
+				],
+				["Self-hosted", "Free", "Unlimited", "You set the schedule"],
+			],
+		},
+		closing: `Start tracking your brand in ChatGPT in minutes. Plans start at $${PLANS.starter.monthlyPriceUsd}/mo.`,
 	},
 	{
 		slug: "ai-overview-tracker",
@@ -1583,7 +1619,7 @@ export const productFeatures: ProductFeature[] = [
 		title: "Google AI Overview tracker",
 		metaTitle: "Google AI Overview Tracker: Mentions & Citations · Elmo",
 		metaDescription:
-			"Track when Google AI Overviews and AI Mode mention your brand and which pages they cite, per prompt and per country. Read from real Google results.",
+			"Track when Google AI Overviews and AI Mode mention your brand and which pages they cite, per prompt and per country. Read from real Google results. From $99/mo.",
 		lede: "AI Overviews sit above the classic results, so a mention there is seen before any blue link. Elmo runs your prompts in Google on a schedule and records the AI Overview and the AI Mode answer: whether your brand is named, where, and which pages Google cites.",
 		summary: "When Google AI Overviews and AI Mode name your brand, where, and which pages they cite.",
 		graphic: "citations",
@@ -1598,24 +1634,11 @@ export const productFeatures: ProductFeature[] = [
 				text: "Elmo reads the AI Overview and the AI Mode answer from Google itself, up to four times a day, and stores the full text and sources.",
 			},
 			{
-				name: "Track mentions and citations",
+				name: "Track mentions and citations over time",
 				text: "See how often you are named, how often your pages are cited, and how that moves week by week against competitors.",
 			},
 		],
-		metrics: [
-			{
-				term: "Share of voice",
-				definition: "Your share of every mention of you and your tracked competitors in AI Overviews and AI Mode.",
-			},
-			{
-				term: "Position",
-				definition: "Where your brand comes among the tracked companies an AI Overview names, on average.",
-			},
-			{
-				term: "Sentiment",
-				definition: "How favorably Google's AI describes your brand when it names you, from 0 to 100.",
-			},
-		],
+		metrics: [],
 		useCases: [
 			"See which of your buyer searches show an AI Overview that names a competitor and not you.",
 			"Find the pages Google cites most for your category and work on getting cited next to them.",
@@ -1623,8 +1646,8 @@ export const productFeatures: ProductFeature[] = [
 		],
 		why: [
 			{
-				name: "Real Google results",
-				text: "Elmo reads AI Overviews from the search page your customers see, not from a model API.",
+				name: "Real Google results, not an API guess",
+				text: "Elmo reads AI Overviews from the search page your customers see.",
 			},
 			{
 				name: "Open methodology",
@@ -1639,11 +1662,6 @@ export const productFeatures: ProductFeature[] = [
 		guides: [
 			{ kind: "Guide", title: "How to appear in Google AI Overviews", href: "/ai-search/google-ai-overviews" },
 			{ kind: "Blog", title: "What metrics matter for AI search visibility?", href: "/blog/iab-ai-visibility-metrics" },
-			{
-				kind: "Blog",
-				title: "Do AI Overviews show up when people search your brand name?",
-				href: "/blog/ai-overviews-for-brand-searches",
-			},
 		],
 		directoryFeatures: ["googleAiOverviews", "googleAiMode"],
 		related: ["multi-engine-tracking", "citation-tracking", "chatgpt-visibility-tracker"],
@@ -1651,7 +1669,7 @@ export const productFeatures: ProductFeature[] = [
 			{
 				question: "How do you track Google AI Overviews?",
 				answer:
-					"Elmo runs each prompt as a Google search on a schedule, reads the AI Overview from the results page, and records the text, the brands named, and the pages cited.",
+					"Elmo runs each prompt as a Google search on a schedule, reads the AI Overview from the results page, and records the text, the brands named and the pages cited.",
 			},
 			{
 				question: "Is AI Mode tracked too?",
@@ -1665,7 +1683,7 @@ export const productFeatures: ProductFeature[] = [
 			{
 				question: "How often do AI Overviews change?",
 				answer:
-					"They can change from one search to the next. Elmo runs the same prompts on a schedule, so you see a trend, not one result.",
+					"They can change from one search to the next. Elmo runs the same prompts on a schedule, so you see a trend and not one result.",
 			},
 			{
 				question: "Can I track AI Overviews in other countries?",
@@ -1674,8 +1692,7 @@ export const productFeatures: ProductFeature[] = [
 			},
 			{
 				question: "Does Search Console show AI Overview data?",
-				answer:
-					"Only for your own pages. It does not show the answer text, the brands named, the other pages cited, or your competitors.",
+				answer: "Only for your own pages. It does not show the answer text, the brands named or your competitors.",
 			},
 			{
 				question: "Which plan includes AI Overviews?",
@@ -1683,8 +1700,12 @@ export const productFeatures: ProductFeature[] = [
 					"The Basic plan at $99 a month lets you pick any 4 engines, including AI Overviews and AI Mode. The $29 Starter plan covers ChatGPT only. Self-hosting is free.",
 			},
 		],
+		directoryTitles: { googleAiOverviews: "AI Overview trackers compared" },
+		parent: { slug: "multi-engine-tracking", name: "AI engines" },
+		statusLink: true,
 		quote: "borys",
 		plan: "basic",
+		sectionsHeading: "What You See for AI Overviews",
 		sections: [
 			{
 				heading: "AI Overview Visibility",
@@ -1692,9 +1713,10 @@ export const productFeatures: ProductFeature[] = [
 				graphic: "visibility",
 			},
 			{
-				heading: "AI Overview Citations",
-				text: "The domains and pages Google cites in each AI Overview, and how often each one appears. In AI Overviews a citation is often worth more than a mention: it is the link people can click.",
+				heading: "Citations",
+				text: "The domains and pages Google cites in each AI Overview, with how often each one appears. In AI Overviews a citation is often worth more than a mention: it is the link people can click.",
 				graphic: "citations",
+				link: { text: "See citation tracking", href: "/features/citation-tracking" },
 			},
 			{
 				heading: "AI Overviews and AI Mode, Side by Side",
@@ -1702,6 +1724,7 @@ export const productFeatures: ProductFeature[] = [
 				graphic: "engines",
 			},
 		],
+		sectionsFootnote: "Share of voice and position are tracked for both engines too.",
 		notes: [
 			{
 				heading: "How Elmo Reads Google",
@@ -1716,7 +1739,7 @@ export const productFeatures: ProductFeature[] = [
 					},
 					{
 						name: "By country and language",
-						text: "Ask each prompt from the country you choose, in the language your customers search in.",
+						text: "Run the same prompts in any country, in any language.",
 					},
 					{
 						name: "On a schedule",
@@ -1725,9 +1748,9 @@ export const productFeatures: ProductFeature[] = [
 				],
 			},
 			{
-				heading: "What Search Console Shows, and What It Doesn't",
+				heading: "What Search Console Shows, and What It Does Not",
 				paragraphs: [
-					"Search Console tells you how often your own pages appeared and were clicked in Google. It does not show the text of the AI Overview, the brands it named, the other pages it cited, or your competitors. Elmo records the answer itself.",
+					"Search Console can tell you how often your own pages appeared in Google. It does not show the text of the AI Overview, the brands it named, the other pages it cited, or your competitors. Elmo records the answer itself.",
 				],
 			},
 		],
@@ -1735,11 +1758,16 @@ export const productFeatures: ProductFeature[] = [
 			heading: "One AI Overview, Read by Elmo",
 			intro: "What Elmo records from a single AI Overview, shown with made-up brands:",
 			rows: [
-				{ label: "Search", value: "best accounting software for freelancers" },
+				{ label: "The search, word for word", value: "best accounting software for freelancers" },
+				{ label: "Date and country of the run", value: "December 18, 2026, United States" },
+				{
+					label: "The first words of the AI Overview",
+					value:
+						"Freelancers usually choose between Initech, Globex and Acme, depending on how many clients they bill…",
+				},
 				{ label: "Brands named, in order", value: "Initech, Globex, Acme (you)" },
-				{ label: "Your position", value: "3" },
-				{ label: "Pages cited", value: "8 pages from 6 domains, none of them yours" },
-				{ label: "AI Mode, same search", value: "Names Acme first and cites your pricing page" },
+				{ label: "Pages cited, with the domain of each", value: "8 pages from 6 domains, none of them yours" },
+				{ label: "The AI Mode answer to the same search", value: "Names Acme first and cites your pricing page" },
 			],
 			result:
 				"You are named in both, but AI Overviews put you last and cite none of your pages. The cited domains are where to start.",
@@ -1747,20 +1775,41 @@ export const productFeatures: ProductFeature[] = [
 		outcomes: [
 			{
 				see: "An AI Overview names competitors and not you",
-				means: "Google's sources for that search don't include you",
-				next: "Open the citations for that prompt. Get onto the cited pages, or publish a page that answers the search directly.",
+				means: "Google's sources for that search do not include you",
+				next: "Open Citations for that prompt. Get onto the cited pages, or publish a page that answers the search directly",
 			},
 			{
-				see: "Your page is cited, your brand isn't named",
+				see: "Your page is cited, your brand is not named",
 				means: "Google uses your content without recommending you",
-				next: "Say plainly on that page who you are and what you sell.",
+				next: "Say plainly on that page who you are and what you sell",
 			},
 			{
 				see: "Named in AI Mode, not in the AI Overview",
 				means: "The two engines use different sources",
-				next: "Compare the cited pages of both for that prompt.",
+				next: "Compare the cited pages of both for that prompt",
 			},
 		],
+		appName: "Google results",
+		planTable: {
+			heading: "Pricing for AI Overview Tracking",
+			columns: ["Plan", "Price", "Prompts", "Engines"],
+			rows: [
+				[
+					"Basic",
+					`$${PLANS.basic.monthlyPriceUsd}/mo`,
+					String(PLANS.basic.maxPrompts),
+					"Any 4, such as AI Overviews, AI Mode, ChatGPT and Gemini, up to 4 times a day",
+				],
+				[
+					"Pro",
+					`$${PLANS.pro.monthlyPriceUsd}/mo`,
+					String(PLANS.pro.maxPrompts),
+					"The same, for 2 brands, plus premium model APIs",
+				],
+				["Self-hosted", "Free", "Unlimited", "Every engine, on your own schedule"],
+			],
+		},
+		closing: "Start tracking your brand in Google AI Overviews in minutes.",
 	},
 	{
 		slug: "multi-engine-tracking",

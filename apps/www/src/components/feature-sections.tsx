@@ -49,6 +49,7 @@ export function ExplainedSections({ feature }: { feature: ProductFeature }) {
 	return (
 		<section className="border-t border-zinc-200/80 bg-white">
 			<div className="mx-auto max-w-6xl space-y-20 px-4 py-20 md:px-6 lg:space-y-24 lg:py-24">
+				{feature.sectionsHeading ? <SectionHeading title={feature.sectionsHeading} /> : null}
 				{feature.sections.map((section, i) => (
 					<div key={section.heading} className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
 						<div className={`lg:col-span-5 ${i % 2 ? "lg:order-last" : ""}`}>
@@ -56,12 +57,27 @@ export function ExplainedSections({ feature }: { feature: ProductFeature }) {
 								{section.heading}
 							</h2>
 							<p className="mt-4 text-pretty text-[17px]/7 text-zinc-600">{section.text}</p>
+							{section.link ? (
+								<a
+									href={section.link.href}
+									className="group mt-4 inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-700"
+								>
+									{section.link.text}
+									<ArrowRight
+										className="size-3.5 transition-transform group-hover:translate-x-0.5"
+										aria-hidden="true"
+									/>
+								</a>
+							) : null}
 						</div>
 						<div className="lg:col-span-7">
 							<FeatureGraphic graphic={section.graphic} />
 						</div>
 					</div>
 				))}
+				{feature.sectionsFootnote ? (
+					<p className="text-pretty text-[17px]/7 text-zinc-600">{feature.sectionsFootnote}</p>
+				) : null}
 			</div>
 		</section>
 	);
@@ -69,6 +85,7 @@ export function ExplainedSections({ feature }: { feature: ProductFeature }) {
 
 /** The measures a feature reports, as one line each, when explained sections already carry the main ones. */
 export function MetricLines({ feature }: { feature: ProductFeature }) {
+	if (feature.metrics.length === 0) return null;
 	return (
 		<section className="border-t border-zinc-200/80 bg-zinc-50/70">
 			<div className="mx-auto max-w-6xl px-4 py-16 md:px-6 lg:py-20">
@@ -204,30 +221,20 @@ export function WaysToTrack({ feature }: { feature: ProductFeature }) {
 		{
 			label: "Cost",
 			cells: [
-				"Free, but hours of typing prompts",
-				"Model API costs and your time to build it",
+				"Free",
+				"API costs and your time",
 				`From ${planPrice(feature.plan ?? "starter")}`,
-				"Free, plus your own provider costs",
+				"Free, plus your own scraping and model costs",
 			],
 		},
-		{
-			label: "Sees the answers people get in the apps",
-			cells: ["Yes, one answer at a time", "No, model APIs only", "Yes", "Yes"],
-		},
-		{ label: "Runs on a schedule", cells: ["No", "If you build it", "Yes", "Yes, on your schedule"] },
-		{
-			label: "History and competitors",
-			cells: ["A spreadsheet, if you keep one", "If you build it", "Yes", "Yes"],
-		},
-		{ label: "Where the data lives", cells: ["Your notes", "Your servers", "Elmo Cloud", "Your servers"] },
+		{ label: `Sees the real ${feature.appName ?? "AI apps"}`, cells: ["Yes", "No, the API only", "Yes", "Yes"] },
+		{ label: "Runs on a schedule", cells: ["No", "If you build it", "Yes", "Yes"] },
+		{ label: "Keeps history and competitors", cells: ["No", "If you build it", "Yes", "Yes"] },
 	];
 	return (
 		<section className="border-t border-zinc-200/80 bg-zinc-50/70">
 			<div className="mx-auto max-w-6xl px-4 py-20 md:px-6 lg:py-24">
-				<SectionHeading
-					title="Check by Hand, Write a Script, or Use Elmo"
-					lede="You can check AI answers for free. Here is what each way costs and what it misses."
-				/>
+				<SectionHeading title="Check by Hand, Write a Script, or Use Elmo" />
 				<div className="mt-8 overflow-x-auto">
 					<table className="w-full min-w-[44rem] border-collapse">
 						<thead>
@@ -278,6 +285,52 @@ export function PlanLine({ feature }: { feature: ProductFeature }) {
 					See All Plans
 					<ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
 				</a>
+			</div>
+		</section>
+	);
+}
+
+export function PlanTable({ feature }: { feature: ProductFeature }) {
+	const table = feature.planTable;
+	if (!table) return null;
+	return (
+		<section className="border-t border-zinc-200/80 bg-white">
+			<div className="mx-auto max-w-6xl px-4 py-20 md:px-6 lg:py-24">
+				<SectionHeading title={table.heading} />
+				<div className="mt-8 overflow-x-auto">
+					<table className="w-full min-w-[40rem] border-collapse">
+						<thead>
+							<tr>
+								{table.columns.map((c) => (
+									<th key={c} scope="col" className={TABLE_HEAD}>
+										{c}
+									</th>
+								))}
+							</tr>
+						</thead>
+						<tbody>
+							{table.rows.map(([first, ...rest]) => (
+								<tr key={first}>
+									<th scope="row" className={`${TABLE_CELL} text-left font-medium text-zinc-950`}>
+										{first}
+									</th>
+									{rest.map((cell, i) => (
+										<td key={table.columns[i + 1]} className={TABLE_CELL}>
+											{cell}
+										</td>
+									))}
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+				<p className="mt-6 text-pretty text-[15px]/6 text-zinc-600">
+					Every plan includes unlimited seats, the API and the MCP server.{" "}
+					<a href="/pricing" className="font-medium text-blue-600 hover:text-blue-700">
+						See all plans
+					</a>
+					.
+				</p>
 			</div>
 		</section>
 	);
