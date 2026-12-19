@@ -38,6 +38,19 @@ export const ENV_REGISTRY: EnvVarSpec[] = [
 			"Most PostgreSQL connections each web or worker process holds open. Defaults to 10, or 5 on Vercel, AWS Lambda, and Google Cloud Run, where every instance has its own pool.",
 	},
 	{
+		name: "DATABASE_SCHEMA",
+		scope: "server",
+		requiredBy: "optional",
+		description:
+			"PostgreSQL schema for Elmo tables (set via search_path). Defaults to the connection's search_path (usually public).",
+	},
+	{
+		name: "PGBOSS_SCHEMA",
+		scope: "server",
+		requiredBy: "optional",
+		description: "PostgreSQL schema used by pg-boss. Defaults to pgboss.",
+	},
+	{
 		name: "APP_URL",
 		scope: "server",
 		requiredBy: ["cloud"],

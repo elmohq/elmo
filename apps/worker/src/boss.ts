@@ -1,3 +1,4 @@
+import { pgbossSchema } from "@workspace/lib/db/schema-config";
 import { PgBoss } from "pg-boss";
 
 let boss: PgBoss | undefined;
@@ -6,7 +7,7 @@ let boss: PgBoss | undefined;
 export function getBoss(): PgBoss {
 	boss ??= new PgBoss({
 		connectionString: process.env.DATABASE_URL,
-		schema: "pgboss",
+		schema: pgbossSchema(),
 		maintenanceIntervalSeconds: 30,
 	});
 	return boss;
