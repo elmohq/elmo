@@ -155,7 +155,7 @@ export function PriceListTable({ tools }: { tools: Competitor[] }) {
 						Tool
 					</th>
 					<th scope="col" className={TH}>
-						Starts At
+						Starts at
 					</th>
 				</tr>
 			}

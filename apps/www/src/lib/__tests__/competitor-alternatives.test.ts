@@ -43,8 +43,8 @@ describe("cost per answer", () => {
 		const peec = getCompetitorBySlug("peec-ai");
 		if (!peec) throw new Error("peec-ai missing");
 		const basic = costPerAnswerRows(peec).find((row) => row.plan === "Elmo Basic");
-		expect(basic?.answers).toMatch(/^Up to 24,000 /);
-		expect(basic?.cost).toBe("about 0.41 cents");
+		expect(basic?.answers).toMatch(/^up to 24,000 /);
+		expect(basic?.cost).toBe("about 0.4 cents");
 	});
 
 	it("shows no per-answer table for a tool that publishes no answer counts", () => {

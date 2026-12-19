@@ -1,5 +1,4 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { CLOUD_ENTRY_PRICE_USD } from "@workspace/config/plans";
 import { cloudAppUrl, demoSiteUrl } from "@workspace/config/referrals";
 import { buttonVariants } from "@workspace/ui/components/button";
 import { ArrowRight } from "lucide-react";
@@ -12,17 +11,15 @@ import {
 import { Faq } from "@/components/faq";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
-import { ElmoVsTable, PriceListTable } from "@/components/price-tables";
+import { PriceListTable } from "@/components/price-tables";
 import {
 	alternativesPath,
-	type CompetitorPlan,
 	costPerAnswerRows,
 	elmoComparisonPath,
-	elmoPlanLine,
 	getPricingPage,
 	type PricingPage,
+	type PricingTable,
 	pricingPagePath,
-	pricingVsRows,
 } from "@/lib/competitors";
 import { externalRel } from "@/lib/external-link";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, ogMeta } from "@/lib/seo";
@@ -58,45 +55,32 @@ const LINK = "text-zinc-950 underline underline-offset-2 hover:text-blue-600";
 const TH = "px-4 py-3 text-left font-semibold text-zinc-950";
 const TD = "px-4 py-3 align-top text-zinc-600";
 
-const PLAN_ROWS: { label: string; value: (plan: CompetitorPlan) => string | undefined }[] = [
-	{ label: "Price a month", value: (p) => (p.monthlyUsd === undefined ? "Custom" : `$${p.monthlyUsd}`) },
-	{ label: "Prompts", value: (p) => p.prompts },
-	{ label: "AI models", value: (p) => p.engines },
-	{ label: "How often prompts run", value: (p) => p.frequency },
-	{ label: "AI answers a month", value: (p) => p.answersPerMonth?.toLocaleString("en-US") },
-	{ label: "Projects", value: (p) => p.projects },
-	{ label: "Countries", value: (p) => p.countries },
-	{ label: "Users", value: (p) => p.users },
-	{ label: "API access", value: (p) => (p.api ? "Yes" : "No") },
-	{ label: "SSO", value: (p) => (p.sso ? "Yes" : "No") },
-];
-
-function PlansTable({ plans }: { plans: CompetitorPlan[] }) {
-	const rows = PLAN_ROWS.filter((row) => plans.some((plan) => row.value(plan) !== undefined));
+function CopyTable({ table, minWidth = "min-w-[32rem]" }: { table: PricingTable; minWidth?: string }) {
+	const [corner, ...columns] = table.head;
 	return (
 		<div className="overflow-x-auto rounded-md border border-zinc-200">
-			<table className="w-full min-w-[32rem] text-sm">
+			<table className={`w-full ${minWidth} text-sm`}>
 				<thead className="bg-zinc-50">
 					<tr>
 						<th scope="col" className={TH}>
-							<span className="sr-only">Plan detail</span>
+							{corner || <span className="sr-only">Detail</span>}
 						</th>
-						{plans.map((plan) => (
-							<th key={plan.name} scope="col" className={TH}>
-								{plan.name}
+						{columns.map((column) => (
+							<th key={column} scope="col" className={TH}>
+								{column}
 							</th>
 						))}
 					</tr>
 				</thead>
 				<tbody>
-					{rows.map((row) => (
-						<tr key={row.label} className="border-t border-zinc-200">
+					{table.rows.map(([label, ...cells]) => (
+						<tr key={label} className="border-t border-zinc-200">
 							<th scope="row" className="px-4 py-3 text-left align-top font-medium text-zinc-950">
-								{row.label}
+								{label}
 							</th>
-							{plans.map((plan) => (
-								<td key={plan.name} className={TD}>
-									{row.value(plan) ?? "—"}
+							{cells.map((cell, i) => (
+								<td key={`${label}-${columns[i]}`} className={TD}>
+									{cell || "—"}
 								</td>
 							))}
 						</tr>
@@ -109,43 +93,17 @@ function PlansTable({ plans }: { plans: CompetitorPlan[] }) {
 
 function CostPerAnswer({ page }: { page: PricingPage }) {
 	const rows = costPerAnswerRows(page.competitor);
-	if (rows.length === 0) return null;
+	if (rows.length === 0 || !page.costPerAnswerIntro) return null;
 	return (
 		<DirectorySection title="What You Pay per Answer">
-			<p className="mb-8 max-w-3xl leading-relaxed text-zinc-600">
-				{page.competitor.name} counts AI answers: prompts times models times runs. Elmo's figures are the most a plan
-				can store in a 30-day month, worked out the same way from its limits.
-			</p>
-			<div className="overflow-x-auto rounded-md border border-zinc-200">
-				<table className="w-full min-w-[40rem] text-sm">
-					<thead className="bg-zinc-50">
-						<tr>
-							<th scope="col" className={TH}>
-								Plan
-							</th>
-							<th scope="col" className={TH}>
-								Price
-							</th>
-							<th scope="col" className={TH}>
-								Answers a Month
-							</th>
-							<th scope="col" className={TH}>
-								Cost per Answer
-							</th>
-						</tr>
-					</thead>
-					<tbody>
-						{rows.map((row) => (
-							<tr key={row.plan} className="border-t border-zinc-200">
-								<td className={`${TD} font-medium text-zinc-950`}>{row.plan}</td>
-								<td className={TD}>{row.price}</td>
-								<td className={TD}>{row.answers}</td>
-								<td className={TD}>{row.cost}</td>
-							</tr>
-						))}
-					</tbody>
-				</table>
-			</div>
+			<p className="mb-8 max-w-3xl leading-relaxed text-zinc-600">{page.costPerAnswerIntro}</p>
+			<CopyTable
+				minWidth="min-w-[40rem]"
+				table={{
+					head: ["Plan", "Price", "Answers a Month", "Cost per Answer"],
+					rows: rows.map((row) => [row.plan, row.price, row.answers, row.cost]),
+				}}
+			/>
 		</DirectorySection>
 	);
 }
@@ -173,16 +131,21 @@ function PricingPageView() {
 				</section>
 
 				<DirectorySection title={`${c.name} Plans in ${c.plans?.checkedAt.slice(0, 4)}`}>
-					<PlansTable plans={c.plans?.list ?? []} />
+					<CopyTable table={page.plans} />
+					{page.plansNote ? <p className="mt-6 max-w-3xl text-sm text-zinc-600">{page.plansNote}</p> : null}
 				</DirectorySection>
 
 				<FeatureExplainerSections explainer={{ sections: page.sections, faqs: [] }} />
 
 				<CostPerAnswer page={page} />
 
+				{page.laterSections.length > 0 ? (
+					<FeatureExplainerSections explainer={{ sections: page.laterSections, faqs: [] }} />
+				) : null}
+
 				<DirectorySection title={`${c.name} vs Elmo on Price`}>
-					<ElmoVsTable name={c.name} rows={pricingVsRows(c)} />
-					<p className="mt-6 max-w-3xl text-sm leading-relaxed text-zinc-600">{elmoPlanLine()}</p>
+					<CopyTable table={page.vs} />
+					{page.vsNote ? <p className="mt-6 max-w-3xl text-sm leading-relaxed text-zinc-600">{page.vsNote}</p> : null}
 					<div className="mt-6 flex flex-wrap gap-3">
 						<a href="/pricing" className={buttonVariants({ size: "sm" })}>
 							See Elmo Pricing
@@ -194,11 +157,11 @@ function PricingPageView() {
 					</div>
 				</DirectorySection>
 
-				{page.alternatives.length > 0 ? (
-					<DirectorySection title={`${c.name} Alternatives by Price`}>
-						<PriceListTable tools={page.alternatives} />
+				{page.alternativeTools.length > 0 ? (
+					<DirectorySection title={page.alternatives.heading}>
+						<PriceListTable tools={page.alternativeTools} />
 						<p className="mt-6 text-zinc-600">
-							See the full list, with who each tool fits, on{" "}
+							See the full list on{" "}
 							<a className={LINK} href={alternativesPath(c)}>
 								{c.name} alternatives
 							</a>
@@ -211,24 +174,26 @@ function PricingPageView() {
 
 				<section className="border-b border-zinc-200 bg-white py-16 lg:py-24">
 					<div className="mx-auto max-w-3xl px-4 text-center md:px-6">
-						<h2 className="font-heading text-3xl text-zinc-950 md:text-4xl">
-							Track Your AI Visibility Without a Sales Call
-						</h2>
-						<p className="mx-auto mt-4 max-w-xl text-lg text-balance text-zinc-600">
-							Plans start at ${CLOUD_ENTRY_PRICE_USD}/mo, or self-host for free.
-						</p>
+						<h2 className="font-heading text-3xl text-zinc-950 md:text-4xl">{page.closing.heading}</h2>
+						<p className="mx-auto mt-4 max-w-xl text-lg text-balance text-zinc-600">{page.closing.body}</p>
 						<div className="mt-8 flex flex-wrap justify-center gap-3">
 							<a href={cloudUrl} className={buttonVariants({ size: "sm" })}>
 								Get Started
 							</a>
-							<a
-								href={demoUrl}
-								target="_blank"
-								rel={externalRel(demoUrl)}
-								className={buttonVariants({ variant: "outline", size: "sm" })}
-							>
-								Try the Live Demo
-							</a>
+							{page.closing.secondary === "deploy" ? (
+								<a href="/docs/getting-started" className={buttonVariants({ variant: "outline", size: "sm" })}>
+									Deploy Elmo
+								</a>
+							) : (
+								<a
+									href={demoUrl}
+									target="_blank"
+									rel={externalRel(demoUrl)}
+									className={buttonVariants({ variant: "outline", size: "sm" })}
+								>
+									Try the Live Demo
+								</a>
+							)}
 						</div>
 					</div>
 				</section>

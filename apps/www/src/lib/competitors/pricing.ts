@@ -22,7 +22,7 @@ export function costPerAnswerCents(monthlyUsd: number, answersPerMonth: number):
 }
 
 export function formatCents(cents: number): string {
-	return `about ${cents < 1 ? cents.toFixed(2) : cents.toFixed(1)} cents`;
+	return `about ${cents.toFixed(1)} cents`;
 }
 
 const BASIC = PLANS.basic;
@@ -35,17 +35,6 @@ export const ELMO_PRICE_FACTS = {
 	fit: "Teams that want public prices, API and MCP on every plan, and the option to self-host for free.",
 	drawback: "It does tracking only: no content generation and no AI crawler analytics.",
 };
-
-export function elmoPlanLine(): string {
-	const plans = PLAN_KEYS.map((key) => PLANS[key]);
-	const list = plans
-		.map(
-			(p) =>
-				`${p.name} $${p.monthlyPriceUsd}/mo (${p.maxPrompts} prompts, ${p.maxBrands === 1 ? "1 brand" : `${p.maxBrands} brands`})`,
-		)
-		.join(", ");
-	return `Elmo Cloud plans: ${list}. Paying yearly saves two months.`;
-}
 
 /** What a buyer sees as the entry price, as plainly as the tool states it. */
 export function startingPriceLabel(c: Competitor): string {
@@ -190,16 +179,26 @@ export function pricingPagePath(c: Competitor): string {
 	return `/ai-visibility-tools/pricing/${c.slug}`;
 }
 
+/** A plain table: the first cell of each row is its row header. */
+export interface PricingTable {
+	head: string[];
+	rows: string[][];
+}
+
 interface PricingPageCopy {
 	title: string;
 	description: string;
 	shortAnswer: string;
+	plans: PricingTable;
+	plansNote?: string;
 	sections: { heading: string; blocks: (string | string[])[] }[];
+	costPerAnswerIntro?: string;
+	laterSections: { heading: string; blocks: (string | string[])[] }[];
+	vs: PricingTable;
+	vsNote?: string;
+	alternatives: { heading: string; slugs: string[] };
 	faqs: FaqItem[];
-}
-
-function joinAnd(items: string[]): string {
-	return new Intl.ListFormat("en", { type: "conjunction" }).format(items);
+	closing: { heading: string; body: string; secondary: "deploy" | "demo" };
 }
 
 /** Cheapest published entry price first; tools that only quote go last. */
@@ -209,104 +208,209 @@ function entryPriceUsd(c: Competitor): number {
 }
 
 const GITHUB_ISSUE = "https://github.com/elmohq/elmo/issues/new";
+const STARTER = PLANS.starter;
 
-const elmoCheaper = `Elmo starts at $${CLOUD_ENTRY_PRICE_USD} a month on the cloud and is free to self-host.`;
+function listAnd(items: string[]): string {
+	return items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+}
+
+function elmoPlanLine(): string {
+	const list = PLAN_KEYS.map((key) => PLANS[key]).map((p) => {
+		const detail =
+			p.maxBrands > 1
+				? `${p.maxBrands} brands`
+				: p.platformPicks === 1
+					? "ChatGPT"
+					: `any ${p.platformPicks} engines, up to ${p.standardRunsPerDay} times a day`;
+		return `${p.name} $${p.monthlyPriceUsd}/mo (${p.maxPrompts} prompts, ${detail})`;
+	});
+	return `Elmo Cloud plans: ${list.join(", ")}. Paying yearly saves two months.`;
+}
 
 const PRICING_COPY: Record<string, (c: Competitor) => PricingPageCopy> = {
-	profound: (c) => ({
-		title: `Profound Pricing (${c.plans?.checkedAt.slice(0, 4)}): What It Costs & Cheaper Options · Elmo`,
-		description: `Since September 2026, Profound sells only custom Enterprise plans. See what the plan includes, what is not public, and AI visibility tools with published prices from $${CLOUD_ENTRY_PRICE_USD}/mo.`,
-		shortAnswer:
-			"Profound has no public price. Since September 2026 it sells one Enterprise plan with custom pricing, and you need a demo call to get a quote. The earlier Starter and Growth plans are retired for new customers.",
-		sections: [
-			{
-				heading: "What Happened to the $399 and $499 Plans?",
-				blocks: [
-					"Profound's pricing page says it retired its Starter and Growth plans for brands in September 2026, and that the $399 and $499 prices are no longer available for new subscriptions.",
-				],
-			},
-			{
-				heading: "What Profound Does Not Publish",
-				blocks: [
+	profound: (c) => {
+		const enterprise = c.plans?.list.find((p) => p.name === "Enterprise");
+		return {
+			title: `Profound Pricing (${c.plans?.checkedAt.slice(0, 4)}): What It Costs & Cheaper Options · Elmo`,
+			description: `Profound sells only custom Enterprise plans since September 2026. See what the plan includes, what is not public, and AI visibility tools with published prices from $${CLOUD_ENTRY_PRICE_USD}/mo.`,
+			shortAnswer:
+				"Profound has no public price. Since September 2026 it sells one Enterprise plan with custom pricing, and you need a demo call to get a quote. The earlier Starter and Growth plans are retired for new customers.",
+			plans: {
+				head: ["", "Enterprise"],
+				rows: [
+					["Price", "Custom, by quote"],
+					["How to buy", '"Get a Demo" call'],
+					["Prompts tracked", enterprise?.prompts ?? "Custom"],
+					["How often prompts run", enterprise?.frequency ?? "Daily"],
+					["Answer engines", enterprise?.engines ?? ""],
+					["Seats", enterprise?.users ?? "Unlimited"],
+					["API", enterprise?.api ? "Yes" : "No"],
 					[
-						"The price of the Enterprise plan",
-						"How many prompts a typical contract includes",
-						"Contract length and renewal terms",
-						"Whether there is a trial",
+						"Also included",
+						"AI Marketer credits, Agents, Agent Analytics, Prompt Volumes, ChatGPT Shopping, SSO/SAML, SOC 2",
 					],
-					"If you need these numbers, ask for them in writing on the demo call, together with the price of extra prompts and extra engines.",
+					["Support", "Email, dedicated Slack, or a dedicated specialist"],
 				],
 			},
-			{
-				heading: "Is Profound Worth It?",
-				blocks: [
-					"Profound fits a large team that wants one vendor for tracking, content agents, shopping data, and AI traffic analytics, and that needs SSO and a SOC 2 report.",
-					"It is a poor fit if you want to track a few dozen prompts, see a price before a call, or start today.",
+			sections: [
+				{
+					heading: "What Happened to the $399 and $499 Plans?",
+					blocks: [
+						"Profound's pricing page says it retired its Starter and Growth plans for brands in September 2026, and that the $399 and $499 prices are no longer available for new subscriptions.",
+					],
+				},
+				{
+					heading: "What Profound Does Not Publish",
+					blocks: [
+						[
+							"The price of the Enterprise plan",
+							"How many prompts a typical contract includes",
+							"Contract length and renewal terms",
+							"Whether there is a trial",
+						],
+						"If you need these numbers, ask for them in writing on the demo call, together with the price of extra prompts and extra engines.",
+					],
+				},
+				{
+					heading: "Is Profound Worth It?",
+					blocks: [
+						"Profound fits a large team that wants one vendor for tracking, content agents, shopping data and AI traffic analytics, and that needs SSO and a SOC 2 report.",
+						"It is a poor fit if you want to track a few dozen prompts, see a price before a call, or start today.",
+					],
+				},
+			],
+			laterSections: [],
+			vs: {
+				head: ["", "Profound", "Elmo Cloud"],
+				rows: [
+					["Public price", "No", "Yes"],
+					["Lowest plan", "Custom quote", `$${CLOUD_ENTRY_PRICE_USD}/mo`],
+					["How to start", "Demo call", "Self-serve sign-up"],
+					[
+						"How often prompts run",
+						"Daily",
+						`Once a day, or up to ${BASIC.standardRunsPerDay} times a day from $${BASIC.monthlyPriceUsd}/mo`,
+					],
+					["API and MCP", "Enterprise plan", "Every plan"],
+					["Seats", "Unlimited", "Unlimited"],
+					["Self-hosted option", "No", "Yes, free and open source (MIT)"],
 				],
 			},
-		],
-		faqs: [
-			{
-				question: "How much does Profound cost?",
-				answer: "Profound does not publish a price. It sells a custom Enterprise plan, quoted after a demo call.",
+			vsNote: elmoPlanLine(),
+			alternatives: {
+				heading: "Profound Alternatives With Public Prices",
+				slugs: ["otterly-ai", "evertune", "peec-ai", "promptwatch", "athenahq"],
 			},
-			{
-				question: "Does Profound have a free trial or a free plan?",
-				answer: 'Its pricing page lists no free plan and no trial. The only button is "Get a Demo".',
+			faqs: [
+				{
+					question: "How much does Profound cost?",
+					answer: "Profound does not publish a price. It sells a custom Enterprise plan, quoted after a demo call.",
+				},
+				{
+					question: "Does Profound have a free trial or a free plan?",
+					answer: 'Its pricing page lists no free plan and no trial. The only button is "Get a Demo".',
+				},
+				{
+					question: "Can I still buy Profound's Starter or Growth plan?",
+					answer: "No. Profound says both plans were retired for new subscriptions in September 2026.",
+				},
+				{
+					question: "What is a cheaper alternative to Profound?",
+					answer: `Elmo starts at $${CLOUD_ENTRY_PRICE_USD} a month on the cloud and is free to self-host. OtterlyAI, Evertune and Peec AI also publish prices under $100 a month.`,
+					links: [{ text: "Peec AI", href: "/ai-visibility-tools/pricing/peec-ai" }],
+				},
+				{
+					question: "Is there an open-source alternative to Profound?",
+					answer:
+						"Yes. Elmo is open source under the MIT license. You can self-host it with unlimited prompts and pay only for your own infrastructure and model API keys.",
+				},
+			],
+			closing: {
+				heading: "Track Your AI Visibility Without a Sales Call.",
+				body: `Plans start at $${CLOUD_ENTRY_PRICE_USD}/mo, or self-host for free.`,
+				secondary: "deploy",
 			},
-			{
-				question: "Can I still buy Profound's Starter or Growth plan?",
-				answer: "No. Profound says both plans were retired for new subscriptions in September 2026.",
-			},
-			{
-				question: "What is a cheaper alternative to Profound?",
-				answer: `${elmoCheaper} OtterlyAI, Evertune, and Peec AI also publish prices under $100 a month.`,
-				links: [{ text: "Peec AI", href: "/ai-visibility-tools/pricing/peec-ai" }],
-			},
-			{
-				question: "Is there an open-source alternative to Profound?",
-				answer:
-					"Yes. Elmo is open source under the MIT license. You can self-host it with unlimited prompts and pay only for your own infrastructure and model API keys.",
-			},
-		],
-	}),
+		};
+	},
 	"peec-ai": (c) => {
-		const priced = (c.plans?.list ?? []).filter(
-			(p): p is CompetitorPlan & { monthlyUsd: number } => p.monthlyUsd !== undefined,
-		);
+		const list = c.plans?.list ?? [];
+		const priced = list.filter((p): p is CompetitorPlan & { monthlyUsd: number } => p.monthlyUsd !== undefined);
 		const prices = priced.map((p) => `$${p.monthlyUsd}`);
-		const apiFrom = priced.find((p) => p.api);
+		const apiPlans = list.filter((p) => p.api).map((p) => p.name);
+		const [first, ...rest] = priced;
+		const row = (label: string, value: (p: CompetitorPlan) => string) => [label, ...list.map(value)];
 		return {
 			title: `Peec AI Pricing (${c.plans?.checkedAt.slice(0, 4)}): Plans, Limits & Alternatives · Elmo`,
 			description: `Peec AI costs ${prices.slice(0, -1).join(", ")} or ${prices.at(-1)} a month, with custom Enterprise pricing. See what each plan includes, the limits to know before you buy, and how the price compares.`,
-			shortAnswer: `Peec AI has three public plans for brands: ${joinAnd(priced.map((p) => `${p.name} at $${p.monthlyUsd} a month`))}. Enterprise is custom. Every plan has unlimited users and daily tracking, and the three public plans each let you pick 3 AI models.`,
+			shortAnswer: `Peec AI has three public plans for brands: ${listAnd([
+				`${first.name} at $${first.monthlyUsd} a month`,
+				...rest.map((p) => `${p.name} at $${p.monthlyUsd}`),
+			])}. Enterprise is custom. Every plan has unlimited users and daily tracking, and the three public plans each let you pick 3 AI models.`,
+			plans: {
+				head: ["", ...list.map((p) => p.name)],
+				rows: [
+					row("Price a month", (p) => (p.monthlyUsd === undefined ? "Custom" : `$${p.monthlyUsd}`)),
+					row("Prompts", (p) => p.prompts),
+					row("AI models you can pick", (p) => p.engines.match(/^Pick (\d+)$/)?.[1] ?? "All"),
+					row("How often prompts run", (p) => p.frequency),
+					row("AI answers a month", (p) => p.answersPerMonth?.toLocaleString("en-US") ?? "Unlimited"),
+					row("Projects", (p) => p.projects ?? ""),
+					row("Countries", (p) => p.countries ?? ""),
+					row("Users", (p) => p.users),
+					row("API access", (p) => (p.api ? "Yes" : "No")),
+					row("SSO", (p) => (p.sso ? "Yes" : "No")),
+				],
+			},
+			plansNote: "Prices shown are for monthly billing. Peec AI's pricing page offers 15% off for annual billing.",
 			sections: [
 				{
 					heading: "Limits to Know Before You Buy",
 					blocks: [
 						[
-							"**Three models on every public plan.** You choose 3 from ChatGPT, Perplexity, AI Overviews, AI Mode, Gemini, and others. Tracking a fourth means moving to Enterprise.",
+							"**Three models on every public plan.** You choose 3 from ChatGPT, Perplexity, AI Overviews, AI Mode, Gemini and others. Tracking a fourth means moving to Enterprise.",
 							"**Once a day.** Prompts run daily. AI answers change from run to run, so one run a day gives you one sample.",
-							apiFrom
-								? `**No API on Starter.** API access starts on the $${apiFrom.monthlyUsd}/mo ${apiFrom.name} plan. If you want your data in your own dashboard or agent, check this first.`
-								: "**API on Enterprise only.** If you want your data in your own dashboard or agent, check this first.",
+							`**API on ${apiPlans[0]} and above only.** If you want your data in your own dashboard or agent, check this first.`,
 							"**Prompts are the meter.** 50 prompts on Starter is about 10 topics with 5 questions each.",
 						],
-						"Prices are for monthly billing. Peec AI's pricing page offers 15% off for annual billing.",
 					],
 				},
+			],
+			costPerAnswerIntro: 'Peec AI counts "AI answers": prompts times models times runs.',
+			laterSections: [
 				{
 					heading: "Who Peec AI Fits",
 					blocks: [
-						"Peec AI is a good fit for a marketing team that wants a polished hosted product with suggested actions, a Looker Studio integration on the Advanced plan, and a vendor with more than 4,000 brands and agencies on the platform.",
+						"Peec AI is a good fit for a marketing team that wants a polished hosted product with suggested actions, a Looker Studio connector on the Advanced plan, and a large customer base.",
 						"Look elsewhere if you need more than 3 engines without an Enterprise contract, API access on the entry plan, several runs a day, or the option to host the data yourself.",
 					],
 				},
 			],
+			vs: {
+				head: ["", "Peec AI", "Elmo"],
+				rows: [
+					["Lowest plan", `$${first.monthlyUsd}/mo`, `$${CLOUD_ENTRY_PRICE_USD}/mo, or free self-hosted`],
+					["Engines on the ~$100 plan", "3", String(BASIC.platformPicks)],
+					["Runs a day on the ~$100 plan", "1", `Up to ${BASIC.standardRunsPerDay}`],
+					[
+						"API and MCP",
+						`API from the $${priced.find((p) => p.api)?.monthlyUsd}/mo ${apiPlans[0]} plan`,
+						"Every plan",
+					],
+					["Users", "Unlimited", "Unlimited"],
+					["Open source", "No", "Yes, MIT license"],
+				],
+			},
+			alternatives: {
+				heading: "Peec AI Alternatives by Price",
+				slugs: ["otterly-ai", "evertune", "promptwatch", "athenahq", "profound"],
+			},
 			faqs: [
 				{
 					question: "How much does Peec AI cost?",
-					answer: `${joinAnd(priced.map((p) => `$${p.monthlyUsd} a month for ${p.name}`))}. Enterprise pricing is custom.`,
+					answer: `${listAnd([
+						`$${first.monthlyUsd} a month for ${first.name}`,
+						...rest.map((p) => `$${p.monthlyUsd} for ${p.name}`),
+					])}. Enterprise pricing is custom.`,
 				},
 				{
 					question: "Does Peec AI have a free plan?",
@@ -314,20 +418,22 @@ const PRICING_COPY: Record<string, (c: Competitor) => PricingPageCopy> = {
 				},
 				{
 					question: "How many AI models does Peec AI track?",
-					answer:
-						"The Starter, Pro, and Advanced plans let you pick 3 models. Enterprise can choose from all the models Peec AI supports.",
+					answer: `The ${listAnd(priced.map((p) => p.name))} plans let you pick 3 models. Enterprise can pick from all supported models.`,
 				},
 				{
 					question: "Does Peec AI include API access?",
-					answer: apiFrom
-						? `Not on Starter. API access is included from the $${apiFrom.monthlyUsd}/mo ${apiFrom.name} plan up.`
-						: "API access is listed on the Enterprise plan only.",
+					answer: `API access is listed on the ${listAnd(apiPlans)} plans.`,
 				},
 				{
 					question: "What is a cheaper alternative to Peec AI?",
-					answer: `${elmoCheaper} Its $${BASIC.monthlyPriceUsd} plan tracks ${BASIC.platformPicks} engines up to ${BASIC.standardRunsPerDay} times a day.`,
+					answer: `Elmo starts at $${CLOUD_ENTRY_PRICE_USD} a month and is free to self-host. Its $${BASIC.monthlyPriceUsd} plan tracks ${BASIC.platformPicks} engines up to ${BASIC.standardRunsPerDay} times a day.`,
 				},
 			],
+			closing: {
+				heading: `Track ${BASIC.platformPicks} Engines, ${BASIC.standardRunsPerDay} Times a Day, for $${BASIC.monthlyPriceUsd}.`,
+				body: `Or start at $${CLOUD_ENTRY_PRICE_USD} a month. Or self-host for free.`,
+				secondary: "demo",
+			},
 		};
 	},
 };
@@ -335,20 +441,23 @@ const PRICING_COPY: Record<string, (c: Competitor) => PricingPageCopy> = {
 export interface PricingPage extends PricingPageCopy {
 	competitor: Competitor;
 	byline: string;
-	alternatives: Competitor[];
+	alternativeTools: Competitor[];
 }
 
 export function getPricingPage(slug: string): PricingPage | undefined {
 	const c = getCompetitorBySlug(slug);
 	const copy = PRICING_COPY[slug];
 	if (!c || !copy || !c.plans) return undefined;
-	const sourceHost = new URL(c.plans.source).host.replace(/^www\./, "");
-	const sourcePath = new URL(c.plans.source).pathname;
+	const source = new URL(c.plans.source);
+	const page = copy(c);
 	return {
-		...copy(c),
+		...page,
 		competitor: c,
-		byline: `We make Elmo, an open-source alternative to ${c.name}. We last checked this page against ${sourceHost}${sourcePath} on ${formatDay(c.plans.checkedAt)}. Spot an error? [Suggest a correction](${GITHUB_ISSUE}).`,
-		alternatives: [...(getRankedAlternatives(c)?.tools ?? [])].sort((a, b) => entryPriceUsd(a) - entryPriceUsd(b)),
+		byline: `We make Elmo, an open-source alternative to ${c.name}. We last checked this page against ${source.host.replace(/^www\./, "")}${source.pathname} on ${formatDay(c.plans.checkedAt)}. Spot an error? [Suggest a correction](${GITHUB_ISSUE}).`,
+		alternativeTools: page.alternatives.slugs
+			.map(getCompetitorBySlug)
+			.filter((t): t is Competitor => Boolean(t))
+			.sort((a, b) => entryPriceUsd(a) - entryPriceUsd(b)),
 	};
 }
 
@@ -359,56 +468,12 @@ export function hasPricingPage(c: Competitor): boolean {
 }
 
 function formatDay(iso: string): string {
-	return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", {
-		month: "long",
+	return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", {
 		day: "numeric",
+		month: "long",
 		year: "numeric",
 		timeZone: "UTC",
 	});
-}
-
-/** Elmo against a tool on the facts a pricing page can derive from both plan lists. */
-export function pricingVsRows(c: Competitor): ElmoVsRow[] {
-	const plans = c.plans?.list ?? [];
-	const priced = plans.filter((p) => p.monthlyUsd !== undefined);
-	const entry = priced[0] ?? plans[0];
-	const firstApi = plans.find((p) => p.api);
-	const lowest = priced.length > 0 ? `$${Math.min(...priced.map((p) => p.monthlyUsd ?? 0))}/mo` : "Custom quote";
-	return [
-		{
-			label: "Public price",
-			elmo: "Yes",
-			competitor: priced.length > 0 ? "Yes" : "No",
-			competitorHas: priced.length > 0,
-		},
-		{ label: "Lowest plan", elmo: `$${CLOUD_ENTRY_PRICE_USD}/mo, or free self-hosted`, competitor: lowest },
-		{
-			label: "How to start",
-			elmo: "Self-serve sign-up",
-			competitor: priced.length > 0 ? "Self-serve sign-up" : "Demo call",
-			competitorHas: priced.length > 0,
-		},
-		{ label: "Engines", elmo: ELMO_PRICE_FACTS.engines, competitor: entry?.engines ?? "Not published" },
-		{ label: "How often prompts run", elmo: ELMO_PRICE_FACTS.runs, competitor: entry?.frequency ?? "Not published" },
-		{
-			label: "API access",
-			elmo: ELMO_PRICE_FACTS.api,
-			competitor: firstApi ? `${firstApi.name} plan${firstApi === plans.at(-1) ? "" : " and up"}` : "Not listed",
-			competitorHas: firstApi === entry,
-		},
-		{
-			label: "Seats",
-			elmo: "Unlimited",
-			competitor: entry?.users ?? "Not published",
-			competitorHas: entry?.users === "Unlimited",
-		},
-		{
-			label: "Self-hosted option",
-			elmo: "Yes, free and open source (MIT)",
-			competitor: c.features.openSource ? "Yes" : "No",
-			competitorHas: c.features.openSource === true,
-		},
-	];
 }
 
 export interface CostPerAnswerRow {
@@ -433,15 +498,15 @@ export function costPerAnswerRows(c: Competitor): CostPerAnswerRow[] {
 			: [],
 	);
 	if (theirs.length === 0) return [];
-	const ours = PLAN_KEYS.map((key) => PLANS[key]).map((p) => {
-		const answers = elmoAnswersPerMonth(p);
+	const ours = [STARTER, BASIC].map((p) => {
+		const answers = elmoAnswersPerMonth(p).toLocaleString("en-US");
 		const engines = p.platformPicks === 1 ? "ChatGPT" : `${p.platformPicks} engines`;
 		const runs = p.standardRunsPerDay === 1 ? "daily" : `${p.standardRunsPerDay} times a day`;
 		return {
 			plan: `Elmo ${p.name}`,
 			price: `$${p.monthlyPriceUsd}`,
-			answers: `Up to ${answers.toLocaleString("en-US")} (${p.maxPrompts} prompts, ${engines}, ${runs})`,
-			cost: formatCents(costPerAnswerCents(p.monthlyPriceUsd, answers)),
+			answers: `${p.standardRunsPerDay > 1 ? "up to " : ""}${answers} (${p.maxPrompts} prompts, ${engines}, ${runs})`,
+			cost: formatCents(costPerAnswerCents(p.monthlyPriceUsd, elmoAnswersPerMonth(p))),
 		};
 	});
 	return [
