@@ -1,8 +1,10 @@
+import { CLOUD_ENTRY_PRICE_USD } from "@workspace/config/plans";
 import type { FaqItem } from "@/lib/faqs";
 import { newest } from "@/lib/page-dates";
 import { CATEGORY_NOUN, indefiniteArticle, isOpenSource } from "./content";
 import { competitors, getComparisonSlug, getPopularityRank, graveyardRanking, sortedCompetitors } from "./data";
 import {
+	type AlternativesCopy,
 	CATEGORY_LABELS,
 	type CompareExplainer,
 	type Competitor,
@@ -359,9 +361,98 @@ export function getAlternativesVerdict(c: Competitor): string {
 	return MOST_REPLACED.has(c.slug) ? `${verdict} ${MOST_REPLACED_LINE}` : verdict;
 }
 
+function usdPerMonth(c: Competitor | undefined): number | undefined {
+	const match = c?.pricing?.startingPrice?.match(/^\$(\d+)\/mo$/);
+	return match ? Number(match[1]) : undefined;
+}
+
+function llmPulseAlternativesCopy(c: Competitor, alts: Competitor[]): AlternativesCopy | undefined {
+	const bySlug = new Map(alts.map((a) => [a.slug, a]));
+	const peec = usdPerMonth(bySlug.get("peec-ai"));
+	const athena = usdPerMonth(bySlug.get("athenahq"));
+	const otterly = usdPerMonth(bySlug.get("otterly-ai"));
+	const evertune = usdPerMonth(bySlug.get("evertune"));
+	const llmPulseEur = c.pricing?.startingPrice?.match(/^EUR(\d+)\/mo$/)?.[1];
+	// The copy names these tools and their prices, so it only applies while they are all on the page.
+	if (
+		!bySlug.has("profound") ||
+		!bySlug.has("brandlight") ||
+		peec === undefined ||
+		athena === undefined ||
+		otterly === undefined ||
+		evertune === undefined ||
+		llmPulseEur === undefined
+	) {
+		return undefined;
+	}
+	const lowest = Math.min(...alts.map(usdPerMonth).filter((price): price is number => price !== undefined));
+	const count = alts.length + 1;
+	return {
+		metaTitle: `${count} Best LLM Pulse Alternatives: Free & Paid, Compared · Elmo`,
+		metaDescription: `Compare ${count} LLM Pulse alternatives: free open-source Elmo, plus paid tools from $${lowest}/mo, with pricing context, agency fit, and API options in one place.`,
+		lead: `Looking for an LLM Pulse alternative? Elmo is the free, open-source pick: you self-host it, pay no license or per-seat fees, and can read exactly how every visibility metric is calculated. The rest of this page covers the paid, hosted options, including Profound, Peec AI, and OtterlyAI, with entry prices from $${lowest} a month.`,
+		about: {
+			heading: "About LLM Pulse and what it costs",
+			body: `LLM Pulse is a hosted, closed-source AI visibility tracker. It monitors how AI engines like ChatGPT, Gemini, Google AI Mode, Google AI Overviews, and Perplexity mention and cite your brand, with weekly or monthly prompt tracking and plans covering visibility, share of voice, mentions and citations. Paid plans start at EUR ${llmPulseEur} per month on its [pricing page](https://llmpulse.ai/pricing), and a REST API, CLI, and SDKs are available on its Scale tier and above, according to [its API documentation](https://llmpulse.ai/api-docs). Because it is hosted and closed-source, you cannot audit how its metrics are computed or keep the tracking data on your own infrastructure.`,
+		},
+		pitch: `Elmo tracks how ChatGPT, Google AI Overviews and AI Mode, Gemini, Perplexity, Bing AI Mode, and Claude mention and cite your brand. It is open source, so you can self-host it for free, keep your prompts and data in-house, and read exactly how each metric is calculated. There is no per-seat pricing and no lock-in. If you would rather not run it yourself, managed Elmo Cloud hosting starts at $${CLOUD_ENTRY_PRICE_USD} a month.`,
+		cta: `Ready to try it? [Sign up to start using Elmo Cloud](/), or see the [Elmo vs LLM Pulse head-to-head comparison](${elmoComparisonPath(c)}).`,
+		blurbs: {
+			profound:
+				"Profound is an AI marketing suite with answer engine tracking, prompt volume estimates, and agents. It fits larger teams that want visibility tracking bundled with broader marketing tools. Pricing is not published here, so expect a quote.",
+			"peec-ai": `A $21M-funded Berlin AI visibility tracker with actions, an agent, and a Data Studio connector. Paid plans start at $${peec} a month, which puts it in the middle of this list on price.`,
+			athenahq: `Credit-based AI search tracking with content, site health, and shopping tools. There is a free tier to try, and paid plans start at $${athena} a month, the highest published entry price on this page.`,
+			"otterly-ai": `Self-serve, credit-based AI search monitoring from $${otterly} a month, on engines you pick from 11. At that entry price it is the cheapest paid option on this page.`,
+			brandlight:
+				"A managed enterprise AI visibility platform with content, shopping, and AI ads modules. Pricing is not published here, so it works on a sales-led basis rather than self-serve signup.",
+			evertune: `An AI visibility and GEO platform that uses consumer panel data alongside prompt tracking. Paid plans start at $${evertune} a month.`,
+		},
+		sections: [
+			{
+				heading: "Cheaper than LLM Pulse?",
+				body: `Two options on this page cost less than a typical paid LLM Pulse plan. Elmo is free if you self-host it: you pay only for your own infrastructure and the AI provider keys you choose. OtterlyAI starts at $${otterly} a month, and Elmo's managed cloud also starts at $${CLOUD_ENTRY_PRICE_USD} a month. For Elmo's current plans, see [Elmo pricing](/pricing).`,
+			},
+			{
+				heading: "LLM Pulse alternatives for agencies",
+				body: "Agencies need to track AI visibility for many clients without a per-seat charge on every account, and ideally under their own brand. Elmo handles this with white-label deployments, so you can offer the platform to clients as your own product. Read more on [AI visibility software for agencies](/aeo-for/agencies).",
+			},
+		],
+		faqs: [
+			{
+				question: "Does LLM Pulse have an API?",
+				answer:
+					"Yes. LLM Pulse offers a REST API, CLI, and SDKs on its Scale tier and above, with no monthly request cap. If API access is your priority, our AI visibility tools with API access list compares which alternatives expose their data this way; Elmo offers API, SDK, and MCP access too.",
+				links: [
+					{
+						text: "AI visibility tools with API access",
+						href: `/ai-visibility-tools/features/${FEATURE_SLUGS.dataExportApi}`,
+					},
+				],
+			},
+			{
+				question: "What do LLM Pulse alternatives cost?",
+				answer: `They range from free to enterprise quotes. Elmo is free to self-host, with managed cloud from $${CLOUD_ENTRY_PRICE_USD} a month. Among the paid tools, OtterlyAI starts at $${otterly} a month, Evertune at $${evertune}, Peec AI at $${peec}, and AthenaHQ at $${athena} with a free tier. Profound and Brandlight do not publish entry pricing on this page.`,
+			},
+		],
+		closing: {
+			heading: "When LLM Pulse is still a good choice",
+			body: "Switching tools costs time too. If LLM Pulse already covers the engines and reports you need and its pricing fits your budget, you do not have to move. The alternatives above matter most when self-hosting, transparent metrics, lower price, or multi-client white-label use is what you need and your current setup does not provide it.",
+		},
+	};
+}
+
+const ALTERNATIVES_COPY: Record<string, (c: Competitor, alts: Competitor[]) => AlternativesCopy | undefined> = {
+	"llm-pulse": llmPulseAlternativesCopy,
+};
+
+export function getAlternativesCopy(c: Competitor, alts: Competitor[]): AlternativesCopy | undefined {
+	return ALTERNATIVES_COPY[c.slug]?.(c, alts);
+}
+
 export function getAlternativesFaqs(c: Competitor, alts: Competitor[]): FaqItem[] {
 	const names = alts.map((a) => a.name);
 	const open = isOpenSource(c);
+	const extra = getAlternativesCopy(c, alts)?.faqs ?? [];
 	return [
 		{
 			question: `What are the best alternatives to ${c.name}?`,
@@ -381,6 +472,7 @@ export function getAlternativesFaqs(c: Competitor, alts: Competitor[]): FaqItem[
 			question: `Why switch from ${c.name} to Elmo?`,
 			answer: `The main reasons are ownership and transparency. With Elmo you keep your prompts and visibility history in-house, avoid vendor lock-in, and can see exactly how scores are computed. The self-hosted core is free and managed cloud hosting starts at $29 a month.`,
 		},
+		...extra,
 	];
 }
 

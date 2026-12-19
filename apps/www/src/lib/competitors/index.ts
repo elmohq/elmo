@@ -29,6 +29,7 @@ export {
 	formatFateDate,
 	type GraveyardFate,
 	getAlternatives,
+	getAlternativesCopy,
 	getAlternativesFaqs,
 	getAlternativesVerdict,
 	getCategoryBySlug,
@@ -60,6 +61,7 @@ export {
 	toolsWithFeature,
 } from "./directory";
 export {
+	type AlternativesCopy,
 	CATEGORY_LABELS,
 	type CompareExplainer,
 	type Competitor,

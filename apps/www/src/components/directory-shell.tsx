@@ -43,10 +43,30 @@ export function DirectoryHero({ title, lead, children }: { title: string; lead: 
 export function DirectoryElmoBanner({
 	pitch,
 	comparison,
+	cta,
 }: {
 	pitch: string;
 	comparison: { slug: string; name: string };
+	cta?: string;
 }) {
+	if (cta) {
+		return (
+			<section className="border-b border-zinc-200 bg-zinc-50 py-10">
+				<div className="mx-auto max-w-6xl px-4 md:px-6">
+					<div className="rounded-md border border-blue-200 bg-blue-50/40 p-6">
+						<h2 className="font-heading text-xl text-zinc-950">Elmo: the open-source alternative</h2>
+						<Link {...SELF_HOST_LINK} className={`${buttonVariants({ size: "sm" })} mt-4`}>
+							Deploy Elmo
+						</Link>
+						<p className="mt-4 max-w-3xl text-sm leading-relaxed text-zinc-600">{pitch}</p>
+						<p className="mt-2 max-w-3xl text-sm leading-relaxed text-zinc-600">
+							<LinkedText text={cta} />
+						</p>
+					</div>
+				</div>
+			</section>
+		);
+	}
 	return (
 		<section className="border-b border-zinc-200 bg-zinc-50 py-10">
 			<div className="mx-auto max-w-6xl px-4 md:px-6">

@@ -3,7 +3,7 @@ import { Badge } from "@workspace/ui/components/badge";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import { CATEGORY_LABELS, type Competitor, getComparisonSlug, getPopularityGrade } from "@/lib/competitors";
 
-function ToolCard({ competitor }: { competitor: Competitor }) {
+function ToolCard({ competitor, blurb }: { competitor: Competitor; blurb?: string }) {
 	const grade = getPopularityGrade(competitor);
 	return (
 		<div className="flex flex-col rounded-md border border-zinc-200 bg-white p-5">
@@ -20,7 +20,7 @@ function ToolCard({ competitor }: { competitor: Competitor }) {
 					<Badge variant="secondary">From {competitor.pricing.startingPrice}</Badge>
 				)}
 			</div>
-			<p className="mt-3 flex-1 text-sm leading-relaxed text-zinc-600">{competitor.tagline}</p>
+			<p className="mt-3 flex-1 text-sm leading-relaxed text-zinc-600">{blurb ?? competitor.tagline}</p>
 			<div className="mt-4 flex items-center justify-between">
 				<Link
 					to="/ai-visibility-tools/$slug"
@@ -45,11 +45,11 @@ function ToolCard({ competitor }: { competitor: Competitor }) {
 	);
 }
 
-export function ToolGrid({ competitors }: { competitors: Competitor[] }) {
+export function ToolGrid({ competitors, blurbs }: { competitors: Competitor[]; blurbs?: Record<string, string> }) {
 	return (
 		<div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
 			{competitors.map((c) => (
-				<ToolCard key={c.slug} competitor={c} />
+				<ToolCard key={c.slug} competitor={c} blurb={blurbs?.[c.slug]} />
 			))}
 		</div>
 	);

@@ -7,14 +7,17 @@ import {
 	DirectoryHero,
 	DirectorySection,
 	ElmoCta,
+	LinkedText,
 } from "@/components/directory-shell";
 import { Faq } from "@/components/faq";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
 import { ToolGrid } from "@/components/tool-list";
 import {
+	type AlternativesCopy,
 	type Competitor,
 	getAlternatives,
+	getAlternativesCopy,
 	getAlternativesFaqs,
 	getAlternativesVerdict,
 	getComparisonSlug,
@@ -30,13 +33,20 @@ export const Route = createFileRoute("/ai-visibility-tools/alternatives/$slug")(
 		const c = getCompetitorBySlug(params.slug);
 		if (!c || !hasOwnPages(c)) throw notFound();
 		const alternatives = getAlternatives(c);
-		return { competitor: c, alternatives, faqs: getAlternativesFaqs(c, alternatives) };
+		return {
+			competitor: c,
+			alternatives,
+			faqs: getAlternativesFaqs(c, alternatives),
+			copy: getAlternativesCopy(c, alternatives),
+		};
 	},
 	head: ({ params, loaderData }) => {
 		if (!loaderData) return {};
-		const { competitor: c, faqs } = loaderData;
-		const title = `${c.name} Alternatives | Open-Source AI Visibility · Elmo`;
-		const description = `The best ${c.name} alternatives for AI visibility tracking, including Elmo — the open-source, self-hosted option you can run for free.`;
+		const { competitor: c, faqs, copy } = loaderData;
+		const title = copy?.metaTitle ?? `${c.name} Alternatives | Open-Source AI Visibility · Elmo`;
+		const description =
+			copy?.metaDescription ??
+			`The best ${c.name} alternatives for AI visibility tracking, including Elmo — the open-source, self-hosted option you can run for free.`;
 		const path = `/ai-visibility-tools/alternatives/${params.slug}`;
 		return {
 			meta: [{ title }, { name: "description", content: description }, ...ogMeta({ title, description, path })],
@@ -55,25 +65,43 @@ export const Route = createFileRoute("/ai-visibility-tools/alternatives/$slug")(
 });
 
 function AlternativesPage() {
-	const { competitor, alternatives } = Route.useLoaderData() as {
+	const { competitor, alternatives, faqs, copy } = Route.useLoaderData() as {
 		competitor: Competitor;
 		alternatives: Competitor[];
+		faqs: ReturnType<typeof getAlternativesFaqs>;
+		copy?: AlternativesCopy;
 	};
 	return (
 		<div className="min-h-screen">
 			<Navbar />
 			<main>
 				<DirectoryBackLink />
-				<DirectoryHero title={`${competitor.name} alternatives`} lead={getAlternativesVerdict(competitor)}>
-					{tracksCopilot(competitor) ? <CopilotRiskNotice tools={[competitor]} /> : null}
+				<DirectoryHero
+					title={`${competitor.name} alternatives`}
+					lead={copy?.lead ?? getAlternativesVerdict(competitor)}
+				>
+					{copy ? (
+						<div className="max-w-3xl">
+							<h2 className="font-heading text-2xl text-zinc-950">{copy.about.heading}</h2>
+							<p className="mt-3 leading-relaxed text-zinc-600">
+								<LinkedText text={copy.about.body} />
+							</p>
+						</div>
+					) : tracksCopilot(competitor) ? (
+						<CopilotRiskNotice tools={[competitor]} />
+					) : null}
 				</DirectoryHero>
 
 				<DirectoryElmoBanner
-					pitch="Elmo tracks how ChatGPT, Google AI Overviews and AI Mode, Gemini, Perplexity, Bing AI Mode, and Claude mention and cite your brand. It is open source, so you self-host it for free, keep your data in-house, and verify exactly how each metric is calculated. No per-seat pricing, no black-box scores, no lock-in."
+					pitch={
+						copy?.pitch ??
+						"Elmo tracks how ChatGPT, Google AI Overviews and AI Mode, Gemini, Perplexity, Bing AI Mode, and Claude mention and cite your brand. It is open source, so you self-host it for free, keep your data in-house, and verify exactly how each metric is calculated. No per-seat pricing, no black-box scores, no lock-in."
+					}
 					comparison={{
 						slug: getComparisonSlug(competitor),
 						name: competitor.name,
 					}}
+					cta={copy?.cta}
 				/>
 
 				{competitor.switching ? (
@@ -109,10 +137,23 @@ function AlternativesPage() {
 							.
 						</p>
 					) : null}
-					<ToolGrid competitors={alternatives} />
+					<ToolGrid competitors={alternatives} blurbs={copy?.blurbs} />
 				</DirectorySection>
 
-				<Faq items={getAlternativesFaqs(competitor, alternatives)} />
+				{copy?.sections.map((section) => (
+					<DirectorySection key={section.heading} title={section.heading}>
+						<p className="max-w-3xl leading-relaxed text-zinc-600">
+							<LinkedText text={section.body} />
+						</p>
+					</DirectorySection>
+				))}
+
+				<Faq items={faqs} />
+				{copy ? (
+					<DirectorySection title={copy.closing.heading}>
+						<p className="max-w-3xl leading-relaxed text-zinc-600">{copy.closing.body}</p>
+					</DirectorySection>
+				) : null}
 				<ElmoCta />
 			</main>
 			<Footer />
