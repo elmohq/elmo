@@ -406,7 +406,7 @@ export const ELMO_FEATURES: Record<FeatureKey, boolean> = {
 	contentGeneration: false,
 };
 
-export const ELMO_DECLINED_FEATURES: ReadonlySet<FeatureKey> = new Set(["copilot"]);
+const ELMO_DECLINED_FEATURES: ReadonlySet<FeatureKey> = new Set(["copilot"]);
 
 export function elmoDeclines(key: FeatureKey): boolean {
 	return ELMO_DECLINED_FEATURES.has(key);
