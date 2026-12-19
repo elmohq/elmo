@@ -6,6 +6,7 @@
 
 import { getModelMeta } from "@workspace/config/models";
 import { extractDomain } from "@workspace/lib/citations/domain-categories";
+import { categorizeDomain as categorizeDomainShared } from "@workspace/lib/citations/domain-lists";
 import { db } from "@workspace/lib/db/db";
 import { brands, competitors } from "@workspace/lib/db/schema";
 import { getEffectiveBrandedStatus } from "@workspace/lib/tag-utils";
@@ -21,6 +22,7 @@ import type {
 } from "@/lib/api/schemas/analytics";
 import type { promptPerformanceSchema } from "@/lib/api/schemas/prompt-performance";
 import { generateDateRange } from "@/lib/chart-utils";
+import { buildCompetitorOnlyPrompts } from "@/lib/citation-gaps";
 import {
 	getCitationDomainPage,
 	getCitationTotals,
@@ -43,6 +45,7 @@ import {
 	getFanoutQueryPage,
 	getFanoutQueryTotals,
 	getMentionTotals,
+	getPerPromptCitationDomains,
 	getPerPromptDailyCompetitors,
 	getPerPromptDailyRuns,
 	getPerPromptRunStats,
@@ -295,7 +298,8 @@ async function citationContext(brandId: string) {
 		[extractDomain(brand?.website ?? ""), ...(brand?.additionalDomains ?? []).map(extractDomain)].filter(Boolean),
 	);
 	const competitorDomains = new Set(competitorRows.flatMap((row) => row.domains.map(extractDomain)).filter(Boolean));
-	return { brandDomains, competitorDomains };
+	const competitorsList = competitorRows.map((row) => ({ id: row.id, domains: row.domains }));
+	return { brandDomains, competitorDomains, competitorsList };
 }
 
 export interface CitationListOptions {
@@ -397,6 +401,40 @@ export async function getBrandCitationDomains(
 		})),
 		total: page.total,
 		totals,
+	};
+}
+
+export async function getBrandCitationGaps(
+	brandId: string,
+	window: AnalyticsWindow,
+	filters: AnalyticsFilters,
+	options: { search?: string; limit: number; offset: number },
+) {
+	const { promptIds, prompts } = await resolveScope(brandId, { ...filters, search: options.search });
+	if (promptIds.length === 0) return { gaps: [], total: 0 };
+
+	const scope = analyticsScope(brandId, window, promptIds, filters);
+	const [pages, { brandDomains, competitorDomains, competitorsList }] = await Promise.all([
+		getPerPromptCitationDomains(scope),
+		citationContext(brandId),
+	]);
+
+	const promptsById = new Map(prompts.map((prompt) => [prompt.id, prompt]));
+	const allGaps = buildCompetitorOnlyPrompts({
+		pages,
+		competitorsList,
+		promptValue: (id) => promptsById.get(id)?.value,
+		categorizeDomain: (domain) => categorizeDomainShared(domain, brandDomains, competitorDomains),
+	}).map((gap) => ({
+		promptId: gap.id,
+		value: gap.value,
+		competitorCitationCount: gap.competitorCitationCount,
+		uniqueCompetitors: gap.uniqueCompetitors,
+	}));
+
+	return {
+		gaps: allGaps.slice(options.offset, options.offset + options.limit),
+		total: allGaps.length,
 	};
 }
 
