@@ -98,7 +98,7 @@ export const productFeatures: ProductFeature[] = [
 		title: "AI visibility tracking and brand monitoring",
 		metaTitle: "AI Brand Monitoring & AI Visibility Tracking · Elmo",
 		metaDescription:
-			"Monitor how often ChatGPT, Google AI Overviews, Gemini and other AI engines mention your brand, per prompt and per engine, against competitors. From $29/mo.",
+			"Monitor how often ChatGPT, Google AI Overviews, Gemini, and other AI engines mention your brand, per prompt and per engine, against competitors. From $29/mo.",
 		lede: "Elmo runs the questions your buyers ask through every AI engine you track, on a schedule, and measures how often the answers mention your brand. See your visibility per prompt and per model, and watch how it moves over weeks and months against your competitors.",
 		summary:
 			"How often AI answers mention your brand, per prompt and per model, with trends over time against every competitor.",
@@ -141,7 +141,7 @@ export const productFeatures: ProductFeature[] = [
 			},
 			{
 				name: "Open methodology",
-				text: "How a mention is counted is documented and the code is open source, so every number can be checked rather than taken on trust.",
+				text: "How a mention is counted is documented, and the code is open source, so every number can be checked rather than taken on trust.",
 			},
 			{
 				name: "Every answer behind the number",
@@ -187,12 +187,12 @@ export const productFeatures: ProductFeature[] = [
 			{
 				question: "What is AI visibility tracking?",
 				answer:
-					"It is measuring how often AI engines such as ChatGPT, Gemini and Google's AI Overviews mention your brand when people ask the questions your buyers ask, and how that changes over time.",
+					"It is measuring how often AI engines such as ChatGPT, Gemini, and Google's AI Overviews mention your brand when people ask the questions your buyers ask, and how that changes over time.",
 			},
 			{
 				question: "What is the difference between AI visibility tracking and AI brand monitoring?",
 				answer:
-					"Visibility tracking counts how often you are mentioned. Brand monitoring also reads what is said: the tone, the competitors named next to you and the sources behind the answer. Elmo does both from the same stored answers.",
+					"Visibility tracking counts how often you are mentioned. Brand monitoring also reads what is said: the tone, the competitors named next to you, and the sources behind the answer. Elmo does both from the same stored answers.",
 			},
 			{
 				question: "How do I track my brand's visibility in ChatGPT?",
@@ -237,7 +237,7 @@ export const productFeatures: ProductFeature[] = [
 			},
 			{
 				heading: "Visibility by AI Engine",
-				text: "You and every tracked competitor, side by side for ChatGPT, Google AI Overviews, AI Mode, Gemini and the other engines you track.",
+				text: "You and every tracked competitor, side by side for ChatGPT, Google AI Overviews, AI Mode, Gemini, and the other engines you track.",
 				graphic: "engines",
 			},
 			{
@@ -261,7 +261,7 @@ export const productFeatures: ProductFeature[] = [
 			{
 				heading: "How This Differs From Social Listening",
 				paragraphs: [
-					"Social listening tools read posts, news and reviews written by people. AI brand monitoring reads the answers AI engines give when someone asks about your category. The two meet in one place: AI answers are built from sources, and Elmo shows you which ones.",
+					"Social listening tools read posts, news, and reviews written by people. AI brand monitoring reads the answers AI engines give when someone asks about your category. The two meet in one place: AI answers are built from sources, and Elmo shows you which ones.",
 				],
 			},
 		],
@@ -1389,7 +1389,7 @@ export const productFeatures: ProductFeature[] = [
 		title: "ChatGPT visibility tracker",
 		metaTitle: "ChatGPT Visibility Tracker & Rank Tracker · Elmo",
 		metaDescription:
-			"Track how often ChatGPT mentions your brand, where it ranks you against competitors and which pages it cites. Read from the real ChatGPT app. From $29/mo.",
+			"Track how often ChatGPT mentions your brand, where it ranks you against competitors, and which pages it cites. Read from the real ChatGPT app. From $29/mo.",
 		lede: "Elmo asks ChatGPT the questions your buyers ask, on a schedule, and records every answer. You see how often ChatGPT mentions your brand, where it ranks you against competitors, and which pages it cites. Answers come from the real ChatGPT app, not only the API.",
 		summary: "How often ChatGPT mentions you, where it ranks you against competitors, and which pages it cites.",
 		graphic: "visibility",
@@ -1397,7 +1397,7 @@ export const productFeatures: ProductFeature[] = [
 		steps: [
 			{
 				name: "Add the questions buyers ask ChatGPT",
-				text: "Type your prompts, or let Elmo suggest them from your website. Tag them by product, market or funnel stage.",
+				text: "Type your prompts, or let Elmo suggest them from your website. Tag them by product, market, or funnel stage.",
 			},
 			{
 				name: "Read the answer ChatGPT gives",
@@ -1405,7 +1405,7 @@ export const productFeatures: ProductFeature[] = [
 			},
 			{
 				name: "See where you stand",
-				text: "Check your visibility, position and sentiment in ChatGPT for every prompt, next to the competitors you track.",
+				text: "Check your visibility, position, and sentiment in ChatGPT for every prompt, next to the competitors you track.",
 			},
 		],
 		metrics: [],
@@ -1421,7 +1421,7 @@ export const productFeatures: ProductFeature[] = [
 			},
 			{
 				name: "Open methodology",
-				text: "How a mention is counted is documented and the code is open source under the MIT license.",
+				text: "How a mention is counted is documented, and the code is open source under the MIT license.",
 			},
 			{
 				name: "Every answer behind the number",
@@ -1539,7 +1539,7 @@ export const productFeatures: ProductFeature[] = [
 					},
 					{
 						name: "Checked twice",
-						text: "Elmo finds your name, aliases and domains in each answer, then a language model confirms the answer is really about your brand. A different company with the same name is not counted.",
+						text: "Elmo finds your name, aliases, and domains in each answer, then a language model confirms the answer is really about your brand. A different company with the same name is not counted.",
 					},
 				],
 			},
@@ -1560,7 +1560,7 @@ export const productFeatures: ProductFeature[] = [
 				{
 					label: "The first words of the ChatGPT answer",
 					value:
-						"For a 10-person sales team, the most common picks are Globex, Acme and Initech. Globex is the safest choice if…",
+						"For a 10-person sales team, the most common picks are Globex, Acme, and Initech. Globex is the safest choice if…",
 				},
 				{ label: "Brands named, in order", value: "Globex, Acme (you), Initech" },
 				{ label: "Your position and your sentiment score", value: "2, positive" },
@@ -1669,7 +1669,7 @@ export const productFeatures: ProductFeature[] = [
 			{
 				question: "How do you track Google AI Overviews?",
 				answer:
-					"Elmo runs each prompt as a Google search on a schedule, reads the AI Overview from the results page, and records the text, the brands named and the pages cited.",
+					"Elmo runs each prompt as a Google search on a schedule, reads the AI Overview from the results page, and records the text, the brands named, and the pages cited.",
 			},
 			{
 				question: "Is AI Mode tracked too?",
@@ -1692,7 +1692,7 @@ export const productFeatures: ProductFeature[] = [
 			},
 			{
 				question: "Does Search Console show AI Overview data?",
-				answer: "Only for your own pages. It does not show the answer text, the brands named or your competitors.",
+				answer: "Only for your own pages. It does not show the answer text, the brands named, or your competitors.",
 			},
 			{
 				question: "Which plan includes AI Overviews?",
@@ -1763,7 +1763,7 @@ export const productFeatures: ProductFeature[] = [
 				{
 					label: "The first words of the AI Overview",
 					value:
-						"Freelancers usually choose between Initech, Globex and Acme, depending on how many clients they bill…",
+						"Freelancers usually choose between Initech, Globex, and Acme, depending on how many clients they bill…",
 				},
 				{ label: "Brands named, in order", value: "Initech, Globex, Acme (you)" },
 				{ label: "Pages cited, with the domain of each", value: "8 pages from 6 domains, none of them yours" },
@@ -1798,7 +1798,7 @@ export const productFeatures: ProductFeature[] = [
 					"Basic",
 					`$${PLANS.basic.monthlyPriceUsd}/mo`,
 					String(PLANS.basic.maxPrompts),
-					"Any 4, such as AI Overviews, AI Mode, ChatGPT and Gemini, up to 4 times a day",
+					"Any 4, such as AI Overviews, AI Mode, ChatGPT, and Gemini, up to 4 times a day",
 				],
 				[
 					"Pro",

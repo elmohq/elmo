@@ -211,7 +211,8 @@ const GITHUB_ISSUE = "https://github.com/elmohq/elmo/issues/new";
 const STARTER = PLANS.starter;
 
 function listAnd(items: string[]): string {
-	return items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+	if (items.length < 3) return items.join(" and ");
+	return `${items.slice(0, -1).join(", ")}, and ${items.at(-1)}`;
 }
 
 function elmoPlanLine(): string {
@@ -274,7 +275,7 @@ const PRICING_COPY: Record<string, (c: Competitor) => PricingPageCopy> = {
 				{
 					heading: "Is Profound Worth It?",
 					blocks: [
-						"Profound fits a large team that wants one vendor for tracking, content agents, shopping data and AI traffic analytics, and that needs SSO and a SOC 2 report.",
+						"Profound fits a large team that wants one vendor for tracking, content agents, shopping data, and AI traffic analytics, and that needs SSO and a SOC 2 report.",
 						"It is a poor fit if you want to track a few dozen prompts, see a price before a call, or start today.",
 					],
 				},
@@ -316,7 +317,7 @@ const PRICING_COPY: Record<string, (c: Competitor) => PricingPageCopy> = {
 				},
 				{
 					question: "What is a cheaper alternative to Profound?",
-					answer: `Elmo starts at $${CLOUD_ENTRY_PRICE_USD} a month on the cloud and is free to self-host. OtterlyAI, Evertune and Peec AI also publish prices under $100 a month.`,
+					answer: `Elmo starts at $${CLOUD_ENTRY_PRICE_USD} a month on the cloud and is free to self-host. OtterlyAI, Evertune, and Peec AI also publish prices under $100 a month.`,
 					links: [{ text: "Peec AI", href: "/ai-visibility-tools/pricing/peec-ai" }],
 				},
 				{
@@ -367,7 +368,7 @@ const PRICING_COPY: Record<string, (c: Competitor) => PricingPageCopy> = {
 					heading: "Limits to Know Before You Buy",
 					blocks: [
 						[
-							"**Three models on every public plan.** You choose 3 from ChatGPT, Perplexity, AI Overviews, AI Mode, Gemini and others. Tracking a fourth means moving to Enterprise.",
+							"**Three models on every public plan.** You choose 3 from ChatGPT, Perplexity, AI Overviews, AI Mode, Gemini, and others. Tracking a fourth means moving to Enterprise.",
 							"**Once a day.** Prompts run daily. AI answers change from run to run, so one run a day gives you one sample.",
 							`**API on ${apiPlans[0]} and above only.** If you want your data in your own dashboard or agent, check this first.`,
 							"**Prompts are the meter.** 50 prompts on Starter is about 10 topics with 5 questions each.",

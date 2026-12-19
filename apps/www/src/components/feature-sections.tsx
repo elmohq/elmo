@@ -325,7 +325,7 @@ export function PlanTable({ feature }: { feature: ProductFeature }) {
 					</table>
 				</div>
 				<p className="mt-6 text-pretty text-[15px]/6 text-zinc-600">
-					Every plan includes unlimited seats, the API and the MCP server.{" "}
+					Every plan includes unlimited seats, the API, and the MCP server.{" "}
 					<a href="/pricing" className="font-medium text-blue-600 hover:text-blue-700">
 						See all plans
 					</a>
