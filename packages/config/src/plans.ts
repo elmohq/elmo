@@ -376,3 +376,10 @@ export function summarizeSubscriptionCost(input: {
 export const CLOUD_SIGNUP_URL = `${CLOUD_APP_URL}/auth/register`;
 
 export const CLOUD_ENTRY_PRICE_USD = Math.min(...PLAN_KEYS.map((key) => PLANS[key].monthlyPriceUsd));
+
+/**
+ * The plan singled out wherever the ladder is shown. Starter is the price the
+ * site leads with, but it tracks one platform once a day; Basic is the first
+ * plan that delivers what the homepage describes, so it is the one to point at.
+ */
+export const RECOMMENDED_PLAN: PlanKey = "basic";

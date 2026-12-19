@@ -1,7 +1,15 @@
-import { PLAN_KEYS, PLANS, planPlatformBreakdown } from "@workspace/config/plans";
+import { Link } from "@tanstack/react-router";
+import {
+	CLOUD_ENTRY_PRICE_USD,
+	PLAN_KEYS,
+	PLANS,
+	planPlatformBreakdown,
+	RECOMMENDED_PLAN,
+} from "@workspace/config/plans";
 import { cloudAppUrl } from "@workspace/config/referrals";
 import { PlatformTier } from "@workspace/ui/brand/platform-tier";
 import { ArrowRight } from "lucide-react";
+import { trackCta } from "@/lib/analytics";
 import { OtherPlans } from "./home/pricing";
 
 export function Pricing({ as: Heading = "h2" }: { as?: "h1" | "h2" } = {}) {
@@ -9,7 +17,7 @@ export function Pricing({ as: Heading = "h2" }: { as?: "h1" | "h2" } = {}) {
 		<section id="pricing" className="border-b border-zinc-200 bg-white">
 			<div className="mx-auto max-w-6xl px-4 py-16 md:px-6 lg:py-24">
 				<Heading className="max-w-[28ch] text-4xl font-semibold leading-[1.05] tracking-tight text-balance text-zinc-950 md:text-5xl">
-					Simple, self-serve pricing.
+					Start at ${CLOUD_ENTRY_PRICE_USD}/mo. Or Self-Host for Free.
 				</Heading>
 				<p className="mt-4 text-pretty text-zinc-600 md:text-lg">
 					Unlimited seats and API/MCP access on every plan. Annual billing saves two months.
@@ -17,6 +25,7 @@ export function Pricing({ as: Heading = "h2" }: { as?: "h1" | "h2" } = {}) {
 
 				<CloudPlans />
 				<OtherPlans className="mt-4" />
+				<Compared />
 			</div>
 		</section>
 	);
@@ -29,9 +38,17 @@ function CloudPlans() {
 				{PLAN_KEYS.map((key) => {
 					const plan = PLANS[key];
 					const breakdown = planPlatformBreakdown(plan);
+					const recommended = key === RECOMMENDED_PLAN;
 					return (
-						<div key={key} className="flex flex-col bg-white p-5">
-							<h4 className="text-lg font-semibold tracking-tight text-zinc-950">{plan.name}</h4>
+						<div key={key} className={`flex flex-col p-5 ${recommended ? "bg-blue-50/50" : "bg-white"}`}>
+							<div className="flex flex-wrap items-center gap-2">
+								<h4 className="text-lg font-semibold tracking-tight text-zinc-950">{plan.name}</h4>
+								{recommended && (
+									<span className="rounded-full bg-blue-600 px-2 py-0.5 text-xs font-medium text-white">
+										Recommended
+									</span>
+								)}
+							</div>
 							<div className="mt-2 flex items-baseline gap-1">
 								<span className="text-2xl font-semibold tracking-tight text-zinc-950 tabular-nums">
 									${plan.monthlyPriceUsd}
@@ -78,6 +95,7 @@ function CloudPlans() {
 							<div className="mt-auto pt-6">
 								<a
 									href={cloudAppUrl(`marketing-pricing-${key}`)}
+									onClick={() => trackCta("cloud-signup", `marketing-pricing-${key}`)}
 									className="inline-flex w-full h-9 items-center justify-center gap-1.5 rounded-md bg-blue-600 px-4 pt-0 text-sm font-medium leading-none text-white hover:bg-blue-700"
 								>
 									Get {plan.name}
@@ -87,6 +105,41 @@ function CloudPlans() {
 						</div>
 					);
 				})}
+			</div>
+		</div>
+	);
+}
+
+function Compared() {
+	const plan = PLANS[RECOMMENDED_PLAN];
+	return (
+		<div className="mt-16 rounded-lg border border-zinc-200 bg-zinc-50 p-6 lg:p-8">
+			<h3 className="max-w-[32ch] text-2xl font-semibold tracking-tight text-zinc-950 md:text-3xl">
+				{plan.standardRunsPerDay}× Profound's Daily Runs
+			</h3>
+			<p className="mt-3 max-w-[60ch] text-pretty text-sm text-zinc-600 md:text-base">
+				{plan.name} samples every tracked prompt {plan.standardRunsPerDay} times a day across {plan.platformPicks}{" "}
+				platforms for ${plan.monthlyPriceUsd}/mo, and because Elmo is open source you can check how every number is
+				produced.
+			</p>
+			<div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
+				<Link
+					to="/ai-visibility-tools/$slug"
+					params={{ slug: "elmo-vs-profound" }}
+					className="text-zinc-700 underline underline-offset-2 hover:text-zinc-950"
+				>
+					Elmo vs Profound
+				</Link>
+				<Link
+					to="/ai-visibility-tools/$slug"
+					params={{ slug: "elmo-vs-peec-ai" }}
+					className="text-zinc-700 underline underline-offset-2 hover:text-zinc-950"
+				>
+					Elmo vs Peec AI
+				</Link>
+				<Link to="/ai-visibility-tools" className="text-zinc-700 underline underline-offset-2 hover:text-zinc-950">
+					Every AI Visibility Tool
+				</Link>
 			</div>
 		</div>
 	);
