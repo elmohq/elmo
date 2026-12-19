@@ -37,6 +37,7 @@ ${featureLinks}
 ## Resources
 
 - [AI Visibility Tool Directory](https://www.elmohq.com/ai-visibility-tools): Compare 100+ AI visibility and Answer Engine Optimization tools, with a feature matrix, pricing, and head-to-head comparisons with Elmo.
+- [Free AEO Tools](https://www.elmohq.com/tools): Free, no-signup tools: an llms.txt generator and an AI crawler robots.txt checker.
 - [Changelog](https://www.elmohq.com/changelog): Recent releases, improvements, and bug fixes.
 - [Roadmap](https://www.elmohq.com/roadmap): What's coming next, prioritized in the open on GitHub.
 - [Provider Status](https://www.elmohq.com/status): Real-time status and performance monitoring for AI answer engine integrations.
