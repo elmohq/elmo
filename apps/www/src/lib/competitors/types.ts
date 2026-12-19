@@ -55,12 +55,10 @@ interface FeatureDefinition {
 
 export interface CompetitorPlan {
 	name: string;
-	/** Monthly-billing price; omitted for custom quotes. */
 	monthlyUsd?: number;
 	prompts: string;
 	engines: string;
 	frequency: string;
-	/** Only when the vendor publishes it. */
 	answersPerMonth?: number;
 	projects?: string;
 	countries?: string;
@@ -107,13 +105,10 @@ export interface Competitor {
 		startingPrice?: string;
 		hasEnterprise: boolean;
 	};
-	/** Who the tool suits best, for ranked alternatives lists. */
 	fit?: string;
-	/** The one tradeoff a buyer should know first. Keep it checkable against the tool's own site. */
+	/** Keep it checkable against the tool's own site. */
 	drawback?: string;
-	/** Entry-level terms for price comparison tables. */
 	priceSummary?: { engines: string; runs: string; api: string };
-	/** The full plan list from the tool's pricing page, for tools with their own pricing page. */
 	plans?: {
 		source: string;
 		checkedAt: string;

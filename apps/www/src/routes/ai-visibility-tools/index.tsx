@@ -11,7 +11,6 @@ import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, itemListJsonLd, ogMeta } fro
 const title = `${DIRECTORY_HEADING} · Elmo`;
 const description = `Compare ${directoryCompetitors.length} AI visibility, AEO and GEO tools side by side — engine coverage, features, and pricing — in one directory. Includes Elmo's open-source option.`;
 
-// Surfaced as ItemList structured data so AI engines can extract the full directory of tools.
 const directoryItems = indexedCompetitors.map((c) => ({
 	name: c.name,
 	path: `/ai-visibility-tools/${getComparisonSlug(c)}`,

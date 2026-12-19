@@ -12,7 +12,6 @@ import type { Competitor, CompetitorPlan } from "./types";
 
 const DAYS_PER_MONTH = 30;
 
-/** Standard answers a plan can store in a month at its limits: prompts × picks × runs a day. */
 export function elmoAnswersPerMonth(plan: PlanDefinition): number {
 	return plan.maxPrompts * plan.platformPicks * plan.standardRunsPerDay * DAYS_PER_MONTH;
 }
@@ -36,7 +35,6 @@ export const ELMO_PRICE_FACTS = {
 	drawback: "It does tracking only: no content generation and no AI crawler analytics.",
 };
 
-/** What a buyer sees as the entry price, as plainly as the tool states it. */
 export function startingPriceLabel(c: Competitor): string {
 	const price = c.pricing?.startingPrice;
 	if (price) return c.pricing?.hasFree ? `Free plan, then ${price}` : `From ${price}`;
@@ -44,10 +42,7 @@ export function startingPriceLabel(c: Competitor): string {
 	return "Custom quote only";
 }
 
-// --- Ranked alternatives -------------------------------------------------------
-
 interface RankedConfig {
-	/** One sentence on the tool's own price, opening the meta description. */
 	priceLead: string;
 	slugs: string[];
 }
@@ -100,8 +95,6 @@ export function getRankedAlternatives(c: Competitor): RankedAlternatives | undef
 	const checked = newest([c, ...tools].map((t) => t.checkedAt)) ?? c.checkedAt;
 	return { tools, count: tools.length + 1, year: Number(checked.slice(0, 4)), priceLead: config.priceLead };
 }
-
-// --- Elmo vs a tool, on the terms that decide the purchase ----------------------
 
 export interface ElmoVsRow {
 	label: string;
@@ -173,13 +166,10 @@ export function getElmoVsRows(c: Competitor): ElmoVsRow[] | undefined {
 	return ELMO_VS_ROWS[c.slug];
 }
 
-// --- Pricing pages -------------------------------------------------------------
-
 export function pricingPagePath(c: Competitor): string {
 	return `/ai-visibility-tools/pricing/${c.slug}`;
 }
 
-/** A plain table: the first cell of each row is its row header. */
 export interface PricingTable {
 	head: string[];
 	rows: string[][];
@@ -201,7 +191,6 @@ interface PricingPageCopy {
 	closing: { heading: string; body: string; secondary: "deploy" | "demo" };
 }
 
-/** Cheapest published entry price first; tools that only quote go last. */
 function entryPriceUsd(c: Competitor): number {
 	const amount = c.pricing?.startingPrice?.match(/\d+(\.\d+)?/)?.[0];
 	return amount ? Number(amount) : c.pricing?.hasFree ? 0 : Number.POSITIVE_INFINITY;
@@ -484,7 +473,6 @@ export interface CostPerAnswerRow {
 	cost: string;
 }
 
-/** Only rows we can derive: a published price and a published (or computed) answer count. */
 export function costPerAnswerRows(c: Competitor): CostPerAnswerRow[] {
 	const theirs = (c.plans?.list ?? []).flatMap((p) =>
 		p.monthlyUsd !== undefined && p.answersPerMonth

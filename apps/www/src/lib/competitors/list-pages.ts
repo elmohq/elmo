@@ -177,7 +177,6 @@ export function getElmoFeatureCard(key: FeatureKey): ElmoFeatureCard {
 	return { heading: "Looking for an Open-Source Option?", pitch, monthlyPriceUsd, link };
 }
 
-/** The visible H1 and the title tag share this wording so the page says what it was found for. */
 export function getFeatureListHeading(key: FeatureKey, toolCount: number): string {
 	if (key === "multiLlmTracking") return `Best LLM Visibility Tracking Tools (2026): ${toolCount} Compared`;
 	const term = getFeatureSearchTerm(key);
@@ -201,7 +200,7 @@ function startingPriceLabel(c: Competitor): string {
 	return "Not listed";
 }
 
-/** Elmo first when it has the feature, then the most popular tools; `tools` arrives sorted by popularity. */
+/** `tools` arrives sorted by popularity. */
 export function getTopPicks(key: FeatureKey, tools: Competitor[]): TopPick[] {
 	const elmo: TopPick[] = ELMO_FEATURES[key]
 		? [

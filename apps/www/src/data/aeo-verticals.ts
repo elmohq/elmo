@@ -21,7 +21,6 @@ export interface AeoVertical {
 	examplePrompts: string[];
 	plays: { name: string; text: string }[];
 	elmoFit: string;
-	/** Elmo's product page that fits this audience best, linked from "Where Elmo fits". */
 	featurePage?: { label: string; href: string };
 	faqs: { question: string; answer: string }[];
 }

@@ -94,7 +94,6 @@ function PriceCell({ tool }: { tool: Competitor }) {
 	);
 }
 
-/** Elmo first, then the tools in their ranked order, each with price, fit, and one drawback. */
 export function RankedAlternativesTable({ tools }: { tools: Competitor[] }) {
 	return (
 		<Table
@@ -178,7 +177,6 @@ export function PriceListTable({ tools }: { tools: Competitor[] }) {
 	);
 }
 
-/** Elmo next to the tools buyers most often price it against, for the pricing page. */
 export function RivalPriceTable({ tools }: { tools: Competitor[] }) {
 	return (
 		<Table

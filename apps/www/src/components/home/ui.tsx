@@ -34,7 +34,6 @@ export function SectionHeading({
 export const CARD =
 	"rounded-2xl bg-white shadow-[0_0_0_1px_rgb(24_24_27/0.07),0_1px_2px_rgb(24_24_27/0.04),0_16px_40px_-24px_rgb(24_24_27/0.16)]";
 
-/** A text link to a feature page, labelled with the feature's name so the two never drift apart. */
 export function FeatureLink({ slug, className = "" }: { slug: string; className?: string }) {
 	const feature = productFeatures.find((f) => f.slug === slug);
 	if (!feature) return null;

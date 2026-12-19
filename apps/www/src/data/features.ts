@@ -55,38 +55,25 @@ export interface ProductFeature {
 	directoryFeatures?: FeatureKey[];
 	related: string[];
 	faqs: FaqItem[];
-	/** The customer quote in the proof strip under the hero. */
 	quote: keyof typeof PEOPLE;
-	/** The cheapest plan that includes the feature; drives the plan line and the product schema. */
 	plan?: PlanKey;
-	/** Explained sections with their own visual, shown in place of the "Data you can act on" list. */
 	sections?: { heading: string; text: string; graphic: FeatureGraphicKey; link?: { text: string; href: string } }[];
-	/** Heading above the explained sections. */
 	sectionsHeading?: string;
-	/** One line under the explained sections. */
 	sectionsFootnote?: string;
-	/** What the "Sees the real …" row of the by-hand comparison names. */
 	appName?: string;
-	/** A plan table for the feature, shown in place of the one-line plan summary. */
 	planTable?: { heading: string; columns: string[]; rows: string[][] };
 	/** Link text for a matching tool-directory slice; "{count}" becomes how many tools it lists. */
 	directoryTitles?: Partial<Record<FeatureKey, string>>;
-	/** Shown after "All features" in the hero breadcrumb. */
 	parent?: { slug: string; name: string };
-	/** Links the provider status page next to the docs link. */
 	statusLink?: boolean;
-	/** The closing band's line, when the page has its own. */
 	closing?: string;
-	/** Short prose sections, such as how Elmo reads an engine or a definition buyers ask about first. */
 	notes?: {
 		heading: string;
 		paragraphs?: string[];
 		list?: string[];
 		points?: { name: string; text: string }[];
 	}[];
-	/** A worked example with made-up numbers, shown as labeled rows. */
 	example?: { heading: string; intro: string; rows: { label: string; value: string }[]; result: string };
-	/** "What to do with what you see": one row per outcome. */
 	outcomes?: { see: string; means: string; next: string }[];
 }
 

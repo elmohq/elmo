@@ -190,7 +190,6 @@ export function softwareApplicationJsonLd() {
 	});
 }
 
-/** A product feature page: the app it belongs to, offered from the cheapest plan that includes it. */
 export function featureSoftwareJsonLd({
 	name,
 	description,

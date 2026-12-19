@@ -12,7 +12,6 @@ export interface AiSearchEngine {
 	steps: { name: string; text: string }[];
 	/** How Elmo tracks this engine. */
 	tracking: string;
-	/** Elmo's product page for tracking this engine, linked from the tracking section. */
 	featurePage?: { label: string; href: string };
 	related?: string[];
 }

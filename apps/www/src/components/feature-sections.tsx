@@ -83,7 +83,6 @@ export function ExplainedSections({ feature }: { feature: ProductFeature }) {
 	);
 }
 
-/** The measures a feature reports, as one line each, when explained sections already carry the main ones. */
 export function MetricLines({ feature }: { feature: ProductFeature }) {
 	if (feature.metrics.length === 0) return null;
 	return (
