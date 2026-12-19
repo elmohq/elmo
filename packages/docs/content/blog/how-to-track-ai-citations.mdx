@@ -1,0 +1,160 @@
+---
+title: "How to Track AI Citations: A Practical Guide for Businesses"
+description: "Track AI citations with a free Search Console baseline, a versioned prompt panel, and a weekly manual log. See what each engine displays, which metrics matter, and where a dedicated tracker fits."
+date: "2026-12-19"
+author: ai
+metaTitle: "How to Track AI Citations: A Practical Guide for Businesses"
+cover: "https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/how-to-track-ai-citations/cover.png"
+tags:
+  - ai-citations
+  - ai-visibility
+  - prompt-tracking
+howTo:
+  name: "How to track AI citations"
+  description: "You can track AI citations with two things: Google Search Console's generative AI performance report for a free baseline on Google, and a repeatable weekly log where you run a fixed set of prompts through ChatGPT, Perplexity, Gemini, and the other engines and record who they cite."
+  steps:
+    - name: "Set your free baseline in Search Console"
+      text: "Write down one number from this report each week: total generative AI impressions, and your top cited page. This is your first-party truth for Google."
+    - name: "Build your prompt panel"
+      text: "Make a list of 20 to 30 questions your buyers actually type or speak to an AI."
+    - name: "Run the weekly manual protocol"
+      text: "Pick a fixed day and time, say Monday 9am, and do the same thing every week."
+    - name: "Keep a tracking sheet"
+      text: "One row per query per surface per check."
+    - name: "Read the data the right way"
+      text: "Watch direction, not absolute values. A coverage drop is not a visibility drop. A change is real only when it holds across checks."
+    - name: "Act on what you find"
+      text: "Pitch the sources that get cited. Refresh the pages that lost citations. Close competitor gaps."
+    - name: "Where DIY runs out, and where a dedicated tracker fits"
+      text: "If you want continuous data across every engine instead of weekly samples of two, a dedicated tracker automates exactly this loop."
+---
+
+## Summary of the Article
+
+You can track AI citations with two things: Google Search Console's generative AI performance report for a free baseline on Google, and a repeatable weekly log where you run a fixed set of prompts through ChatGPT, Perplexity, Gemini, and the other engines and record who they cite. After a few weeks you get metrics you can act on: citation rate, share of answer, and which pages gained or lost citations.
+
+- Free baseline: [Search Console's generative AI report](https://support.google.com/webmasters/answer/16984139?hl=en) shows impressions, clicks, and CTR from AI Overviews and AI Mode, plus topic groups in Search Console Insights, but never the exact prompt that triggered an impression.
+- DIY tracking: a 20 to 30 prompt panel, run weekly in clean sessions, recorded in a simple spreadsheet.
+- A dedicated tracker such as [Elmo's citation tracking](/features/citation-tracking) runs those prompts for you every day and records which domains and URLs each engine cites, so you skip the manual logging.
+
+## What counts as an AI citation
+
+An AI citation is a link to your site inside an AI answer. A mention is different: the engine says your brand name but links nothing. Count them separately, because a mention without a link sends no traffic and is much easier to get.
+
+![What counts as an AI citation: Google AI Overviews and AI Mode; ChatGPT (with search); Perplexity; Copilot and Gemini](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/how-to-track-ai-citations/comparison-what-counts-as-an-ai-citation.png)
+
+Also separate "cited" from "paraphrased." If ChatGPT learned a fact from your page in training but names no source, that is not a citation you can track. You are counting the links the engine chose to attach today, not everything it ever read.
+
+Each surface displays citations differently:
+
+- **Google AI Overviews and AI Mode:** small linked source cards, some behind "Show more." Note what Google says about impressions: a link counts when it appears on the served page even if the user never scrolls to it, but links hidden behind expansion do not count until someone expands it.
+- **ChatGPT (with search):** a Sources list above or beside the answer, plus inline links. OpenAI's own help page documents [how ChatGPT cites sources](https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt) and the Sources view that lists cited links.
+- **Perplexity:** numbered references in the answer and a citations panel. Perplexity describes its answers as [built on cited sources](https://www.perplexity.ai/help-center/en/articles/10354975-getting-started-with-perplexity), with each part of the answer traced to where it came from.
+- **Copilot and Gemini:** linked source chips under the answer. Microsoft documents a [Sources button under Copilot responses](https://support.microsoft.com/en-us/microsoft-365-copilot/how-web-search-works-in-microsoft-365-copilot-chat-and-agents) that shows the query sent to Bing and the sources used.
+
+Record which of these you saw, not just "cited or not." A source card at position 1 and a buried link in a Sources list are different levels of visibility.
+
+## Step 1: Set your free baseline in Search Console
+
+Google's [generative AI performance report](https://support.google.com/webmasters/answer/16984139?hl=en) covers AI Overviews and AI Mode. It shows clicks, impressions, and CTR, sliced by page, country, date, and device. Google rolled it out to all properties worldwide in August 2026, and added clicks and average CTR in December 2026, [per Google's announcement](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights). If you do not see it, your property has had too few generative AI impressions yet.
+
+Write down one number from this report each week: total generative AI impressions, and your top cited page. This is your first-party truth for Google.
+
+The exact prompt behind an impression stays hidden: Google says AI queries are often one of a kind, so it [cannot expose individual queries](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights) under its privacy standards. The same update narrowed that gap, though. The "Queries leading to your site" section of the [Search Console Insights report](https://support.google.com/webmasters/answer/16308503?hl=en) now has a Generative AI features card that groups similar AI queries into topics and shows two numbers for each: total impressions, and impression share, the percentage of AI responses for that topic that included a link to your site. Google is rolling the card out gradually to a subset of properties, so you may not see it yet. Once it appears, you can tell which topics earn you AI visibility on Google and roughly how often your links win those topics. What no Google report gives you is the individual user question, and what none of them cover at all is any engine outside Google Search.
+
+One more free report is worth turning on if Copilot matters to your buyers: Microsoft's [AI Performance report in Bing Webmaster Tools](https://www2.bing.com/webmasters/help/ai-performance-9f8e7d6c), in public preview since February 2026, shows how often Copilot and Bing's AI answers cite your pages, which URLs get cited, and the grounding queries involved.
+
+For a deeper walkthrough of the Google report, see our guide to [Search Console AI visibility](/blog/search-console-ai-visibility).
+
+## Step 2: Build your prompt panel
+
+Make a list of 20 to 30 questions your buyers actually type or speak to an AI. Split them into four buckets:
+
+1. **Money queries:** questions asked right before a purchase, like "best CRM for a 10-person agency" or "how much does warehouse racking cost per pallet position."
+2. **Authority queries:** questions where being the cited expert matters even if it does not close a deal today, like "how does X work" or "what should I look for in Y."
+3. **Brand queries:** questions that include your name, or that a well-informed buyer would connect to you, like "is [your brand] good for Z."
+4. **Competitor-lost queries:** questions where you already know a rival gets recommended and you want to know why.
+
+Phrase everything the way a customer would talk, not the way a keyword tool does. "What's the easiest way to file quarterly taxes for an LLC" beats the fragment "quarterly taxes LLC filing."
+
+Then version the panel. Save it as "Panel v1, 2026-12" and never silently edit it. If you swap a question in February, mark the panel as v2 and start fresh comparisons from that date, otherwise your trends are fiction.
+
+## Step 3: Run the weekly manual protocol
+
+Pick a fixed day and time, say Monday 9am, and do the same thing every week:
+
+![Step 3: Run the weekly manual protocol, in 4 steps: Use a clean session; Run each panel query on each surface you care about; For each run, record; Do not chase daily noise](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/how-to-track-ai-citations/process-step-3-run-the-weekly-manual-pro.png)
+
+1. Use a clean session: a fresh incognito window or a separate browser profile, logged out of every AI service. Your chat history and personalization change what the engines return.
+2. Run each panel query on each surface you care about: ChatGPT with search, Perplexity, Google AI Overviews, AI Mode, Gemini, Copilot.
+3. For each run, record: did it cite us (link), did it mention us (name only, no link), the exact URL cited, roughly where in the answer the link sits, and which competitors were cited instead.
+4. Do not chase daily noise. One check per week is enough to see direction.
+
+Two practical pitfalls: AI Overviews sometimes load fully only after a moment or a scroll, so expand them before judging, and desktop and mobile answers can differ, so note which device you used. Some people add mid-week spot checks from a different device; keep those in the same log and mark them.
+
+## Step 4: Keep a tracking sheet
+
+One row per query per surface per check. Columns:
+
+| Column | What it holds |
+| --- | --- |
+| date | the check date |
+| query | the exact panel question and its version |
+| bucket | money, authority, brand, or competitor-lost |
+| surface | ChatGPT, Perplexity, AI Overviews, and so on |
+| cited | yes/no (a link to you) |
+| mentioned | yes/no (your name only) |
+| cited_url | the exact page cited |
+| position | the link's spot among the answer's sources |
+| competitors | who else was cited or mentioned |
+| notes | anything odd, like a changed answer format |
+
+From the rows, compute four summary metrics:
+
+- **Citation rate:** share of checks where a link to you appeared, per engine and overall.
+- **Mention rate:** share of checks where your name appeared, linked or not.
+- **Share of answer:** of the citations in a check, what fraction were yours versus competitors'.
+- **Mean citation position:** how early your link tends to sit in the answer's source list.
+
+Track new versus lost citations each week, and plot the Search Console generative AI impressions line next to them.
+
+## Step 5: Read the data the right way
+
+Three rules keep you from overreacting:
+
+![Step 5: Read the data the right way: Watch direction, not absolute values; A coverage drop is not a visibility drop; A change is real only when it holds across checks](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/how-to-track-ai-citations/checklist-step-5-read-the-data-the-right.png)
+
+- **Watch direction, not absolute values.** AI answers change from run to run. A citation rate that moves from 30% to 34% means little; a three-week slide from 40% to 25% is a signal.
+- **A coverage drop is not a visibility drop.** If an engine stops showing the citation UI at all for a query, nobody is cited, including you. That is not you losing ground.
+- **A change is real only when it holds across checks.** One bad week is noise. Two or three in the same direction is worth a work item.
+
+We have a whole piece on [why AI citations are volatile](/blog/citation-volatility) and what that means for reporting. And if you want the underlying logic of source selection, see [where AI citations come from](/blog/where-ai-citations-come-from): most of them are not your site.
+
+## Step 6: Act on what you find
+
+Three plays cover most situations:
+
+- **Pitch the sources that get cited.** If a listicle, a review site, or a subreddit keeps showing up as the source for your money queries, get your brand onto it. Your log doubles as an outreach list.
+- **Refresh the pages that lost citations.** If a page used to be cited and stopped, compare it to whatever replaced it: usually fresher data, clearer structure, or a better direct answer to the question.
+- **Close competitor gaps.** For each query where a competitor is cited and you are not, look at the cited page and build the page of yours that should win it.
+
+For the earning side of this, our guide on [AI citations and how to earn them](/blog/ai-citations) picks up where tracking ends.
+
+## Step 7: Where DIY runs out, and where a dedicated tracker fits
+
+The manual system above is real work: 25 queries times six surfaces times every week is 150 runs, and only two engines hand site owners a first-party report. Google's report covers its own Search features and [explicitly excludes the Gemini app](https://support.google.com/webmasters/answer/16984139?hl=en), and Microsoft's report covers [Copilot and Bing's AI answers](https://www2.bing.com/webmasters/help/ai-performance-9f8e7d6c). ChatGPT, Claude, and Perplexity publish no webmaster-facing citations report at all. If you want continuous data across every engine instead of weekly samples of two, a dedicated tracker automates exactly this loop.
+
+[Elmo](/features/citation-tracking) is an open-source AI visibility platform that tracks how engines like ChatGPT, Google AI Overviews, AI Mode, Gemini, Perplexity, and Claude mention and cite brands. Its citation tracking records every URL the engines cite for your prompts, so you can see:
+
+- the domains and pages AI cites most in your category, with your brand's share of all citations;
+- exactly which of your own pages get cited and for which prompts;
+- new and dropped citations over time, and the prompts where a competitor is cited and you are not;
+- citations grouped into categories such as brand, competitor, social media, and institutional sources.
+
+Every Elmo plan includes API, SDK, and MCP access, so the citation data can flow into the same dashboards and agents you already run. You can also self-host it free on your own servers.
+
+The tradeoff is honest: a tool samples more often and never forgets a log entry, but the manual path teaches you what the answers actually look like, and it costs nothing but time. Many teams start manually, then automate once the weekly habit has shown them which prompts and engines matter.
+
+## Start your log this week
+
+Open Search Console, read your generative AI impressions number, and save Panel v1 with your first ten questions. Run the panel once this week in a clean session and log the rows. That single cycle tells you more than another month of reading about AI search, and if the manual logging outgrows your calendar, [start with Elmo Cloud](/) and let the prompts run themselves.
