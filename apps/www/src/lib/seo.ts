@@ -4,7 +4,7 @@ import { getMarketingOgImage } from "./og";
 export const SITE_URL = "https://www.elmohq.com";
 export const SITE_NAME = "Elmo";
 // Fallback description for pages without their own, and the description on the
-// WebSite/Organization/SoftwareApplication entities. Spells out "answer engine
+// WebSite and SoftwareApplication entities. Spells out "answer engine
 // optimization" because answer engines expand the acronym when they search, and
 // carries no pricing so it stays true wherever it is reused.
 export const SITE_DESCRIPTION =
@@ -84,7 +84,10 @@ export function organizationJsonLd() {
 		// character, so spell out the alternate names and what we actually do —
 		// the signals search engines use to tell entities apart.
 		alternateName: ["ElmoHQ", "Elmo AEO"],
-		description: SITE_DESCRIPTION,
+		description:
+			"Elmo (elmohq.com) is the open-source AI visibility tracker: an answer engine optimization (AEO) platform that tracks how AI answers mention and cite your brand.",
+		disambiguatingDescription:
+			"Elmo (elmohq.com) is open-source AI visibility tracking software made by Blue Whale Software, LLC. It is not the Sesame Street character and is not affiliated with ELMO Software, the HR and payroll software company.",
 		url: SITE_URL,
 		logo: SITE_LOGO_URL,
 		sameAs: [
@@ -184,6 +187,33 @@ export function softwareApplicationJsonLd() {
 			],
 		},
 		url: SITE_URL,
+	});
+}
+
+export function featureSoftwareJsonLd({
+	name,
+	description,
+	path,
+	price,
+}: {
+	name: string;
+	description: string;
+	path: string;
+	price: number;
+}) {
+	return jsonLd({
+		"@type": "SoftwareApplication",
+		name: `${SITE_NAME} ${name}`,
+		description,
+		applicationCategory: "BusinessApplication",
+		operatingSystem: "Any",
+		url: canonicalUrl(path),
+		offers: {
+			"@type": "Offer",
+			price: String(price),
+			priceCurrency: "USD",
+			url: canonicalUrl("/pricing"),
+		},
 	});
 }
 

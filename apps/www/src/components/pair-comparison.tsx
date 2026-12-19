@@ -11,6 +11,8 @@ import {
 	FEATURE_CATEGORIES,
 	type FeatureKey,
 	hasOnwardLinks,
+	hasPricingPage,
+	pricingPagePath,
 } from "@/lib/competitors";
 import { CompareExplainerSection, LinkedText } from "./directory-shell";
 import { FeatureMark } from "./feature-mark";
@@ -70,7 +72,8 @@ function ToolSummary({
 }
 
 function alternativesLink(c: Competitor): string {
-	return `[See all ${c.name} alternatives](${alternativesPath(c)}) if you have already ruled ${c.name} out.`;
+	const pricing = hasPricingPage(c) ? ` Or check [${c.name} pricing](${pricingPagePath(c)}).` : "";
+	return `[See all ${c.name} alternatives](${alternativesPath(c)}) if you have already ruled ${c.name} out.${pricing}`;
 }
 
 export function PairComparison({ a, b, explainer }: { a: Competitor; b: Competitor; explainer?: CompareExplainer }) {
