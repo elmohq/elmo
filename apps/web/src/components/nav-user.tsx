@@ -3,6 +3,7 @@ import {
 	IconCheck,
 	IconExternalLink,
 	IconKey,
+	IconLanguage,
 	IconLogout,
 	IconPlus,
 	IconRefresh,
@@ -20,7 +21,12 @@ import {
 	DropdownMenuGroup,
 	DropdownMenuItem,
 	DropdownMenuLabel,
+	DropdownMenuRadioGroup,
+	DropdownMenuRadioItem,
 	DropdownMenuSeparator,
+	DropdownMenuSub,
+	DropdownMenuSubContent,
+	DropdownMenuSubTrigger,
 	DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@workspace/ui/components/sidebar";
@@ -35,6 +41,10 @@ import { organizationTree } from "@/lib/organizations/tree";
 import type { OrganizationSummary } from "@/lib/organizations/types";
 import { resetPostHog } from "@/lib/posthog";
 import { m } from "@/paraglide/messages";
+import { getLocale, isLocale, type Locale, locales, setLocale } from "@/paraglide/runtime";
+
+// Each language is named in itself, so it can be found whatever the current one is.
+const LOCALE_NAMES: Record<Locale, string> = { en: "English", de: "Deutsch", "de-CH": "Deutsch (Schweiz)" };
 
 const INLINE_ORGANIZATION_LIMIT = 3;
 
@@ -172,7 +182,27 @@ function AccountActions({ onNavigate }: { onNavigate: () => void }) {
 
 	return (
 		<>
-			{(canChangePassword || canLogOut) && <DropdownMenuSeparator />}
+			<DropdownMenuSeparator />
+			<DropdownMenuSub>
+				<DropdownMenuSubTrigger className="cursor-pointer">
+					<IconLanguage />
+					{m.language()}
+				</DropdownMenuSubTrigger>
+				<DropdownMenuSubContent>
+					<DropdownMenuRadioGroup
+						value={getLocale()}
+						onValueChange={(value) => {
+							if (isLocale(value)) setLocale(value);
+						}}
+					>
+						{locales.map((locale) => (
+							<DropdownMenuRadioItem key={locale} value={locale} className="cursor-pointer">
+								{LOCALE_NAMES[locale]}
+							</DropdownMenuRadioItem>
+						))}
+					</DropdownMenuRadioGroup>
+				</DropdownMenuSubContent>
+			</DropdownMenuSub>
 			{canChangePassword && (
 				<DropdownMenuItem render={<Link to="/change-password" onClick={onNavigate} />} className="cursor-pointer">
 					<IconKey />
