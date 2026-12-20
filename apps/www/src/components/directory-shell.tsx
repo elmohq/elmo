@@ -23,7 +23,7 @@ export function DirectoryBackLink({ label = "AI Visibility Tool Directory" }: { 
  * Page hero with an H1 and a lead "answer block" written to be
  * lifted verbatim into an AI answer. Mirrors the comparison page hero.
  */
-export function DirectoryHero({ title, lead, children }: { title: string; lead: string; children?: ReactNode }) {
+export function DirectoryHero({ title, lead, children }: { title: string; lead: ReactNode; children?: ReactNode }) {
 	return (
 		<section className="border-b border-zinc-200 bg-white py-12 lg:py-20">
 			<div className="mx-auto max-w-6xl px-4 md:px-6">
@@ -72,26 +72,35 @@ export function DirectoryElmoBanner({
 	);
 }
 
-export function ElmoCta() {
+export function ElmoCta({
+	lead = "Deploy Elmo in minutes and start monitoring how ChatGPT, Claude, and Google AI Overviews talk about your brand. Open source, self-hosted, free.",
+	showDeploy = true,
+	githubLabel = "View on GitHub",
+}: {
+	lead?: string;
+	showDeploy?: boolean;
+	githubLabel?: string;
+}) {
 	return (
 		<section className="border-b border-zinc-200 bg-white py-16 lg:py-24">
 			<div className="mx-auto max-w-3xl px-4 text-center md:px-6">
 				<h2 className="font-heading text-3xl text-zinc-950 md:text-4xl">Ready to track your AI visibility?</h2>
 				<p className="mx-auto mt-4 max-w-xl text-lg text-balance text-zinc-600">
-					Deploy Elmo in minutes and start monitoring how ChatGPT, Claude, and Google AI Overviews talk about your
-					brand. Open source, self-hosted, free.
+					<LinkedText text={lead} />
 				</p>
 				<div className="mt-8 flex flex-wrap justify-center gap-3">
-					<Link {...SELF_HOST_LINK} className={buttonVariants({ size: "sm" })}>
-						Deploy Elmo
-					</Link>
+					{showDeploy ? (
+						<Link {...SELF_HOST_LINK} className={buttonVariants({ size: "sm" })}>
+							Deploy Elmo
+						</Link>
+					) : null}
 					<a
 						href="https://github.com/elmohq/elmo"
 						target="_blank"
 						rel="noopener noreferrer"
 						className={buttonVariants({ variant: "outline", size: "sm" })}
 					>
-						View on GitHub
+						{githubLabel}
 					</a>
 				</div>
 			</div>
