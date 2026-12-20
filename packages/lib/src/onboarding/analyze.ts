@@ -189,9 +189,10 @@ export async function analyzeBrand(options: AnalyzeBrandOptions): Promise<Onboar
 
 function toKebabCase(tag: string): string {
 	return tag
+		.normalize("NFC")
 		.trim()
 		.toLowerCase()
-		.replace(/[^a-z0-9]+/g, "-")
+		.replace(/[^\p{L}\p{N}]+/gu, "-")
 		.replace(/^-+|-+$/g, "");
 }
 
