@@ -1,6 +1,6 @@
 import * as p from "@clack/prompts";
 import { PROVIDERS_DOCS_URL } from "@workspace/config/constants";
-import { formatScrapeTarget, parseScrapeTargets } from "@workspace/config/scrape-targets";
+import { formatScrapeTarget, parseScrapeTargets, providerLabel } from "@workspace/config/scrape-targets";
 import pc from "picocolors";
 import type { EnvMap } from "./config.js";
 import { assertNotCancelled, link } from "./util.js";
@@ -79,9 +79,9 @@ export type ProviderSpec = {
 
 const required = (v: string | undefined) => (!v ? "Required" : undefined);
 
-function scraperPicker(label: string, provider: string, models: readonly string[]): TargetPicker {
+function scraperPicker(provider: string, models: readonly string[]): TargetPicker {
 	return {
-		message: `LLM Providers to track via ${label}`,
+		message: `LLM Providers to track via ${providerLabel(provider)}`,
 		options: models.map((model) => ({
 			value: formatScrapeTarget({ model, provider, webSearch: true }),
 			label: model,
@@ -97,7 +97,7 @@ export const PROVIDER_PROMPTS: ProviderSpec[] = [
 	{
 		id: "openrouter",
 		kind: "direct",
-		label: "OpenRouter",
+		label: providerLabel("openrouter"),
 		costHint: "one key, many hosted models",
 		confirmDefault: false,
 		credentials: [{ envKey: "OPENROUTER_API_KEY", message: "OpenRouter API key", secret: true, validate: required }],
@@ -108,7 +108,7 @@ export const PROVIDER_PROMPTS: ProviderSpec[] = [
 	{
 		id: "anthropic",
 		kind: "direct",
-		label: "Anthropic API",
+		label: providerLabel("anthropic-api"),
 		costHint: "direct Claude — ~$4–5/mo per prompt per model",
 		confirmDefault: false,
 		credentials: [{ envKey: "ANTHROPIC_API_KEY", message: "Anthropic API key", secret: true, validate: required }],
@@ -119,7 +119,7 @@ export const PROVIDER_PROMPTS: ProviderSpec[] = [
 	{
 		id: "openai",
 		kind: "direct",
-		label: "OpenAI API",
+		label: providerLabel("openai-api"),
 		costHint: "gpt-* with web search — not the real ChatGPT UI",
 		confirmDefault: false,
 		credentials: [{ envKey: "OPENAI_API_KEY", message: "OpenAI API key", secret: true, validate: required }],
@@ -130,7 +130,7 @@ export const PROVIDER_PROMPTS: ProviderSpec[] = [
 	{
 		id: "mistral",
 		kind: "direct",
-		label: "Mistral API",
+		label: providerLabel("mistral-api"),
 		costHint: "direct Mistral models",
 		confirmDefault: false,
 		credentials: [{ envKey: "MISTRAL_API_KEY", message: "Mistral API key", secret: true, validate: required }],
@@ -141,7 +141,7 @@ export const PROVIDER_PROMPTS: ProviderSpec[] = [
 	{
 		id: "gemini",
 		kind: "direct",
-		label: "Gemini API",
+		label: providerLabel("gemini-api"),
 		costHint: "direct Gemini with Google Search grounding — not the real Gemini app",
 		confirmDefault: false,
 		credentials: [{ envKey: "GEMINI_API_KEY", message: "Gemini API key", secret: true, validate: required }],
@@ -152,7 +152,7 @@ export const PROVIDER_PROMPTS: ProviderSpec[] = [
 	{
 		id: "zai",
 		kind: "direct",
-		label: "Z.ai API",
+		label: providerLabel("zai-api"),
 		costHint: "direct GLM models",
 		confirmDefault: false,
 		credentials: [{ envKey: "ZAI_API_KEY", message: "Z.ai API key", secret: true, validate: required }],
@@ -163,29 +163,29 @@ export const PROVIDER_PROMPTS: ProviderSpec[] = [
 	{
 		id: "cloro",
 		kind: "scraper",
-		label: "Cloro",
+		label: providerLabel("cloro"),
 		costHint: "most reliable, every surface — ~$0.65/mo per prompt, $30/mo min",
 		confirmDefault: true,
 		signup: { message: "Sign up and create an API key", url: CLORO_AFFILIATE },
 		credentials: [{ envKey: "CLORO_API_KEY", message: "Cloro API key", secret: true, validate: required }],
-		picker: scraperPicker("Cloro", "cloro", CLORO_MODELS),
+		picker: scraperPicker("cloro", CLORO_MODELS),
 	},
 	{
 		id: "brightdata",
 		kind: "scraper",
-		label: "BrightData",
+		label: providerLabel("brightdata"),
 		costHint: "pay-as-you-go, cheaper but slower — ~$0.45/mo per prompt",
 		confirmDefault: false,
 		signup: { message: "Sign up and generate an API token", url: BRIGHTDATA_AFFILIATE },
 		credentials: [
 			{ envKey: "BRIGHTDATA_API_TOKEN", message: "BrightData API token", secret: true, validate: required },
 		],
-		picker: scraperPicker("BrightData", "brightdata", BRIGHTDATA_MODELS),
+		picker: scraperPicker("brightdata", BRIGHTDATA_MODELS),
 	},
 	{
 		id: "oxylabs",
 		kind: "scraper",
-		label: "Oxylabs",
+		label: providerLabel("oxylabs"),
 		costHint: "cheapest per run, no Gemini — $49/mo min",
 		confirmDefault: false,
 		signup: { message: "Sign up and create Web Scraper API credentials", url: OXYLABS_AFFILIATE },
@@ -193,32 +193,32 @@ export const PROVIDER_PROMPTS: ProviderSpec[] = [
 			{ envKey: "OXYLABS_USERNAME", message: "Oxylabs username", secret: false, validate: required },
 			{ envKey: "OXYLABS_PASSWORD", message: "Oxylabs password", secret: true, validate: required },
 		],
-		picker: scraperPicker("Oxylabs", "oxylabs", OXYLABS_MODELS),
+		picker: scraperPicker("oxylabs", OXYLABS_MODELS),
 	},
 	{
 		id: "searchapi",
 		kind: "scraper",
-		label: "SearchApi",
+		label: providerLabel("searchapi"),
 		costHint: "flat per-search, every surface — ~$1.20/mo per prompt, $40/mo min",
 		confirmDefault: false,
 		signup: { message: "Sign up and copy your API key", url: SEARCHAPI_AFFILIATE },
 		credentials: [{ envKey: "SEARCHAPI_API_KEY", message: "SearchApi API key", secret: true, validate: required }],
-		picker: scraperPicker("SearchApi", "searchapi", SEARCHAPI_MODELS),
+		picker: scraperPicker("searchapi", SEARCHAPI_MODELS),
 	},
 	{
 		id: "olostep",
 		kind: "scraper",
-		label: "Olostep",
+		label: providerLabel("olostep"),
 		costHint: "premium, built for high volume — ~$2.25/mo per prompt",
 		confirmDefault: false,
 		signup: { message: "Grab an API key", url: OLOSTEP_AFFILIATE },
 		credentials: [{ envKey: "OLOSTEP_API_KEY", message: "Olostep API key", secret: true, validate: required }],
-		picker: scraperPicker("Olostep", "olostep", OLOSTEP_MODELS),
+		picker: scraperPicker("olostep", OLOSTEP_MODELS),
 	},
 	{
 		id: "dataforseo",
 		kind: "scraper",
-		label: "DataForSEO",
+		label: providerLabel("dataforseo"),
 		costHint: "pay-as-you-go, scrapers + direct APIs — ~$1.20/mo per prompt",
 		confirmDefault: false,
 		signup: { message: "Sign up", url: DATAFORSEO_AFFILIATE },
@@ -227,7 +227,7 @@ export const PROVIDER_PROMPTS: ProviderSpec[] = [
 			{ envKey: "DATAFORSEO_PASSWORD", message: "DataForSEO password", secret: true, validate: required },
 		],
 		picker: {
-			message: "LLM Providers to track via DataForSEO",
+			message: `LLM Providers to track via ${providerLabel("dataforseo")}`,
 			options: DATAFORSEO_TARGETS.map((t) => ({
 				value: formatScrapeTarget({ model: t.model, provider: "dataforseo", webSearch: true }),
 				label: `${t.model} (${t.kind})`,
