@@ -97,6 +97,24 @@ function parseAllScrapeTargets(envValue?: string): ModelConfig[] {
 	});
 }
 
+export const SCRAPER_PROVIDER_LABELS = [
+	["cloro", "Cloro"],
+	["brightdata", "BrightData"],
+	["oxylabs", "Oxylabs"],
+	["searchapi", "SearchApi"],
+	["olostep", "Olostep"],
+	["dataforseo", "DataForSEO"],
+] as const;
+
+export const API_PROVIDER_LABELS = [
+	["openai-api", "OpenAI API"],
+	["anthropic-api", "Anthropic API"],
+	["mistral-api", "Mistral API"],
+	["gemini-api", "Gemini API"],
+	["zai-api", "Z.ai API"],
+	["openrouter", "OpenRouter"],
+] as const;
+
 export function formatScrapeTarget(config: ModelConfig): string {
 	const parts = [config.model, config.provider];
 	if (config.version) parts.push(config.version);

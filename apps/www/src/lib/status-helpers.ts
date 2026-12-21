@@ -1,5 +1,5 @@
 import { getModelMeta } from "@workspace/config/models";
-import { RETIRED_STATUS_TARGETS } from "@workspace/config/scrape-targets";
+import { API_PROVIDER_LABELS, RETIRED_STATUS_TARGETS, SCRAPER_PROVIDER_LABELS } from "@workspace/config/scrape-targets";
 
 export interface StatusEntry {
 	ts: string;
@@ -36,22 +36,10 @@ export function formatModel(model: string) {
 	return getModelMeta(model).label;
 }
 
+const PROVIDER_LABELS = new Map<string, string>([...SCRAPER_PROVIDER_LABELS, ...API_PROVIDER_LABELS]);
+
 export function formatProvider(provider: string) {
-	const names: Record<string, string> = {
-		cloro: "Cloro",
-		brightdata: "BrightData",
-		oxylabs: "Oxylabs",
-		searchapi: "SearchApi",
-		olostep: "Olostep",
-		dataforseo: "DataForSEO",
-		"openai-api": "OpenAI API",
-		"anthropic-api": "Anthropic API",
-		"mistral-api": "Mistral API",
-		"gemini-api": "Gemini API",
-		"zai-api": "Z.ai API",
-		openrouter: "OpenRouter",
-	};
-	return names[provider] || provider;
+	return PROVIDER_LABELS.get(provider) ?? provider;
 }
 
 // Affiliate sign-up links for the third-party providers, keyed by provider id
