@@ -98,6 +98,20 @@ function alternativesFaqs(c: Competitor, alternatives: Competitor[], priceLead?:
 
 const LINK = "underline underline-offset-2 hover:text-zinc-950";
 
+function HeroAside({ competitor, copy }: { competitor: Competitor; copy?: AlternativesCopy }) {
+	if (copy) {
+		return (
+			<div className="max-w-3xl">
+				<h2 className="font-heading text-2xl text-zinc-950">{copy.about.heading}</h2>
+				<p className="mt-3 leading-relaxed text-zinc-600">
+					<LinkedText text={copy.about.body} />
+				</p>
+			</div>
+		);
+	}
+	return tracksCopilot(competitor) ? <CopilotRiskNotice tools={[competitor]} /> : null;
+}
+
 function AlternativesPage() {
 	const { competitor, alternatives, ranked, faqs, copy } = Route.useLoaderData() as {
 		competitor: Competitor;
@@ -120,16 +134,7 @@ function AlternativesPage() {
 					}
 					lead={copy?.lead ?? getAlternativesVerdict(competitor)}
 				>
-					{copy ? (
-						<div className="max-w-3xl">
-							<h2 className="font-heading text-2xl text-zinc-950">{copy.about.heading}</h2>
-							<p className="mt-3 leading-relaxed text-zinc-600">
-								<LinkedText text={copy.about.body} />
-							</p>
-						</div>
-					) : tracksCopilot(competitor) ? (
-						<CopilotRiskNotice tools={[competitor]} />
-					) : null}
+					<HeroAside competitor={competitor} copy={copy} />
 				</DirectoryHero>
 
 				{ranked ? (
