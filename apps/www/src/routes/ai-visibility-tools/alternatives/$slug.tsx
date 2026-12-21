@@ -57,7 +57,7 @@ export const Route = createFileRoute("/ai-visibility-tools/alternatives/$slug")(
 			faqs,
 			lead: guide?.lead ?? getAlternativesVerdict(c),
 			elmoPitch: guide?.elmoPitch ?? ELMO_PITCH,
-			copilotRisk: !guide && tracksCopilot(c),
+			copilotRisk: tracksCopilot(c),
 		};
 	},
 	head: ({ params, loaderData }) => {
