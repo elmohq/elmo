@@ -429,7 +429,7 @@ export const ELMO_FEATURES: Record<FeatureKey, boolean> = {
 	contentGeneration: false,
 };
 
-export const ELMO_DECLINED_FEATURES: ReadonlySet<FeatureKey> = new Set(["copilot"]);
+const ELMO_DECLINED_FEATURES: ReadonlySet<FeatureKey> = new Set(["copilot"]);
 
 export function elmoDeclines(key: FeatureKey): boolean {
 	return ELMO_DECLINED_FEATURES.has(key);
@@ -465,20 +465,6 @@ export interface CompareExplainer {
 	paragraphs: string[];
 	summary: string;
 	faqNote: string;
-}
-
-/** Hand-written copy for one tool's alternatives page. Text may hold [label](href) links. */
-export interface AlternativesCopy {
-	metaTitle: string;
-	metaDescription: string;
-	lead: string;
-	about: { heading: string; body: string };
-	pitch: string;
-	cta: string;
-	blurbs: Record<string, string>;
-	sections: { heading: string; body: string }[];
-	faqs: FaqItem[];
-	closing: { heading: string; body: string };
 }
 
 /** A block is a paragraph, or a bulleted list when it is an array. */

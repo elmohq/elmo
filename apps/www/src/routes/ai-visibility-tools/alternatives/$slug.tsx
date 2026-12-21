@@ -7,7 +7,6 @@ import {
 	DirectoryHero,
 	DirectorySection,
 	ElmoCta,
-	LinkedText,
 } from "@/components/directory-shell";
 import { Faq } from "@/components/faq";
 import { Footer } from "@/components/footer";
@@ -17,11 +16,9 @@ import { Navbar } from "@/components/navbar";
 import { ElmoVsTable, RankedAlternativesTable } from "@/components/price-tables";
 import { ToolGrid } from "@/components/tool-list";
 import {
-	type AlternativesCopy,
 	type Competitor,
 	elmoComparisonPath,
 	getAlternatives,
-	getAlternativesCopy,
 	getAlternativesFaqs,
 	getAlternativesVerdict,
 	getComparisonSlug,
@@ -44,27 +41,17 @@ export const Route = createFileRoute("/ai-visibility-tools/alternatives/$slug")(
 		if (!c || !hasOwnPages(c)) throw notFound();
 		const ranked = getRankedAlternatives(c);
 		const alternatives = ranked?.tools ?? getAlternatives(c);
-		return {
-			competitor: c,
-			alternatives,
-			ranked,
-			faqs: alternativesFaqs(c, alternatives, ranked?.priceLead),
-			copy: getAlternativesCopy(c, alternatives),
-		};
+		return { competitor: c, alternatives, ranked, faqs: alternativesFaqs(c, alternatives, ranked?.priceLead) };
 	},
 	head: ({ params, loaderData }) => {
 		if (!loaderData) return {};
-		const { competitor: c, ranked, faqs, copy } = loaderData;
-		const title =
-			copy?.metaTitle ??
-			(ranked
-				? `${c.name} Alternatives (${ranked.year}): ${ranked.count} Tools Compared, With Prices`
-				: `${c.name} Alternatives | Open-Source AI Visibility · Elmo`);
-		const description =
-			copy?.metaDescription ??
-			(ranked
-				? `${ranked.priceLead} Compare ${ranked.count} alternatives${ranked.tools.every((t) => t.pricing?.startingPrice || t.pricing?.hasFree) ? " with public prices" : ""}, from free and open-source Elmo to full suites: prices, engines, limits, and who each one fits.`
-				: `The best ${c.name} alternatives for AI visibility tracking, including Elmo — the open-source, self-hosted option you can run for free.`);
+		const { competitor: c, ranked, faqs } = loaderData;
+		const title = ranked
+			? `${c.name} Alternatives (${ranked.year}): ${ranked.count} Tools Compared, With Prices`
+			: `${c.name} Alternatives | Open-Source AI Visibility · Elmo`;
+		const description = ranked
+			? `${ranked.priceLead} Compare ${ranked.count} alternatives${ranked.tools.every((t) => t.pricing?.startingPrice || t.pricing?.hasFree) ? " with public prices" : ""}, from free and open-source Elmo to full suites: prices, engines, limits, and who each one fits.`
+			: `The best ${c.name} alternatives for AI visibility tracking, including Elmo — the open-source, self-hosted option you can run for free.`;
 		const path = `/ai-visibility-tools/alternatives/${params.slug}`;
 		return {
 			meta: [{ title }, { name: "description", content: description }, ...ogMeta({ title, description, path })],
@@ -98,27 +85,12 @@ function alternativesFaqs(c: Competitor, alternatives: Competitor[], priceLead?:
 
 const LINK = "underline underline-offset-2 hover:text-zinc-950";
 
-function HeroAside({ competitor, copy }: { competitor: Competitor; copy?: AlternativesCopy }) {
-	if (copy) {
-		return (
-			<div className="max-w-3xl">
-				<h2 className="font-heading text-2xl text-zinc-950">{copy.about.heading}</h2>
-				<p className="mt-3 leading-relaxed text-zinc-600">
-					<LinkedText text={copy.about.body} />
-				</p>
-			</div>
-		);
-	}
-	return tracksCopilot(competitor) ? <CopilotRiskNotice tools={[competitor]} /> : null;
-}
-
 function AlternativesPage() {
-	const { competitor, alternatives, ranked, faqs, copy } = Route.useLoaderData() as {
+	const { competitor, alternatives, ranked, faqs } = Route.useLoaderData() as {
 		competitor: Competitor;
 		alternatives: Competitor[];
 		ranked?: RankedAlternatives;
 		faqs: FaqItem[];
-		copy?: AlternativesCopy;
 	};
 	const vsRows = getElmoVsRows(competitor);
 	return (
@@ -132,9 +104,9 @@ function AlternativesPage() {
 							? `${competitor.name} Alternatives: ${ranked.count} Tools Compared, With Prices`
 							: `${competitor.name} alternatives`
 					}
-					lead={copy?.lead ?? getAlternativesVerdict(competitor)}
+					lead={getAlternativesVerdict(competitor)}
 				>
-					<HeroAside competitor={competitor} copy={copy} />
+					{tracksCopilot(competitor) ? <CopilotRiskNotice tools={[competitor]} /> : null}
 				</DirectoryHero>
 
 				{ranked ? (
@@ -159,15 +131,11 @@ function AlternativesPage() {
 				) : null}
 
 				<DirectoryElmoBanner
-					pitch={
-						copy?.pitch ??
-						"Elmo tracks how ChatGPT, Google AI Overviews and AI Mode, Gemini, Perplexity, Bing AI Mode, and Claude mention and cite your brand. It is open source, so you self-host it for free, keep your data in-house, and verify exactly how each metric is calculated. No per-seat pricing, no black-box scores, no lock-in."
-					}
+					pitch="Elmo tracks how ChatGPT, Google AI Overviews and AI Mode, Gemini, Perplexity, Bing AI Mode, and Claude mention and cite your brand. It is open source, so you self-host it for free, keep your data in-house, and verify exactly how each metric is calculated. No per-seat pricing, no black-box scores, no lock-in."
 					comparison={{
 						slug: getComparisonSlug(competitor),
 						name: competitor.name,
 					}}
-					cta={copy?.cta}
 				/>
 
 				{vsRows ? (
@@ -209,7 +177,7 @@ function AlternativesPage() {
 
 				{ranked ? null : (
 					<DirectorySection title={`Other ${competitor.name} alternatives`}>
-						<ToolGrid competitors={alternatives} blurbs={copy?.blurbs} />
+						<ToolGrid competitors={alternatives} />
 					</DirectorySection>
 				)}
 
@@ -225,20 +193,7 @@ function AlternativesPage() {
 					</DirectorySection>
 				) : null}
 
-				{copy?.sections.map((section) => (
-					<DirectorySection key={section.heading} title={section.heading}>
-						<p className="max-w-3xl leading-relaxed text-zinc-600">
-							<LinkedText text={section.body} />
-						</p>
-					</DirectorySection>
-				))}
-
 				<Faq items={faqs} />
-				{copy ? (
-					<DirectorySection title={copy.closing.heading}>
-						<p className="max-w-3xl leading-relaxed text-zinc-600">{copy.closing.body}</p>
-					</DirectorySection>
-				) : null}
 				<ElmoCta />
 			</main>
 			<Footer />
