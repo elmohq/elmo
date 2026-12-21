@@ -1,4 +1,5 @@
 import { IconFilterOff, IconMessage2, IconPlus, IconSearch, IconStatusChange } from "@tabler/icons-react";
+import { useHotkey } from "@tanstack/react-hotkeys";
 import { useQuery } from "@tanstack/react-query";
 import { type LinkProps, useHydrated, useLocation, useRouter } from "@tanstack/react-router";
 import { brandLinkParams, orgLinkParams } from "@workspace/lib/app-urls";
@@ -13,7 +14,7 @@ import {
 } from "@workspace/ui/components/command";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@workspace/ui/components/dialog";
 import { Kbd } from "@workspace/ui/components/kbd";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { SiteIcon } from "@/components/site-icon";
 import { useDeploymentFeatures, useDeploymentMode } from "@/hooks/use-deployment-features";
 import { useFilterNavigate, validateBrandFilterSearch } from "@/hooks/use-list-filters";
@@ -46,16 +47,7 @@ export function CommandPalette() {
 	// A gate page has nowhere to send anyone, so it gets no palette either.
 	const available = !!scope && scope.section !== "account";
 
-	useEffect(() => {
-		if (!available) return;
-		const onKeyDown = (event: KeyboardEvent) => {
-			if (event.key?.toLowerCase() !== "k" || !(event.metaKey || event.ctrlKey)) return;
-			event.preventDefault();
-			setOpen((current) => !current);
-		};
-		window.addEventListener("keydown", onKeyDown);
-		return () => window.removeEventListener("keydown", onKeyDown);
-	}, [available]);
+	useHotkey("Mod+K", () => setOpen((current) => !current), { enabled: available });
 
 	if (!available) return null;
 
