@@ -53,6 +53,20 @@ interface FeatureDefinition {
 	phrase?: string;
 }
 
+export interface CompetitorPlan {
+	name: string;
+	monthlyUsd?: number;
+	prompts: string;
+	engines: string;
+	frequency: string;
+	answersPerMonth?: number;
+	projects?: string;
+	countries?: string;
+	users: string;
+	api: boolean;
+	sso: boolean;
+}
+
 export interface FeatureCategory {
 	label: string;
 	features: Record<string, FeatureDefinition>;
@@ -90,6 +104,15 @@ export interface Competitor {
 		hasFree: boolean;
 		startingPrice?: string;
 		hasEnterprise: boolean;
+	};
+	fit?: string;
+	/** Keep it checkable against the tool's own site. */
+	drawback?: string;
+	priceSummary?: { engines: string; runs: string; api: string };
+	plans?: {
+		source: string;
+		checkedAt: string;
+		list: CompetitorPlan[];
 	};
 	highlights?: string[];
 	notes?: string;

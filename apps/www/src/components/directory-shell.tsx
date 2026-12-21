@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router";
+import { cloudAppUrl } from "@workspace/config/referrals";
 import { buttonVariants } from "@workspace/ui/components/button";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
-import type { CompareExplainer, FeatureExplainer } from "@/lib/competitors";
+import type { CompareExplainer, ElmoFeatureCard, FeatureExplainer } from "@/lib/competitors";
 import { SELF_HOST_LINK } from "@/lib/self-host-link";
 
 export function DirectoryBackLink({ label = "AI Visibility Tool Directory" }: { label?: string }) {
@@ -89,6 +90,31 @@ export function DirectoryElmoBanner({
 				</div>
 			</div>
 		</section>
+	);
+}
+
+const CLOUD_URL = cloudAppUrl("marketing-directory-card");
+
+export function ElmoFeatureCardBanner({ card }: { card: ElmoFeatureCard }) {
+	return (
+		<div className="rounded-md border border-blue-200 bg-blue-50/40 p-6">
+			<h2 className="font-heading text-xl text-zinc-950">{card.heading}</h2>
+			<p className="mt-2 max-w-3xl text-sm leading-relaxed text-zinc-600">{card.pitch}</p>
+			<p className="mt-2 text-sm font-medium text-zinc-950">
+				Elmo Cloud from ${card.monthlyPriceUsd}/mo, or free to self-host.
+			</p>
+			<div className="mt-4 flex flex-wrap items-center gap-4">
+				<a href={CLOUD_URL} className={buttonVariants({ size: "sm" })}>
+					Get Started
+				</a>
+				<span className="text-sm text-zinc-600">
+					See Elmo's{" "}
+					<a href={card.link.href} className="font-medium text-blue-700 underline-offset-2 hover:underline">
+						{card.link.text}
+					</a>
+				</span>
+			</div>
+		</div>
 	);
 }
 

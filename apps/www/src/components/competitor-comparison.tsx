@@ -17,7 +17,10 @@ import {
 	getSoundbite,
 	graveyardFate,
 	hasOwnPages,
+	hasPricingPage,
 	isLowDR,
+	isMostReplaced,
+	pricingPagePath,
 } from "@/lib/competitors";
 import { SELF_HOST_LINK } from "@/lib/self-host-link";
 import { CopilotRiskNotice } from "./copilot-risk-notice";
@@ -76,6 +79,33 @@ function FateNotice({ competitor }: { competitor: Competitor }) {
 	);
 }
 
+function PriceLinks({ competitor }: { competitor: Competitor }) {
+	const pricing = hasPricingPage(competitor);
+	const alternatives = isMostReplaced(competitor) && hasOwnPages(competitor);
+	if (!pricing && !alternatives) return null;
+	return (
+		<p className="mt-3 text-sm text-zinc-600">
+			See{" "}
+			{pricing ? (
+				<a href={pricingPagePath(competitor)} className="underline underline-offset-2 hover:text-zinc-950">
+					{competitor.name} pricing
+				</a>
+			) : null}
+			{pricing && alternatives ? " and " : null}
+			{alternatives ? (
+				<Link
+					to="/ai-visibility-tools/alternatives/$slug"
+					params={{ slug: competitor.slug }}
+					className="underline underline-offset-2 hover:text-zinc-950"
+				>
+					{competitor.name} alternatives with prices
+				</Link>
+			) : null}
+			.
+		</p>
+	);
+}
+
 function countsForCompetitor(competitor: Competitor, key: FeatureKey): boolean {
 	return competitor.features[key] === true && !elmoDeclines(key);
 }
@@ -119,7 +149,6 @@ export function CompetitorComparison({ competitor }: { competitor: Competitor })
 					AI Visibility Tool Directory
 				</Link>
 			</div>
-
 			{/* Hero */}
 			<section className="border-b border-zinc-200 bg-white py-12 lg:py-20">
 				<div className="mx-auto max-w-6xl px-4 md:px-6">
@@ -139,7 +168,6 @@ export function CompetitorComparison({ competitor }: { competitor: Competitor })
 					)}
 				</div>
 			</section>
-
 			{/* Quick summary */}
 			<section className="border-b border-zinc-200 bg-zinc-50 py-8">
 				<div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-4 md:px-6">
@@ -165,11 +193,10 @@ export function CompetitorComparison({ competitor }: { competitor: Competitor })
 							)}
 						</div>
 						<p className="mt-3 text-sm text-zinc-600">{competitor.tagline}</p>
+						<PriceLinks competitor={competitor} />
 					</div>
 				</div>
 			</section>
-
-			{/* Screenshot */}
 			{!competitor.noScreenshot && (
 				<section className="border-b border-zinc-200 bg-white py-12">
 					<div className="mx-auto max-w-6xl px-4 md:px-6">
@@ -198,8 +225,6 @@ export function CompetitorComparison({ competitor }: { competitor: Competitor })
 					</div>
 				</section>
 			)}
-
-			{/* About the competitor */}
 			<section className="border-b border-zinc-200 bg-white py-12">
 				<div className="mx-auto max-w-6xl px-4 md:px-6">
 					<h2 className="font-heading mb-4 text-2xl text-zinc-950">About {competitor.name}</h2>
@@ -219,7 +244,6 @@ export function CompetitorComparison({ competitor }: { competitor: Competitor })
 					)}
 				</div>
 			</section>
-
 			{/* Feature comparison table */}
 			<section className="border-b border-zinc-200 bg-white py-12">
 				<div className="mx-auto max-w-6xl px-4 md:px-6">
@@ -259,7 +283,6 @@ export function CompetitorComparison({ competitor }: { competitor: Competitor })
 					<DataProvenance tools={[competitor]} className="mt-6" />
 				</div>
 			</section>
-
 			{/* Key Differences */}
 			<section className="border-b border-zinc-200 bg-white py-12">
 				<div className="mx-auto max-w-6xl px-4 md:px-6">
@@ -313,7 +336,6 @@ export function CompetitorComparison({ competitor }: { competitor: Competitor })
 					</div>
 				</div>
 			</section>
-
 			{/* Why Elmo */}
 			<section className="border-b border-zinc-200 bg-white py-12">
 				<div className="mx-auto max-w-6xl px-4 md:px-6">
@@ -363,10 +385,8 @@ export function CompetitorComparison({ competitor }: { competitor: Competitor })
 					) : null}
 				</div>
 			</section>
-
 			{/* FAQ */}
 			<Faq items={getComparisonFaqs(competitor)} />
-
 			{/* CTA */}
 			<section className="border-b border-zinc-200 bg-white py-16 lg:py-24">
 				<div className="mx-auto max-w-3xl px-4 text-center md:px-6">

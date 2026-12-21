@@ -1,7 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import { Badge } from "@workspace/ui/components/badge";
 import { ArrowRight, ExternalLink } from "lucide-react";
-import { CATEGORY_LABELS, type Competitor, getComparisonSlug, getPopularityGrade } from "@/lib/competitors";
+import {
+	CATEGORY_LABELS,
+	type Competitor,
+	getComparisonSlug,
+	getPopularityGrade,
+	type TopPick,
+} from "@/lib/competitors";
 
 function ToolCard({ competitor, blurb }: { competitor: Competitor; blurb?: string }) {
 	const grade = getPopularityGrade(competitor);
@@ -51,6 +57,53 @@ export function ToolGrid({ competitors, blurbs }: { competitors: Competitor[]; b
 			{competitors.map((c) => (
 				<ToolCard key={c.slug} competitor={c} blurb={blurbs?.[c.slug]} />
 			))}
+		</div>
+	);
+}
+
+export function TopPicksTable({ picks }: { picks: TopPick[] }) {
+	return (
+		<div className="overflow-x-auto rounded-md border border-zinc-200">
+			<table className="w-full text-left text-sm">
+				<thead className="bg-zinc-50 text-zinc-950">
+					<tr>
+						<th scope="col" className="w-10 px-4 py-3 font-semibold">
+							#
+						</th>
+						<th scope="col" className="px-4 py-3 font-semibold">
+							Tool
+						</th>
+						<th scope="col" className="px-4 py-3 font-semibold">
+							Starting Price
+						</th>
+						<th scope="col" className="px-4 py-3 font-semibold">
+							Best For
+						</th>
+					</tr>
+				</thead>
+				<tbody className="divide-y divide-zinc-200">
+					{picks.map((pick, index) => (
+						<tr key={pick.name}>
+							<td className="px-4 py-3 font-mono text-xs text-zinc-400">{index + 1}</td>
+							<td className="px-4 py-3 font-medium whitespace-nowrap text-zinc-950">
+								{pick.competitor ? (
+									<Link
+										to="/ai-visibility-tools/$slug"
+										params={{ slug: getComparisonSlug(pick.competitor) }}
+										className="hover:text-blue-700 hover:underline"
+									>
+										{pick.name}
+									</Link>
+								) : (
+									pick.name
+								)}
+							</td>
+							<td className="px-4 py-3 text-zinc-600">{pick.price}</td>
+							<td className="px-4 py-3 text-zinc-600">{pick.fit}</td>
+						</tr>
+					))}
+				</tbody>
+			</table>
 		</div>
 	);
 }

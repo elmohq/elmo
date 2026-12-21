@@ -61,11 +61,35 @@ export {
 	toolsWithFeature,
 } from "./directory";
 export {
+	type ElmoFeatureCard,
+	getElmoFeatureCard,
+	getFeatureListHeading,
+	getTopPicks,
+	type TopPick,
+} from "./list-pages";
+export {
+	type CostPerAnswerRow,
+	costPerAnswerRows,
+	ELMO_PRICE_FACTS,
+	type ElmoVsRow,
+	getElmoVsRows,
+	getPricingPage,
+	getRankedAlternatives,
+	hasPricingPage,
+	type PricingPage,
+	type PricingTable,
+	pricingPagePath,
+	pricingPageSlugs,
+	type RankedAlternatives,
+	startingPriceLabel,
+} from "./pricing";
+export {
 	type AlternativesCopy,
 	CATEGORY_LABELS,
 	type CompareExplainer,
 	type Competitor,
 	type CompetitorCategory,
+	type CompetitorPlan,
 	ELMO_DECLINED_FEATURES,
 	ELMO_FEATURES,
 	elmoDeclines,
