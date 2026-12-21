@@ -408,6 +408,18 @@ export function getCompareExplainer(slug: string): CompareExplainer | undefined 
 	return compareExplainers[slug];
 }
 
+const compareMeta: Record<string, { title: string; description: string }> = {
+	"ahrefs-brand-radar-vs-semrush-ai-toolkit": {
+		title: "Ahrefs Brand Radar vs Semrush AI Toolkit: Which Fits?",
+		description:
+			"Ahrefs Brand Radar (from $199/mo) vs Semrush AI Toolkit (from $99/mo) vs free, self-hosted Elmo — see engines covered and the full feature table.",
+	},
+};
+
+export function getCompareMeta(slug: string): { title: string; description: string } | undefined {
+	return compareMeta[slug];
+}
+
 const PAIRS_WITH_ONWARD_LINKS = new Set(["profound-vs-airops"]);
 
 /** Whether a pair page also points readers to each tool's alternatives page and its Elmo comparison. */

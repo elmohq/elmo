@@ -37,6 +37,7 @@ export {
 	getCompareEntry,
 	getCompareExplainer,
 	getCompareFaqs,
+	getCompareMeta,
 	getCompareVerdict,
 	getFeatureExplainer,
 	getFeatureFaqs,
