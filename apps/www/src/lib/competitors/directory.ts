@@ -46,7 +46,7 @@ export function hasComparisonPage(c: Competitor): boolean {
  * the directory index so the programmatic sub-pages never surface a tool we've
  * decided not to index (shutting down, off-topic, or no real market presence).
  */
-export function isIndexed(c: Competitor): boolean {
+function isIndexed(c: Competitor): boolean {
 	return !isRetired(c) && c.category !== "other" && !isLowDR(c) && hasComparisonPage(c);
 }
 
