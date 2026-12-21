@@ -1,24 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AiVisibilitySoftwareHub } from "@/components/ai-visibility-software-hub";
-import { CompetitorDirectory } from "@/components/competitor-directory";
+import { CompetitorDirectory, DIRECTORY_HEADING } from "@/components/competitor-directory";
 import { Faq } from "@/components/faq";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
-import { competitors, directoryCompetitors, getComparisonSlug, isLowDR, isRetired } from "@/lib/competitors";
+import { directoryCompetitors, getComparisonSlug, indexedCompetitors } from "@/lib/competitors";
 import { DIRECTORY_FAQS } from "@/lib/faqs";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, itemListJsonLd, ogMeta } from "@/lib/seo";
 
-const title = "AI Visibility Tools: Compare Every AEO & GEO Platform · Elmo";
+const title = `${DIRECTORY_HEADING} · Elmo`;
 const description = `Compare ${directoryCompetitors.length} AI visibility, AEO and GEO tools side by side — engine coverage, features, and pricing — in one directory. Includes Elmo's open-source option.`;
 
-// Indexed comparison pages (mirrors the sitemap filter), surfaced as ItemList
-// structured data so AI engines can extract the full directory of tools.
-const directoryItems = competitors
-	.filter((c) => !isRetired(c) && c.category !== "other" && !isLowDR(c))
-	.map((c) => ({
-		name: c.name,
-		path: `/ai-visibility-tools/${getComparisonSlug(c)}`,
-	}));
+const directoryItems = indexedCompetitors.map((c) => ({
+	name: c.name,
+	path: `/ai-visibility-tools/${getComparisonSlug(c)}`,
+}));
 
 export const Route = createFileRoute("/ai-visibility-tools/")({
 	loader: () => ({ directoryItems }),

@@ -85,7 +85,7 @@ const AI_REVIEWS = {
 	},
 } satisfies Record<string, Review>;
 
-const PEOPLE = {
+export const PEOPLE = {
 	nolan: {
 		kind: "person",
 		name: CUSTOMER_QUOTES.speakeasy.author,
