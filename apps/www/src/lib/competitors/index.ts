@@ -1,3 +1,4 @@
+export { type AlternativesGuide, getAlternativesGuide } from "./alternatives-guides";
 export {
 	getComparisonFaqs,
 	getComparisonVerdict,
@@ -5,7 +6,6 @@ export {
 	getSoundbite,
 	tracksCopilot,
 } from "./content";
-
 export {
 	competitors,
 	getComparisonSlug,
@@ -37,6 +37,7 @@ export {
 	getCompareEntry,
 	getCompareExplainer,
 	getCompareFaqs,
+	getCompareMeta,
 	getCompareVerdict,
 	getFeatureExplainer,
 	getFeatureFaqs,
