@@ -189,10 +189,12 @@ export async function analyzeBrand(options: AnalyzeBrandOptions): Promise<Onboar
 
 function toKebabCase(tag: string): string {
 	return tag
-		.normalize("NFC")
 		.trim()
 		.toLowerCase()
-		.replace(/[^\p{L}\p{N}]+/gu, "-")
+		// Locale-independent lowercasing turns the Turkish "İ" into "i" plus a combining dot.
+		.replace(/i\u0307/g, "i")
+		.normalize("NFC")
+		.replace(/[^\p{L}\p{M}\p{N}]+/gu, "-")
 		.replace(/^-+|-+$/g, "");
 }
 

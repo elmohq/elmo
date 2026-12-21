@@ -224,6 +224,7 @@ describe("analyzeBrand", () => {
 				// "transcric\u0327a\u0303o" is "transcrição" with combining marks (NFD).
 				{ prompt: "melhor bot", tags: ["Moderação", "português", "transcric\u0327a\u0303o"] },
 				{ prompt: "лучший бот", tags: ["модерация бота"] },
+				{ prompt: "सबसे अच्छा बॉट", tags: ["हिंदी", "İstanbul"] },
 			],
 		});
 
@@ -232,6 +233,7 @@ describe("analyzeBrand", () => {
 		expect(result.suggestedPrompts).toEqual([
 			{ prompt: "melhor bot", tags: ["moderação", "português", "transcrição"] },
 			{ prompt: "лучший бот", tags: ["модерация-бота"] },
+			{ prompt: "सबसे अच्छा बॉट", tags: ["हिंदी", "istanbul"] },
 		]);
 	});
 
