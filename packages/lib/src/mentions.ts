@@ -55,6 +55,12 @@ export interface MentionAssessment {
 	 * Only tracked companies are ranked; others the answer names are not known.
 	 */
 	position?: number;
+	/**
+	 * The model ID that judged it, as sent to the gateway. History isn't re-judged when Elmo moves
+	 * to a newer Jev, so this is what tells one model's judgements from another's. Absent on those
+	 * made before it was recorded, all by Jev 1.13.
+	 */
+	model?: string;
 }
 
 export interface RunMentionAssessments {

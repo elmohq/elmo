@@ -48,8 +48,12 @@ export interface MentionAnalyzer {
 /** About 12k tokens, several times a long answer. */
 const MAX_ANSWER_CHARS = 50_000;
 
-/** Bump when the request changes in a way that changes judgements: history is re-judged under it. */
-const REQUEST_VERSION = 1;
+/**
+ * Stamps every judgement; changing it re-judges history on every install. It's a label, not the
+ * model called: it names Jev 1.13 only because that's what existing judgements carry. Change it
+ * when a new model or request judges differently enough that history must match.
+ */
+const JUDGE_VERSION = "jev-1.13.0+request-1";
 
 /** A name the judge can't rule out still counts, so a doubtful judge never hides a real mention. */
 const MENTION_THRESHOLD = 0.3;
@@ -110,6 +114,7 @@ function assessment(
 	subject: Subject,
 	verdict: Record<string, number>,
 	quote: Sentence | undefined,
+	model: string,
 ): MentionAssessment {
 	const probability = SENTIMENTS.reduce((sum, label) => sum + (verdict[label] ?? 0), 0);
 	const mentioned = probability > MENTION_THRESHOLD;
@@ -128,6 +133,7 @@ function assessment(
 				}
 			: { reason: top(verdict, REASONS) }),
 		...(passage ? { passage } : {}),
+		model,
 	};
 }
 
@@ -214,17 +220,12 @@ async function askFitting(transport: JevTransport, request: JevRequest): Promise
 	}
 }
 
-/**
- * `judge` is the stamp, kept apart from the `model` ID a gateway is sent: the same Jev release
- * through another gateway keeps history, while the stub's judgements are re-judged by a real key.
- */
 export function jevAnalyzer(
 	transport: JevTransport,
 	concurrency = 8,
 	model = JEV_MODEL,
-	judge = model,
+	judgeVersion = JUDGE_VERSION,
 ): MentionAnalyzer {
-	const judgeVersion = `${judge}+request-${REQUEST_VERSION}`;
 	return {
 		judgeVersion,
 		concurrency,
@@ -256,7 +257,7 @@ export function jevAnalyzer(
 				const quote = options.get(entry.key)?.[Number(answers[`${entry.key}__evidence`]?.choice.slice(1)) - 1];
 				records.set(
 					entry.key,
-					assessment(answer, cleaned, entry.subject, answers[`${entry.key}__verdict`].probabilities, quote),
+					assessment(answer, cleaned, entry.subject, answers[`${entry.key}__verdict`].probabilities, quote, model),
 				);
 			}
 
@@ -278,7 +279,8 @@ export function createMentionAnalyzer(
 		console.warn(
 			"[mention-judge] TYPESAFE_API_KEY=stub: judging from cue words, not Jev. For tests and development only.",
 		);
-		return jevAnalyzer(stubTransport, 8, "stub");
+		// Stamped apart from Jev, so a real key re-judges what the stub judged.
+		return jevAnalyzer(stubTransport, 8, "stub", "stub+request-1");
 	}
 	if (apiKey?.trim()) return jevAnalyzer(adaptivePool(typesafeTransport(apiKey.trim())), MAX_IN_FLIGHT);
 	if (openRouterKey()?.trim()) {
@@ -287,7 +289,6 @@ export function createMentionAnalyzer(
 			adaptivePool(openRouterTransport(() => openRouterKey()?.trim())),
 			MAX_IN_FLIGHT,
 			OPENROUTER_JEV_MODEL,
-			JEV_MODEL,
 		);
 	}
 	throw new Error(

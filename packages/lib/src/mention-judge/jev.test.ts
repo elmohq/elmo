@@ -55,7 +55,7 @@ describe("openRouterTransport", () => {
 	// OpenRouter adds its own fields to TypeSafe's response.
 	const answered = {
 		id: "gen-1",
-		model: "typesafe/jev-1.13-20260917",
+		model: "typesafe/jev-1.16-20261216",
 		provider: "TypeSafe",
 		answers: { brand__verdict: { choice: "positive", probabilities: { positive: 0.9, neutral: 0.1 } } },
 		usage: { input_tokens: 100, output_tokens: 0, cost: 0.000004 },
