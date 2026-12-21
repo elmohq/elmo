@@ -33,9 +33,12 @@ describe("pgbossSchema", () => {
 		expect(pgbossSchema({ PGBOSS_SCHEMA: "custom_boss" })).toBe("custom_boss");
 	});
 
-	it.each(["1invalid", "bad-schema", "pgboss; DROP SCHEMA public", "PgBoss", "a".repeat(51)])("rejects invalid schema %s", (value) => {
-		expect(() => pgbossSchema({ PGBOSS_SCHEMA: value })).toThrow("PGBOSS_SCHEMA");
-	});
+	it.each(["1invalid", "bad-schema", "pgboss; DROP SCHEMA public", "PgBoss", "a".repeat(51)])(
+		"rejects invalid schema %s",
+		(value) => {
+			expect(() => pgbossSchema({ PGBOSS_SCHEMA: value })).toThrow("PGBOSS_SCHEMA");
+		},
+	);
 });
 
 describe("withDatabaseSchema", () => {

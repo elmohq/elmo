@@ -13,6 +13,9 @@ describe("SQL migrations", () => {
 			readFileSync(new URL(`./migrations/${file}`, import.meta.url), "utf8").includes('"public".'),
 		);
 
-		expect(offending, 'Generate migrations with `pnpm --filter @workspace/lib db:generate`, which removes the "public". prefix so they follow search_path').toEqual([]);
+		expect(
+			offending,
+			'Generate migrations with `pnpm --filter @workspace/lib db:generate`, which removes the "public". prefix so they follow search_path',
+		).toEqual([]);
 	});
 });
