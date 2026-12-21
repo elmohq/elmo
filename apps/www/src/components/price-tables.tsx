@@ -211,19 +211,20 @@ export function RivalPriceTable({ tools }: { tools: Competitor[] }) {
 				<tr key={tool.slug} className={ROW}>
 					<td className={`${TD} font-medium text-zinc-950`}>
 						{tool.name}
-						<span className="mt-1 block text-xs font-normal">
-							<a href={alternativesPath(tool)} className={LINK}>
-								Alternatives
-							</a>
+						<ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs font-normal marker:text-zinc-400">
+							<li>
+								<a href={alternativesPath(tool)} className={LINK}>
+									Alternatives
+								</a>
+							</li>
 							{hasPricingPage(tool) ? (
-								<>
-									{" · "}
+								<li>
 									<a href={pricingPagePath(tool)} className={LINK}>
 										Pricing
 									</a>
-								</>
+								</li>
 							) : null}
-						</span>
+						</ul>
 					</td>
 					<td className={TD}>
 						<PriceCell tool={tool} />
