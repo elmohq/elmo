@@ -14,6 +14,7 @@ import { sentryGlobalFunctionMiddleware, sentryGlobalRequestMiddleware } from "@
 import { createCsrfMiddleware, createStart } from "@tanstack/react-start";
 import { authMiddleware } from "@/middleware/auth";
 import { deploymentMiddleware } from "@/middleware/deployment";
+import { invalidInputMiddleware } from "@/middleware/invalid-input";
 import { authenticationRequiredAdapter, sessionExpiredMiddleware } from "@/middleware/session-expired";
 
 const csrfMiddleware = createCsrfMiddleware({
@@ -23,6 +24,11 @@ const csrfMiddleware = createCsrfMiddleware({
 export const startInstance = createStart(() => ({
 	// csrf first so forged cross-site requests are rejected before any other work runs
 	requestMiddleware: [csrfMiddleware, sentryGlobalRequestMiddleware, deploymentMiddleware],
-	functionMiddleware: [sentryGlobalFunctionMiddleware, authMiddleware, sessionExpiredMiddleware],
+	functionMiddleware: [
+		sentryGlobalFunctionMiddleware,
+		invalidInputMiddleware,
+		authMiddleware,
+		sessionExpiredMiddleware,
+	],
 	serializationAdapters: [authenticationRequiredAdapter],
 }));
