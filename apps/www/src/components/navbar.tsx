@@ -3,16 +3,22 @@ import { cloudAppUrl } from "@workspace/config/referrals";
 import { Button } from "@workspace/ui/components/button";
 import {
 	NavigationMenu,
+	NavigationMenuContent,
 	NavigationMenuItem,
 	NavigationMenuLink,
 	NavigationMenuList,
+	NavigationMenuTrigger,
 } from "@workspace/ui/components/navigation-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@workspace/ui/components/popover";
 import { ArrowRight } from "lucide-react";
+import { productFeatures } from "@/data/features";
+import { titleCase } from "@/lib/format";
 import { formatStarCount } from "@/lib/github-stars";
 import { Logo } from "./logo";
 
 const CLOUD_URL = cloudAppUrl("marketing-nav");
+
+const featureLinks = productFeatures.map((f) => ({ href: `/features/${f.slug}`, label: titleCase(f.name) }));
 
 const navigationLinks = [
 	{ href: "/pricing", label: "Pricing" },
@@ -62,8 +68,22 @@ export function Navbar() {
 									/>
 								</svg>
 							</PopoverTrigger>
-							<PopoverContent align="start" className="w-44 p-1">
+							<PopoverContent align="start" className="max-h-[calc(100dvh-4rem)] w-56 overflow-y-auto p-1">
 								<NavigationMenuList className="w-full flex-col items-start gap-0">
+									<NavigationMenuItem className="w-full">
+										<NavigationMenuLink href="/features" className="py-1.5">
+											Features
+										</NavigationMenuLink>
+										<ul className="mb-1 ml-2 border-l border-zinc-200 pl-1">
+											{featureLinks.map((link) => (
+												<li key={link.href}>
+													<NavigationMenuLink href={link.href} className="py-1 text-zinc-600">
+														{link.label}
+													</NavigationMenuLink>
+												</li>
+											))}
+										</ul>
+									</NavigationMenuItem>
 									{navigationLinks.map((link) => (
 										<NavigationMenuItem key={link.href} className="w-full">
 											<NavigationMenuLink href={link.href} className="py-1.5">
@@ -80,6 +100,31 @@ export function Navbar() {
 					</Link>
 					<NavigationMenu className="mx-auto max-md:hidden">
 						<NavigationMenuList className="gap-1">
+							<NavigationMenuItem>
+								<NavigationMenuTrigger className="h-auto bg-transparent px-2 py-1.5 font-medium text-zinc-600 hover:bg-accent hover:text-zinc-950 data-popup-open:text-zinc-950">
+									Features
+								</NavigationMenuTrigger>
+								<NavigationMenuContent className="w-[30rem] p-2">
+									<ul className="grid grid-cols-2 gap-0.5">
+										{featureLinks.map((link) => (
+											<li key={link.href}>
+												<NavigationMenuLink href={link.href} className="py-1.5 text-zinc-700 hover:text-zinc-950">
+													{link.label}
+												</NavigationMenuLink>
+											</li>
+										))}
+									</ul>
+									<div className="mt-1 border-t border-zinc-200 pt-1">
+										<NavigationMenuLink
+											href="/features"
+											className="flex-row items-center gap-1 py-1.5 font-medium text-blue-600 hover:text-blue-700"
+										>
+											All Features
+											<ArrowRight className="size-3.5 text-current" aria-hidden="true" />
+										</NavigationMenuLink>
+									</div>
+								</NavigationMenuContent>
+							</NavigationMenuItem>
 							{navigationLinks.map((link) => (
 								<NavigationMenuItem key={link.href}>
 									<NavigationMenuLink href={link.href} className="py-1.5 font-medium text-zinc-600 hover:text-zinc-950">

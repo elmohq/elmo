@@ -13,6 +13,11 @@ export const HOME_FAQS: FaqItem[] = [
 		question: "What is Elmo?",
 		answer:
 			"Elmo is an open-source AI visibility platform for Answer Engine Optimization (AEO) — an alternative to tools like Profound, Peec, and Otterly that you can self-host for free or run on Elmo Cloud. It tracks how AI answer engines — including ChatGPT, Google AI Overviews, Perplexity, Gemini, and Claude — mention and describe your brand, which competitors appear alongside you, and which sources each model cites.",
+		links: [
+			{ text: "Profound", href: "/ai-visibility-tools/alternatives/profound" },
+			{ text: "Peec", href: "/ai-visibility-tools/alternatives/peec-ai" },
+			{ text: "Otterly", href: "/ai-visibility-tools/alternatives/otterly-ai" },
+		],
 	},
 	{
 		question: "What is Answer Engine Optimization (AEO)?",
@@ -44,7 +49,10 @@ export const HOME_FAQS: FaqItem[] = [
 		question: "How much does Elmo cost compared to Profound?",
 		answer:
 			"Elmo is much cheaper and simpler to buy. Profound's pricing page lists only an Enterprise plan quoted by sales after a demo, while Elmo Cloud is self-serve with public prices, starting at $29/mo for the Starter plan. From the $99/mo Basic plan, every prompt is checked 4× a day, where Profound checks daily. Pro ($299/mo) and Business ($649/mo) add more brands, more prompts, and premium grounded models, and self-hosting Elmo is free.",
-		links: [{ text: "Profound", href: "/ai-visibility-tools/alternatives/profound" }],
+		links: [
+			{ text: "Profound's pricing page", href: "/ai-visibility-tools/pricing/profound" },
+			{ text: "Profound", href: "/ai-visibility-tools/alternatives/profound" },
+		],
 	},
 	{
 		question: "Is Elmo free?",
