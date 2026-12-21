@@ -12,6 +12,7 @@
 		"./components/feedback/schema": "./src/components/feedback/schema.ts"
 	},
 	"dependencies": {
+		"@tanstack/react-hotkeys": "catalog:",
 		"@workspace/ui": "workspace:*",
 		"lucide-react": "catalog:"
 	},

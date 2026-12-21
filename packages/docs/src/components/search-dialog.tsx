@@ -1,5 +1,6 @@
 "use client";
 
+import { useHotkey } from "@tanstack/react-hotkeys";
 import { useNavigate } from "@tanstack/react-router";
 import { Dialog, DialogContent, DialogTitle } from "@workspace/ui/components/dialog";
 import { Kbd, KbdGroup } from "@workspace/ui/components/kbd";
@@ -192,16 +193,7 @@ export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChan
 export function useSearchDialog() {
 	const [open, setOpen] = useState(false);
 
-	useEffect(() => {
-		function handleKeyDown(e: KeyboardEvent) {
-			if ((e.metaKey || e.ctrlKey) && e.key === "k") {
-				e.preventDefault();
-				setOpen((prev) => !prev);
-			}
-		}
-		document.addEventListener("keydown", handleKeyDown);
-		return () => document.removeEventListener("keydown", handleKeyDown);
-	}, []);
+	useHotkey("Mod+K", () => setOpen((prev) => !prev));
 
 	return { open, setOpen };
 }
