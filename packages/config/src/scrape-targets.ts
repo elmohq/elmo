@@ -97,6 +97,7 @@ function parseAllScrapeTargets(envValue?: string): ModelConfig[] {
 	});
 }
 
+// The order of these lists is the column and row order of the generated docs tables.
 export const SCRAPER_PROVIDER_LABELS = [
 	["cloro", "Cloro"],
 	["brightdata", "BrightData"],
@@ -114,6 +115,12 @@ export const API_PROVIDER_LABELS = [
 	["zai-api", "Z.ai API"],
 	["openrouter", "OpenRouter"],
 ] as const;
+
+const PROVIDER_LABELS = new Map<string, string>([...SCRAPER_PROVIDER_LABELS, ...API_PROVIDER_LABELS]);
+
+export function providerLabel(provider: string): string {
+	return PROVIDER_LABELS.get(provider) ?? provider;
+}
 
 export function formatScrapeTarget(config: ModelConfig): string {
 	const parts = [config.model, config.provider];
