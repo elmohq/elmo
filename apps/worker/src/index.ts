@@ -2,7 +2,7 @@ import * as Sentry from "@sentry/node";
 import { assertRequiredEnv } from "@workspace/config/env";
 import { parseScrapeTargets } from "@workspace/config/scrape-targets";
 import { getDeploymentFeatures } from "@workspace/deployment";
-import { db } from "@workspace/lib/db/db";
+import { assertDatabaseSchema, db, pool } from "@workspace/lib/db/db";
 import { getProvider, validateScrapeTargets } from "@workspace/lib/providers";
 import { PROCESS_PROMPT_QUEUE, PROMPT_JOB_OPTIONS } from "@workspace/lib/queues/prompt-jobs";
 import { GENERATE_REPORT_QUEUE, REPORT_JOB_OPTIONS } from "@workspace/lib/queues/report-jobs";
@@ -37,6 +37,7 @@ async function createOrUpdateQueue(
 async function main() {
 	console.log("Starting pg-boss worker...");
 	assertRequiredEnv();
+	await assertDatabaseSchema(pool);
 	const boss = getBoss();
 
 	// Awaited so a stored credential counts toward the validation below.

@@ -1,9 +1,9 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
 import * as schema from "./schema";
-import { databaseSchema, pgbossSchema, withDatabaseSchema } from "./schema-config";
+import { assertDatabaseSchema, databaseSchema, pgbossSchema, withDatabaseSchema } from "./schema-config";
 
-export { databaseSchema, pgbossSchema, withDatabaseSchema };
+export { assertDatabaseSchema, databaseSchema, pgbossSchema, withDatabaseSchema };
 
 const DEFAULT_POOL_MAX = 10;
 const SERVERLESS_POOL_MAX = 5;
