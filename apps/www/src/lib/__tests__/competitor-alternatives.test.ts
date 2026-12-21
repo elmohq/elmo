@@ -3,6 +3,7 @@ import {
 	costPerAnswerRows,
 	directoryCompetitors,
 	getAlternatives,
+	getAlternativesGuide,
 	getCompetitorBySlug,
 	hasComparisonPage,
 	indexableCategories,
@@ -51,5 +52,22 @@ describe("cost per answer", () => {
 		const profound = getCompetitorBySlug("profound");
 		if (!profound) throw new Error("profound missing");
 		expect(costPerAnswerRows(profound)).toEqual([]);
+	});
+});
+
+describe("alternatives guides", () => {
+	it("counts Elmo and every listed tool in the LLM Pulse title, with a blurb for each tool", () => {
+		const llmPulse = getCompetitorBySlug("llm-pulse");
+		if (!llmPulse) throw new Error("llm-pulse missing");
+		const guide = getAlternativesGuide(llmPulse);
+		if (!guide) throw new Error("llm-pulse guide missing");
+		expect(guide.title).toMatch(new RegExp(`^${guide.tools.length + 1} Best LLM Pulse Alternatives`));
+		expect(guide.tools.map((tool) => tool.slug).sort()).toEqual(Object.keys(guide.blurbs).sort());
+	});
+
+	it("leaves tools without a guide on the generated page", () => {
+		const scrunch = getCompetitorBySlug("scrunch");
+		if (!scrunch) throw new Error("scrunch missing");
+		expect(getAlternativesGuide(scrunch)).toBeUndefined();
 	});
 });
