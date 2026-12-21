@@ -16,6 +16,8 @@ import {
 } from "@/lib/competitors";
 import { FeatureMark } from "./feature-mark";
 
+export const DIRECTORY_HEADING = `AI Visibility Tools Directory: ${directoryCompetitors.length} Tools Compared`;
+
 export function CompetitorDirectory() {
 	const [selectedCategory, setSelectedCategory] = useState<CompetitorCategory | "all">("all");
 
@@ -35,11 +37,21 @@ export function CompetitorDirectory() {
 				/>
 				<div className="relative mx-auto max-w-6xl px-4 md:px-6">
 					<h1 className="font-heading text-4xl text-balance text-zinc-950 md:text-5xl lg:text-6xl">
-						AI Visibility Tools
+						{DIRECTORY_HEADING}
 					</h1>
 					<p className="mt-6 max-w-3xl text-lg text-balance text-zinc-600 md:text-xl">
 						Every AI visibility tool, AEO platform, LLM visibility tracker and GEO tool in one place. Compare engine
 						coverage, features and pricing, and find the right platform for your team.
+					</p>
+					<p className="mt-4 max-w-3xl text-base text-zinc-600">
+						Want a shortlist instead of the full field? Read our picks for the{" "}
+						<a
+							href="/blog/best-ai-visibility-tools"
+							className="text-zinc-950 underline underline-offset-2 hover:text-blue-600"
+						>
+							best AI visibility tools
+						</a>
+						.
 					</p>
 				</div>
 			</section>

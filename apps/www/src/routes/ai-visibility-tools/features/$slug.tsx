@@ -5,26 +5,31 @@ import {
 	DirectoryHero,
 	DirectorySection,
 	ElmoCta,
+	ElmoFeatureCardBanner,
 	FeatureExplainerSections,
 } from "@/components/directory-shell";
 import { Faq } from "@/components/faq";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
-import { ToolGrid } from "@/components/tool-list";
+import { ToolGrid, TopPicksTable } from "@/components/tool-list";
 import {
 	type Competitor,
 	type FeatureKey,
 	featurePhrase,
+	getElmoFeatureCard,
 	getFeatureExplainer,
 	getFeatureFaqs,
 	getFeatureKeyBySlug,
 	getFeatureLabel,
-	getFeatureSearchTerm,
+	getFeatureListHeading,
 	getFeatureVerdict,
+	getTopPicks,
 	MIN_TOOLS_FOR_FEATURE_PAGE,
 	toolsWithFeature,
 } from "@/lib/competitors";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, ogMeta } from "@/lib/seo";
+
+const TITLE_MAX_LENGTH = 60;
 
 export const Route = createFileRoute("/ai-visibility-tools/features/$slug")({
 	loader: ({ params }) => {
@@ -37,18 +42,15 @@ export const Route = createFileRoute("/ai-visibility-tools/features/$slug")({
 			tools,
 			label: getFeatureLabel(key),
 			phrase: featurePhrase(key),
-			term: getFeatureSearchTerm(key),
+			heading: getFeatureListHeading(key, tools.length),
 			faqs: getFeatureFaqs(key, tools),
 		};
 	},
 	head: ({ params, loaderData }) => {
 		if (!loaderData) return {};
-		const { tools, label, phrase, term, faqs } = loaderData;
-		const title = !term
-			? `AI Visibility Tools with ${label} · Elmo`
-			: tools.length <= 25
-				? `${tools.length} Best ${term} (2026) · Elmo`
-				: `${term} Compared: ${tools.length} Tools (2026) · Elmo`;
+		const { tools, label, phrase, heading, faqs } = loaderData;
+		const branded = `${heading} · Elmo`;
+		const title = branded.length <= TITLE_MAX_LENGTH ? branded : heading;
 		const description = `${tools.length} AI visibility tools with ${phrase}, compared on engine coverage, pricing, and export — including Elmo, the open-source option.`;
 		const path = `/ai-visibility-tools/features/${params.slug}`;
 		return {
@@ -68,24 +70,29 @@ export const Route = createFileRoute("/ai-visibility-tools/features/$slug")({
 });
 
 function FeaturePage() {
-	const { featureKey, tools } = Route.useLoaderData() as {
+	const { featureKey, tools, heading } = Route.useLoaderData() as {
 		featureKey: FeatureKey;
 		tools: Competitor[];
+		heading: string;
 	};
 	const explainer = getFeatureExplainer(featureKey, tools);
+	const picks = getTopPicks(featureKey, tools);
 	return (
 		<div className="min-h-screen">
 			<Navbar />
 			<main>
 				<DirectoryBackLink />
-				<DirectoryHero
-					title={`AI visibility tools with ${featurePhrase(featureKey)}`}
-					lead={getFeatureVerdict(featureKey, tools)}
-				>
+				<DirectoryHero title={heading} lead={getFeatureVerdict(featureKey, tools)}>
 					{featureKey === "copilot" ? <CopilotRiskNotice tools={tools} /> : null}
 				</DirectoryHero>
+				<DirectorySection>
+					<ElmoFeatureCardBanner card={getElmoFeatureCard(featureKey)} />
+				</DirectorySection>
+				<DirectorySection title={`Top ${picks.length} Picks`}>
+					<TopPicksTable picks={picks} />
+				</DirectorySection>
 				{explainer ? <FeatureExplainerSections explainer={explainer} /> : null}
-				<DirectorySection title="Tools that offer this feature">
+				<DirectorySection title="Tools That Offer This Feature">
 					<ToolGrid competitors={tools} />
 				</DirectorySection>
 				<Faq items={getFeatureFaqs(featureKey, tools)} />
