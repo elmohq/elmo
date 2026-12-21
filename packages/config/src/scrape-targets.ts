@@ -21,7 +21,7 @@ export interface RetiredScrapeTarget {
 	replacements: string[];
 }
 
-const SCRAPERS = ["brightdata", "cloro", "olostep", "oxylabs", "searchapi"];
+const LOGIN_BLOCKED_SCRAPERS = ["brightdata", "cloro", "olostep", "oxylabs", "searchapi"];
 
 /**
  * Perplexity and the Copilot app went behind a login, so no scraper reaches
@@ -30,12 +30,12 @@ const SCRAPERS = ["brightdata", "cloro", "olostep", "oxylabs", "searchapi"];
  */
 const RETIRED_SCRAPES: Record<string, { providers: string[]; reason: string; replacements: string[] }> = {
 	perplexity: {
-		providers: SCRAPERS,
+		providers: LOGIN_BLOCKED_SCRAPERS,
 		reason: "Perplexity now requires a login, so no scraper can reach it, but its Sonar model API still works.",
 		replacements: ["perplexity:openrouter:perplexity/sonar:online", "perplexity:dataforseo:online"],
 	},
 	copilot: {
-		providers: SCRAPERS,
+		providers: LOGIN_BLOCKED_SCRAPERS,
 		reason: "The Copilot app now requires a login, so no scraper can reach it. Bing AI Mode is still open to scrapers.",
 		replacements: ["bing-ai-mode:cloro:online", "bing-ai-mode:searchapi:online"],
 	},
