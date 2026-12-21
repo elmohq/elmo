@@ -48,11 +48,7 @@ export interface MentionAnalyzer {
 /** About 12k tokens, several times a long answer. */
 const MAX_ANSWER_CHARS = 50_000;
 
-/**
- * Stamps every judgement; changing it re-judges history on every install. It's a label, not the
- * model called: it names Jev 1.13 only because that's what existing judgements carry. Change it
- * when a new model or request judges differently enough that history must match.
- */
+/** A label, not the model called: changing it re-judges history. */
 const JUDGE_VERSION = "jev-1.13.0+request-1";
 
 /** A name the judge can't rule out still counts, so a doubtful judge never hides a real mention. */
@@ -279,7 +275,6 @@ export function createMentionAnalyzer(
 		console.warn(
 			"[mention-judge] TYPESAFE_API_KEY=stub: judging from cue words, not Jev. For tests and development only.",
 		);
-		// Stamped apart from Jev, so a real key re-judges what the stub judged.
 		return jevAnalyzer(stubTransport, 8, "stub", "stub+request-1");
 	}
 	if (apiKey?.trim()) return jevAnalyzer(adaptivePool(typesafeTransport(apiKey.trim())), MAX_IN_FLIGHT);

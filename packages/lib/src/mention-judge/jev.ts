@@ -1,8 +1,6 @@
 /** Jev, from TypeSafe (https://typesafe.ai). Each question is answered independently against the same state. */
 
-/** Moving to a newer Jev judges new answers with it and leaves history as it was judged; see JUDGE_VERSION. */
 export const JEV_MODEL = "jev-1.16.0";
-/** The finest ID OpenRouter offers: it serves a dated 1.16 snapshot that it may move to a newer 1.16 one. */
 export const OPENROUTER_JEV_MODEL = "typesafe/jev-1.16";
 const TYPESAFE_ENDPOINT = "https://api.typesafe.ai/v1/systemone";
 const OPENROUTER_ENDPOINT = "https://openrouter.ai/api/v1/systemone";
