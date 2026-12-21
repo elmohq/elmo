@@ -140,6 +140,22 @@ By default, `elmo init` provisions a PostgreSQL container. To use an existing da
 
 Your database must be PostgreSQL 15 or later.
 
+### Sharing a Database With Other Applications
+
+Elmo creates its tables in the first schema on the connection's `search_path`, which is `public` unless your database says otherwise, and pg-boss keeps its job tables in `pgboss`. To keep both out of the way of other applications, set `DATABASE_SCHEMA` and `PGBOSS_SCHEMA` before the first migration runs. Names must be lowercase letters, digits, and underscores.
+
+Set `DATABASE_SCHEMA` for the migration as well as for the web app and worker:
+
+```bash
+DATABASE_URL=postgres://... DATABASE_SCHEMA=elmo pnpm --filter @workspace/lib exec drizzle-kit migrate
+```
+
+`DATABASE_SCHEMA` is applied as a `search_path` startup option on each connection. Some connection poolers drop startup options, so the worker checks the schema it actually gets and refuses to start if it differs.
+
+<Callout type="warn">
+  Choose the schemas before the first migration. Setting or changing `DATABASE_SCHEMA` on a database Elmo has already migrated is not supported: Elmo would look for its tables and its migration history in the new schema and find neither.
+</Callout>
+
 ## Upgrading Postgres
 
 `elmo init` provisions Postgres 18. `elmo upgrade` rolls the Elmo images but never touches the Postgres container, so a deployment created on an earlier major keeps running on it — supported, and nothing you have to act on. Postgres 16 gets fixes until November 2028.
