@@ -1,5 +1,31 @@
 # @workspace/docs
 
+## 0.8.2
+
+### Patch Changes
+
+- de9837b: Added a direct Gemini API provider (`GEMINI_API_KEY`), so Elmo can now track Gemini through Google's API with optional Google Search grounding.
+- 6e9eb84: The OpenAI API provider can send requests to an OpenAI-compatible endpoint set in `OPENAI_BASE_URL`.
+- d7d5c90: Elmo now tracks GLM directly through the Z.ai API (`ZAI_API_KEY`), with optional web search, and can use it for brand onboarding.
+- @workspace/ui@0.8.2
+
+## 0.8.1
+
+### Patch Changes
+
+- @workspace/ui@0.8.1
+
+## 0.8.0
+
+### Minor Changes
+
+- 506eea6: Prompts can now be asked from a chosen country: set a default on the brand or choose one per prompt, translate prompts into other languages, and filter every dashboard page, the API, and MCP by country and language.
+
+### Patch Changes
+
+- 1b29482: Prompts can now have variants: other wordings of the same question, grouped under it in prompt settings and each tracked as its own prompt.
+- @workspace/ui@0.8.0
+
 ## 0.7.13
 
 ### Patch Changes

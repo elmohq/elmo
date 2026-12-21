@@ -25,6 +25,8 @@ import { ModelIcon } from "@workspace/ui/brand/model-icon";
 import { buttonVariants } from "@workspace/ui/components/button";
 import { cn } from "@workspace/ui/lib/utils";
 import type { ReactNode } from "react";
+import { RichMessage } from "@/components/rich-message";
+import { m } from "@/paraglide/messages";
 
 /** Everything Elmo reaches, named — the coverage claim is the product. */
 const ENGINES = [...platformTierMembers("scraped"), ...platformTierMembers("api")];
@@ -47,22 +49,59 @@ interface Pitch {
 }
 
 const CLOUD_PITCH: Pitch = {
-	headline: "Be the brand AI recommends.",
+	get headline() {
+		return m.be_brand_ai_recommends();
+	},
 	bullets: [
-		{ text: "Track your AI visibility on any model" },
-		{ text: "Benchmark against your competitors" },
-		{ text: "Analyze citations to find opportunities" },
-		{ text: `${RUNS_PER_DAY}× Profound's daily runs, same price` },
+		{
+			get text() {
+				return m.track_your_ai_visibility();
+			},
+		},
+		{
+			get text() {
+				return m.benchmark_against_your_competitors();
+			},
+		},
+		{
+			get text() {
+				return m.analyze_citations_to_find();
+			},
+		},
+		{
+			get text() {
+				return m.runs_per_day_profounds({ multiple: RUNS_PER_DAY });
+			},
+		},
 	],
 };
 
 const SELF_HOSTED_PITCH: Pitch = {
-	headline: "Self-host your AEO.",
+	get headline() {
+		return m.self_host_your_aeo();
+	},
 	bullets: [
-		{ text: "Track your AI visibility on any model" },
-		{ text: "Unlimited prompts, brands, and seats" },
-		{ text: "Bring your own model and scraper keys" },
-		{ text: "Please star us on GitHub!", href: GITHUB_URL },
+		{
+			get text() {
+				return m.track_your_ai_visibility();
+			},
+		},
+		{
+			get text() {
+				return m.unlimited_prompts_brands_and();
+			},
+		},
+		{
+			get text() {
+				return m.bring_your_own_model();
+			},
+		},
+		{
+			get text() {
+				return m.please_star_us_on();
+			},
+			href: GITHUB_URL,
+		},
 	],
 };
 
@@ -102,7 +141,7 @@ export function SalesPanel({ variant, source }: { variant: SalesPanelVariant; so
 			<EngineStrip />
 
 			<OfferCard
-				question={variant === "self-hosted" ? "Don't want to self-host?" : "Try before you buy?"}
+				question={variant === "self-hosted" ? m.dont_want_to_self() : m.try_before_you_buy()}
 				offer={variant === "self-hosted" ? cloudOffer(source) : demoOffer(source)}
 			/>
 		</div>
@@ -113,7 +152,9 @@ export function SalesPanel({ variant, source }: { variant: SalesPanelVariant; so
 function EngineStrip() {
 	return (
 		<div>
-			<p className="font-mono text-[10px] uppercase leading-none tracking-[0.2em] text-muted-foreground">Tracking</p>
+			<p className="font-mono text-[10px] uppercase leading-none tracking-[0.2em] text-muted-foreground">
+				{m.tracking()}
+			</p>
 			<ul className="mt-3 flex flex-wrap gap-1.5">
 				{ENGINES.map((engine) => (
 					<li
@@ -138,14 +179,14 @@ interface Offer {
 }
 
 const demoOffer = (source: ReferralSource): Offer => ({
-	label: "View Live Demo",
+	label: m.view_live_demo(),
 	href: demoSiteUrl(source),
 	icon: IconEye,
 	newTab: true,
 });
 
 const cloudOffer = (source: ReferralSource): Offer => ({
-	label: "Try Elmo Cloud",
+	label: m.try_elmo_cloud(),
 	href: cloudSignupUrl(source),
 	icon: IconCloud,
 });
@@ -185,17 +226,24 @@ function Quote() {
 		<figure className="rounded-lg border bg-card p-5">
 			<blockquote className="text-pretty text-sm font-medium leading-relaxed">“{quote.quote}”</blockquote>
 			<figcaption className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-				<span className="font-semibold text-foreground">{quote.author}</span>
-				<span>at</span>
-				<a
-					href={quote.companyUrl}
-					target="_blank"
-					rel="noopener noreferrer"
-					aria-label={quote.company}
-					className="inline-flex items-center text-foreground transition-opacity hover:opacity-80"
-				>
-					{quote.mark}
-				</a>
+				<RichMessage
+					message={m.quote_author}
+					inputs={{ author: quote.author }}
+					tags={{
+						author: (children) => <span className="font-semibold text-foreground">{children}</span>,
+						company: () => (
+							<a
+								href={quote.companyUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+								aria-label={quote.company}
+								className="inline-flex items-center text-foreground transition-opacity hover:opacity-80"
+							>
+								{quote.mark}
+							</a>
+						),
+					}}
+				/>
 			</figcaption>
 		</figure>
 	);
@@ -212,13 +260,13 @@ export function SalesFooterLinks({ source }: { source: ReferralSource }): ReactN
 		<div className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2">
 			<p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
 				<a href={marketingUrl("/docs", source)} className={linkClass}>
-					Docs
+					{m.docs()}
 				</a>
 				<a href={cloudPricingUrl(source)} className={linkClass}>
-					Pricing
+					{m.pricing()}
 				</a>
 				<a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
-					GitHub
+					{m.github()}
 				</a>
 			</p>
 			<G2Stars />

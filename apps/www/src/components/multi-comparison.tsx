@@ -1,23 +1,38 @@
 import { Badge } from "@workspace/ui/components/badge";
 import { ExternalLink } from "lucide-react";
 import {
+	alternativesPath,
 	CATEGORY_LABELS,
 	type Competitor,
 	ELMO_FEATURES,
+	elmoDeclines,
 	FEATURE_CATEGORIES,
 	type FeatureKey,
+	hasPricingPage,
+	isMostReplaced,
+	pricingPagePath,
 } from "@/lib/competitors";
+import { LinkedText } from "./directory-shell";
 import { FeatureMark } from "./feature-mark";
 
-function Cell({ on, highlight }: { on: boolean; highlight?: boolean }) {
+function onwardLinks(tool: Competitor): string | undefined {
+	const links = [
+		isMostReplaced(tool) ? `[${tool.name} alternatives](${alternativesPath(tool)})` : undefined,
+		hasPricingPage(tool) ? `[${tool.name} pricing](${pricingPagePath(tool)})` : undefined,
+	].filter(Boolean);
+	return links.length > 0 ? `See ${links.join(" and ")}.` : undefined;
+}
+
+function Cell({ on, declined, highlight }: { on: boolean; declined?: boolean; highlight?: boolean }) {
 	return (
 		<td className={`px-3 py-3 text-center ${highlight ? "bg-blue-50" : ""}`}>
-			<FeatureMark has={on} />
+			<FeatureMark has={on} declined={declined} />
 		</td>
 	);
 }
 
 function ToolSummary({ tool }: { tool: Competitor }) {
+	const onward = onwardLinks(tool);
 	return (
 		<div>
 			<h2 className="mb-1 text-lg font-semibold text-zinc-950">{tool.name}</h2>
@@ -37,6 +52,11 @@ function ToolSummary({ tool }: { tool: Competitor }) {
 					Visit {tool.domain}
 					<ExternalLink className="h-3 w-3" />
 				</a>
+			)}
+			{onward && (
+				<p className="mt-3 text-sm text-zinc-600">
+					<LinkedText text={onward} />
+				</p>
 			)}
 		</div>
 	);
@@ -105,7 +125,7 @@ export function MultiComparison({ tools }: { tools: Competitor[] }) {
 												{tools.map((tool) => (
 													<Cell key={tool.slug} on={tool.features[k] ?? false} />
 												))}
-												<Cell on={elmo} highlight={elmo} />
+												<Cell on={elmo} declined={elmoDeclines(k)} highlight={elmo} />
 											</tr>
 										);
 									}),

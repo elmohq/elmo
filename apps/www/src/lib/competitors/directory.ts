@@ -1,12 +1,15 @@
 import type { FaqItem } from "@/lib/faqs";
 import { newest } from "@/lib/page-dates";
 import { CATEGORY_NOUN, indefiniteArticle, isOpenSource } from "./content";
-import { competitors, getPopularityRank, graveyardRanking } from "./data";
+import { competitors, getComparisonSlug, getPopularityRank, graveyardRanking, sortedCompetitors } from "./data";
 import {
 	CATEGORY_LABELS,
+	type CompareExplainer,
 	type Competitor,
 	type CompetitorCategory,
 	ELMO_FEATURES,
+	elmoDeclines,
+	type FeatureExplainer,
 	type FeatureKey,
 	getFeatureDescription,
 	getFeatureLabel,
@@ -18,17 +21,6 @@ import {
 // ---------------------------------------------------------------------------
 // Selection helpers
 // ---------------------------------------------------------------------------
-
-/**
- * The indexed, market-relevant set. Mirrors the filter used by the sitemap and
- * the directory index so the programmatic sub-pages never surface a tool we've
- * decided not to index (shutting down, off-topic, or no real market presence).
- */
-export function isIndexed(c: Competitor): boolean {
-	return !isRetired(c) && c.category !== "other" && !isLowDR(c);
-}
-
-export const indexedCompetitors: Competitor[] = competitors.filter(isIndexed);
 
 // Retired tools whose comparison or alternatives pages were earning Search
 // Console impressions (October 2026). "{tool} alternatives" is exactly what a
@@ -48,6 +40,21 @@ const RETIRED_WITH_SEARCH_DEMAND = new Set([
 export function hasComparisonPage(c: Competitor): boolean {
 	return !graveyardFate(c) || RETIRED_WITH_SEARCH_DEMAND.has(c.slug);
 }
+
+/**
+ * The indexed, market-relevant set. Mirrors the filter used by the sitemap and
+ * the directory index so the programmatic sub-pages never surface a tool we've
+ * decided not to index (shutting down, off-topic, or no real market presence).
+ */
+function isIndexed(c: Competitor): boolean {
+	return !isRetired(c) && c.category !== "other" && !isLowDR(c) && hasComparisonPage(c);
+}
+
+export const indexedCompetitors: Competitor[] = competitors.filter(isIndexed);
+
+export const directoryCompetitors: Competitor[] = sortedCompetitors.filter(
+	(c) => !isRetired(c) && c.category !== "other" && hasComparisonPage(c),
+);
 
 /** Whether a tool's pages are indexed: comparison, plus alternatives. */
 export function hasOwnPages(c: Competitor): boolean {
@@ -138,6 +145,7 @@ export const FEATURE_SLUGS: Record<FeatureKey, string> = {
 	gemini: "gemini",
 	perplexity: "perplexity",
 	copilot: "microsoft-copilot",
+	bingAi: "bing-ai",
 	claude: "claude",
 	grok: "grok",
 	deepseek: "deepseek",
@@ -384,6 +392,37 @@ function getPairVerdict(a: Competitor, b: Competitor): string {
 	return `${a.name} and ${b.name} are both ${clause} that measure how AI answer engines describe your brand. ${a.name} is pitched as "${a.tagline}". ${b.name} leans on "${b.tagline}". Both are closed and hosted, so neither lets you see how its scores are built. Elmo tracks the same engines as an open-source tool you run yourself, which makes it the third option worth weighing here.`;
 }
 
+const compareExplainers: Record<string, CompareExplainer> = {
+	"profound-vs-hubspot-aeo-grader": {
+		heading: "What Is the HubSpot AEO Grader?",
+		paragraphs: [
+			"[HubSpot's AEO tool](https://www.hubspot.com/products/aeo) includes a free grader alongside prompt tracking, share of voice, and citation tracking. The grader is a quick, one-off check: you run it once and get a snapshot of how AI engines see your brand at that moment. That makes it a useful starting point if you want a fast answer.",
+			"A one-off grade tells you where you stand today, but it cannot show whether things are getting better or worse week to week. For that you need ongoing tracking across the engines your buyers actually use, with history you can compare over time. If you want to see how Elmo's approach differs from HubSpot's, read the [Elmo vs HubSpot AEO comparison](/ai-visibility-tools/elmo-vs-hubspot-aeo-grader), or [compare AI visibility tools head-to-head](/ai-visibility-tools/compare) more broadly. You can also try an open-source option like [Elmo](/) yourself.",
+		],
+		summary: "See what HubSpot's free AEO grader does and when a dedicated tracker like Elmo is worth it.",
+		faqNote: "HubSpot AEO also offers a free grader for a quick one-off check",
+	},
+};
+
+export function getCompareExplainer(slug: string): CompareExplainer | undefined {
+	return compareExplainers[slug];
+}
+
+const PAIRS_WITH_ONWARD_LINKS = new Set(["profound-vs-airops"]);
+
+/** Whether a pair page also points readers to each tool's alternatives page and its Elmo comparison. */
+export function hasOnwardLinks(a: Competitor, b: Competitor): boolean {
+	return PAIRS_WITH_ONWARD_LINKS.has(comparePairSlug(a, b)) || isMostReplaced(a) || isMostReplaced(b);
+}
+
+export function alternativesPath(c: Competitor): string {
+	return `/ai-visibility-tools/alternatives/${c.slug}`;
+}
+
+export function elmoComparisonPath(c: Competitor): string {
+	return `/ai-visibility-tools/${getComparisonSlug(c)}`;
+}
+
 function getPairFaqs(a: Competitor, b: Competitor): FaqItem[] {
 	const aGap = featureGap(a, b);
 	const bGap = featureGap(b, a);
@@ -399,11 +438,16 @@ function getPairFaqs(a: Competitor, b: Competitor): FaqItem[] {
 	if (aGap.length) featureBits.push(`${a.name} stands out for ${formatList(aGap, 2, false)}`);
 	if (bGap.length) featureBits.push(`${b.name} adds ${formatList(bGap, 2, false)}`);
 	const featureSentence = featureBits.length ? ` On features, ${featureBits.join(", while ")}.` : "";
+	const faqNote = compareExplainers[comparePairSlug(a, b)]?.faqNote;
+	const closing = faqNote ? `Both are closed-source and hosted, and ${faqNote}` : "Both are closed-source and hosted";
+	const onward = hasOnwardLinks(a, b);
+	const elmoVsA = `Elmo vs ${a.name}`;
+	const elmoVsB = `Elmo vs ${b.name}`;
 
 	return [
 		{
 			question: `What is the difference between ${a.name} and ${b.name}?`,
-			answer: `${overlap}${featureSentence} Both are closed-source and hosted.`,
+			answer: `${overlap}${featureSentence} ${closing}.`,
 		},
 		{
 			question: `Is ${a.name} or ${b.name} better for AI visibility tracking?`,
@@ -411,7 +455,13 @@ function getPairFaqs(a: Competitor, b: Competitor): FaqItem[] {
 		},
 		{
 			question: `Is there an open-source alternative to ${a.name} and ${b.name}?`,
-			answer: `Yes. Elmo is an open-source AI visibility platform you can self-host for free. It tracks mentions, citations, and competitor share across ChatGPT, Google AI Overviews and AI Mode, Gemini, Perplexity, Bing AI Mode, and Claude, and every metric is auditable in the code.`,
+			answer: `Yes. Elmo is an open-source AI visibility platform you can self-host for free. It tracks mentions, citations, and competitor share across ChatGPT, Google AI Overviews and AI Mode, Gemini, Perplexity, Bing AI Mode, and Claude, and every metric is auditable in the code.${onward ? ` For a deeper head-to-head, see ${elmoVsA} and ${elmoVsB}.` : ""}`,
+			...(onward && {
+				links: [
+					{ text: elmoVsA, href: elmoComparisonPath(a) },
+					{ text: elmoVsB, href: elmoComparisonPath(b) },
+				],
+			}),
 		},
 	];
 }
@@ -513,8 +563,61 @@ export function getFeatureVerdict(key: FeatureKey, tools: Competitor[]): string 
 	const elmoHas = ELMO_FEATURES[key] === true;
 	const elmoLine = elmoHas
 		? `Elmo includes it too, as an open-source tool you can self-host for free.`
-		: `Elmo concentrates on core, verifiable tracking and does not include this, so if it is essential the tools below are the better fit.`;
+		: elmoDeclines(key)
+			? `Elmo leaves it out on purpose: the platform's terms don't permit collecting this data, so read the caveat below before relying on it.`
+			: `Elmo concentrates on core, verifiable tracking and does not include this, so if it is essential the tools below are the better fit.`;
 	return `${tools.length} of the AI visibility tools we track offer ${label}, including ${formatList(names)}. ${desc}. ${elmoLine}`;
+}
+
+const featureExplainers: Partial<Record<FeatureKey, (tools: Competitor[]) => FeatureExplainer>> = {
+	chatgpt: (tools) => ({
+		sections: [
+			{
+				heading: "What a ChatGPT rank tracker measures",
+				blocks: [
+					"A ChatGPT rank tracker runs a set of prompts against ChatGPT on a schedule and records what comes back. Tools differ in what they log, but most on this page check some mix of five things:",
+					[
+						"Whether your brand appears in the answer at all",
+						"Where it appears: first mention, further down, or never named",
+						"How the answer describes you, including sentiment",
+						"Which sources ChatGPT cites, so you know which pages to update or pitch",
+						"How competitors show up for the same prompts",
+					],
+					"Elmo covers this through its [AI visibility tracking](/features/ai-visibility-tracking), and because it is open source you can check exactly how it measures visibility instead of taking a vendor's word for it.",
+				],
+			},
+			{
+				heading: "How to choose a ChatGPT tracker",
+				blocks: [
+					`With ${tools.length} tools claiming ChatGPT tracking, price and coverage are what separate them. Five criteria to compare:`,
+					[
+						"**Engine coverage.** If you only care about ChatGPT, any tool here qualifies. If you also want Gemini, Perplexity, Claude, or Google's AI results, check each tool's engine count: several tools on this page track five engines, and Rankscale tracks seventeen. See our [LLM trackers compared across engines](/ai-visibility-tools/features/multi-llm-tracking) for the full multi-engine picture.",
+						"**Prompt coverage.** More prompts per plan means more chances to catch changes. Several tools, like Trackerly, lead with high prompt limits; others, like Attensira, deliberately run smaller prompt sets.",
+						"**Data method.** Some tools query engines through APIs, others collect answers from the live consumer apps (Promptwatch works this way), and a few, like Qwairy, report API and UI results separately. Answers can differ between the two, so ask how a tool collects its data.",
+						"**Pricing.** Entry prices on this page run from $9/mo (AEO Vision) to $1,597/mo (AEO Engine), with managed agency services at the top of that range. Several tools offer free tiers, and Elmo is free to self-host.",
+						"**Export.** If you report to clients or a dashboard, check for connectors: Peec AI offers a Data Studio connector and LLM Pulse a Looker Studio connector. Others rely on CSV export or an API.",
+					],
+				],
+			},
+		],
+		faqs: [
+			{
+				question: "Is there a free ChatGPT rank tracker?",
+				answer:
+					"Yes. Elmo is open source and self-hostable for free, and several tools on this page advertise free tiers, including Promptwatch, AthenaHQ, Waikay, Xofu, Amplitude, RankLens, BrandPeek, and Quno. For a deeper walkthrough, see our guide to free AI visibility tools and free ChatGPT brand monitoring.",
+				links: [
+					{
+						text: "free AI visibility tools and free ChatGPT brand monitoring",
+						href: "/blog/free-ai-visibility-tools",
+					},
+				],
+			},
+		],
+	}),
+};
+
+export function getFeatureExplainer(key: FeatureKey, tools: Competitor[]): FeatureExplainer | undefined {
+	return featureExplainers[key]?.(tools);
 }
 
 export function getFeatureFaqs(key: FeatureKey, tools: Competitor[]): FaqItem[] {
@@ -534,8 +637,11 @@ export function getFeatureFaqs(key: FeatureKey, tools: Competitor[]): FaqItem[] 
 			question: `Does Elmo support ${label}?`,
 			answer: elmoHas
 				? `Yes. Elmo supports ${label}, and because it is open source you can verify exactly how it works and self-host it for free.`
-				: `Not currently. Elmo focuses on transparent, independently verifiable tracking of mentions, citations, and competitor share. If ${label} is a hard requirement, the tools listed here cover it.`,
+				: elmoDeclines(key)
+					? `No, on purpose. The platform only answers signed-in users and its terms prohibit scraping, so Elmo doesn't collect this data. Ask any vendor that offers ${label} how it is collected and whether it is authorized.`
+					: `Not currently. Elmo focuses on transparent, independently verifiable tracking of mentions, citations, and competitor share. If ${label} is a hard requirement, the tools listed here cover it.`,
 		},
+		...(getFeatureExplainer(key, tools)?.faqs ?? []),
 	];
 }
 

@@ -4,7 +4,9 @@ import { authClient } from "@workspace/lib/auth/client";
 import { Button } from "@workspace/ui/components/button";
 import { Spinner } from "@workspace/ui/components/spinner";
 import { useState } from "react";
+import { RichMessage } from "@/components/rich-message";
 import { viewerQuery } from "@/lib/viewer/queries";
+import { m } from "@/paraglide/messages";
 
 export function ImpersonationBanner() {
 	const { data: viewer } = useQuery({ ...viewerQuery, enabled: false });
@@ -13,14 +15,14 @@ export function ImpersonationBanner() {
 
 	if (!viewer?.impersonating) return null;
 	const { user } = viewer.session;
-	const label = user.email || user.name || "another user";
+	const label = user.email || user.name || m.another_user();
 
 	const stop = async () => {
 		setStopping(true);
 		setError(null);
 		const result = await authClient.admin.stopImpersonating();
 		if (result.error) {
-			setError(result.error.message || "Couldn't stop impersonating");
+			setError(result.error.message || m.couldnt_stop_impersonating());
 			setStopping(false);
 			return;
 		}
@@ -35,9 +37,11 @@ export function ImpersonationBanner() {
 			<IconUserScan className="size-4 shrink-0" />
 			<span className={error ? "truncate" : "hidden truncate sm:inline"}>
 				{error ?? (
-					<>
-						Viewing as <strong className="font-medium">{label}</strong>
-					</>
+					<RichMessage
+						message={m.viewing_as_user}
+						inputs={{ user: label }}
+						tags={{ user: (children) => <strong className="font-medium">{children}</strong> }}
+					/>
 				)}
 			</span>
 			<Button
@@ -48,7 +52,7 @@ export function ImpersonationBanner() {
 				className="shrink-0 cursor-pointer rounded-full bg-white"
 			>
 				{stopping && <Spinner />}
-				Stop Impersonating
+				{m.stop_impersonating()}
 			</Button>
 		</div>
 	);

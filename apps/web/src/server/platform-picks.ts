@@ -131,7 +131,6 @@ async function selfHostedCostBasis(brand: {
 	};
 }
 
-/** Drawn from the combos the provider status workflow exercises, so every suggestion is known to work. */
 function unconfiguredPlatforms(configs: ModelConfig[]): ModelPickerState["unconfiguredPlatforms"] {
 	const configured = new Set(configs.map((config) => config.model));
 	const suggestions: ModelPickerState["unconfiguredPlatforms"] = [];

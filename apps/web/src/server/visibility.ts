@@ -1,4 +1,5 @@
 /** Server functions for visibility and chart data. */
+
 import { createServerFn } from "@tanstack/react-start";
 import { db } from "@workspace/lib/db/db";
 import { brands, competitors } from "@workspace/lib/db/schema";

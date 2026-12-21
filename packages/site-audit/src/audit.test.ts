@@ -484,8 +484,18 @@ describe("auditSites", () => {
 
 		expect(report.hosts[0]).toMatchObject({
 			outcome: "unreachable",
-			error: expect.stringMatching(/private or reserved/),
+			error: expect.stringMatching(/private IP address/),
 		});
+	});
+
+	it("reports a redirect to a URL with malformed credentials as that page's error", async () => {
+		const fixture = await serve((origin) => ({
+			"/": { status: 302, headers: { location: origin.replace("//", "//%zz@") } },
+		}));
+
+		const report = await audit(fixture);
+
+		expect(report.hosts[0]).toMatchObject({ error: expect.stringMatching(/embedded credentials/) });
 	});
 
 	it("refuses a hostname that resolves to a private address", async () => {
@@ -493,7 +503,7 @@ describe("auditSites", () => {
 
 		expect(report.hosts[0]).toMatchObject({
 			outcome: "unreachable",
-			error: expect.stringMatching(/resolves to a private/),
+			error: expect.stringMatching(/private IP address/),
 		});
 	});
 

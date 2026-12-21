@@ -61,8 +61,6 @@ export const lookbackSchema = z.custom<LookbackPeriod>(isLookbackPeriod, {
 	message: "Expected a lookback preset or a YYYY-MM-DD..YYYY-MM-DD range",
 });
 
-export const calendarDateSchema = z.string().refine(isCalendarDate, "Expected a YYYY-MM-DD date");
-
 /** Inclusive number of calendar days between two dates. */
 export function daysInRange(range: { from: string; to: string }): number {
 	const ms = Date.parse(`${range.to}T00:00:00Z`) - Date.parse(`${range.from}T00:00:00Z`);

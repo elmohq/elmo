@@ -2,12 +2,14 @@ import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
+import { cdnProxyConfig, PLAUSIBLE_PROXIES } from "@workspace/config/cdn-proxy";
 import { embedBinaries } from "@workspace/og/vite-plugin";
-import mdx from "fumadocs-mdx/vite";
+import { fumadocsMdx } from "fumadocs-mdx/vite";
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 import pkg from "./package.json" with { type: "json" };
-import * as MdxConfig from "./source.config";
+
+const cdnProxies = cdnProxyConfig(PLAUSIBLE_PROXIES);
 
 const tslibEsm = fileURLToPath(import.meta.resolve("tslib/tslib.es6.mjs"));
 
@@ -29,7 +31,7 @@ export default defineConfig({
 	},
 	plugins: [
 		embedBinaries(),
-		mdx(MdxConfig),
+		fumadocsMdx(),
 		tailwindcss(),
 		tanstackStart({
 			router: {
@@ -41,6 +43,7 @@ export default defineConfig({
 		}),
 		nitro({
 			traceDeps: ["@takumi-rs/core"],
+			routeRules: cdnProxies.routeRules,
 			exportConditions: ["import"],
 			alias: {
 				tslib: tslibEsm,
@@ -48,6 +51,7 @@ export default defineConfig({
 			vercel: {
 				config: {
 					version: 3,
+					routes: cdnProxies.vercelRoutes,
 					images: {
 						sizes: [640, 750, 828, 1080, 1200, 1920, 2048],
 						domains: [],

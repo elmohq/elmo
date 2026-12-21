@@ -31,6 +31,7 @@ import { computeFanoutAnalysis, type FanoutAnalysis, type FanoutLimitOverrides }
 import { buildLandscape, type Landscape } from "@/lib/landscape";
 import { assessedPassage } from "@/lib/passage";
 import { getSentimentQuotes, type SentimentQuoteRow } from "@/lib/postgres-read";
+import { type PromptScope, promptScopeOf } from "@/lib/prompt-scope";
 import {
 	getCitationsCountByModel,
 	getCitationTotal,
@@ -90,9 +91,8 @@ function windowInstants(window: AnalyticsWindow): { start: Date; end: Date } {
 	return { start, end };
 }
 
-export interface AnalyticsFilters {
+export interface AnalyticsFilters extends PromptScope {
 	model?: string;
-	tags?: string;
 	search?: string;
 }
 
@@ -116,7 +116,7 @@ function analyticsScope(
 }
 
 async function resolveScope(brandId: string, filters: AnalyticsFilters) {
-	const resolved = await resolveFilteredPrompts(brandId, { tags: filters.tags, search: filters.search });
+	const resolved = await resolveFilteredPrompts(brandId, { ...promptScopeOf(filters), search: filters.search });
 	return {
 		promptIds: resolved.map((prompt) => prompt.id),
 		brandedPromptIds: resolved
@@ -443,7 +443,7 @@ export async function getBrandQueryFanout(
 	brandId: string,
 	window: AnalyticsWindow,
 	filters: AnalyticsFilters = {},
-	options: { promptId?: string } = {},
+	options: { promptIds?: string[] } = {},
 ): Promise<FanoutAnalysis & { brandName: string }> {
 	const [brandRow, resolved] = await Promise.all([
 		db.select({ name: brands.name }).from(brands).where(eq(brands.id, brandId)).limit(1),
@@ -451,7 +451,8 @@ export async function getBrandQueryFanout(
 	]);
 	const brandName = brandRow[0]?.name ?? "Your brand";
 
-	const promptIds = options.promptId ? resolved.promptIds.filter((id) => id === options.promptId) : resolved.promptIds;
+	const only = options.promptIds && new Set(options.promptIds);
+	const promptIds = only ? resolved.promptIds.filter((id) => only.has(id)) : resolved.promptIds;
 	if (promptIds.length === 0) return { brandName, ...emptyFanout() };
 
 	const scope = analyticsScope(brandId, window, promptIds, filters);
@@ -478,8 +479,8 @@ export async function getBrandQueryFanout(
 
 /** Display caps, so a caller that pages one of these lists is not paging a
  * silently truncated one. */
-function fanoutLimits(options: { promptId?: string }): FanoutLimitOverrides | undefined {
-	if (options.promptId) return { topQueries: 2000, perModelTop: 2000, variations: 2000 };
+function fanoutLimits(options: { promptIds?: string[] }): FanoutLimitOverrides | undefined {
+	if (options.promptIds) return { topQueries: 2000, perModelTop: 2000, variations: 2000 };
 	return undefined;
 }
 

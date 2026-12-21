@@ -1,3 +1,4 @@
+import { DEFAULT_MARKET, googleGeotargetId } from "@workspace/config/markets";
 import * as client from "dataforseo-client";
 import { getCredential } from "../../secrets";
 import { configuredWhen } from "../config";
@@ -11,10 +12,15 @@ import { type Attempt, nonEmptyStrings } from "./scrape-shared";
 
 const MAX_PROMPT_CHARS = 500;
 
-// Country localization is intentionally not exposed via SCRAPE_TARGETS yet
-// because support differs by DataForSEO surface and underlying model.
-export const DFS_LOCATION_CODE = 2840;
-export const DFS_LANGUAGE_CODE = "en";
+export interface DfsLocale {
+	location_code: number;
+	language_code: string;
+}
+
+/** DataForSEO requires a language with every location; English is the one it lists for all of them. */
+export function dfsLocale(country: string = DEFAULT_MARKET.country): DfsLocale {
+	return { location_code: googleGeotargetId(country), language_code: DEFAULT_MARKET.language };
+}
 
 export const isDataforseoConfigured = configuredWhen("DATAFORSEO_LOGIN", "DATAFORSEO_PASSWORD");
 

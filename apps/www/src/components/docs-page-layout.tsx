@@ -9,15 +9,15 @@ import { DocsSidebar } from "@workspace/docs/components/docs-sidebar";
 import { DocsToc } from "@workspace/docs/components/docs-toc";
 import { Feedback } from "@workspace/docs/components/feedback/client";
 import type { ActionResponse, PageFeedback } from "@workspace/docs/components/feedback/schema";
-import browserCollections from "collections/browser";
 import { useFumadocsLoader } from "fumadocs-core/source/client";
 import type { OpenAPIPageProps } from "fumadocs-openapi/ui";
 import { RootProvider } from "fumadocs-ui/provider/tanstack";
-import { Suspense } from "react";
+import { Suspense, use } from "react";
 import { OpenAPIPage } from "@/components/api-page";
 import { Footer } from "@/components/footer";
 import { useMDXComponents } from "@/components/mdx";
 import { Navbar } from "@/components/navbar";
+import { docs } from "@/lib/collections";
 import type { LoaderData } from "@/routes/docs/$";
 
 const REPO = "elmohq/elmo";
@@ -48,7 +48,7 @@ function DocsArticle({
 	description,
 	MDX,
 }: {
-	title: string;
+	title?: string;
 	description?: string;
 	MDX: React.FC<{ components: ReturnType<typeof useMDXComponents> }>;
 }) {
@@ -64,23 +64,7 @@ function DocsArticle({
 	);
 }
 
-const clientLoader = browserCollections.docs.createClientLoader({
-	component({ toc, frontmatter, default: MDX }, _props: undefined) {
-		return (
-			<div className="flex gap-10">
-				<DocsArticle title={frontmatter.title} description={frontmatter.description} MDX={MDX} />
-
-				{toc.length > 0 && (
-					<aside className="hidden w-48 shrink-0 lg:block">
-						<div className="sticky top-20">
-							<DocsToc toc={toc} />
-						</div>
-					</aside>
-				)}
-			</div>
-		);
-	},
-});
+const docsClient = docs.client();
 
 function DocsPageActions({ filePath, mdUrl }: { filePath: string; mdUrl: string }) {
 	const editUrl = `https://github.com/${REPO}/edit/${BRANCH}/${filePath}`;
@@ -182,12 +166,24 @@ function OpenApiContent({ title, apiProps }: { title: string; apiProps: OpenAPIP
 	);
 }
 
-/**
- * The MDX page for a path. Wrapping useContent in a component keeps the hook
- * out of the branch that chooses between MDX and the OpenAPI renderer.
- */
-function MdxContent({ path }: { path: string }) {
-	return clientLoader.useContent(path);
+function MdxContent({ path, title, description }: { path: string; title: string; description?: string }) {
+	const page = docsClient.getPage(path);
+	if (!page) throw new Error(`Unknown docs page: ${path}`);
+	const { toc } = use(page.load());
+
+	return (
+		<div className="flex gap-10">
+			<DocsArticle title={title} description={description} MDX={page.body} />
+
+			{toc.length > 0 && (
+				<aside className="hidden w-48 shrink-0 lg:block">
+					<div className="sticky top-20">
+						<DocsToc toc={toc} />
+					</div>
+				</aside>
+			)}
+		</div>
+	);
 }
 
 export function DocsPageLayout({ loaderData }: { loaderData: LoaderData }) {
@@ -211,7 +207,7 @@ export function DocsPageLayout({ loaderData }: { loaderData: LoaderData }) {
 							) : (
 								<>
 									<Suspense>
-										<MdxContent path={data.path} />
+										<MdxContent path={data.path} title={data.title} description={data.description} />
 									</Suspense>
 									<DocsPageActions filePath={data.filePath} mdUrl={docsMarkdownPath(data.slugs)} />
 								</>

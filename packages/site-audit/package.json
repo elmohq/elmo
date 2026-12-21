@@ -1,6 +1,6 @@
 {
 	"name": "@workspace/site-audit",
-	"version": "0.7.13",
+	"version": "0.8.2",
 	"private": true,
 	"license": "MIT",
 	"type": "module",
@@ -13,6 +13,7 @@
 	},
 	"dependencies": {
 		"linkedom": "catalog:",
+		"request-filtering-agent": "^3.3.1",
 		"robots-parser": "catalog:"
 	},
 	"devDependencies": {

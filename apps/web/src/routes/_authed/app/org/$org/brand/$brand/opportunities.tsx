@@ -16,10 +16,12 @@ import { PageHeader } from "@/components/page-header";
 import { useBrandId } from "@/hooks/use-brand-id";
 import { useOpportunities } from "@/hooks/use-opportunities";
 import { pageHead } from "@/lib/route-head";
+import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/opportunities")({
-	staticData: { crumb: "Opportunities" },
-	head: pageHead({ description: "AI-generated opportunities to earn more AI citations." }),
+	staticData: { crumb: m.opportunities },
+	head: pageHead({ description: m.ai_generated_opportunities_to }),
 	component: OpportunitiesPage,
 });
 
@@ -27,30 +29,21 @@ function OpportunitiesPage() {
 	const brandId = useBrandId();
 	const { data, isLoading, error } = useOpportunities(brandId);
 
-	const infoContent = "Recommendations based on your visibility and citation metrics. Refreshed weekly.";
+	const infoContent = m.recommendations_based_on_your();
 
 	let content: React.ReactNode;
 	if (isLoading) {
 		content = <LoadingState />;
 	} else if (error) {
-		content = <EmptyCard>Couldn't generate recommendations right now. Reload the page to try again.</EmptyCard>;
+		content = <EmptyCard>{m.couldnt_generate_recommendations()}</EmptyCard>;
 	} else if (!data || data.reason === "insufficient-data" || !data.report) {
-		content = (
-			<EmptyCard>
-				We need a bit more tracking data before we can recommend opportunities — check back once your prompts have run
-				for a few days.
-			</EmptyCard>
-		);
+		content = <EmptyCard>{m.we_need_bit_more()}</EmptyCard>;
 	} else {
 		content = <OpportunitiesReport report={data.report} />;
 	}
 
 	return (
-		<PageHeader
-			title="Opportunities"
-			subtitle="What to create, pitch, and seed to earn more AI citations — generated from your tracked answer data."
-			infoContent={infoContent}
-		>
+		<PageHeader title={m.opportunities()} subtitle={m.what_to_create_pitch()} infoContent={infoContent}>
 			<div className="space-y-6">
 				{data?.report && data.lastEvaluatedAt && <LastEvaluatedAt date={data.lastEvaluatedAt} />}
 				{content}
@@ -63,9 +56,9 @@ function LastEvaluatedAt({ date }: { date: string }) {
 	return (
 		<p className="flex items-center gap-1.5 text-sm text-muted-foreground">
 			<IconClock className="size-4" aria-hidden />
-			Last evaluated{" "}
+			{m.last_evaluated()}{" "}
 			<time dateTime={date}>
-				{new Date(date).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}
+				{new Date(date).toLocaleDateString(getLocale(), { month: "long", day: "numeric", year: "numeric" })}
 			</time>
 		</p>
 	);
@@ -84,7 +77,7 @@ function LoadingState() {
 		<div className="space-y-6">
 			<div className="flex items-center gap-2 text-sm text-muted-foreground">
 				<Spinner />
-				Analyzing your citation landscape and drafting your opportunities…
+				{m.analyzing_your_citation_landscape()}
 			</div>
 			<div className="space-y-2">
 				<Skeleton className="h-6 w-2/3" />

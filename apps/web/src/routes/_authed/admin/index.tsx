@@ -26,6 +26,7 @@ import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { pageHead } from "@/lib/route-head";
 import { useWriteErrorMessage } from "@/lib/write-errors";
+import { getLocale } from "@/paraglide/runtime";
 import { getAdminStatsFn, updateDelayOverrideFn } from "@/server/admin";
 
 interface BrandStats {
@@ -292,12 +293,12 @@ function BrandStatsRow({ brand, onUpdate }: { brand: BrandStats; onUpdate: () =>
 					<ActivityIndicator added={brand.promptsAddedLast30Days || 0} removed={brand.promptsRemovedLast30Days || 0} />
 				</div>
 			</TableCell>
-			<TableCell className="text-right">{brand.promptRuns7Days?.toLocaleString() || 0}</TableCell>
-			<TableCell className="text-right">{brand.promptRuns30Days?.toLocaleString() || 0}</TableCell>
+			<TableCell className="text-right">{brand.promptRuns7Days?.toLocaleString(getLocale()) || 0}</TableCell>
+			<TableCell className="text-right">{brand.promptRuns30Days?.toLocaleString(getLocale()) || 0}</TableCell>
 			<TableCell>
 				{brand.lastPromptRunAt ? (
 					<span className={`text-sm ${isOverdue ? "text-red-600 font-semibold" : ""}`}>
-						{new Date(brand.lastPromptRunAt).toLocaleDateString()}
+						{new Date(brand.lastPromptRunAt).toLocaleDateString(getLocale())}
 					</span>
 				) : (
 					<span className="text-muted-foreground">Never</span>
@@ -407,12 +408,12 @@ function AdminDashboard() {
 
 	const dateFormatter = (value: string) => {
 		const date = new Date(value);
-		return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+		return date.toLocaleDateString(getLocale(), { month: "short", day: "numeric" });
 	};
 
 	const tooltipLabelFormatter = (value: ReactNode) => {
 		const date = new Date(String(value));
-		return date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+		return date.toLocaleDateString(getLocale(), { month: "long", day: "numeric", year: "numeric" });
 	};
 
 	return (
@@ -590,7 +591,8 @@ function AdminDashboard() {
 					<CardHeader>
 						<CardTitle>Runs</CardTitle>
 						<CardDescription>
-							7d: {totals.promptRuns7Days.toLocaleString()} | 30d: {totals.promptRuns30Days.toLocaleString()}
+							7d: {totals.promptRuns7Days.toLocaleString(getLocale())} | 30d:{" "}
+							{totals.promptRuns30Days.toLocaleString(getLocale())}
 						</CardDescription>
 					</CardHeader>
 					<CardContent className="p-0 pb-4">

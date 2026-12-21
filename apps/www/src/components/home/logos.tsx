@@ -58,7 +58,7 @@ const customers: Customer[] = [
 		linkClass: "group/ah flex h-6 items-center",
 		render: () => (
 			<img
-				src="/askhotel-logo.png"
+				src="/askhotel-logo.webp"
 				width={95}
 				height={24}
 				alt=""
@@ -107,6 +107,28 @@ const customers: Customer[] = [
 	},
 ];
 
+export function CustomerLogos({ className = "" }: { className?: string }) {
+	return (
+		<ul
+			className={`grid grid-cols-2 items-center justify-items-center gap-x-10 gap-y-8 sm:grid-cols-4 md:gap-x-14 md:gap-y-10 ${className}`}
+		>
+			{customers.map((c) => (
+				<li key={c.name} className="flex h-6 items-center">
+					<a
+						href={c.url}
+						target="_blank"
+						rel={c.nofollow ? "nofollow noopener noreferrer" : "noopener noreferrer"}
+						className={`${c.linkClass} rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600`}
+						aria-label={c.name}
+					>
+						{c.render()}
+					</a>
+				</li>
+			))}
+		</ul>
+	);
+}
+
 export function LogoStrip() {
 	return (
 		<section aria-labelledby="social-proof" className="border-t border-zinc-200/80 bg-white">
@@ -119,21 +141,7 @@ export function LogoStrip() {
 						Used by 300+ brands to optimize their AI visibility
 					</h2>
 				</div>
-				<ul className="mx-auto mt-10 grid max-w-4xl grid-cols-2 items-center justify-items-center gap-x-10 gap-y-8 sm:grid-cols-4 md:gap-x-14 md:gap-y-10">
-					{customers.map((c) => (
-						<li key={c.name} className="flex h-6 items-center">
-							<a
-								href={c.url}
-								target="_blank"
-								rel={c.nofollow ? "nofollow noopener noreferrer" : "noopener noreferrer"}
-								className={`${c.linkClass} rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600`}
-								aria-label={c.name}
-							>
-								{c.render()}
-							</a>
-						</li>
-					))}
-				</ul>
+				<CustomerLogos className="mx-auto mt-10 max-w-4xl" />
 			</div>
 		</section>
 	);

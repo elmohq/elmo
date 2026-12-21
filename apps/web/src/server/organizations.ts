@@ -12,7 +12,7 @@ import { z } from "zod";
 import { getAuthSession, listUserOrganizations, requireAuthSession, requireOrganization } from "@/lib/auth/helpers";
 import { summarizeOrganizations } from "@/lib/organizations/summarize";
 import type { OrganizationsView } from "@/lib/organizations/types";
-import { INVALID_SLUG, TAKEN_SLUG } from "@/lib/slug-errors";
+import { m } from "@/paraglide/messages";
 
 export type { OrganizationsView } from "@/lib/organizations/types";
 
@@ -64,13 +64,13 @@ export const updateOrganizationFn = createServerFn({ method: "POST" })
 		if (!getDeployment().features.canEditOrganizations) {
 			throw new Error("This organization cannot be renamed in this deployment");
 		}
-		if (data.slug !== undefined && !isValidSlug(data.slug)) throw new Error(INVALID_SLUG);
+		if (data.slug !== undefined && !isValidSlug(data.slug)) throw new Error(m.use_lowercase_letters_numbers());
 
 		const slug = await claimOrgSlug(
 			() =>
 				db.transaction(async (tx) => {
 					if (data.slug !== undefined && !(await isOrgSlugAvailable(data.slug, { excludeOrgId: org.id, conn: tx }))) {
-						throw new Error(TAKEN_SLUG);
+						throw new Error(m.that_url_slug_is());
 					}
 					await tx
 						.update(organization)
@@ -78,7 +78,7 @@ export const updateOrganizationFn = createServerFn({ method: "POST" })
 						.where(eq(organization.id, org.id));
 					return data.slug ?? org.slug;
 				}),
-			TAKEN_SLUG,
+			m.that_url_slug_is(),
 		);
 		return { slug };
 	});

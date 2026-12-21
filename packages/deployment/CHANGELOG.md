@@ -1,5 +1,32 @@
 # @workspace/deployment
 
+## 0.8.2
+
+### Patch Changes
+
+- Updated dependencies [de9837b]
+- Updated dependencies [6e9eb84]
+- Updated dependencies [d7d5c90]
+  - @workspace/lib@0.8.2
+  - @workspace/config@0.8.2
+  - @workspace/ui@0.8.2
+
+## 0.8.1
+
+### Patch Changes
+
+- @workspace/config@0.8.1
+  - @workspace/lib@0.8.1
+  - @workspace/ui@0.8.1
+
+## 0.8.0
+
+### Patch Changes
+
+- @workspace/config@0.8.0
+  - @workspace/lib@0.8.0
+  - @workspace/ui@0.8.0
+
 ## 0.7.13
 
 ### Patch Changes

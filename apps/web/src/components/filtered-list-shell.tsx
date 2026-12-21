@@ -5,6 +5,7 @@ import { FilterBar } from "@/components/filter-bar";
 import { FilterSection } from "@/components/page-header";
 import type { ListFilterState } from "@/hooks/use-list-filters";
 import type { TrackedTarget } from "@/lib/model-filter";
+import { m } from "@/paraglide/messages";
 
 interface FilteredListShellProps {
 	/** The page's `useListFilters()` result. */
@@ -80,10 +81,10 @@ export function FilteredListShell({
 			<div className="border-2 border-dashed border-muted rounded-lg min-h-48 flex items-center justify-center">
 				<div className="text-center py-8 text-muted-foreground">
 					<Inbox className="h-12 w-12 mx-auto mb-4 opacity-50" />
-					<p className="mb-2">{noMatchesTitle ?? "No results match your filters."}</p>
-					<p className="text-sm mb-4">{noMatchesDescription ?? "Try adjusting your search or filters."}</p>
+					<p className="mb-2">{noMatchesTitle ?? m.no_results_match_your()}</p>
+					<p className="text-sm mb-4">{noMatchesDescription ?? m.try_adjusting_your_search_or()}</p>
 					<Button variant="outline" size="sm" onClick={filters.clearFilters} className="cursor-pointer">
-						Clear filters
+						{m.clear_filters()}
 					</Button>
 				</div>
 			</div>

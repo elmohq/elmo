@@ -4,6 +4,7 @@ import type { Competitor } from "@workspace/lib/db/schema";
 import { Badge } from "@workspace/ui/components/badge";
 import { Bar, BarChart, Cell, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { type ChartDataPoint, type ChartSubject, latestObservedPoint, visibilityBadgeProps } from "@/lib/chart-utils";
+import { m } from "@/paraglide/messages";
 
 interface BaseChartPrintProps {
 	data: ChartDataPoint[];
@@ -73,7 +74,7 @@ export function BaseChartPrint({
 					</div>
 				)}
 				<div className="h-[200px] print:h-[150px] flex items-center justify-center text-muted-foreground text-sm print:text-xs">
-					No data available
+					{m.no_data_available()}
 				</div>
 			</div>
 		);

@@ -23,6 +23,8 @@ import { initClarity } from "@/lib/clarity";
 import { rootConfigQuery } from "@/lib/config/queries";
 import { initCrisp } from "@/lib/crisp";
 import { initAnalytics } from "@/lib/posthog";
+import { m } from "@/paraglide/messages";
+import { getLocale, type Locale } from "@/paraglide/runtime";
 import type { PublicClientConfig } from "@/server/config";
 import appCss from "../styles.css?url";
 
@@ -43,6 +45,8 @@ interface RouterContext {
 // Inside Elmo Cloud only the signup funnel counts as a page view for ads: the
 // rest of the app's URLs name customers' organizations and brands.
 const CLOUD_AD_PAGE_VIEW_PATHS = new Set(["/auth/register", "/choose-plan"]);
+
+const OG_LOCALES: Record<Locale, string> = { en: "en_US" };
 
 export const Route = createRootRouteWithContext<RouterContext>()({
 	notFoundComponent: NotFoundPage,
@@ -65,8 +69,8 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 		const themeColor = hasCustomIcon ? "#000000" : ELMO_THEME_COLOR;
 		const appUrl = branding?.url ? branding.url.replace(/\/$/, "") : undefined;
 
-		const title = `${appName} - AI Search Optimization`;
-		const description = "Track and optimize your brand's visibility across AI models.";
+		const title = m.ai_search_optimization({ appName });
+		const description = m.track_and_optimize_your();
 		// Don't pass `title` to /api/og — the renderer already shows the brand
 		// (Elmo logo or whitelabel icon + name), so a "Brand - AI Search Optimization"
 		// title would render redundantly. Pages that override og:image can supply
@@ -91,7 +95,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 				{ name: "theme-color", content: themeColor },
 				{ name: "apple-mobile-web-app-title", content: appName },
 				{ property: "og:site_name", content: appName },
-				{ property: "og:locale", content: "en_US" },
+				{ property: "og:locale", content: OG_LOCALES[getLocale()] },
 				{ property: "og:title", content: title },
 				{ property: "og:description", content: description },
 				{ property: "og:image", content: ogImage },
@@ -184,7 +188,7 @@ function RootComponent() {
 	// envValidation is absent while a navigation's root beforeLoad is in flight.
 	if (envValidation && !envValidation.isValid) {
 		return (
-			<html lang="en">
+			<html lang={getLocale()}>
 				<head>
 					<HeadContent />
 				</head>
@@ -197,7 +201,7 @@ function RootComponent() {
 	}
 
 	return (
-		<html lang="en">
+		<html lang={getLocale()}>
 			<head>
 				<HeadContent />
 			</head>

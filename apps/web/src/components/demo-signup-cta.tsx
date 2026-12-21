@@ -2,6 +2,7 @@ import { IconArrowRight, IconCloud } from "@tabler/icons-react";
 import { cloudSignupUrl } from "@workspace/config/referrals";
 import { buttonVariants } from "@workspace/ui/components/button";
 import { useDeploymentFeatures } from "@/hooks/use-deployment-features";
+import { m } from "@/paraglide/messages";
 
 const SIGNUP_URL = cloudSignupUrl("demo-header");
 
@@ -16,7 +17,7 @@ export function DemoSignupCta() {
 			className={buttonVariants({ variant: "secondary", size: "sm" })}
 		>
 			<IconCloud />
-			Track Your Brand
+			{m.track_your_brand()}
 			<IconArrowRight />
 		</a>
 	);

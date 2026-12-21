@@ -15,9 +15,7 @@ export const IN_FLIGHT_STATES = new Set(["created", "active", "retry"]);
 export type BrandJob = JobWithMetadata<Record<string, unknown>>;
 
 export type BrandJobStatus<T> =
-	| { status: "pending" }
-	| { status: "done"; output: T }
-	| { status: "failed"; error: string };
+	{ status: "pending" } | { status: "done"; output: T } | { status: "failed"; error: string };
 
 /** Newest first. Bounded by the queue's retention, so a brand only ever has a handful. */
 export async function brandJobs(queue: string, brandId: string): Promise<BrandJob[]> {

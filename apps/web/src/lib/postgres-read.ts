@@ -5,7 +5,14 @@
 
 import type { MentionAssessment, RunMentionAssessments } from "@workspace/lib/mentions";
 import { type SQL, sql } from "drizzle-orm";
-import { modelFilter, type PromptListScope, queryPg, scopeFilter, windowFilter } from "@/lib/analytics-sql";
+import {
+	modelFilter,
+	type PromptListScope,
+	queryPg,
+	rollupScope,
+	scopeFilter,
+	windowFilter,
+} from "@/lib/analytics-sql";
 import { UNAVAILABLE_SENTINEL } from "@/lib/fanout-analysis";
 import type { ResponseSort, Sentiment, SentimentFilter, SentimentFilterCounts } from "@/lib/sentiment";
 import { responseOrder, sentimentBucket, sentimentCondition, toSentimentFilterCounts } from "@/lib/sentiment-sql";
@@ -53,6 +60,7 @@ export interface PromptRunRow {
 	model: string;
 	provider: string | null;
 	web_search_enabled: boolean;
+	country: string | null;
 	brand_mentioned: boolean;
 	competitors_mentioned: string[];
 	assessments: RunMentionAssessments | null;
@@ -80,6 +88,7 @@ export async function getPromptRuns(
 			prompt_runs.model,
 			prompt_runs.provider,
 			prompt_runs.web_search_enabled,
+			prompt_runs.country,
 			run_mentions.brand_mentioned,
 			run_mentions.competitors_mentioned,
 			-- The same gate as selectRuns, so a run's list entry and its detail agree.
@@ -210,7 +219,7 @@ export async function getSentimentQuotes(
 			best AS (
 				SELECT DISTINCT ON (sentiment, prompt_id) run_id, prompt_id, model, created_at, sentiment, confidence
 				FROM rollup_sentiment_quotes
-				WHERE ${scopeFilter(scope, { time: "bucket" })}
+				WHERE ${rollupScope(scope)}
 					AND sentiment IN (${sql.join(
 						sentiments.map((sentiment) => sql`${sentiment}`),
 						sql`, `,

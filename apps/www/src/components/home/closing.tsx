@@ -14,7 +14,7 @@ const QUIET = "font-medium text-zinc-800 underline decoration-zinc-300 underline
 
 /** The last push on the page is for the cloud; self-hosting has its own section above. */
 /** `from` tags the sign-up and demo links so each page's closing band shows up separately in analytics. */
-export function Closing({ from = "marketing-closing" }: { from?: ReferralSource }) {
+export function Closing({ from = "marketing-closing", lede }: { from?: ReferralSource; lede?: string }) {
 	const cloudUrl = cloudAppUrl(from);
 	const demoUrl = demoSiteUrl(from);
 	return (
@@ -28,7 +28,7 @@ export function Closing({ from = "marketing-closing" }: { from?: ReferralSource 
 					Start winning AI search today.
 				</h2>
 				<p className="mt-5 max-w-[52ch] text-pretty text-base/7 text-zinc-600 md:text-lg/8">
-					Start tracking your brand in minutes. Plans start at ${CLOUD_ENTRY_PRICE_USD}/mo.
+					{lede ?? `Start tracking your brand in minutes. Plans start at $${CLOUD_ENTRY_PRICE_USD}/mo.`}
 				</p>
 				<div className="mt-9 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:items-center">
 					<a href={cloudUrl} className={`${BUTTON} bg-blue-600 text-white hover:bg-blue-700`}>

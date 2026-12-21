@@ -10,14 +10,14 @@ import {
 	assertPromptLength,
 	createDfsAiApi,
 	createDfsSerpApi,
-	DFS_LANGUAGE_CODE,
-	DFS_LOCATION_CODE,
+	type DfsLocale,
 	dfsFirstResult,
+	dfsLocale,
 	dfsResultOrError,
 	fanOutQueries,
 	isDataforseoConfigured,
 } from "./dataforseo-shared";
-import { type Attempt, retryTransient, sanitizeForJson } from "./scrape-shared";
+import { type Attempt, resolveGroundingRedirects, retryTransient, sanitizeForJson } from "./scrape-shared";
 
 /** Always search, and answer SERP-shaped (items[].type "ai_overview"). */
 const SERP_MODELS = new Set(["google-ai-mode"]);
@@ -37,27 +37,38 @@ const LLM_MODELS: Record<string, { defaultModelName: string; call: keyof typeof 
 
 /** LLM Scraper API: the default route, since it drives the real consumer products. */
 const SCRAPER_CALLS = {
-	chatgpt: (api: client.AiOptimizationApi, prompt: string) =>
+	chatgpt: (api: client.AiOptimizationApi, prompt: string, locale: DfsLocale) =>
 		api.chatGptLlmScraperLiveAdvanced([
 			new client.AiOptimizationChatGptLlmScraperLiveAdvancedRequestInfo({
 				keyword: prompt,
-				location_code: DFS_LOCATION_CODE,
-				language_code: DFS_LANGUAGE_CODE,
+				...locale,
 				// ChatGPT decides per prompt whether to search; force it so a tracked
 				// run always reflects the browsing experience. Gemini always searches
 				// and has no equivalent flag.
 				force_web_search: true,
 			}),
 		]),
-	gemini: (api: client.AiOptimizationApi, prompt: string) =>
+	gemini: (api: client.AiOptimizationApi, prompt: string, locale: DfsLocale) =>
 		api.geminiLlmScraperLiveAdvanced([
 			new client.AiOptimizationGeminiLlmScraperLiveAdvancedRequestInfo({
 				keyword: prompt,
-				location_code: DFS_LOCATION_CODE,
-				language_code: DFS_LANGUAGE_CODE,
+				...locale,
 			}),
 		]),
 } as const;
+
+const SCRAPER_UNSERVED_COUNTRIES = new Set(["HK"]);
+
+/** LLM Responses passes a search country on for these models only; o1 and o3-mini ignore it. */
+function llmResponseLocalizes({ model, version }: ModelConfig): boolean {
+	if (model === "chatgpt") return !/^(o1|o3-mini)/.test(version ?? "");
+	return model === "perplexity" && (version ?? "sonar").startsWith("sonar");
+}
+
+function dataforseoLocalizes(config: ModelConfig, country: string): boolean {
+	if (dataforseoAccess(config) === "api") return config.webSearch && llmResponseLocalizes(config);
+	return !(config.model in SCRAPER_CALLS && SCRAPER_UNSERVED_COUNTRIES.has(country));
+}
 
 // AI Overview comes from the Organic SERP endpoint, not AI Mode's, so it has its own runner.
 const AI_OVERVIEW_MODEL = "google-ai-overview";
@@ -73,6 +84,7 @@ interface DataForSeoLlmRequest {
 	user_prompt: string;
 	model_name: string;
 	web_search: boolean;
+	web_search_country_iso_code?: string;
 }
 
 const LLM_CALLS = {
@@ -84,13 +96,12 @@ const LLM_CALLS = {
 		api.geminiLlmResponsesLive(body.map((b) => new client.AiOptimizationGeminiLlmResponsesLiveRequestInfo(b))),
 } as const;
 
-async function runGoogleAiMode(prompt: string): Promise<ScrapeResult> {
+async function runGoogleAiMode(prompt: string, locale: DfsLocale): Promise<ScrapeResult> {
 	assertPromptLength(prompt);
 	const api = createDfsSerpApi();
 	const requestInfo = new client.SerpGoogleAiModeLiveAdvancedRequestInfo({
 		keyword: prompt,
-		location_code: DFS_LOCATION_CODE,
-		language_code: DFS_LANGUAGE_CODE,
+		...locale,
 		depth: 10,
 	});
 
@@ -108,13 +119,12 @@ async function runGoogleAiMode(prompt: string): Promise<ScrapeResult> {
 	};
 }
 
-function runGoogleAiOverview(prompt: string): Promise<ScrapeResult> {
+function runGoogleAiOverview(prompt: string, locale: DfsLocale): Promise<ScrapeResult> {
 	assertPromptLength(prompt);
 	const api = createDfsSerpApi();
 	const requestInfo = new client.SerpGoogleOrganicLiveAdvancedRequestInfo({
 		keyword: prompt,
-		location_code: DFS_LOCATION_CODE,
-		language_code: DFS_LANGUAGE_CODE,
+		...locale,
 		depth: 10,
 		// AI Overviews are generated on demand; without this DataForSEO only
 		// returns whatever it had cached, so most runs would come back empty.
@@ -151,47 +161,20 @@ async function attemptGoogleAiOverview(
 	}
 }
 
-/**
- * Gemini's citation URLs are short-lived Vertex AI redirects, and DataForSEO
- * exposes no real URL, so they are resolved at fetch time and rewritten in the
- * raw output. A failed resolution keeps the redirect.
- */
-const GROUNDING_REDIRECT_PREFIX = "https://vertexaisearch.cloud.google.com/grounding-api-redirect/";
-
-async function resolveGroundingRedirect(url: string): Promise<string> {
-	try {
-		const res = await fetch(url, { method: "GET", redirect: "manual", signal: AbortSignal.timeout(8000) });
-		const location = res.headers.get("location");
-		return location?.startsWith("http") ? location : url;
-	} catch {
-		return url;
-	}
-}
-
-type RawAnnotation = { url?: string };
+type RawAnnotation = { url?: unknown };
 type RawLlmResponse = {
 	tasks?: { result?: { items?: { sections?: { annotations?: RawAnnotation[] }[] }[] }[] }[];
 };
 
-function collectGroundingAnnotations(raw: unknown): RawAnnotation[] {
+/**
+ * Gemini's annotations carry Vertex grounding redirects, with the real source
+ * only appearing as a bare domain in the `title`; no DataForSEO setting or field
+ * exposes the underlying URL (confirmed against their docs). ChatGPT and
+ * Perplexity already return real URLs.
+ */
+function llmAnnotations(raw: unknown): RawAnnotation[] {
 	const items = (raw as RawLlmResponse)?.tasks?.[0]?.result?.[0]?.items ?? [];
-	const annotations = items.flatMap((item) => (item?.sections ?? []).flatMap((section) => section?.annotations ?? []));
-	return annotations.filter((ann) => typeof ann?.url === "string" && ann.url.startsWith(GROUNDING_REDIRECT_PREFIX));
-}
-
-async function resolveGroundingRedirects(raw: unknown): Promise<void> {
-	const redirected = collectGroundingAnnotations(raw);
-	if (redirected.length === 0) return;
-
-	const resolved = new Map<string, string>();
-	await Promise.all(
-		[...new Set(redirected.map((a) => a.url as string))].map(async (u) =>
-			resolved.set(u, await resolveGroundingRedirect(u)),
-		),
-	);
-	for (const ann of redirected) {
-		ann.url = resolved.get(ann.url as string) ?? ann.url;
-	}
+	return items.flatMap((item) => (item?.sections ?? []).flatMap((section) => section?.annotations ?? []));
 }
 
 async function runLlmResponse(model: string, prompt: string, options?: ProviderOptions): Promise<ScrapeResult> {
@@ -205,14 +188,15 @@ async function runLlmResponse(model: string, prompt: string, options?: ProviderO
 		model_name: modelName,
 		web_search: webSearch,
 	};
-	// Do not expose country localization yet: DataForSEO's LLM Responses
-	// support differs by surface/model (ChatGPT has model caveats, Perplexity
-	// only documents it for Sonar models, and Gemini does not document it).
+	const config = { model, provider: "dataforseo", version: options?.version, webSearch };
+	if (options?.country && dataforseoLocalizes(config, options.country)) {
+		body.web_search_country_iso_code = options.country;
+	}
 
 	const response = await LLM_CALLS[spec.call](api, [body]);
 	const result = dfsFirstResult<{ model_name?: string; fan_out_queries?: unknown }>(response);
 	const raw = sanitizeForJson(response);
-	await resolveGroundingRedirects(raw);
+	await resolveGroundingRedirects(llmAnnotations(raw), "url");
 	const citations = extractCitationsFromDataforseoLlm(raw);
 
 	return {
@@ -222,8 +206,12 @@ async function runLlmResponse(model: string, prompt: string, options?: ProviderO
 	};
 }
 
-async function runLlmScraper(model: keyof typeof SCRAPER_CALLS, prompt: string): Promise<ScrapeResult> {
-	const response = await SCRAPER_CALLS[model](createDfsAiApi(), prompt);
+async function runLlmScraper(
+	model: keyof typeof SCRAPER_CALLS,
+	prompt: string,
+	locale: DfsLocale,
+): Promise<ScrapeResult> {
+	const response = await SCRAPER_CALLS[model](createDfsAiApi(), prompt, locale);
 	const result = dfsFirstResult<{ model?: string; fan_out_queries?: unknown }>(response);
 	const raw = sanitizeForJson(response);
 	const citations = extractCitationsFromDataforseoScraper(raw);
@@ -245,6 +233,8 @@ export const dataforseo: Provider = {
 
 	isConfigured: isDataforseoConfigured,
 
+	localizes: dataforseoLocalizes,
+
 	validateTarget(config: ModelConfig) {
 		if (!SUPPORTED_MODELS.has(config.model)) {
 			return `DataForSEO only supports: ${[...SUPPORTED_MODELS].join(", ")}`;
@@ -261,13 +251,13 @@ export const dataforseo: Provider = {
 	async run(model: string, prompt: string, options?: ProviderOptions): Promise<ScrapeResult> {
 		assertPromptLength(prompt);
 		if (SERP_MODELS.has(model)) {
-			return runGoogleAiMode(prompt);
+			return runGoogleAiMode(prompt, dfsLocale(options?.country));
 		}
 		if (model === AI_OVERVIEW_MODEL) {
-			return runGoogleAiOverview(prompt);
+			return runGoogleAiOverview(prompt, dfsLocale(options?.country));
 		}
 		if (!options?.version && model in SCRAPER_CALLS) {
-			return runLlmScraper(model as keyof typeof SCRAPER_CALLS, prompt);
+			return runLlmScraper(model as keyof typeof SCRAPER_CALLS, prompt, dfsLocale(options?.country));
 		}
 		if (LLM_MODELS[model]) {
 			return runLlmResponse(model, prompt, options);

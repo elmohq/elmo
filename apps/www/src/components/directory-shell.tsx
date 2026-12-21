@@ -1,7 +1,9 @@
 import { Link } from "@tanstack/react-router";
+import { cloudAppUrl } from "@workspace/config/referrals";
 import { buttonVariants } from "@workspace/ui/components/button";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
+import type { CompareExplainer, ElmoFeatureCard, FeatureExplainer } from "@/lib/competitors";
 import { SELF_HOST_LINK } from "@/lib/self-host-link";
 
 export function DirectoryBackLink({ label = "AI Visibility Tool Directory" }: { label?: string }) {
@@ -71,6 +73,31 @@ export function DirectoryElmoBanner({
 	);
 }
 
+const CLOUD_URL = cloudAppUrl("marketing-directory-card");
+
+export function ElmoFeatureCardBanner({ card }: { card: ElmoFeatureCard }) {
+	return (
+		<div className="rounded-md border border-blue-200 bg-blue-50/40 p-6">
+			<h2 className="font-heading text-xl text-zinc-950">{card.heading}</h2>
+			<p className="mt-2 max-w-3xl text-sm leading-relaxed text-zinc-600">{card.pitch}</p>
+			<p className="mt-2 text-sm font-medium text-zinc-950">
+				Elmo Cloud from ${card.monthlyPriceUsd}/mo, or free to self-host.
+			</p>
+			<div className="mt-4 flex flex-wrap items-center gap-4">
+				<a href={CLOUD_URL} className={buttonVariants({ size: "sm" })}>
+					Get Started
+				</a>
+				<span className="text-sm text-zinc-600">
+					See Elmo's{" "}
+					<a href={card.link.href} className="font-medium text-blue-700 underline-offset-2 hover:underline">
+						{card.link.text}
+					</a>
+				</span>
+			</div>
+		</div>
+	);
+}
+
 export function ElmoCta() {
 	return (
 		<section className="border-b border-zinc-200 bg-white py-16 lg:py-24">
@@ -104,6 +131,82 @@ export function DirectorySection({ title, children }: { title?: string; children
 			<div className="mx-auto max-w-6xl px-4 md:px-6">
 				{title ? <h2 className="font-heading mb-8 text-2xl text-zinc-950">{title}</h2> : null}
 				{children}
+			</div>
+		</section>
+	);
+}
+
+export function LinkedText({ text }: { text: string }) {
+	const parts = text.split(/(\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*)/);
+	return (
+		<>
+			{parts.map((part) => {
+				const bold = part.match(/^\*\*([^*]+)\*\*$/);
+				if (bold) {
+					return (
+						<strong key={part} className="font-semibold text-zinc-950">
+							{bold[1]}
+						</strong>
+					);
+				}
+				const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+				if (!link) return part;
+				const [, label, href] = link;
+				const external = href.startsWith("http");
+				return (
+					<a
+						key={`${href}-${label}`}
+						href={href}
+						{...(external ? { target: "_blank", rel: "noopener noreferrer nofollow" } : {})}
+						className="text-zinc-950 underline underline-offset-2 hover:text-blue-600"
+					>
+						{label}
+					</a>
+				);
+			})}
+		</>
+	);
+}
+
+export function CompareExplainerSection({ explainer }: { explainer: CompareExplainer }) {
+	return (
+		<section className="border-b border-zinc-200 bg-white py-12">
+			<div className="mx-auto max-w-3xl px-4 md:px-6">
+				<h2 className="font-heading text-2xl text-zinc-950">{explainer.heading}</h2>
+				{explainer.paragraphs.map((paragraph) => (
+					<p key={paragraph} className="mt-4 leading-relaxed text-zinc-600">
+						<LinkedText text={paragraph} />
+					</p>
+				))}
+			</div>
+		</section>
+	);
+}
+
+export function FeatureExplainerSections({ explainer }: { explainer: FeatureExplainer }) {
+	return (
+		<section className="border-b border-zinc-200 bg-white py-12">
+			<div className="mx-auto max-w-3xl space-y-10 px-4 md:px-6">
+				{explainer.sections.map((section) => (
+					<div key={section.heading}>
+						<h2 className="font-heading text-2xl text-zinc-950">{section.heading}</h2>
+						{section.blocks.map((block) =>
+							typeof block === "string" ? (
+								<p key={block} className="mt-4 leading-relaxed text-zinc-600">
+									<LinkedText text={block} />
+								</p>
+							) : (
+								<ul key={block.join()} className="mt-4 list-disc space-y-2 pl-5 leading-relaxed text-zinc-600">
+									{block.map((item) => (
+										<li key={item}>
+											<LinkedText text={item} />
+										</li>
+									))}
+								</ul>
+							),
+						)}
+					</div>
+				))}
 			</div>
 		</section>
 	);

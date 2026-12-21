@@ -19,8 +19,8 @@ import { countPromptRuns, getPromptRuns } from "@/lib/postgres-read";
 import type { AnalyticsWindow } from "@/server/analytics-core";
 
 export type RunSummary = Omit<z.infer<typeof runSummarySchema>, "createdAt"> & { createdAt: Date };
-export type MentionAssessment = z.infer<typeof mentionAssessmentSchema>;
-export type RunAssessments = NonNullable<z.infer<typeof runAssessmentsSchema>>;
+type MentionAssessment = z.infer<typeof mentionAssessmentSchema>;
+type RunAssessments = NonNullable<z.infer<typeof runAssessmentsSchema>>;
 
 const publicAssessment = (record: StoredAssessment): MentionAssessment => ({
 	mentioned: record.mentioned,
@@ -68,6 +68,7 @@ export async function listPromptRuns(options: ListRunsOptions): Promise<{ data: 
 			model: row.model,
 			provider: row.provider,
 			webSearchEnabled: row.web_search_enabled,
+			country: row.country,
 			brandMentioned: row.brand_mentioned,
 			competitorsMentioned: row.competitors_mentioned,
 			assessments: publicAssessments(row.assessments),
@@ -107,6 +108,7 @@ export async function findRunDetail(promptId: string, runId: string): Promise<Ru
 		model: run.model,
 		provider: run.provider,
 		webSearchEnabled: run.webSearchEnabled,
+		country: run.country,
 		brandMentioned: run.brandMentioned,
 		competitorsMentioned: run.competitorsMentioned,
 		assessments: publicAssessments(run.mentionAssessments),

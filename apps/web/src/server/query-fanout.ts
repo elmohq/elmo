@@ -8,11 +8,13 @@
  * timezone) are resolved server-side exactly like Share of Voice, so the same
  * prompt set and window back every figure on the page. See `server/analysis.ts`.
  */
+
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireBrandSession } from "@/lib/auth/helpers";
 import type { FanoutAnalysis } from "@/lib/fanout-analysis";
 import { lookbackSchema } from "@/lib/lookback";
+import { promptScopeFields, promptScopeOf } from "@/lib/prompt-scope";
 import { getBrandQueryFanout } from "@/server/analytics-core";
 import { resolveBrandWindow } from "@/server/brand-window";
 
@@ -47,10 +49,10 @@ export const getQueryFanoutFn = createServerFn({ method: "GET" })
 			brandId: z.string(),
 			lookback: lookbackSchema.default("1m"),
 			model: z.string().optional(),
-			tags: z.string().optional(),
+			...promptScopeFields,
 			search: z.string().optional(),
-			/** Scope to a single prompt (prompt-details Web Queries tab) — lists come back uncapped. */
-			promptId: z.string().optional(),
+			/** Scope to these prompts (prompt-details Web Queries tab) — lists come back uncapped. */
+			promptIds: z.array(z.string()).max(500).optional(),
 			timezone: z.string().default("UTC"),
 		}),
 	)
@@ -61,8 +63,8 @@ export const getQueryFanoutFn = createServerFn({ method: "GET" })
 		const analysis = await getBrandQueryFanout(
 			data.brandId,
 			{ from: fromDateStr, to: toDateStr, timezone },
-			{ model: data.model, tags: data.tags, search: data.search },
-			{ promptId: data.promptId },
+			{ model: data.model, ...promptScopeOf(data), search: data.search },
+			{ promptIds: data.promptIds },
 		);
 
 		return { ...analysis, model: data.model ?? null };

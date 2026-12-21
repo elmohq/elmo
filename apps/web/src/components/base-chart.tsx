@@ -10,6 +10,7 @@ import {
 	selectCompetitorsToDisplay,
 } from "@/lib/chart-utils";
 import type { LookbackPeriod } from "@/lib/lookback";
+import { m } from "@/paraglide/messages";
 import { LineChart, type LineSeries } from "./line-chart";
 
 /** Legend that doubles as a way to pick a series out of the chart, since colour
@@ -39,7 +40,7 @@ function SeriesLegend({
 	return (
 		<div
 			role="toolbar"
-			aria-label="Chart series"
+			aria-label={m.chart_series()}
 			className="flex shrink-0 flex-wrap items-center justify-center gap-x-4 gap-y-1 pt-2"
 			onMouseLeave={() => onHover(null)}
 		>

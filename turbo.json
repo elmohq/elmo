@@ -20,8 +20,12 @@
     "DATAFORSEO_LOGIN",
     "DATAFORSEO_PASSWORD",
     "OPENAI_API_KEY",
+    "OPENAI_BASE_URL",
     "ANTHROPIC_API_KEY",
     "MISTRAL_API_KEY",
+    "GEMINI_API_KEY",
+    "ZAI_API_KEY",
+    "ZAI_BASE_URL",
     "SCRAPE_TARGETS",
     "SEARCHAPI_API_KEY",
     "OLOSTEP_API_KEY",
@@ -94,7 +98,10 @@
       "outputs": []
     },
     "codegen": {
-      "outputs": [".source/**"]
+      "outputs": []
+    },
+    "@workspace/web#codegen": {
+      "outputs": ["src/paraglide/**"]
     },
     "@workspace/lib#codegen": {
       "inputs": ["$TURBO_DEFAULT$", "!src/db/schema-auth.ts"],

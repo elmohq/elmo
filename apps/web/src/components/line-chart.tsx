@@ -8,6 +8,7 @@ import { tooltip } from "@tanstack/charts/tooltip";
 import { curveBumpX } from "d3-shape";
 import type { CSSProperties } from "react";
 import { type ChartDataPoint, formatShortDate, isExtendedDataPoint } from "@/lib/chart-utils";
+import { m } from "@/paraglide/messages";
 
 export interface LineSeries {
 	id: string;
@@ -29,8 +30,8 @@ const EDGE_MARGIN = 5;
 const X_AXIS_HEIGHT = 30;
 const TICK_LABEL_GAP = 14;
 const DATE_LABEL_SPACING = 70;
-const Y_INTERVALS = 5;
-const Y_STEPS = [1, 2, 3, 4, 5, 6, 8, 10, 15, 20];
+const Y_MAX = 100;
+const Y_TICKS = [0, 20, 40, 60, 80, 100];
 const BRAND_STROKE_WIDTH = 3;
 const COMPETITOR_STROKE_WIDTH = 2;
 const DIMMED_OPACITY = 0.25;
@@ -58,12 +59,6 @@ const INTERACTION = {
 function definitionFor(data: ChartDataPoint[], series: LineSeries[], activeSeries: string | null) {
 	const dates = data.map((point) => point.date);
 	const lastDate = dates.length > 1 ? dates.at(-1) : undefined;
-	const highest = Math.max(
-		0,
-		...data.flatMap((point) => series.map((line) => point[line.id]).filter((value) => typeof value === "number")),
-	);
-	const yStep = Y_STEPS.find((step) => step * Y_INTERVALS >= highest) ?? Math.ceil(highest / Y_INTERVALS);
-	const yTicks = Array.from({ length: Y_INTERVALS + 1 }, (_, index) => index * yStep);
 	const layers = series.map((line) => {
 		const rows: Row[] = data.flatMap((point) => {
 			const value = point[line.id];
@@ -155,11 +150,11 @@ function definitionFor(data: ChartDataPoint[], series: LineSeries[], activeSerie
 				},
 				y: {
 					// An instance, because the chart infers a factory's domain from the data and drops the zero baseline.
-					scale: scaleLinear().domain([0, yStep * Y_INTERVALS]),
+					scale: scaleLinear().domain([0, Y_MAX]),
 					grid: true,
 					axis: {
 						line: false,
-						ticks: { size: 0, padding: TICK_LABEL_GAP, values: yTicks, format: (value: number) => `${value}%` },
+						ticks: { size: 0, padding: TICK_LABEL_GAP, values: Y_TICKS, format: (value: number) => `${value}%` },
 						tickLabels: { fontSize: 12, opacity: 1 },
 					},
 				},
@@ -180,7 +175,7 @@ export function LineChart({
 	return (
 		<Chart
 			definition={definitionFor(data, series, activeSeries)}
-			ariaLabel="Visibility over time"
+			ariaLabel={m.visibility_over_time()}
 			className="min-h-0 w-full flex-1 text-muted-foreground"
 			style={BARE_TOOLTIP}
 			renderTooltipBody={({ points }) => (

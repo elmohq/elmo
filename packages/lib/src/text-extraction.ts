@@ -143,10 +143,29 @@ export function extractTextFromMistral(rawOutput: any): string {
 	]);
 }
 
+/** Gemini generateContent: the first candidate's text parts, minus any thought summaries. */
+export function extractTextFromGemini(rawOutput: any): string {
+	return firstText("No text content found in Gemini output.", [
+		() =>
+			textOrNull(
+				asArray(rawOutput?.candidates?.[0]?.content?.parts)
+					.filter((part: any) => !part?.thought && typeof part?.text === "string")
+					.map((part: any) => part.text)
+					.join(""),
+			),
+	]);
+}
+
 export function extractTextFromOpenRouter(rawOutput: any): string {
 	return firstText("No text content found in OpenRouter output.", [
 		() => textOrNull(rawOutput?.choices?.[0]?.message?.content),
 		() => openAiOutputText(rawOutput?.output),
+	]);
+}
+
+export function extractTextFromZai(rawOutput: any): string {
+	return firstText("No text content found in Z.ai output.", [
+		() => textOrNull(rawOutput?.choices?.[0]?.message?.content),
 	]);
 }
 
@@ -353,12 +372,14 @@ const EXTRACTION_FAILURE_SENTINELS: ReadonlySet<string> = new Set([
 	"No text content found in Cloro output.",
 	"No text content found in DataForSEO LLM output.",
 	"No text content found in DataForSEO Scraper output.",
+	"No text content found in Gemini output.",
 	"No text content found in Mistral output.",
 	"No text content found in Olostep output.",
 	"No text content found in OpenAI output.",
 	"No text content found in OpenRouter output.",
 	"No text content found in Oxylabs output.",
 	"No text content found in SearchApi output.",
+	"No text content found in Z.ai output.",
 	"Unknown provider format - cannot extract text content.",
 ]);
 
@@ -482,6 +503,15 @@ export function extractCitationsFromMistral(rawOutput: any): Citation[] {
 	});
 }
 
+/** Google Search grounding lists every source it drew on as a web chunk. */
+export function extractCitationsFromGemini(rawOutput: any): Citation[] {
+	return collectCitations((add) => {
+		for (const chunk of asArray(rawOutput?.candidates?.[0]?.groundingMetadata?.groundingChunks)) {
+			add(chunk?.web?.uri, chunk?.web?.title);
+		}
+	});
+}
+
 export function extractCitationsFromOpenRouter(rawOutput: any): Citation[] {
 	return collectCitations((add) => {
 		for (const annotation of asArray(rawOutput?.choices?.[0]?.message?.annotations)) {
@@ -489,6 +519,26 @@ export function extractCitationsFromOpenRouter(rawOutput: any): Citation[] {
 			const cite = annotation.url_citation ?? annotation;
 			add(cite?.url, cite?.title);
 		}
+	});
+}
+
+function mentionsRefer(text: string, refer: unknown): boolean {
+	if (typeof refer !== "string" || !refer) return false;
+	return new RegExp(`\\b${refer.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(text);
+}
+
+/**
+ * Z.ai returns every page its web_search tool fed the model as a top-level
+ * `web_search` array. When the answer marks sources inline by their `refer` id
+ * (`ref_1`), only those count as cited; otherwise the whole grounding set does.
+ */
+export function extractCitationsFromZai(rawOutput: any): Citation[] {
+	return collectCitations((add) => {
+		const results = asArray(rawOutput?.web_search);
+		const text = rawOutput?.choices?.[0]?.message?.content;
+		const referenced =
+			typeof text === "string" ? results.filter((result: any) => mentionsRefer(text, result?.refer)) : [];
+		for (const result of referenced.length > 0 ? referenced : results) add(result?.link, result?.title);
 	});
 }
 
@@ -623,6 +673,8 @@ const EXTRACTORS: Record<string, Extractor> = {
 	anthropic: ANTHROPIC,
 	claude: ANTHROPIC,
 	"mistral-api": { text: extractTextFromMistral, citations: extractCitationsFromMistral },
+	"gemini-api": { text: extractTextFromGemini, citations: extractCitationsFromGemini },
+	"zai-api": { text: extractTextFromZai, citations: extractCitationsFromZai },
 	dataforseo: DATAFORSEO,
 	google: DATAFORSEO,
 	"google-ai-mode": DATAFORSEO,

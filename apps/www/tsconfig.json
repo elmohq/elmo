@@ -14,8 +14,7 @@
 		"types": ["node"],
 		"paths": {
 			"@/*": ["./src/*"],
-			"@workspace/ui/*": ["../../packages/ui/src/*"],
-			"collections/*": ["./.source/*"]
+			"@workspace/ui/*": ["../../packages/ui/src/*"]
 		}
 	},
 	"include": ["src/**/*.ts", "src/**/*.tsx", "scripts/**/*.tsx", "content/**/*.ts"],

@@ -61,6 +61,7 @@ Try the live demo at **[demo.elmohq.com](https://demo.elmohq.com)** to see how E
 - **[Citations](https://www.elmohq.com/features/citation-tracking)** — every URL an engine cites, grouped by domain and category (yours, competitors', social, Google, institutional), so you know which pages AI trusts in your category.
 - **[Query fan-out](https://www.elmohq.com/features/query-fan-out)** — the web searches engines run before answering, how they rewrite your prompts, and which searches your content wins or misses.
 - **[Prompt tracking](https://www.elmohq.com/features/prompt-tracking)** — an onboarding wizard that suggests prompts, competitors, and personas from your website, plus manual prompts and tags.
+- **[Countries and languages](https://www.elmohq.com/docs/user-guide/countries-and-languages)** — ask each prompt from any of 55 countries and in any language, translate prompts into the languages you track, and filter every report by country and language.
 - **[Opportunities](https://www.elmohq.com/features/aeo-recommendations)** — a prioritized list of what to create, pitch, and seed to earn more AI citations.
 - **[Reports](https://www.elmohq.com/features/ai-visibility-reporting)** — shareable visibility reports stakeholders can open without an Elmo account.
 - **[API, SDKs, and MCP](https://www.elmohq.com/features/api-and-mcp)** — a REST API with TypeScript and Python SDKs, and an MCP server for Claude Code, Cursor, Codex, and VS Code.
@@ -70,7 +71,7 @@ Try the live demo at **[demo.elmohq.com](https://demo.elmohq.com)** to see how E
 1. **Prompts** — the questions your buyers ask AI, generated from your website or written by hand.
 2. **Runs** — a worker runs every prompt several times a day on each engine you track. [Multi-engine tracking](https://www.elmohq.com/features/multi-engine-tracking) scrapes the real consumer apps (ChatGPT, Google AI Mode, Google AI Overviews, Gemini, Bing AI Mode) and calls model APIs for Claude, Perplexity, Grok, and others; the [providers guide](https://www.elmohq.com/docs/user-guide/providers) compares the options.
 3. **Analysis** — each answer is stored raw in PostgreSQL with its citations and fan-out searches, then [Jev](https://typesafe.ai) judges which companies it really mentions, the sentiment toward each, and the passage that shows it.
-4. **Metrics** — visibility is the share of runs that mention you; sentiment scores positive 100, neutral and mixed 50, negative 0; position averages your rank among companies named. Everything filters by prompt, tag, engine, and date.
+4. **Metrics** — visibility is the share of runs that mention you; sentiment scores positive 100, neutral and mixed 50, negative 0; position averages your rank among companies named. Everything filters by prompt, tag, country, language, engine, and date.
 
 Every step is code in this repo, and every number can be re-derived from the raw answers it came from.
 
@@ -78,19 +79,39 @@ Every step is code in this repo, and every number can be re-derived from the raw
 
 Most AI visibility platforms are closed SaaS. Here is how Elmo compares to the widely used ones:
 
-| Tool | Open Source | Auditable Metrics | Self-Hosted | Cloud |
-|---|---|---|---|---|
-| [**Elmo**](https://www.elmohq.com/) | Yes (MIT) | Yes | Free | From $29/mo |
-| [Profound](https://www.elmohq.com/ai-visibility-tools/elmo-vs-profound) | No | No | No | Enterprise, custom pricing |
-| [Peec AI](https://www.elmohq.com/ai-visibility-tools/elmo-vs-peec-ai) | No | No | No | From $95/mo |
-| [Otterly AI](https://www.elmohq.com/ai-visibility-tools/elmo-vs-otterly-ai) | No | No | No | From $29/mo |
+| | [**Elmo**](https://www.elmohq.com/) | [Profound](https://www.elmohq.com/ai-visibility-tools/elmo-vs-profound) | [Peec](https://www.elmohq.com/ai-visibility-tools/elmo-vs-peec-ai) | [OtterlyAI](https://www.elmohq.com/ai-visibility-tools/elmo-vs-otterly-ai) |
+|---|:---:|:---:|:---:|:---:|
+| Open Source | ✅ MIT | ❌ | ❌ | ❌ |
+| Auditable Metrics | ✅ | ❌ | ❌ | ❌ |
+| Self-Hosted | ✅ Free | ❌ | ❌ | ❌ |
+| Cloud | From $29/mo | Enterprise, custom pricing | From $95/mo | From $29/mo |
+| Any Model | ✅ | ❌ | ❌ | ❌ |
+| Bring Your Own Keys | ✅ | ❌ | ❌ | ❌ |
+| White Label | ✅ | ❌ | ❌ | ❌ |
+| Python and TypeScript SDKs | ✅ | ✅ | ❌ | ❌ |
+| Query Fan-Out | ✅ | ✅ | ✅ | ❌ |
 
-| Tool | ChatGPT | Google AI Mode | Google AI Overviews | Gemini | Copilot | Claude |
-|---|:---:|:---:|:---:|:---:|:---:|:---:|
-| **Elmo** | ✅ | ✅ | ✅ | ✅ | Bing AI Mode | ✅ |
-| Profound | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Peec AI | ✅ | ✅ | ✅ | ✅ | ✅ | Enterprise |
-| Otterly AI | ✅ | Add-on | ✅ | Add-on | ✅ | Add-on |
+## Supported Models
+
+Elmo tracks each model in up to three ways: scraping the real consumer app, calling the model's API, or calling the API with web search turned on. Scraping is the closest to what people actually see; the APIs are cheaper and reach models no scraper can. You can mix them, and any model on OpenRouter works too. See [providers](https://www.elmohq.com/docs/user-guide/providers) for which providers cover each one.
+
+| Model | Scraping | API | API with Web Search |
+|---|:---:|:---:|:---:|
+| ChatGPT / OpenAI | ✅ | ✅ | ✅ |
+| Google AI Mode | ✅ | – | – |
+| Google AI Overviews | ✅ | – | – |
+| Gemini | ✅ | ✅ | ✅ |
+| Bing AI Mode | ✅ | – | – |
+| Meta AI / Muse | ✅ | ✅ | ✅ |
+| Perplexity | – | – | ✅ |
+| Claude / Anthropic | – | ✅ | ✅ |
+| Mistral | – | ✅ | ✅ |
+| GLM | – | ✅ | ✅ |
+| Grok | – | ✅ | ✅ |
+| DeepSeek | – | ✅ | ✅ |
+| Kimi | – | ✅ | ✅ |
+| Qwen | – | ✅ | ✅ |
+| Any other OpenRouter model | – | ✅ | ✅ |
 
 ## Who Elmo Is For
 
@@ -218,9 +239,10 @@ A web app serves the dashboard and REST API, a worker schedules and executes pro
 ## Sponsors
 
 <p align="left">
-  <a href="https://www.searchapi.io/?utm_source=github&utm_medium=sponsorship&utm_campaign=google_search_api&utm_content=elmohq_elmo"><img src="https://nynjceth7hnajxhe.public.blob.vercel-storage.com/sponsors/searchapi-card.png" alt="SearchApi" width="210"></a>
-  <a href="https://www.llumohq.com/?ref=elmo"><img src="https://nynjceth7hnajxhe.public.blob.vercel-storage.com/sponsors/llumo-card.png" alt="Llumo" width="210"></a>
-  <a href="https://scavio.dev/aeo?via=elmo"><img src="https://nynjceth7hnajxhe.public.blob.vercel-storage.com/sponsors/scavio-card.png" alt="Scavio" width="210"></a>
+  <a href="https://www.searchapi.io/?utm_source=github&utm_medium=sponsorship&utm_campaign=google_search_api&utm_content=elmohq_elmo"><img src="https://nynjceth7hnajxhe.public.blob.vercel-storage.com/sponsors/v2/searchapi-card.png" alt="SearchApi" width="210"></a>
+  <a href="https://www.llumohq.com/?ref=elmo"><img src="https://nynjceth7hnajxhe.public.blob.vercel-storage.com/sponsors/v2/llumo-card.png" alt="Llumo" width="210"></a>
+  <a href="https://scavio.dev/aeo?via=elmo"><img src="https://nynjceth7hnajxhe.public.blob.vercel-storage.com/sponsors/v2/scavio-card.png" alt="Scavio" width="210"></a>
+  <a href="https://byteful.com/?utm_source=github&utm_medium=github-sponsor&utm_campaign=elmo_github_sponsorship"><img src="https://nynjceth7hnajxhe.public.blob.vercel-storage.com/sponsors/v2/byteful-card.png" alt="Byteful" title="Byteful supplies ethical residential, mobile, ISP, and datacenter proxies, plus scraping and AI automation tools. Use code ELMO10: 10% off residential proxies." width="210"></a>
 </p>
 
 <a href="https://github.com/sponsors/elmohq"><strong>Become a sponsor →</strong></a>

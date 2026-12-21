@@ -38,6 +38,19 @@ interface ChartDataProviderProps {
 	isLoading: boolean;
 }
 
+function addDays(a: ProcessedBatchChartDataPoint, b: ProcessedBatchChartDataPoint): ProcessedBatchChartDataPoint {
+	const competitorCounts = { ...a.competitor_counts };
+	for (const [name, count] of Object.entries(b.competitor_counts)) {
+		competitorCounts[name] = (competitorCounts[name] ?? 0) + count;
+	}
+	return {
+		...a,
+		total_runs: Number(a.total_runs) + Number(b.total_runs),
+		brand_mentioned_count: Number(a.brand_mentioned_count) + Number(b.brand_mentioned_count),
+		competitor_counts: competitorCounts,
+	};
+}
+
 export function ChartDataProvider({
 	children,
 	batchData,
@@ -76,7 +89,9 @@ export function ChartDataProvider({
 
 			const dailyStatsMap = new Map<string, ProcessedBatchChartDataPoint>();
 			for (const stat of promptData) {
-				dailyStatsMap.set(String(stat.date), stat);
+				const date = String(stat.date);
+				const sameDay = dailyStatsMap.get(date);
+				dailyStatsMap.set(date, sameDay ? addDays(sameDay, stat) : stat);
 			}
 
 			const chartData: Array<{ date: string; [key: string]: number | string | null }> = dateRange.map((date) => {

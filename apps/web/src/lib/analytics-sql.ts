@@ -87,6 +87,8 @@ export function scopeFilter(scope: AnalyticsScope, columns: ScopeColumns): SQL {
 		${webSearchFilter(scope.webSearchEnabled, alias)}`;
 }
 
+export const rollupScope = (scope: AnalyticsScope, alias?: string) => scopeFilter(scope, { time: "bucket", alias });
+
 function promptFilter(promptIds: string[] | undefined, alias?: string): SQL {
 	if (!promptIds) return sql``;
 	if (promptIds.length === 0) return sql`AND FALSE`;
@@ -98,7 +100,7 @@ function promptFilter(promptIds: string[] | undefined, alias?: string): SQL {
 // A provider that picks its route per target (DataForSEO) is classified by its default,
 // since the row doesn't record which route ran. Older runs have no provider; rollups
 // store that as '', and both read it as not an API route.
-export const API_PROVIDER_IDS = getAllProviders()
+const API_PROVIDER_IDS = getAllProviders()
 	.filter((provider) => provider.access === "api")
 	.map((provider) => provider.id);
 
@@ -115,7 +117,7 @@ export function modelFilter(model?: string, opts?: { alias?: string }): SQL {
 	return sql`AND ${col("model")} = ${target.model} AND ${target.premium ? grounded : sql`NOT ${grounded}`}`;
 }
 
-export function apiProviderList(): SQL {
+function apiProviderList(): SQL {
 	return sql.join(
 		API_PROVIDER_IDS.map((id) => sql`${id}`),
 		sql`, `,

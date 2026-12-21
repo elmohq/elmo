@@ -211,7 +211,7 @@ export const PREMIUM_ADDON_LOOKUP_KEYS: Record<BillingInterval, string> = {
 
 export type PlanPlatformGroupId = "scraped" | "api" | "premium";
 
-export const PLATFORM_TIER_LABELS: Record<PlanPlatformGroupId, string> = {
+const PLATFORM_TIER_LABELS: Record<PlanPlatformGroupId, string> = {
 	scraped: "Scraped Engines",
 	api: "LLM APIs",
 	premium: "Premium LLM APIs",
