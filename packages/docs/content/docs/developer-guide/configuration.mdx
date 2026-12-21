@@ -85,7 +85,7 @@ Brand onboarding and the Opportunities report also need one direct LLM API key â
 
 ### Mention Judging
 
-Elmo uses [Jev](https://typesafe.ai) from TypeSafe to read each answer. Jev decides which tracked companies the answer really mentions, its sentiment toward each one, and the passage that shows it. **The worker won't start without a key for Jev**: either a TypeSafe key from [console.typesafe.ai](https://console.typesafe.ai), or an `OPENROUTER_API_KEY`, which calls Jev through [OpenRouter](https://openrouter.ai/typesafe/jev-1.13) and bills your OpenRouter account.
+Elmo uses [Jev](https://typesafe.ai) from TypeSafe to read each answer. Jev decides which tracked companies the answer really mentions, its sentiment toward each one, and the passage that shows it. **The worker won't start without a key for Jev**: either a TypeSafe key from [console.typesafe.ai](https://console.typesafe.ai), or an `OPENROUTER_API_KEY`, which calls Jev through [OpenRouter](https://openrouter.ai/typesafe/jev-1.16) and bills your OpenRouter account.
 
 | Variable | Description | Default |
 |----------|-------------|---------|
@@ -107,7 +107,7 @@ Very roughly, that's **$0.15â€“0.35 per 1,000 answers**. A month of answers is a
 
 These are estimates, not quotes; see TypeSafe's pricing, or OpenRouter's for Jev, for current rates.
 
-The worker picks TypeSafe or OpenRouter when it starts, and never falls back from one to the other. Both serve the same Jev release, so switching keeps the judgements you already have; only a new Jev version in an Elmo release re-judges history. OpenRouter serves Jev 1.13 from a dated snapshot that it may update to a newer 1.13 one, and runs requests over about 32 KB in Jev's long-context mode, so long answers may be judged slightly differently there.
+The worker picks TypeSafe or OpenRouter when it starts, and never falls back from one to the other. Both serve the same Jev release (1.16), so switching keeps the judgements you already have. An Elmo release that moves to a newer Jev judges new answers with it and keeps history as it was judged, so answers from before Elmo moved to 1.16 were judged by 1.13; a release re-judges history only when its notes say so. OpenRouter serves Jev 1.16 from a dated snapshot that it may update to a newer 1.16 one, and runs requests over about 32 KB in Jev's long-context mode, so long answers may be judged slightly differently there.
 
 A large re-judge goes as fast as your TypeSafe or OpenRouter rate limit allows, with nothing to configure. Each worker finds the limit itself: it speeds up while calls succeed, slows down when Jev rate-limits it, and retries those calls after the wait Jev asks for. For example, with a 100,000 input tokens per second limit, one worker judges about a million answers in roughly 16 hours.
 

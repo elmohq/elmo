@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { MentionConfig } from "../mentions";
+import { type MentionConfig, subjectFingerprint } from "../mentions";
 import { cuedAnalyzer as analyzer } from "./__fixtures__/cued-judge";
 import { createMentionAnalyzer, jevAnalyzer } from "./analyze";
 import { JEV_MODEL, type JevRequest, OPENROUTER_JEV_MODEL, stubTransport, TooLarge } from "./jev";
@@ -229,6 +229,34 @@ describe("createMentionAnalyzer", () => {
 		const viaOpenRouter = await createMentionAnalyzer("", openRouter).analyze(text, config, viaTypeSafe.assessments);
 		expect(fetchSpy).not.toHaveBeenCalled();
 		expect(viaOpenRouter.brandMentioned).toBe(viaTypeSafe.brandMentioned);
+	});
+
+	it("keeps judgements made by Jev 1.13, and records the model behind new ones", async () => {
+		const text = "Apple is great value. Globex is a solid alternative.";
+		const fetchSpy = vi
+			.spyOn(globalThis, "fetch")
+			.mockImplementation(
+				async (_url, init) => new Response(JSON.stringify(await stubTransport(JSON.parse(String(init?.body))))),
+			);
+		const analyzer = createMentionAnalyzer("ts-key", noOpenRouter);
+		const fresh = await analyzer.analyze(text, config);
+		expect(fresh.assessments?.brand?.model).toBe(JEV_MODEL);
+
+		const under113 = (subject: MentionConfig["brand"]) => subjectFingerprint(subject, "jev-1.13.0+request-1");
+		const { model: _, ...brand } = fresh.assessments!.brand!;
+		const history = {
+			...fresh.assessments!,
+			brand,
+			judged: {
+				brand: under113(config.brand),
+				competitors: Object.fromEntries(config.competitors.map((c) => [c.name, under113(c)])),
+			},
+		};
+		fetchSpy.mockClear();
+		const replayed = await analyzer.analyze(text, config, history);
+		expect(fetchSpy).not.toHaveBeenCalled();
+		expect(replayed.assessments?.brand).toEqual({ ...brand, position: 1 });
+		fetchSpy.mockRestore();
 	});
 
 	it("judges locally with the stub key, calling no one", async () => {
