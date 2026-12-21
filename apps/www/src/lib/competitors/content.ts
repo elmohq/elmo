@@ -30,16 +30,20 @@ export function getCopilotRisk(tools: Competitor[]): { heading: string; body: st
 	const names = tools.filter(tracksCopilot).map((t) => t.name);
 	if (names.length === 0) return undefined;
 	const subject =
-		names.length <= 3 ? joinAnd(names) : names.length === tools.length ? "these tools" : "several of these tools";
+		names.length <= 3
+			? joinList(names, "and")
+			: names.length === tools.length
+				? "these tools"
+				: "several of these tools";
 	return {
 		heading: `Copilot tracking from ${subject} may break Microsoft's terms.`,
 		body: "Copilot requires users to log in, and Microsoft's terms prohibit scraping its AI services. Tools that do it anyway risk legal action and account bans, which can cut off your data without warning.",
 	};
 }
 
-function joinAnd(items: string[]): string {
-	if (items.length <= 2) return items.join(" and ");
-	return `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
+function joinList(items: string[], conjunction: "and" | "or"): string {
+	if (items.length <= 2) return items.join(` ${conjunction} `);
+	return `${items.slice(0, -1).join(", ")}, ${conjunction} ${items[items.length - 1]}`;
 }
 
 const INTEGRATION_FEATURES = [
@@ -51,13 +55,9 @@ const INTEGRATION_FEATURES = [
 function integrationSummary(competitor: Competitor): string {
 	const has = INTEGRATION_FEATURES.filter(([key]) => competitor.features[key]).map(([, label]) => label);
 	const lacks = INTEGRATION_FEATURES.filter(([key]) => !competitor.features[key]).map(([, label]) => label);
-	const list = (items: string[], conjunction: string) =>
-		items.length <= 2
-			? items.join(` ${conjunction} `)
-			: `${items.slice(0, -1).join(", ")}, ${conjunction} ${items[items.length - 1]}`;
 	if (lacks.length === 0) return `${competitor.name} offers all three as well.`;
-	if (has.length === 0) return `We have not found ${competitor.name} offering ${list(lacks, "or")}.`;
-	return `${competitor.name} offers ${list(has, "and")}, but we have not found it offering ${list(lacks, "or")}.`;
+	if (has.length === 0) return `We have not found ${competitor.name} offering ${joinList(lacks, "or")}.`;
+	return `${competitor.name} offers ${joinList(has, "and")}, but we have not found it offering ${joinList(lacks, "or")}.`;
 }
 
 const GETCITO_FORK_DATE = "July 10, 2026";
@@ -90,11 +90,6 @@ const RESTRICTIVE_LICENSES: Record<string, string> = {
 	"FSL-1.1-ALv2": "source-available under the FSL, which bars competing commercial use for two years",
 	"BUSL-1.1": "source-available under the BSL, which restricts production use",
 };
-
-function joinOr(items: string[]): string {
-	if (items.length <= 2) return items.join(" or ");
-	return `${items.slice(0, -1).join(", ")}, or ${items[items.length - 1]}`;
-}
 
 /** The soundbite for a tool that shut down, pivoted, or was bought, if it did. */
 function fateSoundbite(competitor: Competitor): string | undefined {
@@ -141,8 +136,9 @@ export function getSoundbite(competitor: Competitor): string {
 	);
 
 	const gaps: string[] = [];
-	if (missingEngines.length > 0) gaps.push(`doesn't list ${joinOr(missingEngines.slice(0, 3))} among its engines`);
-	if (missingFeatures.length > 0) gaps.push(`has no ${joinOr(missingFeatures.slice(0, 2))}`);
+	if (missingEngines.length > 0)
+		gaps.push(`doesn't list ${joinList(missingEngines.slice(0, 3), "or")} among its engines`);
+	if (missingFeatures.length > 0) gaps.push(`has no ${joinList(missingFeatures.slice(0, 2), "or")}`);
 	if (gaps.length > 0) {
 		return `${name} ${gaps.join(" and ")}. Elmo has all of that, and it's free to self-host.`;
 	}
