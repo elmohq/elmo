@@ -220,8 +220,8 @@ function TrackingStats({
 
 function DelayedRunsAlert() {
 	return (
-		<Alert className="border-amber-300 bg-amber-50 text-amber-950">
-			<IconAlertTriangle />
+		<Alert>
+			<IconAlertTriangle className="text-amber-600!" />
 			<AlertTitle>{m.evaluations_delayed()}</AlertTitle>
 			<AlertDescription>{m.check_worker_and_api_keys()}</AlertDescription>
 		</Alert>
