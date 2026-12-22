@@ -346,41 +346,17 @@ export const usageEvents = pgTable(
 
 export type UsageEvent = typeof usageEvents.$inferSelect;
 
-/** A function so each table gets its own column builders. */
-const mcpCallerColumns = () => ({
+export const MCP_FEEDBACK_TYPES = ["missing_capability", "issue", "suggestion", "praise"] as const;
+
+export const mcpFeedback = pgTable("mcp_feedback", {
+	id: uuid("id").defaultRandom().primaryKey().notNull(),
 	/** Null for an admin key, and for a person who belongs to several organizations. */
 	organizationId: text("organization_id").references(() => organization.id, { onDelete: "cascade" }),
 	userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
 	oauthClientId: text("oauth_client_id"),
 	userAgent: text("user_agent"),
-});
-
-/** Arguments and results are left out on purpose: they are customer data. */
-export const mcpToolCalls = pgTable(
-	"mcp_tool_calls",
-	{
-		id: uuid("id").defaultRandom().primaryKey().notNull(),
-		...mcpCallerColumns(),
-		tool: text("tool").notNull(),
-		intent: text("intent"),
-		/** What the agent was told went wrong; null when the call succeeded. */
-		error: text("error"),
-		durationMs: integer("duration_ms").notNull(),
-		createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
-	},
-	(table) => ({
-		createdIdx: index("mcp_tool_calls_created_idx").on(table.createdAt),
-	}),
-).enableRLS();
-
-export const MCP_FEEDBACK_TYPES = ["missing_capability", "issue", "suggestion", "praise"] as const;
-
-export const mcpFeedback = pgTable("mcp_feedback", {
-	id: uuid("id").defaultRandom().primaryKey().notNull(),
-	...mcpCallerColumns(),
 	type: text("type", { enum: MCP_FEEDBACK_TYPES }).notNull(),
 	message: text("message").notNull(),
-	intent: text("intent"),
 	createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 }).enableRLS();
 

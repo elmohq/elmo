@@ -331,14 +331,12 @@ billing — those are [REST API](/docs/api) concerns or reserved for an instance
 A connection you signed in from acts as you and reaches everything you can, so scopes are a property
 of a key rather than of the sign-in.
 
-## Feedback and usage
+## Feedback
 
-Agents can tell us what the server is missing. Every tool takes an optional `intent`, one sentence on
-the task the agent is working on, and `send_feedback` reports a missing capability, a problem, or a
-suggestion. Agents are asked to use both on their own initiative, and to leave out names, emails, and
-credentials.
+Agents can tell us what the server is missing: `send_feedback` reports a missing capability, a problem,
+or a suggestion. Agents are asked to use it on their own initiative, and to leave out names, emails,
+and credentials.
 
-Each tool call is recorded with the tool's name, its `intent`, how long it took, any error, and which
-account and client made it. The call's other arguments and its results are not recorded. On a
-self-hosted instance these records stay in your own database, in `mcp_tool_calls` and `mcp_feedback`,
-and are never sent to us. A read-only deployment records nothing.
+Each report is stored with the account and client that sent it. On a self-hosted instance it stays in
+your own database, in `mcp_feedback`, and is never sent to us. A read-only deployment doesn't offer
+the tool.

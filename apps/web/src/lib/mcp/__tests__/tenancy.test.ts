@@ -108,7 +108,6 @@ describe("tenancy", () => {
 				auth: { kind: "admin", scopes: null, organizationId: null },
 				toolNames: [],
 				userAgent: null,
-				intent: null,
 			} as const;
 			await expect(tool.run(admin, CALLS[tool.name])).rejects.toThrow();
 			// Refused *because it asked*, not for some other reason.

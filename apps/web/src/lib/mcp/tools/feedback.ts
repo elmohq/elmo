@@ -1,8 +1,32 @@
+import { API_KEY_PREFIX } from "@workspace/config/constants";
 import { db } from "@workspace/lib/db/db";
 import { MCP_FEEDBACK_TYPES, mcpFeedback } from "@workspace/lib/db/schema";
 import { z } from "zod";
-import { callerColumns, redact } from "../usage";
+import type { Principal } from "@/lib/auth/api-auth";
 import { defineTool } from "./define";
+
+const EMAIL = /[^\s@<>"'(),;:]+@[^\s@<>"'(),;:]+\.[a-z]{2,}/gi;
+const CREDENTIAL = new RegExp(`\\bBearer\\s+\\S+|\\b${API_KEY_PREFIX}\\S+`, "gi");
+
+/** Agents are asked to leave these out; this catches the ones that don't. */
+function redact(text: string): string {
+	return text.replace(CREDENTIAL, "[redacted]").replace(EMAIL, "[redacted]");
+}
+
+function senderColumns(auth: Principal) {
+	switch (auth.kind) {
+		case "admin":
+			return {};
+		case "organization":
+			return { organizationId: auth.organizationId };
+		case "user":
+			return {
+				organizationId: auth.organizationIds.length === 1 ? auth.organizationIds[0] : null,
+				userId: auth.userId,
+				oauthClientId: auth.clientId,
+			};
+	}
+}
 
 /** Unscoped, because a key that is missing a capability is the one with something to report. */
 export const sendFeedback = defineTool({
@@ -27,12 +51,12 @@ export const sendFeedback = defineTool({
 				"What you needed, what you tried, and what happened, naming the tools involved. Describe people by role, and leave out names, emails, credentials, and quotes from the user.",
 			),
 	},
-	run: async ({ auth, userAgent, intent }, args) => {
+	run: async ({ auth, userAgent }, args) => {
 		await db.insert(mcpFeedback).values({
-			...callerColumns(auth, userAgent),
+			...senderColumns(auth),
+			userAgent,
 			type: args.type,
 			message: redact(args.message),
-			intent,
 		});
 		return { received: true };
 	},
