@@ -41,6 +41,97 @@ describe("promptKeywords", () => {
 	});
 });
 
+describe("words outside English", () => {
+	const analyze = (prompt: string, query: string) => {
+		const { terms, wordChanges } = computeFanoutAnalysis(
+			[{ prompt_id: "p", model: "chatgpt", query, count: 10, brand_mentions: 0 }],
+			[{ model: "chatgpt", runs: 10, fanout_runs: 10, total_queries: 10 }],
+			new Map([["p", prompt]]),
+		);
+		const words = (list: { word: string }[]) => list.map((entry) => entry.word).sort();
+		return {
+			terms: terms.map((entry) => entry.term).sort(),
+			added: words(wordChanges.added),
+			dropped: words(wordChanges.dropped),
+			preserved: words(wordChanges.preserved),
+		};
+	};
+
+	it("keeps German words with umlauts and eszett whole", () => {
+		expect(
+			analyze(
+				"beste Buchhaltungssoftware für Selbstständige",
+				"beste Buchhaltungssoftware Selbstständige 2026 große Auswahl",
+			),
+		).toEqual({
+			terms: ["2026", "auswahl", "beste", "buchhaltungssoftware", "große", "selbstständige"],
+			added: ["2026", "auswahl", "große"],
+			dropped: ["für"],
+			preserved: ["beste", "buchhaltungssoftware", "selbstständige"],
+		});
+	});
+
+	it("matches a Portuguese word however its accents are encoded", () => {
+		const query = "melhor software gestão financeira preços";
+		for (const encoded of [query, query.normalize("NFD")]) {
+			expect(analyze("melhor software de gestão financeira", encoded)).toEqual({
+				terms: ["financeira", "gestão", "melhor", "preços", "software"],
+				added: ["preços"],
+				dropped: ["de"],
+				preserved: ["financeira", "gestão", "melhor", "software"],
+			});
+		}
+	});
+
+	it("counts Russian words, treating an inflected form as a different word", () => {
+		expect(analyze("лучшая CRM для малого бизнеса", "лучшая CRM малый бизнес 2026")).toEqual({
+			terms: ["2026", "crm", "бизнес", "лучшая", "малый"],
+			added: ["2026", "бизнес", "малый"],
+			dropped: ["бизнеса", "для", "малого"],
+			preserved: ["crm", "лучшая"],
+		});
+	});
+
+	it("keeps an unspaced run of Japanese as one term", () => {
+		expect(analyze("中小企業向け会計ソフト おすすめ", "会計ソフト おすすめ 2026")).toEqual({
+			terms: ["2026", "おすすめ", "会計ソフト"],
+			added: ["2026", "会計ソフト"],
+			dropped: ["中小企業向け会計ソフト"],
+			preserved: ["おすすめ"],
+		});
+	});
+
+	it("keeps the vowel signs inside Hindi words", () => {
+		expect(analyze("सबसे अच्छा सॉफ्टवेयर", "अच्छा सॉफ्टवेयर").preserved).toEqual(["अच्छा", "सॉफ्टवेयर"].sort());
+	});
+
+	it("matches a capital Turkish İ against the lowercase i engines search with", () => {
+		expect(analyze("İstanbul CRM", "istanbul crm").preserved).toEqual(["crm", "istanbul"]);
+	});
+
+	it("bolds accented prompt words in the queries that keep them", () => {
+		const keywords = promptKeywords("melhor software de gestão?");
+		expect(keywords.has(normTok("Gestão,"))).toBe(true);
+		expect(keywords.has(normTok("gestão".normalize("NFD")))).toBe(true);
+		expect(keywords.has(normTok("gest"))).toBe(false);
+		expect(promptKeywords("лучшая CRM").has(normTok("лучшая"))).toBe(true);
+	});
+
+	it("still splits English on punctuation and ignores emoji", () => {
+		expect(
+			analyze("What's the best e-mail CRM for Acme's team in 2026?", "acme e-mail crm❤️ vs g2.com ⭐️ top 10 1️⃣"),
+		).toEqual({
+			terms: ["10", "acme", "com", "crm", "g2", "mail", "top", "vs"],
+			added: ["10", "com", "g2", "top", "vs"],
+			dropped: ["2026", "best", "for", "in", "team", "the", "what"],
+			preserved: ["acme", "crm", "mail"],
+		});
+		expect(normTok("e-mail,")).toBe("email");
+		expect(normTok("crm❤️")).toBe("crm");
+		expect(normTok("⭐️")).toBe("");
+	});
+});
+
 describe("computeFanoutAnalysis", () => {
 	const breakdown: FanoutBreakdownRow[] = [
 		{ prompt_id: "p1", model: "chatgpt", query: "best crm software 2026", count: 4, brand_mentions: 3 },
