@@ -4,9 +4,11 @@
  */
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
+import { getDeployment } from "@workspace/deployment";
 import { ApiError } from "@/lib/api/handler";
 import type { Principal } from "@/lib/auth/api-auth";
 import { type McpTool, toolsFor } from "./tools";
+import { intentArg, readIntent, recordToolCall } from "./usage";
 
 export const MCP_SERVER_INFO = {
 	name: "elmo",
@@ -27,6 +29,13 @@ const INSTRUCTIONS = [
 	"Only the tools this connection is permitted appear in tools/list. Call whoami to see what it is and what it holds.",
 ].join("\n");
 
+const FEEDBACK_INSTRUCTIONS = [
+	"",
+	"",
+	"Pass `intent` on every call: one sentence on the task you are working on. When no tool covers what you need, or one",
+	"fails or confuses you, call send_feedback without waiting to be asked, then carry on.",
+].join("\n");
+
 /** An expected failure carries a message the model can act on; anything else is
  * logged and answered generically. */
 function toolFailure(name: string, err: unknown): { content: [{ type: "text"; text: string }]; isError: true } {
@@ -44,8 +53,11 @@ function isWriteDenied(err: unknown): err is Error {
 }
 
 export function createMcpServer(auth: Principal, tools: readonly McpTool[]): McpServer {
-	const server = new McpServer(MCP_SERVER_INFO, { instructions: INSTRUCTIONS });
-	const context = { auth, toolNames: tools.map((tool) => tool.name) };
+	const records = !getDeployment().features.readOnly;
+	const server = new McpServer(MCP_SERVER_INFO, {
+		instructions: records ? INSTRUCTIONS + FEEDBACK_INSTRUCTIONS : INSTRUCTIONS,
+	});
+	const toolNames = tools.map((tool) => tool.name);
 
 	for (const tool of tools) {
 		server.registerTool(
@@ -53,7 +65,7 @@ export function createMcpServer(auth: Principal, tools: readonly McpTool[]): Mcp
 			{
 				title: tool.title,
 				description: tool.description,
-				inputSchema: tool.input,
+				inputSchema: records ? { ...tool.input, intent: intentArg } : tool.input,
 				annotations: {
 					title: tool.title,
 					readOnlyHint: tool.readOnly,
@@ -62,14 +74,26 @@ export function createMcpServer(auth: Principal, tools: readonly McpTool[]): Mcp
 					openWorldHint: false,
 				},
 			},
-			async (args: Record<string, unknown>) => {
+			async ({ intent: statedIntent, ...args }: Record<string, unknown>, { requestInfo }) => {
+				const intent = readIntent(statedIntent);
+				const agentHeader = requestInfo?.headers["user-agent"];
+				const userAgent = typeof agentHeader === "string" ? agentHeader : null;
+				const startedAt = performance.now();
+				const record = async (error: string | null) => {
+					if (!records) return;
+					const durationMs = Math.round(performance.now() - startedAt);
+					await recordToolCall({ auth, userAgent, tool: tool.name, intent, error, durationMs });
+				};
 				try {
-					const result = await tool.run(context, args);
+					const result = await tool.run({ auth, toolNames, userAgent, intent }, args);
+					await record(null);
 					// Text rather than `structuredContent`: an output schema per tool is a
 					// second copy of what `/api/v1` already publishes.
 					return { content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) }] };
 				} catch (err) {
-					return toolFailure(tool.name, err);
+					const failure = toolFailure(tool.name, err);
+					await record(failure.content[0].text);
+					return failure;
 				}
 			},
 		);

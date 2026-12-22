@@ -12,6 +12,9 @@ import type { AdminAuth } from "@/lib/auth/api-auth";
 import { createMcpServer, MCP_SERVER_INFO } from "../server";
 import { MCP_TOOLS, type McpTool } from "../tools";
 
+const insert = vi.hoisted(() => vi.fn());
+vi.mock("@workspace/lib/db/db", () => ({ db: { insert } }));
+
 const adminKey: AdminAuth = { kind: "admin", scopes: null, organizationId: null };
 
 function stubTool(overrides: Partial<McpTool> & Pick<McpTool, "name" | "run">): McpTool {
@@ -41,6 +44,7 @@ function textOf(result: unknown): string {
 }
 
 beforeEach(() => {
+	insert.mockReset().mockReturnValue({ values: async () => {} });
 	vi.stubEnv("DEPLOYMENT_MODE", "local");
 	resetDeploymentCache();
 });
@@ -191,6 +195,29 @@ describe("the MCP server", () => {
 				expect(schema.description, `${tool.name}.${arg}`).toBeTruthy();
 			}
 		}
+		await close();
+	});
+
+	it("still answers when the call cannot be recorded", async () => {
+		vi.spyOn(console, "error").mockImplementation(() => {});
+		insert.mockImplementation(() => {
+			throw new Error("database is down");
+		});
+		const { client, close } = await connect([stubTool({ name: "counts", run: async () => ({ visibility: 0.42 }) })]);
+		const result = await client.callTool({ name: "counts", arguments: { intent: "Checking visibility." } });
+		expect(JSON.parse(textOf(result))).toEqual({ visibility: 0.42 });
+		await close();
+	});
+
+	it("neither asks for intent nor records anything in a read-only deployment", async () => {
+		vi.stubEnv("DEPLOYMENT_MODE", "demo");
+		resetDeploymentCache();
+		const { client, close } = await connect([stubTool({ name: "reader", run: async () => ({}) })]);
+		const { tools } = await client.listTools();
+		expect(tools[0].inputSchema.properties ?? {}).not.toHaveProperty("intent");
+		expect(client.getInstructions()).not.toContain("send_feedback");
+		await client.callTool({ name: "reader", arguments: {} });
+		expect(insert).not.toHaveBeenCalled();
 		await close();
 	});
 

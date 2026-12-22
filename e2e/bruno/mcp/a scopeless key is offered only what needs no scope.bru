@@ -25,8 +25,8 @@ assert {
 }
 
 tests {
-  test("exactly whoami and list_models", function() {
+  test("exactly whoami, list_models, and send_feedback", function() {
     const names = res.body.result.tools.map((tool) => tool.name).sort();
-    expect(names).to.eql(["list_models", "whoami"]);
+    expect(names).to.eql(["list_models", "send_feedback", "whoami"]);
   });
 }

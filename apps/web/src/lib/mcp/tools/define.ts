@@ -15,6 +15,9 @@ export interface McpToolContext {
 	auth: Principal;
 	/** Passed in rather than re-derived, so `whoami` reports what was registered. */
 	toolNames: readonly string[];
+	userAgent: string | null;
+	/** Why the agent says it is making this call. */
+	intent: string | null;
 }
 
 export interface McpTool {
