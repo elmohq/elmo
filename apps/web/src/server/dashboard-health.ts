@@ -3,22 +3,66 @@ import { getDeployment } from "@workspace/deployment";
 import { brandTrackingState } from "@workspace/lib/brand-state";
 import { getDefaultDelayHours } from "@workspace/lib/constants";
 import { db } from "@workspace/lib/db/db";
-import { brands, promptRuns, prompts } from "@workspace/lib/db/schema";
+import { brands, promptRuns, prompts, usageEvents } from "@workspace/lib/db/schema";
 import { getOrgEntitlements } from "@workspace/lib/entitlements";
 import {
-	isPromptOverdue,
 	lastRunQueryWindowMs,
 	lastRunsByTargetKey,
 	OVERDUE_ALERT_GRACE_MS,
 	type PromptRunPlan,
 	resolvePromptRunPlan,
 	slowestIntervalHours,
+	targetKey,
+	targetOverdueStatus,
 } from "@workspace/lib/run-policy";
 import { and, eq, gt, inArray, lt, sql } from "drizzle-orm";
 
+/** A warning on top of the page's figures, so failing to work it out never costs the page those figures. */
 export async function hasDelayedRuns(brandId: string): Promise<boolean> {
 	if (getDeployment().mode !== "local") return false;
+	try {
+		return await findDelayedRuns(brandId);
+	} catch (error) {
+		console.error(`[dashboard] Couldn't check brand ${brandId} for delayed runs:`, error);
+		return false;
+	}
+}
 
+/** Failed runs write no prompt_runs row; the attempt is only recorded as a usage event. */
+async function loadAttempts(organizationId: string, since: Date) {
+	const rows = await db
+		.select({
+			promptId: usageEvents.promptId,
+			model: usageEvents.model,
+			provider: usageEvents.provider,
+			webSearchEnabled: usageEvents.webSearchEnabled,
+			eventType: usageEvents.eventType,
+			lastAt: sql<string>`MAX(${usageEvents.createdAt})`.as("last_at"),
+		})
+		.from(usageEvents)
+		.where(
+			and(
+				eq(usageEvents.organizationId, organizationId),
+				gt(usageEvents.createdAt, since),
+				inArray(usageEvents.eventType, ["prompt_run", "prompt_run_failed"]),
+			),
+		)
+		.groupBy(
+			usageEvents.promptId,
+			usageEvents.model,
+			usageEvents.provider,
+			usageEvents.webSearchEnabled,
+			usageEvents.eventType,
+		);
+	const failed = new Set<string>();
+	for (const { promptId, model, provider, webSearchEnabled, eventType } of rows) {
+		if (eventType !== "prompt_run_failed" || !model || !provider) continue;
+		failed.add(`${promptId} ${targetKey({ model, provider, webSearch: webSearchEnabled })}`);
+	}
+	return { failed, lastAttemptAt: Math.max(0, ...rows.map((row) => new Date(row.lastAt).getTime())) };
+}
+
+async function findDelayedRuns(brandId: string): Promise<boolean> {
 	const brand = await db.query.brands.findFirst({ where: eq(brands.id, brandId) });
 	if (!brand) return false;
 	const entitlements = await getOrgEntitlements(brand.organizationId);
@@ -50,8 +94,9 @@ export async function hasDelayedRuns(brandId: string): Promise<boolean> {
 	}
 	if (plan.rescheduleHours === null) return false;
 
-	const windowMs = lastRunQueryWindowMs(slowestIntervalHours(plan.targets));
-	const rows = await db
+	const windowStart = new Date(now - lastRunQueryWindowMs(slowestIntervalHours(plan.targets)));
+	const attemptsLoading = loadAttempts(brand.organizationId, windowStart);
+	const rowsLoading = db
 		.select({
 			promptId: promptRuns.promptId,
 			model: promptRuns.model,
@@ -66,25 +111,34 @@ export async function hasDelayedRuns(brandId: string): Promise<boolean> {
 					promptRuns.promptId,
 					enabledPrompts.map(({ id }) => id),
 				),
-				gt(promptRuns.createdAt, new Date(now - windowMs)),
+				gt(promptRuns.createdAt, windowStart),
 			),
 		)
 		.groupBy(promptRuns.promptId, promptRuns.model, promptRuns.provider, promptRuns.webSearchEnabled);
+	const [attempts, rows] = await Promise.all([attemptsLoading, rowsLoading]);
+	const workerIsBusy = attempts.lastAttemptAt > now - OVERDUE_ALERT_GRACE_MS;
 	const runs = new Map<string, typeof rows>();
 	for (const row of rows) {
 		const group = runs.get(row.promptId);
 		if (group) group.push(row);
 		else runs.set(row.promptId, [row]);
 	}
-	return enabledPrompts.some(({ id, createdAt }) =>
-		isPromptOverdue(
-			{
-				plan,
+	return enabledPrompts.some(({ id, createdAt }) => {
+		const lastRuns = lastRunsByTargetKey(runs.get(id) ?? []);
+		return plan.targets.some((target) => {
+			const key = targetKey(target.config);
+			const lastRunAt = lastRuns.get(key);
+			const { isOverdue } = targetOverdueStatus({
+				intervalHours: target.intervalHours,
+				lastRunAt,
 				promptCreatedAt: createdAt,
-				lastRunAtByKey: lastRunsByTargetKey(runs.get(id) ?? []),
-			},
-			now,
-			OVERDUE_ALERT_GRACE_MS,
-		),
-	);
+				now,
+				graceMs: OVERDUE_ALERT_GRACE_MS,
+			});
+			if (!isOverdue || lastRunAt || attempts.failed.has(`${id} ${key}`)) return isOverdue;
+			// Never attempted: either still queued, or a platform added since the prompt's last cycle.
+			// If the worker is down, the prompt's other platforms fall behind and raise the warning.
+			return lastRuns.size === 0 && !workerIsBusy;
+		});
+	});
 }

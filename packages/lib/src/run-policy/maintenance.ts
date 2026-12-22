@@ -30,11 +30,7 @@ export interface MaintenanceDecisions {
 	alertOverdueCount: number;
 }
 
-export function isPromptOverdue(
-	state: Pick<MaintenancePromptState, "plan" | "lastRunAtByKey" | "promptCreatedAt">,
-	now: number,
-	graceMs: number,
-): boolean {
+function isPromptOverdue(state: MaintenancePromptState, now: number, graceMs: number): boolean {
 	return state.plan.targets.some(
 		(target) =>
 			targetOverdueStatus({
