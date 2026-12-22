@@ -3,6 +3,8 @@
  * imports pg via @workspace/lib/db, which is not browser-safe.
  */
 import { type CitationFlowRow, matchesDomain } from "@/lib/citation-flow";
+import type { OutreachTargets } from "@/lib/outreach-targets";
+import type { OutreachTargetItem } from "@/server/citations";
 
 interface MockDomain {
 	domain: string;
@@ -14,6 +16,7 @@ let _citations: unknown;
 let _domains: MockDomain[] = [];
 let _urls: { url: string; domain: string; count: number; category: string; title?: string }[] = [];
 let _channels: unknown = { totalCitations: 0, subjects: [], overall: {}, channels: [] };
+let _outreachTargets: OutreachTargetItem[] = [];
 let _flowRows: CitationFlowRow[] = [];
 
 export function setMockCitations(data: unknown) {
@@ -32,11 +35,27 @@ export function setMockCitationChannels(channels: unknown) {
 	_channels = channels;
 }
 
+export function setMockOutreachTargets(targets: OutreachTargetItem[]) {
+	_outreachTargets = targets;
+}
+
 export function setMockCitationFlowRows(rows: CitationFlowRow[]) {
 	_flowRows = rows;
 }
 
 export const getCitationChannelsFn = async (..._args: unknown[]) => _channels;
+export const getOutreachTargetsFn = async ({
+	data,
+}: {
+	data: { minCitations: number };
+}): Promise<OutreachTargets<OutreachTargetItem>> => {
+	const targets = _outreachTargets.filter((target) => target.citations >= data.minCitations);
+	return {
+		targets,
+		belowMinimum: _outreachTargets.length - targets.length,
+		competitorOwned: { domains: 2, citations: 31 },
+	};
+};
 export const getCitationsFn = async (..._args: unknown[]) => _citations;
 export const getCitationUrlsFn = async ({ data }: { data: { category?: string; page: number; pageSize: number } }) => {
 	const matching = _urls.filter((u) => !data.category || u.category === data.category);

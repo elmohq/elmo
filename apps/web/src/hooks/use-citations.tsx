@@ -8,6 +8,7 @@ import {
 	getCitationsFn,
 	getCitationUrlsFn,
 	getGoogleShoppingFn,
+	getOutreachTargetsFn,
 } from "@/server/citations";
 
 export interface CitationFilters {
@@ -100,6 +101,30 @@ export function useCitationChannels(source: { brandId: string; filters?: Citatio
 					countries: source!.filters?.countries?.join(","),
 					languages: source!.filters?.languages?.join(","),
 					model: source!.filters?.model,
+				},
+			}),
+		staleTime: 60_000,
+		placeholderData: keepPreviousData,
+	});
+}
+
+export function useOutreachTargets(
+	source: { brandId: string; filters?: CitationFilters } | undefined,
+	minCitations: number,
+) {
+	return useQuery({
+		enabled: !!source,
+		queryKey: [...citationKeys.all, source?.brandId, source?.filters, "outreach-targets", minCitations] as const,
+		queryFn: () =>
+			getOutreachTargetsFn({
+				data: {
+					brandId: source!.brandId,
+					lookback: source!.filters?.lookback ?? "1w",
+					tags: source!.filters?.tags?.join(","),
+					countries: source!.filters?.countries?.join(","),
+					languages: source!.filters?.languages?.join(","),
+					model: source!.filters?.model,
+					minCitations,
 				},
 			}),
 		staleTime: 60_000,
