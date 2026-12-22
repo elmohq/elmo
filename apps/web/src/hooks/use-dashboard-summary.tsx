@@ -39,7 +39,7 @@ export function useDashboardSummary(brandId?: string, filters: DashboardFilters 
 		refetchOnWindowFocus: true,
 		refetchOnReconnect: true,
 		refetchInterval: 60_000,
-		placeholderData: (prev) => prev,
+		placeholderData: (prev, prevQuery) => (prevQuery?.queryKey[2] === resolvedBrandId ? prev : undefined),
 	});
 
 	return {

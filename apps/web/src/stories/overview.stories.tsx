@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { TooltipProvider } from "@workspace/ui/components/tooltip";
-import type { ComponentType, ReactNode } from "react";
+import { type ComponentType, type ReactNode, useState } from "react";
 import { expect, userEvent, within } from "storybook/test";
 import { Route } from "@/routes/_authed/app/org/$org/brand/$brand/index";
 
@@ -187,3 +187,36 @@ export const TrackingPaused: Story = overviewStory({
 		await expect(canvas.getByRole("button", { name: "Billing" })).toBeVisible();
 	},
 });
+
+function BrandSwitcher() {
+	const [, rerender] = useState(0);
+	return (
+		<>
+			<button
+				type="button"
+				onClick={() => {
+					setMockBrand({ ...onboardedBrand, id: "brand-2", trackingState: "tracked" });
+					setMockDashboardSummary(new Promise(() => {}) as unknown as DashboardSummaryResponse);
+					rerender((n) => n + 1);
+				}}
+			>
+				Switch Brand
+			</button>
+			<DashboardPage />
+		</>
+	);
+}
+
+/** One brand's warning never stands in for the next brand while that one loads. */
+export const SwitchingFromDelayedBrand: Story = {
+	...overviewStory({
+		summary: { ...mockDashboardSummary, runsDelayed: true },
+		play: async ({ canvasElement }) => {
+			const canvas = within(canvasElement);
+			await expect(await canvas.findByRole("alert")).toBeVisible();
+			await userEvent.click(canvas.getByRole("button", { name: "Switch Brand" }));
+			await expect(canvas.queryByRole("alert")).toBeNull();
+		},
+	}),
+	render: () => <BrandSwitcher />,
+};
