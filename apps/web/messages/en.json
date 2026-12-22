@@ -171,7 +171,7 @@
 	"channels": "Channels",
 	"chart_series": "Chart series",
 	"check_in_on_your": "Check in on your AI visibility.",
-	"check_worker_and_api_keys": "Some scheduled evaluations are overdue. Check that the worker is running, then review its logs for errors and verify your provider API keys.",
+	"check_worker_and_api_keys": "Some evaluations are failing or overdue. Check that the worker is running, then review its logs for errors and verify your provider API keys.",
 	"check_your_email": "Check your email",
 	"choose_domain": "Choose a Domain",
 	"choose_languages_to_translate": "Choose the languages to translate “{prompt}” into. Each becomes a variant you can edit before saving.",

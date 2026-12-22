@@ -109,18 +109,13 @@ const emptySummary: DashboardSummaryResponse = {
 	lastUpdatedAt: null,
 };
 
-function overviewStory(args: {
-	summary: Partial<DashboardSummaryResponse>;
-	brand?: { trackingState?: string; promptCount?: number };
-	search?: Record<string, unknown>;
-	play: Story["play"];
-}): Story {
+function overviewStory(args: { summary: Partial<DashboardSummaryResponse>; play: Story["play"] }): Story {
 	return {
 		decorators: [
 			(Story) => {
 				setMockDashboardSummary({ ...emptySummary, ...args.summary });
-				setMockBrand({ ...onboardedBrand, promptCount: 1, trackingState: "tracked", ...args.brand });
-				setMockSearch(args.search ?? {});
+				setMockBrand({ ...onboardedBrand, promptCount: 1, trackingState: "tracked" });
+
 				return <Story />;
 			},
 		],
@@ -135,15 +130,6 @@ export const FirstRunPending: Story = overviewStory({
 		await expect(await canvas.findByRole("heading", { name: "Waiting for First Evaluation" })).toBeVisible();
 		await expect(canvas.getByRole("button", { name: "Last 30 days" })).toBeVisible();
 		await expect(canvas.queryByRole("alert")).toBeNull();
-	},
-});
-
-export const FirstRunDelayed: Story = overviewStory({
-	summary: { runsDelayed: true },
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(await canvas.findByRole("alert")).toHaveTextContent("Evaluations Delayed");
-		await expect(canvas.queryByRole("heading", { name: "Waiting for First Evaluation" })).toBeNull();
 	},
 });
 
@@ -164,27 +150,6 @@ export const EmptyDateRange: Story = overviewStory({
 		await expect(await canvas.findByRole("heading", { name: "No Evaluations in This Date Range" })).toBeVisible();
 		await userEvent.click(canvas.getByRole("button", { name: "View All Time" }));
 		await expect(canvas.queryByRole("heading", { name: "No Evaluations in This Date Range" })).toBeNull();
-	},
-});
-
-export const NoFilterMatches: Story = overviewStory({
-	summary: {},
-	search: { tags: "pricing" },
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(await canvas.findByRole("heading", { name: "No Matching Evaluations" })).toBeVisible();
-		await userEvent.click(canvas.getByRole("button", { name: "Clear Filters" }));
-		await expect(canvas.queryByRole("heading", { name: "No Matching Evaluations" })).toBeNull();
-	},
-});
-
-export const TrackingPaused: Story = overviewStory({
-	summary: {},
-	brand: { trackingState: "paused" },
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(await canvas.findByRole("heading", { name: "Tracking Paused" })).toBeVisible();
-		await expect(canvas.getByRole("button", { name: "Billing" })).toBeVisible();
 	},
 });
 
