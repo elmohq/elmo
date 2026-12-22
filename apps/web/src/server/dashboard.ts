@@ -4,9 +4,10 @@ import { requireBrandSession } from "@/lib/auth/helpers";
 import { brandOf, LANDSCAPE_METRICS, type Landscape, type LandscapeMetric } from "@/lib/landscape";
 import { lookbackSchema } from "@/lib/lookback";
 import { promptScopeFields, promptScopeOf } from "@/lib/prompt-scope";
-import { getMentionTotals } from "@/lib/rollup-read";
+import { getMentionTotals, getPromptsFirstEvaluatedAt } from "@/lib/rollup-read";
 import { getCompetitiveLandscape } from "@/server/analytics-core";
 import { resolveBrandWindow } from "@/server/brand-window";
+import { hasDelayedRuns } from "@/server/dashboard-health";
 import { resolveFilteredPrompts } from "@/server/prompt-resolution";
 
 export interface OverviewCard {
@@ -20,6 +21,8 @@ export interface OverviewCard {
 export interface DashboardSummaryResponse {
 	totalPrompts: number;
 	totalRuns: number;
+	hasHistory: boolean;
+	runsDelayed: boolean;
 	lastUpdatedAt: string | null;
 	/** Shares are fractions of 1; position is an average place, 1 being named first. */
 	cards: Record<LandscapeMetric, OverviewCard>;
@@ -54,14 +57,15 @@ export const getDashboardSummaryFn = createServerFn({ method: "GET" })
 		const window = { from: fromDateStr, to: toDateStr, timezone };
 		const filters = { model: data.model, ...promptScopeOf(data) };
 		const prompts = resolveFilteredPrompts(data.brandId, promptScopeOf(data));
-		const [landscape, promptCount, totals] = await Promise.all([
+		const [landscape, filteredPrompts, totals, runsDelayed] = await Promise.all([
 			getCompetitiveLandscape(data.brandId, window, filters),
-			prompts.then((p) => p.length),
+			prompts,
 			prompts.then((p) =>
 				p.length === 0
 					? null
 					: getMentionTotals({ ...window, brandId: data.brandId, promptIds: p.map((x) => x.id), model: data.model }),
 			),
+			hasDelayedRuns(data.brandId),
 		]);
 		// Every card is the brand's own line in the landscape, so each matches its row and its page.
 		const brand = brandOf(landscape);
@@ -72,9 +76,15 @@ export const getDashboardSummaryFn = createServerFn({ method: "GET" })
 			]),
 		) as DashboardSummaryResponse["cards"];
 
+		const totalRuns = totals?.runs ?? 0;
+		const promptIds = filteredPrompts.map((prompt) => prompt.id);
+		const hasHistory = totalRuns > 0 || (await getPromptsFirstEvaluatedAt(data.brandId, promptIds)).length > 0;
+
 		return {
-			totalPrompts: promptCount,
-			totalRuns: totals?.runs ?? 0,
+			totalPrompts: filteredPrompts.length,
+			totalRuns,
+			hasHistory,
+			runsDelayed,
 			lastUpdatedAt: totals?.last_run_at ?? null,
 			cards,
 			landscape,

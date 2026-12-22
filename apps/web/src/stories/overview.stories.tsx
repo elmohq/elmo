@@ -1,15 +1,17 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { TooltipProvider } from "@workspace/ui/components/tooltip";
 import type { ComponentType, ReactNode } from "react";
+import { expect, userEvent, within } from "storybook/test";
 import { Route } from "@/routes/_authed/app/org/$org/brand/$brand/index";
 
 // The route file exports only `Route` (route files must, for code-splitting).
 // Render its component via the route options — the mock exposes `options`.
 const DashboardPage = (Route as unknown as { options: { component: ComponentType } }).options.component;
 
+import type { DashboardSummaryResponse } from "@/server/dashboard";
 import { setMockLandscape, setMockShareOfVoice } from "./_mocks/server-analysis";
 import { setMockDashboardSummary } from "./_mocks/server-dashboard";
-import { setMockRouteContext } from "./_mocks/tanstack-router";
+import { setMockRouteContext, setMockSearch } from "./_mocks/tanstack-router";
 import { setMockBrand } from "./_mocks/use-brands";
 import { mockDashboardSummary, mockLandscape, mockShareOfVoice } from "./analytics-fixtures";
 
@@ -44,6 +46,7 @@ const meta = {
 	parameters: { layout: "fullscreen" },
 	decorators: [
 		(Story) => {
+			setMockSearch({});
 			setMockBrand(onboardedBrand);
 			setMockRouteContext({ clientConfig: { defaultDelayHours: 24 } });
 			setMockDashboardSummary(mockDashboardSummary);
@@ -98,3 +101,89 @@ export const ManyCompetitors: Story = {
 		},
 	],
 };
+
+const emptySummary: DashboardSummaryResponse = {
+	...mockDashboardSummary,
+	totalRuns: 0,
+	hasHistory: false,
+	lastUpdatedAt: null,
+};
+
+function overviewStory(args: {
+	summary: Partial<DashboardSummaryResponse>;
+	brand?: { trackingState?: string; promptCount?: number };
+	search?: Record<string, unknown>;
+	play: Story["play"];
+}): Story {
+	return {
+		decorators: [
+			(Story) => {
+				setMockDashboardSummary({ ...emptySummary, ...args.summary });
+				setMockBrand({ ...onboardedBrand, promptCount: 1, trackingState: "tracked", ...args.brand });
+				setMockSearch(args.search ?? {});
+				return <Story />;
+			},
+		],
+		play: args.play,
+	};
+}
+
+export const FirstRunPending: Story = overviewStory({
+	summary: {},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByRole("heading", { name: "Waiting for First Evaluation" })).toBeVisible();
+		await expect(canvas.getByRole("button", { name: "Last 30 days" })).toBeVisible();
+		await expect(canvas.queryByRole("alert")).toBeNull();
+	},
+});
+
+export const FirstRunDelayed: Story = overviewStory({
+	summary: { runsDelayed: true },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByRole("alert")).toHaveTextContent("Evaluations Delayed");
+		await expect(canvas.queryByRole("heading", { name: "Waiting for First Evaluation" })).toBeNull();
+	},
+});
+
+/** Earlier results stay on screen under the warning. */
+export const DelayedWithHistory: Story = overviewStory({
+	summary: { ...mockDashboardSummary, runsDelayed: true },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByRole("alert")).toHaveTextContent("Evaluations Delayed");
+		await expect(canvas.queryByRole("heading", { name: "No Data Yet" })).toBeNull();
+	},
+});
+
+export const EmptyDateRange: Story = overviewStory({
+	summary: { hasHistory: true },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByRole("heading", { name: "No Evaluations in This Date Range" })).toBeVisible();
+		await userEvent.click(canvas.getByRole("button", { name: "View All Time" }));
+		await expect(canvas.queryByRole("heading", { name: "No Evaluations in This Date Range" })).toBeNull();
+	},
+});
+
+export const NoFilterMatches: Story = overviewStory({
+	summary: {},
+	search: { tags: "pricing" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByRole("heading", { name: "No Matching Evaluations" })).toBeVisible();
+		await userEvent.click(canvas.getByRole("button", { name: "Clear Filters" }));
+		await expect(canvas.queryByRole("heading", { name: "No Matching Evaluations" })).toBeNull();
+	},
+});
+
+export const TrackingPaused: Story = overviewStory({
+	summary: {},
+	brand: { trackingState: "paused" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByRole("heading", { name: "Tracking Paused" })).toBeVisible();
+		await expect(canvas.getByRole("button", { name: "Billing" })).toBeVisible();
+	},
+});
