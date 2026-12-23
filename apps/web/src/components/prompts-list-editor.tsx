@@ -29,7 +29,7 @@ import { Textarea } from "@workspace/ui/components/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { cn } from "@workspace/ui/lib/utils";
 import { CornerDownRight, Inbox, ListPlus, MoreHorizontal, Plus, Sparkles, X } from "lucide-react";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type Dispatch, type ReactNode, type SetStateAction, useEffect, useMemo, useRef, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 import { CountrySelect, describePromptCost, LanguageSelect } from "@/components/country-picker";
 import { RichMessage } from "@/components/rich-message";
@@ -201,7 +201,7 @@ function gridColsFor(columns: { system: boolean; premium: boolean; country: bool
 
 interface PromptsListEditorProps {
 	prompts: EditablePrompt[];
-	onChange: (next: EditablePrompt[]) => void;
+	onChange: Dispatch<SetStateAction<EditablePrompt[]>>;
 	showSystemTags?: boolean;
 	/** `_key`s of rows edited since the last save, flagged with an accent rail
 	 *  so a change is findable in a list of up to {@link MAX_PROMPTS} rows. */
@@ -878,7 +878,8 @@ export function PromptsListEditor({
 	}, [prompts]);
 
 	const update = (index: number, patch: Partial<EditablePrompt>) => {
-		onChange(prompts.map((p, i) => (i === index ? { ...p, ...patch } : p)));
+		const { _key } = prompts[index];
+		onChange((current) => current.map((p) => (p._key === _key ? { ...p, ...patch } : p)));
 	};
 	const remove = (index: number) => onChange(prompts.filter((_, i) => i !== index));
 	const add = () => {

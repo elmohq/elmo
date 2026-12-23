@@ -241,6 +241,22 @@ export const LanguageFollowsTypingUntilChosen: StoryObj = {
 	},
 };
 
+/** Prompts pasted together each get their own language, even when the answers arrive at once. */
+export const DetectsEveryPastedLanguage: StoryObj = {
+	render: () => <Harness variants locales={localesFor(selfHostedMarketSupport)} initial={[]} />,
+	play: async (context) => {
+		await pasteIntoBulkPanel(
+			["bestes CRM für Gründer", "Laufschuhe für Anfänger", "günstige Flüge nach Köln"].join("\n"),
+		)(context);
+		const canvas = within(context.canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Add 3 Prompts" }));
+		await waitFor(() => {
+			const languages = canvas.getAllByRole("combobox", { name: "Language" }).map((field) => field.textContent);
+			expect(languages.filter((language) => !language?.includes("German"))).toEqual([]);
+		});
+	},
+};
+
 /** Choosing a country for one prompt changes that prompt alone. */
 export const ChooseACountry: StoryObj = {
 	render: () => <Harness variants locales={localesFor(selfHostedMarketSupport)} initial={MARKET_PROMPTS} />,
