@@ -67,14 +67,14 @@ overrides:
   uuid: "^14.0.2" # GHSA-w5hq-g745-h8pq; also anchors the direct dep in apps/web
   # The bruno CLI is the only thing pulling these in, and only for the e2e API suite.
   form-data: "^4.0.6" # GHSA-hmw2-7cc7-3qxx
-  axios: "^1.18.0" # GHSA-gcfj-64vw-6mp9, GHSA-xj6q-8x83-jv6g, and seven more
+  axios: "^1.22.0" # GHSA-6746-99mh-37fc, GHSA-26pv-57r2-4g6r, and nine more
   "@faker-js/faker": "^10.4.1" # GHSA-qxc2-j82w-r537
   csv-parse: "^7.0.2" # GHSA-8cw4-87c7-c6xx
   # @usebruno/cli pins these exactly; only the e2e API suite pulls them in.
   "js-yaml@^4": "^4.3.2" # GHSA-2883-xcg3-v3hh
   "yaml@^2": "^2.8.3" # GHSA-48c2-rrv3-qjmp
   # @tailwindcss/typography pins 6.0.10, and the fix only exists on the 7 line.
-  postcss-selector-parser: "^7.1.6" # GHSA-rj75-hqrm-r3gf
+  postcss-selector-parser: "^7.1.8" # GHSA-rj75-hqrm-r3gf, GHSA-67xj-gfww-g738
   "@vercel/cli-config>zod": "^4.6.6" # GHSA-mrhx-c7xc-m3w5; every @vercel/cli-config release pins zod exactly
   # @azure/identity caps msal-node below the fix. Only bruno and unstorage's unused Azure driver pull it in.
   "@azure/identity>@azure/msal-node": "^7.1.0" # GHSA-xcx6-jx8p-x3h5
@@ -84,6 +84,11 @@ overrides:
   minimatch: "^11.0.8" # GHSA-g3hv-75wg-m249, GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4, GHSA-hqmv-qgp3-jx75
   cross-spawn: "^7.1.0" # GHSA-ghv9-86vm-4v8m
   ws: "^8.23.0" # GHSA-37g9-w4hg-h9qr
+  # linkedom's htmlparser2 asks for domutils 3, and the fix only exists on the 4 line.
+  "htmlparser2>domutils": "^4.1.0" # GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr, and four more
+  # Bruno offers cheerio to request scripts, but its sandbox can't load it and we don't use it. Its parse5 and
+  # css-what have open advisories with no compatible fix.
+  "@usebruno/js>cheerio": "-" # GHSA-wp8c-jm64-5g84, GHSA-4x64-245j-54h4, and two more
 
 allowBuilds:
   "@tailwindcss/oxide": true
