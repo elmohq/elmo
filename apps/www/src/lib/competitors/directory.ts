@@ -386,7 +386,14 @@ export function getAlternativesFaqs(c: Competitor, alts: Competitor[]): FaqItem[
 
 // --- Competitor-vs-competitor pairs ------------------------------------------
 
+const pairVerdicts: Record<string, (a: Competitor, b: Competitor) => string> = {
+	"airops-vs-scrunch": (airops, scrunch) =>
+		`Scrunch AI vs AirOps comes down to the same job done two ways: both are content generation tools that measure how AI answer engines describe your brand. Scrunch leans on "${scrunch.tagline}", while AirOps is pitched as "${airops.tagline}". Neither is simply better: Scrunch adds multi-language tracking and AI site audits, AirOps adds bring-your-own-keys and prompt volume estimates. Both are closed and hosted, so neither lets you see how its scores are built. Elmo tracks the same engines as an open-source tool you run yourself, which makes it the third option worth weighing here.`,
+};
+
 function getPairVerdict(a: Competitor, b: Competitor): string {
+	const override = pairVerdicts[comparePairSlug(a, b)];
+	if (override) return override(a, b);
 	const sameCat = a.category === b.category;
 	const clause = sameCat ? `${CATEGORY_NOUN[a.category]} tools` : "AI visibility tools";
 	return `${a.name} and ${b.name} are both ${clause} that measure how AI answer engines describe your brand. ${a.name} is pitched as "${a.tagline}". ${b.name} leans on "${b.tagline}". Both are closed and hosted, so neither lets you see how its scores are built. Elmo tracks the same engines as an open-source tool you run yourself, which makes it the third option worth weighing here.`;
@@ -409,6 +416,11 @@ export function getCompareExplainer(slug: string): CompareExplainer | undefined 
 }
 
 const compareMeta: Record<string, { title: string; description: string }> = {
+	"airops-vs-scrunch": {
+		title: "Scrunch AI vs AirOps | AI Visibility Tool Comparison · Elmo",
+		description:
+			"Scrunch AI vs AirOps: compare both AI visibility tools feature by feature, and see how Elmo's open-source, self-hosted option compares.",
+	},
 	"ahrefs-brand-radar-vs-semrush-ai-toolkit": {
 		title: "Ahrefs Brand Radar vs Semrush AI Toolkit: Which Fits?",
 		description:
