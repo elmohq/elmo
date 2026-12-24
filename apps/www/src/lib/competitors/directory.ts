@@ -1,7 +1,14 @@
 import type { FaqItem } from "@/lib/faqs";
 import { newest } from "@/lib/page-dates";
 import { CATEGORY_NOUN, indefiniteArticle, isOpenSource } from "./content";
-import { competitors, getComparisonSlug, getPopularityRank, graveyardRanking, sortedCompetitors } from "./data";
+import {
+	competitors,
+	getComparisonSlug,
+	getCompetitorBySlug,
+	getPopularityRank,
+	graveyardRanking,
+	sortedCompetitors,
+} from "./data";
 import {
 	CATEGORY_LABELS,
 	type CompareExplainer,
@@ -415,21 +422,24 @@ export function getCompareExplainer(slug: string): CompareExplainer | undefined 
 	return compareExplainers[slug];
 }
 
-const compareMeta: Record<string, { title: string; description: string }> = {
-	"airops-vs-scrunch": {
+function startingPrice(slug: string): string | undefined {
+	return getCompetitorBySlug(slug)?.pricing?.startingPrice;
+}
+
+const compareMeta: Record<string, () => { title: string; description: string }> = {
+	"airops-vs-scrunch": () => ({
 		title: "Scrunch AI vs AirOps | AI Visibility Tool Comparison · Elmo",
 		description:
 			"Scrunch AI vs AirOps: compare both AI visibility tools feature by feature, and see how Elmo's open-source, self-hosted option compares.",
-	},
-	"ahrefs-brand-radar-vs-semrush-ai-toolkit": {
+	}),
+	"ahrefs-brand-radar-vs-semrush-ai-toolkit": () => ({
 		title: "Ahrefs Brand Radar vs Semrush AI Toolkit: Which Fits?",
-		description:
-			"Ahrefs Brand Radar (from $199/mo) vs Semrush AI Toolkit (from $99/mo) vs free, self-hosted Elmo — see engines covered and the full feature table.",
-	},
+		description: `Ahrefs Brand Radar (from ${startingPrice("ahrefs-brand-radar")}) vs Semrush AI Toolkit (from ${startingPrice("semrush-ai-toolkit")}) vs free, self-hosted Elmo — see engines covered and the full feature table.`,
+	}),
 };
 
 export function getCompareMeta(slug: string): { title: string; description: string } | undefined {
-	return compareMeta[slug];
+	return compareMeta[slug]?.();
 }
 
 const PAIRS_WITH_ONWARD_LINKS = new Set(["profound-vs-airops"]);
