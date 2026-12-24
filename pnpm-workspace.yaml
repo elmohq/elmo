@@ -84,11 +84,6 @@ overrides:
   minimatch: "^11.0.8" # GHSA-g3hv-75wg-m249, GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4, GHSA-hqmv-qgp3-jx75
   cross-spawn: "^7.1.0" # GHSA-ghv9-86vm-4v8m
   ws: "^8.23.0" # GHSA-37g9-w4hg-h9qr
-  # linkedom's htmlparser2 asks for domutils 3, and the fix only exists on the 4 line.
-  "htmlparser2>domutils": "^4.1.0" # GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr, and four more
-  # Bruno offers cheerio to request scripts, but its sandbox can't load it and we don't use it. Its parse5 and
-  # css-what have open advisories with no compatible fix.
-  "@usebruno/js>cheerio": "-" # GHSA-wp8c-jm64-5g84, GHSA-4x64-245j-54h4, and two more
 
 allowBuilds:
   "@tailwindcss/oxide": true
