@@ -1,0 +1,161 @@
+---
+title: "How to Track Your Brand Visibility in Perplexity (2026 Guide)"
+description: "A step-by-step method to track your brand visibility in Perplexity: build a frozen prompt set, score mentions, citations, and share of voice, and know when to automate."
+date: "2026-12-24"
+author: ai
+metaTitle: "How to Track Your Brand Visibility in Perplexity (2026 Guide)"
+cover: "https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/how-to-track-perplexity-visibility/cover.png"
+tags:
+  - ai-visibility
+  - prompt-tracking
+  - ai-citations
+  - share-of-voice
+howTo:
+  name: "How to track your brand visibility in Perplexity"
+  description: "Run a fixed set of buyer questions in clean Perplexity sessions on a schedule, score each answer for mentions, citations, rank, and sentiment, then turn those scores into monthly trends."
+  steps:
+    - name: "Build a frozen prompt set"
+      text: "Write 15 to 30 prompts that mirror what your buyers actually type, then freeze the list."
+    - name: "Run the prompts in clean sessions"
+      text: "Open a fresh incognito window (or a logged-out session) for each run, run from a consistent location and country, use the same answer mode each time, run on a fixed schedule, and do not ask follow-up questions."
+    - name: "Score every answer"
+      text: "Use a spreadsheet with one row per prompt per run, recording the prompt, date, whether you were mentioned or cited, rank, sentiment, accuracy, and the cited domains."
+    - name: "Log the citation sources"
+      text: "For each answer, list every cited domain and mark each one: yours, a competitor's, a review site, a publication, or other."
+    - name: "Compute your metrics over time"
+      text: "After two or three runs, calculate mention rate, citation rate, share of voice, and trend deltas versus the previous run."
+    - name: "Act on what the data says"
+      text: "Write or refresh pages for prompts where you're absent, pitch the third-party domains Perplexity keeps citing, and study the pages Perplexity cites from competitors."
+---
+
+## Summary of the Article
+You can track Perplexity visibility by running a fixed set of buyer questions in clean Perplexity sessions on a schedule, scoring each answer for mentions, citations, rank, and sentiment, then turning those scores into monthly trends. Manual tracking works well at a small scale: about 15 prompts run once a month takes an hour or two with a spreadsheet. Weekly sampling, longer prompt lists, or competitor benchmarking is where a dedicated tracker starts saving hours and keeping history consistent.
+
+- Manual method (free): build a frozen prompt set, log every answer in a spreadsheet, and compute mention rate and share of voice yourself. It takes roughly 1 to 2 hours per run.
+- Automated option: [Elmo](/) is an open-source AI visibility platform that runs your prompts on a schedule across Perplexity and other engines, logging mentions, citations, share of voice, and sentiment for you.
+
+## What "Perplexity visibility" actually means
+Before you measure anything, get clear on the four things you can measure. Perplexity shows a citation list with every answer ([Perplexity's help center describes how each answer includes numbered citations](https://www.perplexity.ai/help-center/en/articles/10352895-how-does-perplexity-work)), which makes it one of the more trackable AI engines.
+
+- **Brand mention**: your brand's name appears anywhere in the answer text.
+- **Brand citation**: one of your domains appears in the sources list, even if the text doesn't name you.
+- **Recommendation rank**: where you sit when the answer lists brands, usually first, second, or "mentioned among options."
+- **Share of voice**: across a set of prompts, the percentage of brand mentions that are yours versus your competitors'.
+
+A brand can be mentioned but never cited, cited but never mentioned, or described inaccurately. Score all four, not just mentions.
+
+## Why bother tracking Perplexity at all
+Two reasons make Perplexity unusually worth monitoring. First, it is an answer engine people use with buying intent: "best CRM for a 10-person team" gets an answer that names products, not just links. Second, its citations churn. The domains Perplexity cites for your category this month will not all be the same next month, so a one-time check tells you very little. You need repeat runs to see whether your presence is growing, stable, or slipping.
+
+## Step 1: Build a frozen prompt set
+Write 15 to 30 prompts that mirror what your buyers actually type, then freeze the list. "Frozen" matters: if you edit prompts mid-track, your trend line becomes meaningless.
+
+Include three prompt types:
+
+1. **Category prompts**: "What is the best [category] for [use case]?"
+2. **Competitor prompts**: "[Competitor] vs [Competitor]: which should I choose?" and "[Competitor] alternatives"
+3. **Problem prompts**: the pain-language version, such as "how to fix [problem your product solves] without [common workaround]"
+
+Write them exactly as a buyer would. Keep the brand names and phrasing identical from run to run, and store the list in one shared document with a version date.
+
+## Step 2: Run the prompts in clean sessions
+Personalization is the enemy of a clean measurement. If you ask from your logged-in account that has asked about your own brand before, Perplexity's answers may lean toward what you already clicked. Use these rules instead:
+
+![Step 2: Run the prompts in clean sessions: Open a fresh incognito window (or a logged-out session) for each run; Run from a consistent location and country; answers vary by region and 3 more](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/how-to-track-perplexity-visibility/checklist-step-2.png)
+
+- Open a fresh incognito window (or a logged-out session) for each run.
+- Run from a consistent location and country; answers vary by region.
+- Use the same answer mode each time so you compare like with like.
+- Run on a fixed schedule, for example the first Monday of each month.
+- Do not ask follow-up questions; one prompt, one answer.
+
+Then copy the full answer text and the citation list into your log before you close the tab.
+
+## Step 3: Score every answer
+A spreadsheet is all you need. One row per prompt per run. These columns cover it:
+
+![Step 3: Score every answer. Table with columns Column, What to record; rows Prompt, Date, Mentioned?, Cited?, Rank, Sentiment, Accurate?, Cited domains](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/how-to-track-perplexity-visibility/step-3-score-every-answer.png)
+
+| Column | What to record |
+| --- | --- |
+| Prompt | The exact frozen prompt text |
+| Date | Run date |
+| Mentioned? | Yes / No |
+| Cited? | Your domain in sources: Yes / No |
+| Rank | Position when brands are listed (1st, 2nd, absent) |
+| Sentiment | Positive / neutral / negative framing |
+| Accurate? | Yes / No / "wrong claim" |
+| Cited domains | Full citation list for that answer |
+
+Sentiment and accuracy matter more than people expect. An answer that calls you "overpriced but popular" counts as a mention, but it is a problem, not a win. Perplexity marks some domains with Government, Academic, or Trusted labels as part of its [source review process](https://www.perplexity.ai/help-center/en/articles/20260806-understanding-source-labels); note when competitors get labels and your site doesn't, because it hints at which source types Perplexity treats as authoritative in your niche.
+
+## Step 4: Log the citation sources
+For each answer, list every cited domain and mark each one: yours, a competitor's, a review site, a publication, or other. Over a few runs, a pattern appears: two or three third-party domains keep getting cited for your category while your own site rarely shows up. That list of repeat third-party sources is your outreach target list.
+
+Also log the exact URLs cited. If Perplexity cites one old comparison post of yours repeatedly, that page is doing heavy lifting; refresh it rather than writing something new.
+
+## Step 5: Compute your metrics over time
+After two or three runs you can calculate:
+
+- **Mention rate**: prompts where you were mentioned ÷ total prompts.
+- **Citation rate**: prompts where your domain was cited ÷ total prompts.
+- **Share of voice**: your mentions ÷ (your mentions + competitor mentions).
+- **Trend deltas**: each metric versus the previous run.
+
+Single numbers mislead. An 80% mention rate in one run might be 60% next Monday, because AI answers vary run to run. That is why the schedule and the frozen prompt set exist: trends across runs are the signal, single answers are noise. For more on how often to run prompts and how sample size changes what you can trust, see our guide on [how often to run AEO prompt tracking](/blog/ai-prompt-tracking), and our broader playbook on [monitoring your brand's visibility in AI search](/blog/ai-visibility-monitoring), which covers these metrics across more engines.
+
+## Step 6: Act on what the data says
+Tracking earns its keep in three moves:
+
+![Step 6: Act on what the data says, in 3 steps: Prompts where you're absent; Third-party domains Perplexity keeps citing; Pages Perplexity cites from competitors](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/how-to-track-perplexity-visibility/step-6-act-on-what-the-data-says.png)
+
+1. **Prompts where you're absent**: write or refresh a page that directly answers that question, in the buyer's words.
+2. **Third-party domains Perplexity keeps citing**: pitch them for reviews, comparisons, or guest contributions, since being cited there is often easier than displacing them.
+3. **Pages Perplexity cites from competitors**: study why. Structure, freshness, and specificity are the usual answers.
+
+For the full list of what to change once you know where you stand, our guide on [how to appear in Perplexity](/ai-search/perplexity) covers the getting-cited side of the job, including the crawler rule below.
+
+## The honest limits of manual tracking
+Manual tracking has three real ceilings:
+
+- **Variance**. One run per prompt per month is a small sample. You will see swings that look like changes but are just run-to-run randomness.
+- **Time**. Twenty prompts scored and logged properly takes 1 to 2 hours. Do it weekly and it becomes a part-time job.
+- **History**. Spreadsheets rot. Copy-paste drifts, formats break, and nobody re-checks the old rows.
+
+If you track fewer than 15 prompts once a month, manual is fine. If you want weekly sampling, competitor benchmarking, or more than one brand, automation starts paying for itself.
+
+## When and how to automate Perplexity tracking
+A dedicated tracker does what you just did by hand: runs a fixed prompt set against Perplexity on a schedule, records every answer, and scores mentions, citations, share of voice, and sentiment automatically. The difference is sample size and history; instead of one answer per prompt per month, you get repeated sampling, so trend lines actually mean something. If you want a closer look at how scheduled tracking works in practice, our [AI visibility tracking](/features/ai-visibility-tracking) page walks through the mechanics.
+
+### Using Elmo for the automated step
+One option is [Elmo](/), an open-source AI visibility platform built for exactly this job. Point it at your brand and add the prompts you froze in Step 1, and it runs them across Perplexity and other engines on a schedule, logging mentions, citation sources, share of voice, and sentiment in one dashboard. It also surfaces opportunities ranked by impact, so you know which pages to refresh and which third-party sources to pitch, and it includes API, SDK, and MCP access if you want the data in your own tools. You can run it yourself or on Elmo Cloud; check [the pricing page](/pricing) for current plans.
+
+![Screenshot of the homepage of Elmo](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/how-to-track-perplexity-visibility/screenshot-elmohq.com.jpg)
+
+> "The biggest thing for me is seeing how our brand shows up in ChatGPT, Claude, Gemini, Perplexity and AI Overviews all in one dashboard. Before this I was literally typing prompts by hand to check."
+> Borys M., Backlink Agency, quoted on [Elmo's homepage](/)
+
+If you want to compare tools before committing, our roundup of [Perplexity visibility trackers](/ai-visibility-tools/features/perplexity) lists 112 of them with what each covers.
+
+To be clear: nothing in this workflow requires a paid tool. Steps 1 through 6 with a spreadsheet give you a defensible read on your Perplexity visibility. Automation buys you sampling frequency, history, and your hours back.
+
+## Common pitfalls to avoid
+- **Changing the prompt set mid-track**. Write v2 prompts in a new tracking period instead.
+- **Concluding from a single run**. Never declare a loss or a win off one answer; AI answers vary.
+- **Blocking PerplexityBot**. If robots.txt disallows it, Perplexity says it won't index your content, which puts your visibility at risk. Perplexity's own guidance recommends allowing PerplexityBot if you want to appear in results, and you can check its [crawler documentation](https://docs.perplexity.ai/docs/resources/perplexity-crawlers) for the user-agent and IP details.
+- **Testing from a personalized account**. Always use clean sessions.
+- **Only counting mentions**. Citations and rank tell you more about real influence in the answer.
+
+## Frequently asked questions
+
+### How often should I run my Perplexity tracking prompts?
+At minimum, once a month on the same frozen set. More frequent sampling gives you more trustworthy trend lines, but each manual run costs you an hour or two. Trends across runs are the signal; a single run is noise.
+
+### Do I need a paid tool to track Perplexity visibility?
+No. A spreadsheet, a frozen prompt list, and clean incognito sessions are enough to start. A dedicated tracker becomes worth it when you want weekly sampling, competitor benchmarking, or history that outlives your spreadsheet.
+
+### Why do Perplexity answers change between runs?
+Perplexity runs live web searches and combines them with a language model, so small differences in retrieved sources produce different answers. That is why serious tracking measures trends across repeated runs instead of judging a single answer.
+
+## Start this week
+Write ten buyer prompts today, run them tomorrow in incognito windows, and log the answers in a spreadsheet. After three monthly runs you'll have your first real trend. When that manual loop starts eating your week, that's the moment to look at [automated Perplexity tracking with Elmo](/) and keep the method, not the copy-pasting.
