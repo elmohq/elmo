@@ -20,7 +20,7 @@ import {
 	uuid,
 } from "drizzle-orm/pg-core";
 import type { RunMentionAssessments } from "../mentions";
-import { organization } from "./schema-auth";
+import { organization, user } from "./schema-auth";
 
 // Re-exported so `import * as schema` sees the auth tables. That file is
 // generated: run `pnpm run generate:auth-schema` to refresh it.
@@ -345,6 +345,20 @@ export const usageEvents = pgTable(
 ).enableRLS();
 
 export type UsageEvent = typeof usageEvents.$inferSelect;
+
+export const MCP_FEEDBACK_TYPES = ["missing_capability", "issue", "suggestion", "praise"] as const;
+
+export const mcpFeedback = pgTable("mcp_feedback", {
+	id: uuid("id").defaultRandom().primaryKey().notNull(),
+	/** Null for an admin key, and for a person who belongs to several organizations. */
+	organizationId: text("organization_id").references(() => organization.id, { onDelete: "cascade" }),
+	userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
+	oauthClientId: text("oauth_client_id"),
+	userAgent: text("user_agent"),
+	type: text("type", { enum: MCP_FEEDBACK_TYPES }).notNull(),
+	message: text("message").notNull(),
+	createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}).enableRLS();
 
 // Encrypted overrides for credential environment variables, keyed by the env-var
 // name they stand in for. Separate table, strictest access.

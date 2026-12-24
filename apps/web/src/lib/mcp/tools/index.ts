@@ -8,6 +8,7 @@ import { type Principal, principalScopes } from "@/lib/auth/api-auth";
 import { getAnalytics, getCitations, getOpportunities, getPromptPerformance, getQueryFanout } from "./analytics";
 import { getBilling, getBrand, listBrandsTool, listCompetitorsTool } from "./brands";
 import type { McpTool } from "./define";
+import { sendFeedback } from "./feedback";
 import { listModels, whoami } from "./identity";
 import { createPromptsTool, listPromptsTool, listPromptTags, updatePromptTool } from "./prompts";
 import { getRun, listRuns } from "./runs";
@@ -32,6 +33,7 @@ export const MCP_TOOLS: readonly McpTool[] = [
 	getOpportunities,
 	listRuns,
 	getRun,
+	sendFeedback,
 ];
 
 /** Filtered rather than refused at call time, so `tools/list` is an honest

@@ -7,6 +7,7 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import { ApiError } from "@/lib/api/handler";
 import type { Principal } from "@/lib/auth/api-auth";
 import { type McpTool, toolsFor } from "./tools";
+import { sendFeedback } from "./tools/feedback";
 
 export const MCP_SERVER_INFO = {
 	name: "elmo",
@@ -27,6 +28,13 @@ const INSTRUCTIONS = [
 	"Only the tools this connection is permitted appear in tools/list. Call whoami to see what it is and what it holds.",
 ].join("\n");
 
+const FEEDBACK_INSTRUCTIONS = [
+	"",
+	"",
+	"When no tool covers what you need, or one fails or confuses you, call send_feedback without waiting to be asked, then",
+	"carry on.",
+].join("\n");
+
 /** An expected failure carries a message the model can act on; anything else is
  * logged and answered generically. */
 function toolFailure(name: string, err: unknown): { content: [{ type: "text"; text: string }]; isError: true } {
@@ -44,8 +52,9 @@ function isWriteDenied(err: unknown): err is Error {
 }
 
 export function createMcpServer(auth: Principal, tools: readonly McpTool[]): McpServer {
-	const server = new McpServer(MCP_SERVER_INFO, { instructions: INSTRUCTIONS });
-	const context = { auth, toolNames: tools.map((tool) => tool.name) };
+	const instructions = tools.includes(sendFeedback) ? INSTRUCTIONS + FEEDBACK_INSTRUCTIONS : INSTRUCTIONS;
+	const server = new McpServer(MCP_SERVER_INFO, { instructions });
+	const toolNames = tools.map((tool) => tool.name);
 
 	for (const tool of tools) {
 		server.registerTool(
@@ -62,9 +71,11 @@ export function createMcpServer(auth: Principal, tools: readonly McpTool[]): Mcp
 					openWorldHint: false,
 				},
 			},
-			async (args: Record<string, unknown>) => {
+			async (args: Record<string, unknown>, { requestInfo }) => {
+				const agentHeader = requestInfo?.headers["user-agent"];
+				const userAgent = typeof agentHeader === "string" ? agentHeader : null;
 				try {
-					const result = await tool.run(context, args);
+					const result = await tool.run({ auth, toolNames, userAgent }, args);
 					// Text rather than `structuredContent`: an output schema per tool is a
 					// second copy of what `/api/v1` already publishes.
 					return { content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) }] };
