@@ -1,9 +1,18 @@
-import { IconActivity, IconArrowRight, IconClock, IconInfoCircle, IconList, IconRefresh } from "@tabler/icons-react";
+import {
+	IconActivity,
+	IconAlertTriangle,
+	IconArrowRight,
+	IconClock,
+	IconInfoCircle,
+	IconList,
+	IconRefresh,
+} from "@tabler/icons-react";
 import { createFileRoute, Link, useRouteContext } from "@tanstack/react-router";
 import { labelForModelFilter } from "@workspace/config/model-filter";
 import type { ClientConfig } from "@workspace/config/types";
 import type { BrandTrackingState } from "@workspace/lib/brand-state";
-import { buttonVariants } from "@workspace/ui/components/button";
+import { Alert, AlertDescription, AlertTitle } from "@workspace/ui/components/alert";
+import { Button, buttonVariants } from "@workspace/ui/components/button";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { type ReactNode, useEffect } from "react";
@@ -15,7 +24,7 @@ import PromptWizard from "@/components/prompt-wizard";
 import { useBrandId } from "@/hooks/use-brand-id";
 import { useBrand } from "@/hooks/use-brands";
 import { useDashboardSummary } from "@/hooks/use-dashboard-summary";
-import { useListFilters } from "@/hooks/use-list-filters";
+import { useFilterNavigate, useListFilters } from "@/hooks/use-list-filters";
 import { usePromptsSummary } from "@/hooks/use-prompts-summary";
 import { useBrandParams } from "@/hooks/use-route-params";
 import { brandRank, LANDSCAPE_METRICS } from "@/lib/landscape";
@@ -209,48 +218,89 @@ function TrackingStats({
 	);
 }
 
-/**
- * Shown until the first evaluation lands. What to do next depends on whether
- * any prompt is configured, and whether any of them are enabled.
- */
-function AwaitingFirstEvaluation({ totalPrompts, hasPrompts }: { totalPrompts: number; hasPrompts: boolean }) {
+function DelayedRunsAlert() {
+	return (
+		<Alert>
+			<IconAlertTriangle className="text-amber-600!" />
+			<AlertTitle>{m.evaluations_delayed()}</AlertTitle>
+			<AlertDescription>{m.check_worker_and_api_keys()}</AlertDescription>
+		</Alert>
+	);
+}
+
+function EmptyOverview({
+	summary,
+	trackingState,
+	promptCount = 0,
+}: {
+	summary: DashboardSummaryResponse;
+	trackingState?: BrandTrackingState;
+	promptCount?: number;
+}) {
 	const params = useBrandParams();
-	const hasEnabledPrompts = totalPrompts > 0;
-	const message = hasEnabledPrompts
-		? m.you_are_ready_to()
-		: hasPrompts
-			? m.you_have_prompts_configured()
-			: m.set_up_prompts_to();
+	const setFilters = useFilterNavigate();
+	const { model, lookback, tags, countries, languages, clearFilters } = useListFilters();
+	const filtered = model !== ALL_MODELS_VALUE || tags.length + countries.length + languages.length > 0;
+	const allTime = lookback === "all";
+	const hasPrompts = promptCount > 0;
+	const enabled = summary.totalPrompts > 0;
+	let title = m.no_data_yet();
+	let message = hasPrompts ? m.you_have_prompts_configured() : m.set_up_prompts_to();
+	let action = (
+		<Link
+			to="/app/org/$org/brand/$brand/settings/prompts"
+			params={params}
+			className={buttonVariants({ variant: "outline" })}
+		>
+			{enabled ? m.view_your_prompts() : hasPrompts ? m.edit_prompts() : m.set_up_prompts()}
+			<IconArrowRight />
+		</Link>
+	);
+
+	if (filtered) {
+		title = m.no_matching_evaluations();
+		message = m.no_results_match_your();
+		action = (
+			<Button variant="outline" onClick={clearFilters}>
+				{m.clear_filters()}
+			</Button>
+		);
+	} else if (enabled && summary.hasHistory && !allTime) {
+		title = m.no_evaluations_in_range();
+		message = m.try_a_wider_date_range();
+		action = (
+			<Button variant="outline" onClick={() => setFilters({ lookback: "all" })}>
+				{m.view_all_time()}
+			</Button>
+		);
+	} else if (trackingState === "paused") {
+		title = m.tracking_paused_title();
+		message = m.resolve_payment_to_resume();
+		action = (
+			<Link
+				to="/app/org/$org/settings/billing"
+				params={{ org: params.org }}
+				className={buttonVariants({ variant: "outline" })}
+			>
+				{m.billing()}
+			</Link>
+		);
+	} else if (trackingState === "disabled") {
+		title = m.tracking_paused_title();
+		message = m.tracking_disabled_for_brand();
+	} else if (enabled) {
+		if (!summary.runsDelayed && !summary.hasHistory) title = m.waiting_for_first_evaluation();
+		message = m.results_appear_automatically();
+	}
 
 	return (
 		<div className="flex flex-1 flex-col items-center justify-center p-8 max-w-xl mx-auto text-center">
 			<div className="rounded-full bg-muted p-4 mb-6">
 				<IconClock className="h-10 w-10 text-muted-foreground" />
 			</div>
-			<h2 className="text-2xl font-bold mb-3">
-				{hasEnabledPrompts ? m.waiting_for_first_evaluation() : m.no_data_yet()}
-			</h2>
+			<h2 className="text-2xl font-bold mb-3">{title}</h2>
 			<p className="text-muted-foreground mb-6 text-balance">{message}</p>
-			<div className="flex flex-col gap-3 w-full">
-				{hasEnabledPrompts && (
-					<div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
-						<div className="flex items-center gap-2">
-							<IconList className="h-5 w-5 text-muted-foreground" />
-							<span className="text-sm">{m.prompts_configured_and_enabled()}</span>
-						</div>
-						<span className="font-semibold">{totalPrompts.toLocaleString(getLocale())}</span>
-					</div>
-				)}
-				<Link
-					to="/app/org/$org/brand/$brand/settings/prompts"
-					params={params}
-					className={buttonVariants({ variant: "outline", className: "w-full" })}
-				>
-					{hasEnabledPrompts ? m.view_your_prompts() : hasPrompts ? m.edit_prompts() : m.set_up_prompts()}{" "}
-					<IconArrowRight className="h-4 w-4 ml-1" />
-				</Link>
-			</div>
-			{hasEnabledPrompts && <p className="text-xs text-muted-foreground mt-6">{m.refresh_this_page_in()}</p>}
+			{action}
 		</div>
 	);
 }
@@ -310,6 +360,23 @@ function OverviewFigures({
 	);
 }
 
+function OverviewResults({
+	summary,
+	brand,
+	loading,
+	failed,
+}: {
+	summary?: DashboardSummaryResponse;
+	brand?: { trackingState: BrandTrackingState; promptCount: number };
+	loading: boolean;
+	failed: boolean;
+}) {
+	if (!loading && summary?.totalRuns === 0) {
+		return <EmptyOverview summary={summary} trackingState={brand?.trackingState} promptCount={brand?.promptCount} />;
+	}
+	return <OverviewFigures summary={summary} loading={loading} failed={failed} />;
+}
+
 // A brand that failed to load also lands on the wizard, the safe fallback.
 function showsOnboarding(isLoading: boolean, brand: { trackingState: BrandTrackingState } | undefined): boolean {
 	if (isLoading) return false;
@@ -325,6 +392,7 @@ function DashboardPage() {
 	const {
 		data: summary,
 		isLoading: isLoadingSummary,
+		isPlaceholderData,
 		error: summaryError,
 	} = useDashboardSummary(brand?.id, {
 		lookback,
@@ -339,15 +407,11 @@ function DashboardPage() {
 	const clientConfig = context.clientConfig;
 	// The footer reports what this brand actually runs, resolved server-side.
 	const trackedTargets = brand?.trackedTargets ?? [];
-	const loading = isLoadingBrand || isLoadingSummary;
+	// An empty state explains the filters it was fetched for, so it can't stand in for the next ones.
+	const loading = isLoadingBrand || isLoadingSummary || (isPlaceholderData && summary?.totalRuns === 0);
 
 	if (showsOnboarding(isLoadingBrand, brand)) {
 		return <ResearchBrandData brandId={brandId} clientConfig={clientConfig} />;
-	}
-
-	// No runs yet (and no filter narrowing them away): nothing to plot, so point at what to do next.
-	if (!loading && summary?.totalRuns === 0 && !modelParam && !narrowed) {
-		return <AwaitingFirstEvaluation totalPrompts={summary.totalPrompts} hasPrompts={(brand?.promptCount ?? 0) > 0} />;
 	}
 
 	return (
@@ -371,7 +435,9 @@ function DashboardPage() {
 					</FilterSection>
 				</PageHeader>
 
-				<OverviewFigures summary={summary} loading={loading} failed={!!summaryError && !summary} />
+				{summary?.runsDelayed && <DelayedRunsAlert />}
+
+				<OverviewResults summary={summary} brand={brand} loading={loading} failed={!!summaryError && !summary} />
 
 				<section className="shrink-0 pt-2">
 					<TrackingStats
