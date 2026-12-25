@@ -1398,6 +1398,50 @@
 				},
 				"required": ["brandId", "range", "totals", "data", "pagination"]
 			},
+			"CitationGap": {
+				"type": "object",
+				"properties": {
+					"promptId": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"value": {
+						"type": "string",
+						"description": "The prompt text."
+					},
+					"competitorCitationCount": {
+						"type": "integer",
+						"description": "Total competitor citations across answers to this prompt in the window."
+					},
+					"uniqueCompetitors": {
+						"type": "integer",
+						"description": "Distinct tracked competitors cited for this prompt."
+					}
+				},
+				"required": ["promptId", "value", "competitorCitationCount", "uniqueCompetitors"]
+			},
+			"CitationGapList": {
+				"type": "object",
+				"properties": {
+					"brandId": {
+						"type": "string"
+					},
+					"range": {
+						"$ref": "#/components/schemas/DateRange"
+					},
+					"data": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/CitationGap"
+						},
+						"description": "This page of prompts where competitors are cited and the brand is not, ordered by competitor citation count descending."
+					},
+					"pagination": {
+						"$ref": "#/components/schemas/Pagination"
+					}
+				},
+				"required": ["brandId", "range", "data", "pagination"]
+			},
 			"FanoutQuery": {
 				"type": "object",
 				"properties": {
@@ -2914,6 +2958,80 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/CitationUrlList"
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/ValidationError"
+					},
+					"401": {
+						"$ref": "#/components/responses/UnauthorizedError"
+					},
+					"403": {
+						"$ref": "#/components/responses/ForbiddenError"
+					},
+					"404": {
+						"$ref": "#/components/responses/NotFoundError"
+					},
+					"429": {
+						"$ref": "#/components/responses/RateLimitError"
+					},
+					"500": {
+						"$ref": "#/components/responses/InternalServerError"
+					}
+				}
+			}
+		},
+		"/brands/{brandId}/citations/gaps": {
+			"get": {
+				"summary": "List content gaps",
+				"description": "Prompts whose answers cite at least one tracked competitor's site and never the brand's own over the window, ordered by competitor citation count.",
+				"operationId": "listBrandCitationGaps",
+				"tags": ["Analytics"],
+				"security": [
+					{
+						"BearerAuth": ["read"]
+					}
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/BrandIdPath"
+					},
+					{
+						"$ref": "#/components/parameters/WindowStart"
+					},
+					{
+						"$ref": "#/components/parameters/WindowEnd"
+					},
+					{
+						"$ref": "#/components/parameters/ModelFilter"
+					},
+					{
+						"$ref": "#/components/parameters/TagsFilter"
+					},
+					{
+						"$ref": "#/components/parameters/Page"
+					},
+					{
+						"$ref": "#/components/parameters/AnalyticsListLimit"
+					},
+					{
+						"name": "q",
+						"in": "query",
+						"description": "Case-insensitive substring match on the prompt text.",
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "List content gaps",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/CitationGapList"
 								}
 							}
 						}
