@@ -21,6 +21,19 @@ describe("parseSitemap", () => {
 		});
 	});
 
+	it("keeps the page address when an entry also lists images", () => {
+		const xml = `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://example.com/post</loc>
+    <image:image><image:loc>https://cdn.example.com/a.jpg</image:loc></image:image>
+    <image:image><image:loc>https://cdn.example.com/b.jpg</image:loc></image:image>
+    <lastmod>2026-01-01</lastmod>
+  </url>
+</urlset>`;
+
+		expect(parseSitemap(xml).entries).toEqual([{ loc: "https://example.com/post", lastmod: "2026-01-01" }]);
+	});
+
 	it("reads the child sitemaps of an index", () => {
 		const xml = "<sitemapindex><sitemap><loc>https://example.com/s1.xml</loc></sitemap></sitemapindex>";
 
