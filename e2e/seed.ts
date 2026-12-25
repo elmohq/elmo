@@ -66,7 +66,7 @@ function toPermissions(scopes: readonly string[]): Record<string, string[]> {
 async function seedApiKeys(client: pg.Client): Promise<void> {
   const [{ exists }] = (
     await client.query<{ exists: boolean }>(
-      "SELECT to_regclass('public.apikey') IS NOT NULL AS exists",
+      "SELECT to_regclass('apikey') IS NOT NULL AS exists",
     )
   ).rows;
   if (!exists) {

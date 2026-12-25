@@ -86,7 +86,7 @@ The database schema is defined with Drizzle ORM in `packages/lib/src/db/`. Key t
 - **evaluations** — Results from querying AI models
 - **citations** — URLs cited by AI models in their responses
 
-Migrations are generated with `drizzle-kit generate` and applied with `drizzle-kit migrate`.
+Migrations are generated with `pnpm --filter @workspace/lib db:generate` and applied with `drizzle-kit migrate`. Generate them through that script rather than `drizzle-kit generate` directly: it removes the `"public".` prefix Drizzle puts on enum types and foreign keys, so a migration lands in whichever schema `DATABASE_SCHEMA` selects.
 
 Never use `drizzle-kit push` against a deployment. It diffs the live database
 against the schema files rather than replaying migrations, so it drops any index

@@ -1,4 +1,4 @@
-import { db } from "@workspace/lib/db/db";
+import { db, pgbossSchema } from "@workspace/lib/db/db";
 import { sql } from "drizzle-orm";
 import { createMultiplePromptJobSchedulers } from "@/lib/job-scheduler";
 
@@ -27,8 +27,9 @@ export async function expeditePromptRuns(promptIds: string[]): Promise<void> {
 			promptIds.map((id) => sql`${id}`),
 			sql`, `,
 		);
+		const bossSchema = sql.raw(`"${pgbossSchema()}"`);
 		const result = await db.execute(sql`
-			UPDATE pgboss.job
+			UPDATE ${bossSchema}.job
 			SET start_after = now()
 			WHERE name = 'process-prompt'
 			  AND state = 'created'

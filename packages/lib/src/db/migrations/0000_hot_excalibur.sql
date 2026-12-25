@@ -1,5 +1,5 @@
-CREATE TYPE "public"."model_groups" AS ENUM('openai', 'anthropic', 'google');--> statement-breakpoint
-CREATE TYPE "public"."report_status" AS ENUM('pending', 'processing', 'completed', 'failed');--> statement-breakpoint
+CREATE TYPE "model_groups" AS ENUM('openai', 'anthropic', 'google');--> statement-breakpoint
+CREATE TYPE "report_status" AS ENUM('pending', 'processing', 'completed', 'failed');--> statement-breakpoint
 CREATE TABLE "brands" (
 	"id" text PRIMARY KEY NOT NULL,
 	"name" text NOT NULL,
@@ -60,9 +60,9 @@ CREATE TABLE "reports" (
 );
 --> statement-breakpoint
 ALTER TABLE "reports" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
-ALTER TABLE "competitors" ADD CONSTRAINT "competitors_brand_id_brands_id_fk" FOREIGN KEY ("brand_id") REFERENCES "public"."brands"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "prompt_runs" ADD CONSTRAINT "prompt_runs_prompt_id_prompts_id_fk" FOREIGN KEY ("prompt_id") REFERENCES "public"."prompts"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "prompts" ADD CONSTRAINT "prompts_brand_id_brands_id_fk" FOREIGN KEY ("brand_id") REFERENCES "public"."brands"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "competitors" ADD CONSTRAINT "competitors_brand_id_brands_id_fk" FOREIGN KEY ("brand_id") REFERENCES "brands"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "prompt_runs" ADD CONSTRAINT "prompt_runs_prompt_id_prompts_id_fk" FOREIGN KEY ("prompt_id") REFERENCES "prompts"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "prompts" ADD CONSTRAINT "prompts_brand_id_brands_id_fk" FOREIGN KEY ("brand_id") REFERENCES "brands"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "prompt_runs_prompt_id_created_at_idx" ON "prompt_runs" USING btree ("prompt_id","created_at");--> statement-breakpoint
 CREATE INDEX "prompt_runs_created_at_idx" ON "prompt_runs" USING btree ("created_at");--> statement-breakpoint
 CREATE INDEX "prompt_runs_web_search_created_at_idx" ON "prompt_runs" USING btree ("web_search_enabled","created_at");--> statement-breakpoint
