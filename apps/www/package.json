@@ -30,7 +30,7 @@
 		"@workspace/og": "workspace:*",
 		"@workspace/ui": "workspace:*",
 		"fumadocs-core": "^16.20.4",
-		"fumadocs-mdx": "^16.1.2",
+		"fumadocs-mdx": "^16.1.6",
 		"fumadocs-openapi": "^12.6.14",
 		"fumadocs-ui": "^16.20.4",
 		"lucide-react": "catalog:",
