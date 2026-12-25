@@ -18,7 +18,7 @@ export const shareOfVoiceEntrySchema = z.object({
 	position: positionSchema,
 });
 
-export const shareOfVoicePointSchema = z.object({
+const shareOfVoicePointSchema = z.object({
 	date: z.iso.date(),
 	share: z.number().gte(0).lte(1).nullable(),
 });
@@ -34,7 +34,7 @@ export const modelVisibilitySchema = z.object({
 	position: positionSchema,
 });
 
-export const brandSentimentSchema = z.object({
+const brandSentimentSchema = z.object({
 	...sentimentSummarySchema.shape,
 	series: z.array(
 		z.object({
@@ -47,7 +47,7 @@ export const brandSentimentSchema = z.object({
 	),
 });
 
-export const brandPositionSchema = z.object({
+const brandPositionSchema = z.object({
 	average: z.number().gte(1).nullable(),
 	series: z.array(
 		z.object({
