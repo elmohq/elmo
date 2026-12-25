@@ -791,6 +791,9 @@ importers:
       remark-stringify:
         specifier: ^11.0.0
         version: 11.0.0
+      shiki:
+        specifier: ^4.6.1
+        version: 4.6.1
       tailwindcss:
         specifier: 'catalog:'
         version: 4.3.5
@@ -13405,37 +13408,31 @@ snapshots:
       '@shikijs/vscode-textmate': 10.1.0
       '@types/hast': 3.0.5
       hast-util-to-html: 9.0.6
-    optional: true
 
   '@shikijs/engine-javascript@4.6.1':
     dependencies:
       '@shikijs/types': 4.6.1
       '@shikijs/vscode-textmate': 10.1.0
       oniguruma-to-es: 4.3.6
-    optional: true
 
   '@shikijs/engine-oniguruma@4.6.1':
     dependencies:
       '@shikijs/types': 4.6.1
       '@shikijs/vscode-textmate': 10.1.0
-    optional: true
 
   '@shikijs/langs@4.6.1':
     dependencies:
       '@shikijs/types': 4.6.1
-    optional: true
 
   '@shikijs/primitive@4.6.1':
     dependencies:
       '@shikijs/types': 4.6.1
       '@shikijs/vscode-textmate': 10.1.0
       '@types/hast': 3.0.5
-    optional: true
 
   '@shikijs/themes@4.6.1':
     dependencies:
       '@shikijs/types': 4.6.1
-    optional: true
 
   '@shikijs/types@4.6.1':
     dependencies:
@@ -17962,15 +17959,13 @@ snapshots:
     dependencies:
       mimic-fn: 2.1.0
 
-  oniguruma-parser@0.12.2:
-    optional: true
+  oniguruma-parser@0.12.2: {}
 
   oniguruma-to-es@4.3.6:
     dependencies:
       oniguruma-parser: 0.12.2
       regex: 6.1.0
       regex-recursion: 6.0.2
-    optional: true
 
   open@10.2.0:
     dependencies:
@@ -18709,15 +18704,12 @@ snapshots:
   regex-recursion@6.0.2:
     dependencies:
       regex-utilities: 2.3.0
-    optional: true
 
-  regex-utilities@2.3.0:
-    optional: true
+  regex-utilities@2.3.0: {}
 
   regex@6.1.0:
     dependencies:
       regex-utilities: 2.3.0
-    optional: true
 
   rehype-external-links@3.0.0:
     dependencies:
@@ -19049,7 +19041,6 @@ snapshots:
       '@shikijs/types': 4.6.1
       '@shikijs/vscode-textmate': 10.1.0
       '@types/hast': 3.0.5
-    optional: true
 
   side-channel-list@1.0.1:
     dependencies:

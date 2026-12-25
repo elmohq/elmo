@@ -2,7 +2,7 @@
 // $.tsx and index.tsx only reference DocsPageLayout from inside the route's
 // `component:`, which @tanstack/router-plugin auto-splits into its own chunk.
 // The static imports below get hoisted into that chunk, so the heavy
-// fumadocs-ui + highlighter + orama deps stay out of the main bundle that loads
+// fumadocs-ui + shiki + orama deps stay out of the main bundle that loads
 // on the marketing pages.
 
 import { DocsSidebar } from "@workspace/docs/components/docs-sidebar";
