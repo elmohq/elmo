@@ -2,7 +2,7 @@
 // $.tsx and index.tsx only reference DocsPageLayout from inside the route's
 // `component:`, which @tanstack/router-plugin auto-splits into its own chunk.
 // The static imports below get hoisted into that chunk, so the heavy
-// fumadocs-ui + shiki + orama deps stay out of the main bundle that loads
+// fumadocs-ui + highlighter + orama deps stay out of the main bundle that loads
 // on the marketing pages.
 
 import { DocsSidebar } from "@workspace/docs/components/docs-sidebar";
@@ -190,7 +190,7 @@ export function DocsPageLayout({ loaderData }: { loaderData: LoaderData }) {
 	const data = useFumadocsLoader(loaderData);
 
 	return (
-		<RootProvider theme={{ defaultTheme: "light", forcedTheme: "light" }} search={{ enabled: false }}>
+		<RootProvider theme={{ defaultTheme: "light", forcedTheme: "light", hotKey: false }} search={{ enabled: false }}>
 			<div className="min-h-screen">
 				<Navbar />
 				<div className="mx-auto max-w-6xl px-4 py-8 md:px-6 lg:px-8">

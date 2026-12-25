@@ -12,7 +12,8 @@ import { canonicalUrl, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo";
 const SECURITY_HEADERS: Record<string, string> = {
 	"Content-Security-Policy": [
 		"default-src 'self'",
-		`script-src 'self' 'unsafe-inline' https://var.elmohq.com https://*.crisp.chat ${CAL_EMBED_CSP} ${AD_TAG_CSP.script}`,
+		// The API reference highlights code with WebAssembly and crashes without 'wasm-unsafe-eval'.
+		`script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://var.elmohq.com https://*.crisp.chat ${CAL_EMBED_CSP} ${AD_TAG_CSP.script}`,
 		`style-src 'self' 'unsafe-inline' https://*.crisp.chat ${AD_TAG_CSP.style}`,
 		"img-src 'self' data: https:",
 		`font-src 'self' data: https://*.crisp.chat ${AD_TAG_CSP.font}`,
