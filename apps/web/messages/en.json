@@ -103,6 +103,7 @@
 	"annual_billing": "Annual billing",
 	"another_user": "another user",
 	"another_wording_of_this": "Another wording of this question...",
+	"answers_mention_names": "Answers mention {names}",
 	"answers_that_dont_mention": "Answers that don't mention you aren't counted.",
 	"api_access": "API access",
 	"api_access_is_disabled": "API access is disabled in demo mode.",
@@ -258,6 +259,16 @@
 	"competitor_domains_only_added": "{#competitor}Competitor{/competitor} domains are only those you've added to your {#link}tracked competitors list{/link}. Other domains appear under their detected category (Google, Social Media, Institutional, or Other).",
 	"competitor_domains_only_tracked": "{#competitor}Competitor{/competitor} domains are only those in your {#link}tracked competitors list{/link}.",
 	"competitor_name": "Competitor name",
+	"competitor_owned_sites_left_out": [
+		{
+			"declarations": ["input count", "input formatted", "input citations", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{formatted} competitor-owned site, cited {citations}×, is left out.",
+				"countPlural=other": "{formatted} competitor-owned sites, cited {citations}×, are left out."
+			}
+		}
+	],
 	"competitor_visibility_ascending": "Competitor Visibility ↑",
 	"competitor_visibility_descending": "Competitor Visibility ↓",
 	"competitors": "Competitors",
@@ -346,6 +357,16 @@
 	"count_max_competitors_configured": "{#count}{count}/{max}{/count} competitors configured",
 	"count_max_items_added": "{#count}{count}/{max}{/count} items added. Remove an item to add a new one.",
 	"count_max_items_entered": "{#count}{count}/{max}{/count} items entered.",
+	"count_models": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} model",
+				"countPlural=other": "{count} models"
+			}
+		}
+	],
 	"count_of_total_results": "{count} of {total} results",
 	"count_platforms_selected": [
 		{
@@ -368,6 +389,16 @@
 		}
 	],
 	"count_selected": "{#count}{count}{/count} selected",
+	"count_sites_below_minimum": [
+		{
+			"declarations": ["input count", "input formatted", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{formatted} more site is cited less often than this minimum.",
+				"countPlural=other": "{formatted} more sites are cited less often than this minimum."
+			}
+		}
+	],
 	"count_suggested_prompts_below": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -647,6 +678,7 @@
 	"members": "Members",
 	"mention_rate": "Mention Rate",
 	"mentions": "Mentions",
+	"minimum_citations": "Minimum Citations",
 	"missing_environment_configuration": "Missing environment configuration",
 	"mixed": "Mixed",
 	"mo": "/mo",
@@ -752,6 +784,7 @@
 	"no_runs_match_this": "No runs match this filter.",
 	"no_runs_with_web": "No runs with web search enabled for the selected filters. Fan-out appears once your prompts have been run by an engine with web search.",
 	"no_sentiment_yet_across": "{#summary}No sentiment yet{/summary}{#rest} across {all} answers{/rest}",
+	"no_sites_reach_minimum": "No sites reach this minimum in the current filters.",
 	"no_specific_prompts_linked": "No specific prompts linked.",
 	"no_subscription_on_file": "No subscription on file.",
 	"no_tags_available": "No tags available",
@@ -793,6 +826,9 @@
 	"other_sources": "Other Sources",
 	"other_websites": "Other Websites",
 	"outreach": "Outreach",
+	"outreach_targets": "Outreach Targets",
+	"outreach_targets_description": "Sites cited in answers that mention your competitors, but never in answers that mention you",
+	"outreach_targets_tooltip": "AI engines already cite these sites for your prompts, but no answer citing them in this period mentioned your brand. That makes them places to pitch for coverage.",
 	"over_plan_limit": "That is {excess} more than your plan allows. Clear some, or upgrade.",
 	"overall_sov": "Overall SoV",
 	"overview": "Overview",

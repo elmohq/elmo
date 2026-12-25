@@ -4,7 +4,9 @@ import {
 	getCitationDomainPage,
 	getCitationSummary,
 	getCitationUrlPage,
+	getDomainReach,
 } from "@/lib/citation-read";
+import { findOutreachTargets } from "@/lib/outreach-targets";
 import {
 	getPerPromptCitationDomains,
 	getPerPromptDailyCitationClasses,
@@ -229,6 +231,113 @@ describe("citation channel rows", () => {
 		expect(Object.fromEntries(competitors.map((row) => [row.domain, [row.competitor_name, row.count]]))).toEqual({
 			"video.example": ["Rival", 2],
 			"review.example": ["Rival", 1],
+		});
+	});
+});
+
+describe("outreach targets", () => {
+	let outreachBrandId: string;
+	let scope: { brandId: string; timezone: string; promptIds: string[]; from: string; to: string };
+	const none = { brandDomains: [], competitorDomains: [] };
+
+	const find = async (window: typeof scope, minCitations = 2) =>
+		findOutreachTargets({
+			rows: await getCitationChannelRows(window),
+			brandDomains: new Set(["acme.example"]),
+			competitorDomains: new Set(["rival.example"]),
+			competitorNames: ["Rival", "Other"],
+			minCitations,
+		});
+
+	beforeAll(async () => {
+		outreachBrandId = await createBrand({ name: "Acme", website: "https://acme.example" });
+		const first = await createPrompt(outreachBrandId, { value: "best crm" });
+		const second = await createPrompt(outreachBrandId, { value: "crm for startups" });
+		const answer = async (
+			prompt: string,
+			at: string,
+			mentions: { brand: boolean; competitors: string[] },
+			urls: string[],
+			model?: string,
+		) => {
+			const run = await createRun(outreachBrandId, prompt, {
+				at,
+				brandMentioned: mentions.brand,
+				competitors: mentions.competitors,
+				...(model ? { model } : {}),
+			});
+			for (const url of urls) await createCitation(run, url);
+		};
+		await answer(first, "2026-03-09T10:00:00Z", { brand: true, competitors: ["Rival"] }, [
+			"https://g2.example/crm",
+			"https://blog.example/a",
+		]);
+		await answer(first, "2026-03-10T10:00:00Z", { brand: false, competitors: ["Rival"] }, [
+			"https://crmweekly.example/a",
+			"https://rival.example/pricing",
+			GOOGLE_SEARCH,
+		]);
+		await answer(
+			second,
+			"2026-03-11T10:00:00Z",
+			{ brand: false, competitors: ["Rival"] },
+			["https://crmweekly.example/b", "https://g2.example/other"],
+			"perplexity",
+		);
+		await answer(second, "2026-03-12T10:00:00Z", { brand: false, competitors: ["Rival", "Other"] }, [
+			"https://salesstack.example/a",
+		]);
+		await answer(first, "2026-03-13T10:00:00Z", { brand: false, competitors: [] }, [
+			"https://wiki.example/a",
+			"https://wiki.example/b",
+		]);
+		await answer(first, "2026-03-20T10:00:00Z", { brand: true, competitors: [] }, ["https://crmweekly.example/a"]);
+		await rebuildRollups(outreachBrandId);
+		scope = {
+			brandId: outreachBrandId,
+			timezone: "UTC",
+			promptIds: [first, second],
+			from: "2026-03-08",
+			to: "2026-03-14",
+		};
+	});
+
+	afterAll(async () => {
+		await deleteBrand(outreachBrandId);
+	});
+
+	it("finds the sites only competitors' answers cite, with the competitors' own sites set apart", async () => {
+		expect(await find(scope)).toEqual({
+			targets: [{ domain: "crmweekly.example", citations: 2, competitors: ["Rival"] }],
+			belowMinimum: 1,
+			competitorOwned: { domains: 1, citations: 1 },
+		});
+	});
+
+	it("follows the window and the prompt filter", async () => {
+		expect((await find({ ...scope, to: "2026-03-20" })).targets).toEqual([]);
+		const onePrompt = await find({ ...scope, promptIds: [scope.promptIds[1]] }, 1);
+		expect(onePrompt.targets.map(({ domain, citations }) => [domain, citations])).toEqual([
+			["crmweekly.example", 1],
+			["g2.example", 1],
+			["salesstack.example", 1],
+		]);
+	});
+
+	it("counts each site's citations as Top Cited Domains does", async () => {
+		const previous = { ...scope, from: "2026-03-01", to: "2026-03-07" };
+		const { rows } = await getCitationDomainPage(scope, previous, none, {}, 50, 0);
+		const topCited = new Map(rows.map((row) => [row.domain, row.count]));
+		const { targets } = await find(scope, 1);
+		expect(targets).toHaveLength(2);
+		for (const target of targets) expect(target.citations).toBe(topCited.get(target.domain));
+	});
+
+	it("counts the distinct prompts and models citing each site", async () => {
+		const reach = await getDomainReach(scope, ["crmweekly.example", "wiki.example"]);
+		expect(Object.fromEntries(reach)).toEqual({
+			"crmweekly.example": { prompts: 2, models: 2 },
+			"wiki.example": { prompts: 1, models: 1 },
 		});
 	});
 });

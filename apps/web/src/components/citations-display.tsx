@@ -20,6 +20,7 @@ import {
 	RemoteTopUrlsCard,
 } from "@/components/citations/citation-lists";
 import { ContentGapsCard } from "@/components/citations/content-gaps-card";
+import { RemoteOutreachTargetsCard } from "@/components/citations/outreach-targets-card";
 import { RecentChangesCard } from "@/components/citations/recent-changes-card";
 import { RedditCard } from "@/components/citations/reddit-card";
 import { CATEGORY_META, PAGE_TYPE_META } from "@/components/citations/shared";
@@ -243,6 +244,8 @@ export function CitationsDisplay({
 						<LocalTopDomainsCard domains={citationData.domainDistribution} {...domainCardProps} />
 					)
 				: listSource && <RemoteTopDomainsCard source={listSource} {...domainCardProps} />}
+
+			<RemoteOutreachTargetsCard source={listSource} onDomainSelect={openInFlow} />
 
 			{flowSource && <CitationFlowSection source={flowSource} domain={flowDomain} onDomainChange={setFlowDomain} />}
 

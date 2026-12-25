@@ -484,16 +484,24 @@ export async function getCitationTotals(
 	};
 }
 
-export async function getDomainPromptCounts(scope: AnalyticsScope, domains: string[]): Promise<Map<string, number>> {
+/** How many distinct prompts and models cite each domain. */
+export async function getDomainReach(
+	scope: AnalyticsScope,
+	domains: string[],
+): Promise<Map<string, { prompts: number; models: number }>> {
 	if (domains.length === 0) return new Map();
-	const rows = await queryPg<{ domain: string; prompt_count: number }>(sql`
-		SELECT p.domain, count(DISTINCT r.prompt_id)::int AS prompt_count
+	const rows = await queryPg<{ domain: string; prompts: number; models: number }>(sql`
+		SELECT p.domain, count(DISTINCT r.prompt_id)::int AS prompts, count(DISTINCT r.model)::int AS models
 		FROM rollup_citation_urls r
 		JOIN rollup_citation_pages p ON p.brand_id = r.brand_id AND p.page_id = r.page_id
 		WHERE ${rollupScope(scope, "r")} AND p.domain = ANY(${textList(domains)})
 		GROUP BY p.domain
 	`);
-	return new Map(rows.map((row) => [row.domain, Number(row.prompt_count)]));
+	return new Map(rows.map((row) => [row.domain, { prompts: Number(row.prompts), models: Number(row.models) }]));
+}
+
+export async function getDomainPromptCounts(scope: AnalyticsScope, domains: string[]): Promise<Map<string, number>> {
+	return new Map([...(await getDomainReach(scope, domains))].map(([domain, reach]) => [domain, reach.prompts]));
 }
 
 // Subdomains match by suffix as `inDomainSet` does; Google surfaces are left out as everywhere else on the Citations page.
