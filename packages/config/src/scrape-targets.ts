@@ -113,6 +113,7 @@ export const API_PROVIDER_LABELS = [
 	["mistral-api", "Mistral API"],
 	["gemini-api", "Gemini API"],
 	["zai-api", "Z.ai API"],
+	["xai-api", "xAI API"],
 	["openrouter", "OpenRouter"],
 ] as const;
 
@@ -192,6 +193,8 @@ export const STATUS_TARGETS = [
 export const UNMONITORED_TARGETS = [
 	"gemini:gemini-api:gemini-3.8-flash",
 	"gemini:gemini-api:gemini-3.8-flash:online",
+	"grok:xai-api:grok-4.7",
+	"grok:xai-api:grok-4.7:online",
 	"glm:zai-api:glm-5.2",
 	"glm:zai-api:glm-5.2:online",
 ];
