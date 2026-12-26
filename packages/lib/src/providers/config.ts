@@ -29,6 +29,7 @@ export const API_PROVIDER_MAX_OUTPUT_TOKENS: Record<string, number> = {
 	"mistral-api": 8000,
 	"gemini-api": 8000,
 	"zai-api": 8000,
+	"xai-api": 8000,
 };
 
 /** A clipped answer stores as a real-looking run, so log it (without failing) to tune the caps. */
@@ -75,6 +76,7 @@ export function validateScrapeTargets(
 				config.provider === "mistral-api" ||
 				config.provider === "gemini-api" ||
 				config.provider === "zai-api" ||
+				config.provider === "xai-api" ||
 				config.provider === "openrouter") &&
 			!config.version
 		)
