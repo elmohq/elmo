@@ -66,7 +66,6 @@ export {
 	type TopPick,
 } from "./list-pages";
 export {
-	type CostPerAnswerRow,
 	costPerAnswerRows,
 	ELMO_PRICE_FACTS,
 	type ElmoVsRow,
@@ -86,15 +85,12 @@ export {
 	type CompareExplainer,
 	type Competitor,
 	type CompetitorCategory,
-	type CompetitorPlan,
 	ELMO_FEATURES,
 	elmoDeclines,
 	FEATURE_CATEGORIES,
 	type FeatureExplainer,
 	type FeatureKey,
 	getFeatureLabel,
-	getFeatureSearchTerm,
 	getScreenshotUrl,
 	isLowDR,
-	isRetired,
 } from "./types";

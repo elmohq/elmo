@@ -4,11 +4,12 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { pack } from "tar-stream";
 
-const SKILLS_DIR = new URL("../../../skills/", import.meta.url).pathname;
-const OUT_DIR = new URL("../public/.well-known/agent-skills/", import.meta.url).pathname;
+const SKILLS_DIR = fileURLToPath(new URL("../../../skills/", import.meta.url));
+const OUT_DIR = fileURLToPath(new URL("../public/.well-known/agent-skills/", import.meta.url));
 
 function listFiles(dir) {
 	return readdirSync(dir, { withFileTypes: true, recursive: true })

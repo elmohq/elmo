@@ -47,6 +47,25 @@ export function joinTags(tags: readonly string[]): string | undefined {
 	return tags.length > 0 ? tags.join(",") : undefined;
 }
 
+/** Lookback is absent because it never narrows a page to zero on its own. */
+export const CLEARED_FILTERS = {
+	q: undefined,
+	tags: undefined,
+	countries: undefined,
+	languages: undefined,
+	model: undefined,
+} satisfies Partial<BrandFilterSearch>;
+
+export function hasActiveFilters(filters: BrandFilterSearch): boolean {
+	return (
+		Boolean(filters.q) ||
+		splitTags(filters.tags).length > 0 ||
+		parseCountryFilter(filters.countries).length > 0 ||
+		parseLanguageFilter(filters.languages).length > 0 ||
+		(filters.model ?? ALL_MODELS_VALUE) !== ALL_MODELS_VALUE
+	);
+}
+
 export function coerceLookback(raw: string | null | undefined, fallback: LookbackPeriod): LookbackPeriod {
 	const parsed = lookbackSchema.safeParse(raw);
 	return parsed.success ? parsed.data : fallback;
@@ -95,13 +114,10 @@ export function useListFilters() {
 		countries,
 		languages,
 		search,
-		/** True when any narrowing filter is active (lookback never narrows to
-		 *  zero on its own, so it doesn't count). Gates which empty state a
-		 *  page shows: "no data" vs "no matches for your filters". */
-		isFiltered:
-			Boolean(search) || tags.length > 0 || countries.length > 0 || languages.length > 0 || model !== ALL_MODELS_VALUE,
-		clearFilters: () =>
-			setFilters({ q: undefined, tags: undefined, countries: undefined, languages: undefined, model: undefined }),
+		/** Gates which empty state a page shows: "no data" vs "no matches for
+		 *  your filters". */
+		isFiltered: hasActiveFilters(urlFilters),
+		clearFilters: () => setFilters(CLEARED_FILTERS),
 	};
 }
 

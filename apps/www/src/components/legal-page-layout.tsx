@@ -45,7 +45,7 @@ function SiblingPolicies({ pages, currentSlug }: { pages: LegalPageSummary[]; cu
 
 export function LegalPageLayout({ data }: { data: LegalLoaderData }) {
 	return (
-		<RootProvider theme={{ defaultTheme: "light", forcedTheme: "light" }} search={{ enabled: false }}>
+		<RootProvider theme={{ defaultTheme: "light", forcedTheme: "light", hotKey: false }} search={{ enabled: false }}>
 			<div className="min-h-screen">
 				<Navbar />
 				<main className="mx-auto max-w-3xl px-4 py-12 md:px-6 lg:py-16">
