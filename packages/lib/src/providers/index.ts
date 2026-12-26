@@ -12,6 +12,7 @@ import { openrouter } from "./registry/openrouter";
 import { oxylabs } from "./registry/oxylabs";
 import { searchapi } from "./registry/searchapi";
 import { stub } from "./registry/stub";
+import { xaiApi } from "./registry/xai-api";
 import { zaiApi } from "./registry/zai-api";
 import type { ModelConfig, Provider, ProviderAccess } from "./types";
 
@@ -39,6 +40,7 @@ const providerMap: Record<string, Provider> = {
 	"mistral-api": mistralApi,
 	"gemini-api": geminiApi,
 	"zai-api": zaiApi,
+	"xai-api": xaiApi,
 	dataforseo,
 	openrouter,
 	stub,

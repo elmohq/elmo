@@ -974,3 +974,26 @@ describe("extractorFor", () => {
 		expect(extractorFor({ provider: "constructor", model: "claude" })).toBe("claude");
 	});
 });
+
+describe("xai responses extraction", () => {
+	const payload = {
+		model: "grok-4.7",
+		status: "completed",
+		output: [
+			{ type: "message", content: [{ type: "output_text", text: "The **Brooks Ghost** is a good beginner shoe." }] },
+		],
+		citations: ["https://www.runnersworld.com/best-running-shoes", "https://www.reddit.com/r/running/comments/x"],
+	};
+
+	it("reads the answer text from the Responses output", () => {
+		expect(extractTextContent(payload, "xai-api")).toBe("The **Brooks Ghost** is a good beginner shoe.");
+	});
+
+	it("reads the pages the response cited", () => {
+		expect(extractCitations(payload, "xai-api").map((c) => c.domain)).toEqual(["runnersworld.com", "reddit.com"]);
+	});
+
+	it("has no citations for an answer that did not search", () => {
+		expect(extractCitations({ output: [], citations: [] }, "xai-api")).toEqual([]);
+	});
+});
