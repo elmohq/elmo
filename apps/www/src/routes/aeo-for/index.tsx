@@ -9,9 +9,8 @@ import { Navbar } from "@/components/navbar";
 import { aeoHeadline, aeoVerticals } from "@/data/aeo-verticals";
 import { breadcrumbJsonLd, canonicalUrl, itemListJsonLd, ogMeta } from "@/lib/seo";
 
-const title = "Answer Engine Optimization by Industry · Elmo";
-const description =
-	"How answer engine optimization applies to your industry — 20 guides covering the prompts that matter, what to publish, and how AI engines pick sources in each one.";
+const title = `AEO Guides for ${aeoVerticals.length} Industries: SaaS, Healthcare, Insurance & More · Elmo`;
+const description = `${aeoVerticals.length} industry AEO guides covering SaaS, healthcare, insurance, law firms, local business and more: the prompts that matter, what to publish, and how AI engines pick sources in your sector.`;
 
 export const Route = createFileRoute("/aeo-for/")({
 	loader: () => ({

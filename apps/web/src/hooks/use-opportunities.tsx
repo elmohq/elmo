@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useResolvedBrandId } from "@/hooks/use-brand-id";
+import { browserTimezone } from "@/lib/viewer-timezone";
 import { getOpportunitiesFn } from "@/server/opportunities-fn";
 
 const opportunitiesKeys = {
@@ -19,7 +20,7 @@ export function useOpportunities(brandId?: string) {
 		queryKey: opportunitiesKeys.detail(resolvedBrandId || ""),
 		queryFn: () =>
 			getOpportunitiesFn({
-				data: { brandId: resolvedBrandId!, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone },
+				data: { brandId: resolvedBrandId!, timezone: browserTimezone() },
 			}),
 		enabled: !!resolvedBrandId,
 		staleTime: Number.POSITIVE_INFINITY,

@@ -194,8 +194,6 @@ export const stats: Stat[] = [
 	},
 ];
 
-export const statSlugs = new Set(stats.map((s) => s.slug));
-
 export const supportingPosts: { slug: string; group: StatGroup }[] = [
 	{ slug: "ai-citations", group: "Where AI cites from" },
 	{ slug: "microsoft-clarity-ai-citations", group: "What the numbers mean" },

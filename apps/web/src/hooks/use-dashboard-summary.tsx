@@ -1,12 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { useResolvedBrandId } from "@/hooks/use-brand-id";
 import type { LookbackPeriod } from "@/lib/lookback";
+import { browserTimezone } from "@/lib/viewer-timezone";
 import { getDashboardSummaryFn } from "@/server/dashboard";
 
 export interface DashboardFilters {
 	lookback: LookbackPeriod;
 	model?: string;
 	tags?: string[];
+	countries?: string[];
+	languages?: string[];
 }
 
 export const dashboardKeys = {
@@ -26,7 +29,9 @@ export function useDashboardSummary(brandId?: string, filters: DashboardFilters 
 					lookback: filters.lookback,
 					model: filters.model,
 					tags: filters.tags?.join(","),
-					timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+					countries: filters.countries?.join(","),
+					languages: filters.languages?.join(","),
+					timezone: browserTimezone(),
 				},
 			}),
 		enabled: !!resolvedBrandId,

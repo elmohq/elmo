@@ -21,10 +21,12 @@ import { AuthSplitLayout } from "@/components/auth/auth-split-layout";
 import { SalesFooterLinks, SalesPanel } from "@/components/auth/sales-panel";
 import FullPageCard from "@/components/full-page-card";
 import { LegalConsentNotice } from "@/components/legal-consent-notice";
-import { CAPTCHA_FAILED_MESSAGE, CaptchaError, isCaptchaRejection, useTurnstile } from "@/hooks/use-turnstile";
+import { RichMessage } from "@/components/rich-message";
+import { CaptchaError, captchaFailedMessage, isCaptchaRejection, useTurnstile } from "@/hooks/use-turnstile";
 import { type AttributionParams, attributionParams } from "@/lib/attribution";
 import { safeReturnTo } from "@/lib/return-to";
 import { buildTitle, getAppName } from "@/lib/route-head";
+import { m } from "@/paraglide/messages";
 
 export const Route = createFileRoute("/auth/register")({
 	validateSearch: (search: Record<string, unknown>): { returnTo?: string } & AttributionParams => ({
@@ -34,7 +36,10 @@ export const Route = createFileRoute("/auth/register")({
 	head: ({ match }) => {
 		const appName = getAppName(match);
 		return {
-			meta: [{ title: buildTitle("Sign up", { appName }) }, { name: "description", content: "Create an account." }],
+			meta: [
+				{ title: buildTitle(m.sign_up(), { appName }) },
+				{ name: "description", content: m.create_an_account_description() },
+			],
 		};
 	},
 	component: RegisterPage,
@@ -99,7 +104,7 @@ export function RegisterForm({
 
 			if (result.error) {
 				setError(
-					isCaptchaRejection(result.error) ? CAPTCHA_FAILED_MESSAGE : (result.error.message ?? "Registration failed"),
+					isCaptchaRejection(result.error) ? captchaFailedMessage() : (result.error.message ?? m.registration_failed()),
 				);
 				setLoading(false);
 				return;
@@ -113,7 +118,7 @@ export function RegisterForm({
 
 			navigate({ to: returnTo ?? "/app" });
 		} catch (err) {
-			setError(err instanceof CaptchaError ? err.message : "Something went wrong. Please try again.");
+			setError(err instanceof CaptchaError ? err.message : m.something_went_wrong_please());
 			setLoading(false);
 		}
 	}
@@ -124,12 +129,8 @@ export function RegisterForm({
 
 	return (
 		<AuthSplitLayout
-			title={isCloud ? "Start tracking your AI visibility" : "Create your admin account"}
-			subtitle={
-				isCloud
-					? `Plans start at $${CLOUD_ENTRY_PRICE_USD}/mo. Cancel any time.`
-					: "This is the owner account for your self-hosted instance."
-			}
+			title={isCloud ? m.start_tracking_your_ai() : m.create_your_admin_account()}
+			subtitle={isCloud ? m.plans_start_at_cloud({ price: CLOUD_ENTRY_PRICE_USD }) : m.this_is_owner_account()}
 			pitch={<SalesPanel variant={isCloud ? "cloud" : "self-hosted"} source={source} />}
 			footer={<SalesFooterLinks source={source} />}
 		>
@@ -142,12 +143,12 @@ export function RegisterForm({
 						onClick={() => authClient.signIn.social({ provider: "google", callbackURL: safeReturnTo(returnTo) })}
 					>
 						<IconBrandGoogle className="size-4" />
-						Continue with Google
+						{m.continue_with_google()}
 					</Button>
 					<LegalConsentNotice action="continuing with Google" />
 					<div className="flex items-center gap-3">
 						<Separator className="flex-1" />
-						<span className="text-xs text-muted-foreground">or</span>
+						<span className="text-xs text-muted-foreground">{m.or_divider()}</span>
 						<Separator className="flex-1" />
 					</div>
 				</div>
@@ -159,11 +160,11 @@ export function RegisterForm({
 					</Alert>
 				)}
 				<div className="space-y-2">
-					<Label htmlFor="name">Name</Label>
+					<Label htmlFor="name">{m.name()}</Label>
 					<Input
 						id="name"
 						type="text"
-						placeholder="Your name"
+						placeholder={m.your_name()}
 						value={name}
 						onChange={(e) => setName(e.target.value)}
 						required
@@ -172,7 +173,7 @@ export function RegisterForm({
 					/>
 				</div>
 				<div className="space-y-2">
-					<Label htmlFor="email">Email</Label>
+					<Label htmlFor="email">{m.email()}</Label>
 					<Input
 						id="email"
 						type="email"
@@ -184,11 +185,11 @@ export function RegisterForm({
 					/>
 				</div>
 				<div className="space-y-2">
-					<Label htmlFor="password">Password</Label>
+					<Label htmlFor="password">{m.password()}</Label>
 					<Input
 						id="password"
 						type="password"
-						placeholder="Create a password"
+						placeholder={m.create_password()}
 						value={password}
 						onChange={(e) => setPassword(e.target.value)}
 						required
@@ -198,20 +199,26 @@ export function RegisterForm({
 				</div>
 				{turnstile.widget}
 				<Button type="submit" className="w-full" disabled={loading}>
-					{loading ? "Creating account..." : "Create account"}
+					{loading ? m.creating_account() : m.create_account()}
 				</Button>
 				<LegalConsentNotice action="creating an account" />
 			</form>
 			{hasUsers && (
 				<p className="text-sm text-muted-foreground pt-4">
-					Already have an account?{" "}
-					<Link
-						to="/auth/login"
-						search={{ ...(returnTo ? { returnTo } : {}), ...attribution }}
-						className="text-primary hover:underline font-medium"
-					>
-						Sign in
-					</Link>
+					<RichMessage
+						message={m.already_have_account_sign}
+						tags={{
+							login: (children) => (
+								<Link
+									to="/auth/login"
+									search={{ ...(returnTo ? { returnTo } : {}), ...attribution }}
+									className="text-primary hover:underline font-medium"
+								>
+									{children}
+								</Link>
+							),
+						}}
+					/>
 				</p>
 			)}
 		</AuthSplitLayout>
@@ -232,7 +239,7 @@ function CheckYourEmail({ email, returnTo }: { email: string; returnTo?: string 
 				callbackURL: safeReturnTo(returnTo),
 				fetchOptions: { headers: await turnstile.getCaptchaHeaders() },
 			});
-			if (isCaptchaRejection(result.error)) setResendError(CAPTCHA_FAILED_MESSAGE);
+			if (isCaptchaRejection(result.error)) setResendError(captchaFailedMessage());
 			else if (result.error) setResendError(result.error.message ?? "Couldn't resend the email. Please try again.");
 		} catch (err) {
 			setResendError(err instanceof CaptchaError ? err.message : "Something went wrong. Please try again.");
@@ -242,11 +249,9 @@ function CheckYourEmail({ email, returnTo }: { email: string; returnTo?: string 
 	}
 
 	return (
-		<FullPageCard title="Check your email" subtitle={`We sent a verification link to ${email}`}>
+		<FullPageCard title={m.check_your_email()} subtitle={m.we_sent_verification_link({ email })}>
 			<div className="space-y-4 w-full">
-				<p className="text-sm text-muted-foreground text-center">
-					Click the link in the email to verify your address and get started. The link expires, so verify soon.
-				</p>
+				<p className="text-sm text-muted-foreground text-center">{m.click_link_in_email()}</p>
 				{resendError && (
 					<Alert variant="destructive">
 						<AlertDescription>{resendError}</AlertDescription>
@@ -254,7 +259,7 @@ function CheckYourEmail({ email, returnTo }: { email: string; returnTo?: string 
 				)}
 				{turnstile.widget}
 				<Button type="button" variant="outline" className="w-full" onClick={handleResend} disabled={resending}>
-					{resending ? "Sending..." : "Resend verification email"}
+					{resending ? m.sending() : m.resend_verification_email()}
 				</Button>
 			</div>
 		</FullPageCard>

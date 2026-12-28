@@ -9,9 +9,7 @@ interface OrganizationBrand {
 }
 
 export type BrandCreation =
-	| { kind: "allowed" }
-	| { kind: "denied"; code: WriteDenialCode; message: string }
-	| { kind: "not-offered" };
+	{ kind: "allowed" } | { kind: "denied"; code: WriteDenialCode; message: string } | { kind: "not-offered" };
 
 export interface OrganizationSummary {
 	id: string;

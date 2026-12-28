@@ -132,7 +132,7 @@ describe("Turnstile bot protection", () => {
 		});
 		for (const plugin of getCloudAuthOptions().extraPlugins ?? []) {
 			if (!plugin.onRequest) continue;
-			const ctx = { options: { basePath: "/api/auth" }, logger: silentLogger };
+			const ctx = { baseURL: "https://app.example.com/api/auth", options: {}, logger: silentLogger };
 			const result = await plugin.onRequest(request, ctx as unknown as Parameters<typeof plugin.onRequest>[1]);
 			if (result && "response" in result) return result.response;
 		}

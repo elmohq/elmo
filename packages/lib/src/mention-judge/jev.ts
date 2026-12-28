@@ -1,13 +1,7 @@
 /** Jev, from TypeSafe (https://typesafe.ai). Each question is answered independently against the same state. */
 
-/** Pinned: a new Jev version changes judgements, so moving to one is a deliberate re-judge. */
-export const JEV_MODEL = "jev-1.13.0";
-/**
- * The same Jev release through OpenRouter, stamped as JEV_MODEL so switching gateway doesn't
- * re-judge history. It's the finest ID OpenRouter offers: it serves a dated 1.13 snapshot that it
- * may move to a newer 1.13 one.
- */
-export const OPENROUTER_JEV_MODEL = "typesafe/jev-1.13";
+export const JEV_MODEL = "jev-1.16.0";
+export const OPENROUTER_JEV_MODEL = "typesafe/jev-1.16";
 const TYPESAFE_ENDPOINT = "https://api.typesafe.ai/v1/systemone";
 const OPENROUTER_ENDPOINT = "https://openrouter.ai/api/v1/systemone";
 const TIMEOUT_MS = 30_000;

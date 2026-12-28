@@ -103,6 +103,7 @@ function pageBehindMarkdownSuffix(path: string): string | undefined {
 // Keep permanent redirects server-side so backlinks and ranking signals reach
 // the canonical replacement rather than a client-rendered not-found page.
 const PERMANENT_REDIRECTS: Record<string, string> = {
+	"/aeo-for/profound-users": "/ai-visibility-tools/alternatives/profound",
 	"/blog/aeo-agent-skill": "/blog/aeo-skill",
 	"/blog/ai-search-engines": "/blog/best-ai-search-engine",
 	"/blog/ai-search-glossary": "/glossary",

@@ -180,30 +180,8 @@ export function OpportunitiesPageGraphic() {
 }
 
 // ---------------------------------------------------------------------------
-// 08 — Prompts
-// ---------------------------------------------------------------------------
-
-export function PromptSearchGraphic() {
-	return (
-		<Screenshot
-			src="/screenshots/prompts.png"
-			alt="Prompt filtering with the Tags dropdown open showing Basketball and Kids selected"
-		/>
-	);
-}
-
-// ---------------------------------------------------------------------------
 // 09 — Deep Dive
 // ---------------------------------------------------------------------------
-
-export function PromptDetailGraphic() {
-	return (
-		<Screenshot
-			src="/screenshots/prompt-detail.png"
-			alt="Prompt history detail showing an individual AI response with the brands it mentioned and the sources behind it"
-		/>
-	);
-}
 
 export function PromptSettingsGraphic() {
 	return (
@@ -391,13 +369,13 @@ const SCRAPED_ENGINES = [
 	{ name: "AI Overviews", iconId: "google" },
 	{ name: "AI Mode", iconId: "google" },
 	{ name: "Gemini", iconId: "gemini" },
-	{ name: "Perplexity", iconId: "perplexity" },
-	{ name: "Copilot", iconId: "microsoft" },
+	{ name: "Bing AI Mode", iconId: "microsoft" },
 ];
 
 const API_ENGINES = [
 	{ name: "Claude", iconId: "anthropic" },
 	{ name: "Grok", iconId: "x" },
+	{ name: "Perplexity", iconId: "perplexity" },
 	{ name: "Mistral", iconId: "mistral" },
 	{ name: "DeepSeek", iconId: "deepseek" },
 	{ name: "Qwen", iconId: "qwen" },

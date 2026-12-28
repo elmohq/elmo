@@ -9,6 +9,7 @@ import { useBrandParams } from "@/hooks/use-route-params";
 import { formatShortDate } from "@/lib/chart-utils";
 import { type LandscapeMetric, lowerIsBetter } from "@/lib/landscape";
 import { GRADE_STYLES, type Grade, METRIC_META } from "@/lib/overview-metrics";
+import { m } from "@/paraglide/messages";
 import type { OverviewCard } from "@/server/dashboard";
 
 /** Drawn in the card's own color: the grade already says good or bad, and a second verdict would clash with it. */
@@ -20,7 +21,7 @@ function Change({ metric, change, className }: { metric: LandscapeMetric; change
 	return (
 		<span
 			className={cn("inline-flex items-center text-sm font-medium", className)}
-			title="Change over the selected period"
+			title={m.change_over_selected_period()}
 		>
 			<Icon className="size-4" />
 			{meta.formatChange(change)}
@@ -67,7 +68,7 @@ export function HeadlineCard({
 		<Link
 			to={meta.page}
 			params={params}
-			aria-label={`${meta.label}: view details`}
+			aria-label={m.label_view_details({ label: meta.label })}
 			className="group block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 		>
 			<Card
@@ -81,7 +82,7 @@ export function HeadlineCard({
 						<span className={cn("text-sm font-semibold", style?.text ?? "text-muted-foreground")}>{meta.label}</span>
 						<Tooltip>
 							<TooltipTrigger
-								aria-label={`About ${meta.label}`}
+								aria-label={m.about_label({ label: meta.label })}
 								className={cn("opacity-60 hover:opacity-100", style?.text ?? "text-muted-foreground")}
 							>
 								<IconInfoCircle className="size-3.5" />

@@ -1,104 +1,72 @@
 import { randomUUID } from "node:crypto";
 import { db } from "@workspace/lib/db/db";
-import { PROCESS_PROMPT_QUEUE, PROMPT_JOB_OPTIONS, promptSingletonKey } from "@workspace/lib/queues/prompt-jobs";
-import { sql } from "drizzle-orm";
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { getBoss } from "../boss";
-import { scheduleNextRun } from "./process-prompt";
+import { brands, organization, promptRuns, prompts, usageEvents } from "@workspace/lib/db/schema";
+import { eq } from "drizzle-orm";
+import type { Job } from "pg-boss";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-let promptId: string;
+vi.mock("../boss", () => ({ getBoss: () => ({ send: vi.fn(async () => "job") }) }));
+vi.mock("../telemetry", () => ({ trackWorkerEvent: vi.fn() }));
 
-beforeAll(async () => {
-	const boss = getBoss();
-	await boss.start();
-	await boss.createQueue(PROCESS_PROMPT_QUEUE, PROMPT_JOB_OPTIONS);
-});
+import { type ProcessPromptData, processPromptJob } from "./process-prompt";
 
-afterAll(async () => {
-	await getBoss().stop({ graceful: false });
-});
+let brandId: string;
 
-beforeEach(() => {
-	promptId = randomUUID();
+const TARGETS = "chatgpt:stub:online";
+
+beforeEach(async () => {
+	vi.stubEnv("SCRAPE_TARGETS", TARGETS);
+	vi.stubEnv("DEPLOYMENT_MODE", "local");
+	brandId = `brand-${randomUUID()}`;
+	await db.insert(organization).values({ id: brandId, name: brandId, slug: brandId, createdAt: new Date() });
 });
 
 afterEach(async () => {
-	await db.execute(sql`DELETE FROM pgboss.job WHERE data->>'promptId' = ${promptId}`);
+	await db.delete(usageEvents).where(eq(usageEvents.brandId, brandId));
+	await db.delete(promptRuns).where(eq(promptRuns.brandId, brandId));
+	await db.delete(prompts).where(eq(prompts.brandId, brandId));
+	await db.delete(brands).where(eq(brands.id, brandId));
+	await db.delete(organization).where(eq(organization.id, brandId));
+	vi.unstubAllEnvs();
 });
 
-async function queuedJobs(): Promise<{ consecutiveFailures: number }[]> {
-	const result = await db.execute<{ data: { consecutiveFailures: number } }>(sql`
-		SELECT data FROM pgboss.job
-		WHERE name = ${PROCESS_PROMPT_QUEUE} AND state = 'created' AND data->>'promptId' = ${promptId}
-		ORDER BY start_after
-	`);
-	return result.rows.map((row) => row.data);
+async function createBrand(market: { country: string; language: string }) {
+	await db.insert(brands).values({
+		id: brandId,
+		organizationId: brandId,
+		name: "Acme",
+		website: "https://acme.example",
+		onboarded: true,
+		...market,
+	});
 }
 
-async function runningJob(): Promise<string> {
-	const id = await getBoss().send(
-		PROCESS_PROMPT_QUEUE,
-		{ promptId, consecutiveFailures: 1 },
-		{ singletonKey: promptSingletonKey(promptId), singletonSeconds: 2 * 60 * 60, ...PROMPT_JOB_OPTIONS },
-	);
-	if (!id) throw new Error("pg-boss did not queue the job");
-	await db.execute(sql`UPDATE pgboss.job SET state = 'active', started_on = now() WHERE id = ${id}::uuid`);
-	return id;
+async function runPrompt(prompt: { value: string; country?: string; language?: string }) {
+	const [{ id }] = await db
+		.insert(prompts)
+		.values({ brandId, ...prompt })
+		.returning({ id: prompts.id });
+	await processPromptJob([{ data: { promptId: id } } as Job<ProcessPromptData>]);
+	return db
+		.selectDistinct({ model: promptRuns.model, country: promptRuns.country })
+		.from(promptRuns)
+		.where(eq(promptRuns.promptId, id));
 }
 
-describe("scheduleNextRun", () => {
-	it("queues the follow-up while the prompt's job is still running", async () => {
-		await runningJob();
+describe("processPromptJob markets", () => {
+	it("asks a prompt from its brand's market and records what the provider was sent", async () => {
+		await createBrand({ country: "DE", language: "de" });
 
-		await scheduleNextRun(promptId, 2, 2);
+		const runs = await runPrompt({ value: "bestes CRM" });
 
-		expect(await queuedJobs()).toEqual([expect.objectContaining({ consecutiveFailures: 2 })]);
+		expect(runs).toEqual([{ model: "chatgpt", country: "DE" }]);
 	});
 
-	it("queues the follow-up after an earlier job for the prompt has finished", async () => {
-		const id = await runningJob();
-		await getBoss().complete(PROCESS_PROMPT_QUEUE, id);
+	it("asks a prompt with its own market from there, whatever the brand's is", async () => {
+		await createBrand({ country: "DE", language: "de" });
 
-		await scheduleNextRun(promptId, 2, 3);
+		const runs = await runPrompt({ value: "meilleur CRM", country: "FR", language: "fr" });
 
-		expect(await queuedJobs()).toEqual([expect.objectContaining({ consecutiveFailures: 3 })]);
-	});
-
-	it("does not add a second job when one is already waiting to run", async () => {
-		await scheduleNextRun(promptId, 2, 0);
-		await scheduleNextRun(promptId, 2, 0);
-
-		expect(await queuedJobs()).toHaveLength(1);
-	});
-
-	it("queues one follow-up when two cycles of a prompt finish at once", async () => {
-		// Connections opened on demand would stagger the calls and hide a race between them.
-		await Promise.all(Array.from({ length: 5 }, () => db.execute(sql`SELECT pg_sleep(0.05)`)));
-
-		await Promise.all(Array.from({ length: 5 }, () => scheduleNextRun(promptId, 24, 0)));
-
-		expect(await queuedJobs()).toHaveLength(1);
-	});
-
-	it("keeps a backoff retry that is due before the job already waiting", async () => {
-		await scheduleNextRun(promptId, 24, 0);
-		await scheduleNextRun(promptId, 0.25, 1);
-
-		expect(await queuedJobs()).toEqual([
-			expect.objectContaining({ consecutiveFailures: 1 }),
-			expect.objectContaining({ consecutiveFailures: 0 }),
-		]);
-	});
-
-	it("does not queue behind a manual retry that is waiting to run", async () => {
-		await getBoss().send(
-			PROCESS_PROMPT_QUEUE,
-			{ promptId },
-			{ singletonKey: promptSingletonKey(promptId), ...PROMPT_JOB_OPTIONS },
-		);
-
-		await scheduleNextRun(promptId, 24, 0);
-
-		expect(await queuedJobs()).toHaveLength(1);
+		expect(runs).toEqual([{ model: "chatgpt", country: "FR" }]);
 	});
 });
