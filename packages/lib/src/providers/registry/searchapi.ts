@@ -2,12 +2,19 @@ import { getCredential } from "../../secrets";
 import { type Citation, extractCitationsFromSearchapi, searchapiText } from "../../text-extraction";
 import { configuredWhen, reportedWebQueries } from "../config";
 import type { ModelConfig, Provider, ProviderOptions, ScrapeResult } from "../types";
-import { type Attempt, failureDetails, isTransientStatus, nonEmptyStrings, retryTransient } from "./scrape-shared";
+import {
+	type Attempt,
+	failureDetails,
+	hasWebSearchToggle,
+	isTransientStatus,
+	nonEmptyStrings,
+	retryTransient,
+	searchesWeb,
+} from "./scrape-shared";
 
 const SEARCHAPI_URL = "https://www.searchapi.io/api/v1/search";
 
-// SearchApi localizes every surface it can; default to a US audience.
-const GOOGLE_LOCALE = { gl: "us", hl: "en" } as const;
+const GOOGLE_LOCALE = { gl: "us" } as const;
 
 const SEARCHAPI_TIMEOUT_MS = 3 * 60 * 1000;
 
@@ -15,19 +22,31 @@ type SearchapiTarget = {
 	engine: string;
 	params?: Record<string, string>;
 	nested?: "ai_overview";
+	/** The parameter the engine reads a country from. Bing's Copilot engine has none Elmo can fill. */
+	countryParam?: "gl" | "country";
 };
 
 // AI Overview rides on the SERP engine: Google inlines the overview on some
 // result pages, and on the rest hands back an ai_overview.page_token that only
 // the dedicated engine can redeem.
 const SEARCHAPI_TARGETS: Record<string, SearchapiTarget> = {
-	chatgpt: { engine: "chatgpt" },
-	perplexity: { engine: "perplexity" },
-	copilot: { engine: "bing_copilot" },
-	gemini: { engine: "gemini" },
-	"google-ai-mode": { engine: "google_ai_mode", params: { ...GOOGLE_LOCALE } },
-	"google-ai-overview": { engine: "google", params: { ...GOOGLE_LOCALE, link: "resolved" }, nested: "ai_overview" },
+	chatgpt: { engine: "chatgpt", countryParam: "country" },
+	// SearchApi's name for bing.com/copilotsearch, which Bing now titles AI Mode.
+	"bing-ai-mode": { engine: "bing_copilot" },
+	gemini: { engine: "gemini", countryParam: "gl" },
+	"google-ai-mode": { engine: "google_ai_mode", params: { ...GOOGLE_LOCALE }, countryParam: "gl" },
+	"google-ai-overview": {
+		engine: "google",
+		params: { ...GOOGLE_LOCALE, link: "resolved" },
+		nested: "ai_overview",
+		countryParam: "gl",
+	},
 };
+
+function applyCountry(params: URLSearchParams, target: SearchapiTarget, country: string | undefined): void {
+	if (!country || !target.countryParam) return;
+	params.set(target.countryParam, country.toLowerCase());
+}
 
 const AI_OVERVIEW_ENGINE = "google_ai_overview";
 
@@ -80,9 +99,8 @@ async function redeemAiOverviewToken(payload: Record<string, any>): Promise<Reco
 	return { ...payload, ai_overview: answer };
 }
 
-// A shell with no answer in it — a page token that redeemed to nothing — fails rather than storing as a run nobody was
-// mentioned in. The text comes back with it so the run can't be gated on one
-// reading of the payload and then stored from another.
+// A page token that redeemed to nothing fails rather than storing an empty run. The
+// text comes back too, so the gate and the stored run read the payload the same way.
 function readAnswer(
 	payload: Record<string, any>,
 	target: SearchapiTarget,
@@ -122,11 +140,14 @@ export const searchapi: Provider = {
 		if (!SEARCHAPI_TARGETS[config.model]) {
 			return `SearchApi does not support model "${config.model}". Supported: ${Object.keys(SEARCHAPI_TARGETS).join(", ")}`;
 		}
-		// ChatGPT is the one surface with a toggle; the rest always search.
-		if (config.model !== "chatgpt" && !config.webSearch) {
+		if (!hasWebSearchToggle(config.model) && !config.webSearch) {
 			return `${config.model}:searchapi requires :online — SearchApi reads the live web-search UIs`;
 		}
 		return null;
+	},
+
+	localizes(config: ModelConfig) {
+		return SEARCHAPI_TARGETS[config.model]?.countryParam !== undefined;
 	},
 
 	async run(model: string, prompt: string, options?: ProviderOptions): Promise<ScrapeResult> {
@@ -138,7 +159,8 @@ export const searchapi: Provider = {
 		}
 
 		const params = new URLSearchParams({ engine: target.engine, q: prompt, ...target.params });
-		if (model === "chatgpt") params.set("web_search", String(options?.webSearch ?? false));
+		if (hasWebSearchToggle(model)) params.set("web_search", String(options?.webSearch ?? false));
+		applyCountry(params, target, options?.country);
 
 		const serp = await search(params);
 		const payload = target.nested === "ai_overview" ? await redeemAiOverviewToken(serp) : serp;
@@ -150,7 +172,7 @@ export const searchapi: Provider = {
 		return {
 			rawOutput: stored,
 			webQueries: reportedWebQueries(nonEmptyStrings(answer.search_queries), {
-				webSearch: model !== "chatgpt" || (options?.webSearch ?? false),
+				webSearch: searchesWeb(model, options?.webSearch),
 				searchProven: citations.length > 0,
 			}),
 			modelVersion: typeof answer.response_metadata?.model === "string" ? answer.response_metadata.model : undefined,

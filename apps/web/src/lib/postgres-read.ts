@@ -6,10 +6,10 @@
 import type { MentionAssessment, RunMentionAssessments } from "@workspace/lib/mentions";
 import { type SQL, sql } from "drizzle-orm";
 import {
-	type AnalyticsScope,
 	modelFilter,
 	type PromptListScope,
 	queryPg,
+	rollupScope,
 	scopeFilter,
 	windowFilter,
 } from "@/lib/analytics-sql";
@@ -34,9 +34,7 @@ export async function getPromptWebQueryCounts(
 	timezone: string,
 	model?: string,
 ): Promise<WebQueryCount[]> {
-	// The `unavailable` sentinel (search happened, query strings unexposed) isn't
-	// a usable web query — without this filter it becomes a model's "top query"
-	// whenever a provider never exposes strings (OpenRouter; DataForSEO Google).
+	// Unfiltered, the `unavailable` sentinel becomes the top query of any provider that hides its searches.
 	const rows = await queryPg<WebQueryCount>(sql`
 		SELECT
 			model,
@@ -62,6 +60,7 @@ export interface PromptRunRow {
 	model: string;
 	provider: string | null;
 	web_search_enabled: boolean;
+	country: string | null;
 	brand_mentioned: boolean;
 	competitors_mentioned: string[];
 	assessments: RunMentionAssessments | null;
@@ -89,6 +88,7 @@ export async function getPromptRuns(
 			prompt_runs.model,
 			prompt_runs.provider,
 			prompt_runs.web_search_enabled,
+			prompt_runs.country,
 			run_mentions.brand_mentioned,
 			run_mentions.competitors_mentioned,
 			-- The same gate as selectRuns, so a run's list entry and its detail agree.
@@ -123,10 +123,6 @@ export async function countPromptRuns(
 	`);
 	return rows[0]?.total ?? 0;
 }
-
-// ============================================================================
-// Response search
-// ============================================================================
 
 /** Runs a response search covers. Without a `query` every run in scope matches. */
 export type ResponseSearchScope = PromptListScope & { query?: string; sentiment?: SentimentFilter };
@@ -201,10 +197,6 @@ export async function getResponseSentimentCounts(scope: ResponseSearchScope): Pr
 	return toSentimentFilterCounts(rows);
 }
 
-// ============================================================================
-// Sentiment quotes
-// ============================================================================
-
 export interface SentimentQuoteRow {
 	id: string;
 	prompt_id: string;
@@ -227,7 +219,7 @@ export async function getSentimentQuotes(
 			best AS (
 				SELECT DISTINCT ON (sentiment, prompt_id) run_id, prompt_id, model, created_at, sentiment, confidence
 				FROM rollup_sentiment_quotes
-				WHERE ${scopeFilter(scope, { time: "bucket" })}
+				WHERE ${rollupScope(scope)}
 					AND sentiment IN (${sql.join(
 						sentiments.map((sentiment) => sql`${sentiment}`),
 						sql`, `,

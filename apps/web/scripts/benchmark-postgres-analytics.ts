@@ -19,12 +19,8 @@ import * as pgRead from "../src/lib/rollup-read";
 
 const db = drizzle(process.env.DATABASE_URL!);
 
-const ITERATIONS = parseInt(process.argv.find((a) => a.startsWith("--iterations="))?.split("=")[1] || "5");
+const ITERATIONS = Number.parseInt(process.argv.find((a) => a.startsWith("--iterations="))?.split("=")[1] || "5", 10);
 const WARMUP = 1;
-
-// ============================================================================
-// Timing
-// ============================================================================
 
 interface BenchResult {
 	name: string;
@@ -61,10 +57,6 @@ async function bench(name: string, pgFn: () => Promise<unknown>): Promise<BenchR
 	console.log(`${timing.avg}ms (min ${timing.min}ms, p95 ${timing.p95}ms, ${timing.rows} rows)`);
 	return { name, ...timing };
 }
-
-// ============================================================================
-// Main
-// ============================================================================
 
 async function benchBrand(brandId: string, runCount: number, hasCitations: boolean): Promise<BenchResult[]> {
 	const promptResult = await db.execute<{ id: string }>(sql`
@@ -107,7 +99,7 @@ async function benchBrand(brandId: string, runCount: number, hasCitations: boole
 }
 
 async function main(): Promise<void> {
-	const NUM_BRANDS = parseInt(process.argv.find((a) => a.startsWith("--brands="))?.split("=")[1] || "5");
+	const NUM_BRANDS = Number.parseInt(process.argv.find((a) => a.startsWith("--brands="))?.split("=")[1] || "5", 10);
 	console.log(`Benchmark: ${ITERATIONS} iterations + ${WARMUP} warmup, top ${NUM_BRANDS} brands\n`);
 
 	await db.execute(sql`SET statement_timeout = '30s'`);
@@ -132,10 +124,6 @@ async function main(): Promise<void> {
 		const brandResults = await benchBrand(brand.brand_id, brand.run_count, hasCitations);
 		allResults.push(...brandResults);
 	}
-
-	// ============================================================================
-	// Output
-	// ============================================================================
 
 	console.log("\n## Summary\n");
 	console.log(`| Query | Avg (ms) | Min (ms) | P95 (ms) | Rows |`);

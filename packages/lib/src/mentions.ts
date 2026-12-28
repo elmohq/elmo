@@ -55,6 +55,8 @@ export interface MentionAssessment {
 	 * Only tracked companies are ranked; others the answer names are not known.
 	 */
 	position?: number;
+	/** Absent on judgements from before it was recorded, all made by Jev 1.13. */
+	model?: string;
 }
 
 export interface RunMentionAssessments {

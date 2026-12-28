@@ -17,6 +17,7 @@ import { z } from "zod";
 import { AuthSplitLayout } from "@/components/auth/auth-split-layout";
 import { SalesFooterLinks, SalesPanel } from "@/components/auth/sales-panel";
 import { buildTitle, getAppName } from "@/lib/route-head";
+import { m } from "@/paraglide/messages";
 
 export const Route = createFileRoute("/auth/reset-password")({
 	validateSearch: z.object({
@@ -27,8 +28,8 @@ export const Route = createFileRoute("/auth/reset-password")({
 		const appName = getAppName(match);
 		return {
 			meta: [
-				{ title: buildTitle("Choose a new password", { appName }) },
-				{ name: "description", content: "Set a new password for your account." },
+				{ title: buildTitle(m.choose_new_password(), { appName }) },
+				{ name: "description", content: m.set_new_password_for() },
 			],
 		};
 	},
@@ -69,7 +70,7 @@ export function ResetPasswordForm({
 		e.preventDefault();
 		setError(null);
 		if (newPassword !== confirmPassword) {
-			setError("Passwords do not match");
+			setError(m.passwords_do_not_match());
 			return;
 		}
 		setLoading(true);
@@ -77,13 +78,13 @@ export function ResetPasswordForm({
 		try {
 			const result = await authClient.resetPassword({ newPassword, token: token as string });
 			if (result.error) {
-				setError(result.error.message ?? "Failed to reset password");
+				setError(result.error.message ?? m.failed_to_reset_password());
 				setLoading(false);
 				return;
 			}
 			navigate({ to: "/auth/login" });
 		} catch {
-			setError("Something went wrong. Please try again.");
+			setError(m.something_went_wrong_please());
 			setLoading(false);
 		}
 	}
@@ -94,22 +95,22 @@ export function ResetPasswordForm({
 	if (linkError || !token) {
 		return (
 			<AuthSplitLayout
-				title="Reset link invalid or expired"
-				subtitle="Reset links are single-use and time-limited."
+				title={m.reset_link_invalid_or()}
+				subtitle={m.reset_links_are_single()}
 				pitch={panel}
 				footer={footer}
 			>
 				{/* The only thing to do from here, so it carries the weight the other
 				    pages give their submit button. */}
 				<Link to="/auth/forgot-password" className={buttonVariants({ className: "w-full" })}>
-					Request a new reset link
+					{m.request_new_reset_link()}
 				</Link>
 			</AuthSplitLayout>
 		);
 	}
 
 	return (
-		<AuthSplitLayout title="Choose a new password" pitch={panel} footer={footer}>
+		<AuthSplitLayout title={m.choose_new_password()} pitch={panel} footer={footer}>
 			<form onSubmit={handleSubmit} className="space-y-4 w-full">
 				{error && (
 					<Alert variant="destructive">
@@ -117,11 +118,11 @@ export function ResetPasswordForm({
 					</Alert>
 				)}
 				<div className="space-y-2">
-					<Label htmlFor="new-password">New password</Label>
+					<Label htmlFor="new-password">{m.new_password()}</Label>
 					<Input
 						id="new-password"
 						type="password"
-						placeholder="New password"
+						placeholder={m.new_password()}
 						value={newPassword}
 						onChange={(e) => setNewPassword(e.target.value)}
 						required
@@ -131,11 +132,11 @@ export function ResetPasswordForm({
 					/>
 				</div>
 				<div className="space-y-2">
-					<Label htmlFor="confirm-password">Confirm password</Label>
+					<Label htmlFor="confirm-password">{m.confirm_password()}</Label>
 					<Input
 						id="confirm-password"
 						type="password"
-						placeholder="Confirm password"
+						placeholder={m.confirm_password()}
 						value={confirmPassword}
 						onChange={(e) => setConfirmPassword(e.target.value)}
 						required
@@ -144,7 +145,7 @@ export function ResetPasswordForm({
 					/>
 				</div>
 				<Button type="submit" className="w-full" disabled={loading}>
-					{loading ? "Resetting..." : "Reset password"}
+					{loading ? m.resetting() : m.reset_password()}
 				</Button>
 			</form>
 		</AuthSplitLayout>

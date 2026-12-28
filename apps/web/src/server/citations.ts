@@ -1,5 +1,7 @@
 /** Server functions for citation data. */
+
 import { createServerFn } from "@tanstack/react-start";
+import { DEFAULT_MARKET } from "@workspace/config/markets";
 import {
 	CITATION_CATEGORIES,
 	CITATION_PAGE_TYPES,
@@ -20,17 +22,19 @@ import {
 import type { CitationUrl } from "@workspace/lib/citations/rollup";
 import { db } from "@workspace/lib/db/db";
 import { brands, competitors, prompts, SYSTEM_TAGS } from "@workspace/lib/db/schema";
-import { getEffectiveBrandedStatus } from "@workspace/lib/tag-utils";
+import { effectiveTags, matchesTagFilter } from "@workspace/lib/tag-utils";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { requireBrandSession } from "@/lib/auth/helpers";
 import { applyPerPromptKeyedLVCF, citationDateWindow } from "@/lib/chart-utils";
+import { buildChannelMix, type ChannelMix } from "@/lib/citation-channels";
 import type { CitationFlowRow } from "@/lib/citation-flow";
 import {
 	type CitationClassTotalRow,
 	type CitationDomainStatsRow,
 	type CitationSummary,
 	type CitationUrlListRow,
+	getCitationChannelRows,
 	getCitationDomainPage,
 	getCitationFlowRows,
 	getCitationSummary,
@@ -45,6 +49,7 @@ import {
 	pageGoogleList,
 } from "@/lib/google-module";
 import { customRangeEnd, lookbackSchema } from "@/lib/lookback";
+import { localeFilter, promptScopeFields } from "@/lib/prompt-scope";
 import {
 	getPerPromptCitationDomains,
 	getPerPromptDailyCitationClasses,
@@ -52,7 +57,6 @@ import {
 	type PerPromptCitationDomainRow,
 	type PerPromptDailyCitationClassRow,
 } from "@/lib/rollup-read";
-import { sharedRead } from "@/lib/shared-read";
 import { isRedditDomain, type Subreddit, summarizeSubreddits } from "@/lib/subreddits";
 import { resolveBrandLookbackDays } from "@/server/brand-window";
 import { parseTagFilter } from "@/server/prompt-resolution";
@@ -97,33 +101,6 @@ const WHATS_CHANGED_LIMIT = 10;
 const MAX_LIST_PAGE_SIZE = 50;
 
 /**
- * Prompt ids matching the tag filter. Branded/unbranded are derived rather than
- * stored, so they resolve through getEffectiveBrandedStatus; every other tag
- * matches against the prompt's own tags or its system tags.
- */
-function promptIdsMatchingTags(
-	allPrompts: { id: string; tags: string[] | null; systemTags: string[] | null }[],
-	tagFilter: string[],
-): string[] {
-	const wantsBranded = tagFilter.includes(SYSTEM_TAGS.BRANDED);
-	const wantsUnbranded = tagFilter.includes(SYSTEM_TAGS.UNBRANDED);
-	const userTagFilter = tagFilter.filter((tag) => tag !== SYSTEM_TAGS.BRANDED && tag !== SYSTEM_TAGS.UNBRANDED);
-
-	return allPrompts
-		.filter((prompt) => {
-			const systemTags = prompt.systemTags || [];
-			const userTags = prompt.tags || [];
-			if (wantsBranded || wantsUnbranded) {
-				const { isBranded } = getEffectiveBrandedStatus(systemTags, userTags);
-				if (isBranded ? wantsBranded : wantsUnbranded) return true;
-			}
-			const allTags = [...systemTags, ...userTags].map((tag) => tag.toLowerCase());
-			return userTagFilter.some((tag) => allTags.includes(tag));
-		})
-		.map((prompt) => prompt.id);
-}
-
-/**
  * Per-day percentage trends over the window, smoothed per prompt so a
  * staggered cadence doesn't read as a gap.
  */
@@ -160,7 +137,7 @@ function buildWhatsChanged(
 			domain: url.domain,
 			count: url.count,
 			promptCount: url.prompt_count,
-			category: url.category as CitationCategory,
+			category: url.category,
 		})),
 		droppedUrls: summary.droppedUrls.flatMap((page) => {
 			const resolved = resolvePageClass(page, brandDomains, competitorDomains);
@@ -178,7 +155,7 @@ function buildWhatsChanged(
 		newDomains: summary.newDomains.map((domain) => ({
 			domain: domain.domain,
 			count: domain.count,
-			category: (domain.category ?? categorizeDomain(domain.domain)) as CitationCategory,
+			category: domain.category ?? categorizeDomain(domain.domain),
 		})),
 		droppedDomains: summary.droppedDomains.map((domain) => ({
 			domain: domain.domain,
@@ -193,8 +170,8 @@ function tallyClasses(rows: CitationClassTotalRow[]) {
 	const pageTypeCounts = emptyPageTypeCounts();
 	let totalCitations = 0;
 	for (const row of rows) {
-		categoryCounts[row.category as CitationCategory] += row.count;
-		pageTypeCounts[row.page_type as CitationPageType] += row.count;
+		categoryCounts[row.category] += row.count;
+		pageTypeCounts[row.page_type] += row.count;
 		totalCitations += row.count;
 	}
 	return {
@@ -257,7 +234,7 @@ function buildCompetitorOnlyPrompts(args: {
 const citationFiltersSchema = z.object({
 	brandId: z.string(),
 	lookback: lookbackSchema.default("1w"),
-	tags: z.string().optional(),
+	...promptScopeFields,
 	model: z.string().optional(),
 });
 
@@ -278,13 +255,15 @@ async function resolveCitationScope(data: CitationFilters) {
 				value: prompts.value,
 				tags: prompts.tags,
 				systemTags: prompts.systemTags,
+				country: prompts.country,
+				language: prompts.language,
 				enabled: prompts.enabled,
 			})
 			.from(prompts)
 			.where(eq(prompts.brandId, data.brandId)),
 	]);
 	const brand = brandResult[0];
-	const allPrompts = brandPrompts.filter((prompt) => prompt.enabled);
+	const allPrompts = brandPrompts.filter((p) => p.enabled);
 
 	const brandDomains = new Set(
 		[extractDomain(brand?.website || ""), ...(brand?.additionalDomains || []).map(extractDomain)].filter(Boolean),
@@ -293,7 +272,8 @@ async function resolveCitationScope(data: CitationFilters) {
 	const owned: OwnedDomains = { brandDomains: [...brandDomains], competitorDomains: [...competitorDomains] };
 
 	const tagFilter = parseTagFilter(data.tags);
-	const promptIds = tagFilter.length > 0 ? promptIdsMatchingTags(allPrompts, tagFilter) : allPrompts.map((p) => p.id);
+	const inLocale = allPrompts.filter(localeFilter(data, brand ?? DEFAULT_MARKET));
+	const promptIds = inLocale.filter((p) => matchesTagFilter(effectiveTags(p), tagFilter)).map((p) => p.id);
 	const scope = {
 		brandId: data.brandId,
 		from: window.fromDateStr,
@@ -301,7 +281,7 @@ async function resolveCitationScope(data: CitationFilters) {
 		timezone: "UTC",
 		promptIds,
 		excludedPromptIds:
-			tagFilter.length > 0 ? undefined : brandPrompts.filter((prompt) => !prompt.enabled).map((prompt) => prompt.id),
+			promptIds.length === allPrompts.length ? brandPrompts.filter((p) => !p.enabled).map((p) => p.id) : undefined,
 		model: data.model,
 	};
 	return {
@@ -316,26 +296,6 @@ async function resolveCitationScope(data: CitationFilters) {
 		scope,
 		previousScope: { ...scope, from: window.prevFromDateStr, to: window.prevToDateStr },
 	};
-}
-
-/** Google AI Mode's Shopping products and search queries, built once for the summary and both lists. */
-function getGoogleModule({
-	scope,
-	brand,
-	competitorsList,
-	allPrompts,
-}: Awaited<ReturnType<typeof resolveCitationScope>>) {
-	const brandName = brand?.name ?? "";
-	const competitorNames = competitorsList.map((c) => ({ id: c.id, name: c.name }));
-	return sharedRead(`google-module:${JSON.stringify([scope, brandName, competitorNames])}`, async () => {
-		const promptsById = new Map(allPrompts.map((prompt) => [prompt.id, prompt.value]));
-		return buildGoogleModule(
-			scope.promptIds.length > 0 ? await getPerPromptGooglePages(scope) : [],
-			brandName,
-			competitorNames,
-			(id) => promptsById.get(id),
-		);
-	});
 }
 
 /**
@@ -383,13 +343,13 @@ export const getCitationsFn = createServerFn({ method: "GET" })
 		const competitorSummary = competitorsList.map((c) => ({ id: c.id, name: c.name, domains: c.domains }));
 		if (scope.promptIds.length === 0) return emptyCitationsResult(availableTags, competitorSummary, resolved.days);
 
-		const [summary, perPromptDailyClasses, googleModule, promptDomains] = await Promise.all([
+		const [summary, perPromptDailyClasses, googlePages, promptDomains] = await Promise.all([
 			getCitationSummary(scope, previousScope, owned, {
 				minCount: MIN_COUNT_FOR_WHATS_CHANGED,
 				limit: WHATS_CHANGED_LIMIT,
 			}),
 			getPerPromptDailyCitationClasses(scope, owned),
-			getGoogleModule(resolved),
+			getPerPromptGooglePages(scope),
 			getPerPromptCitationDomains(scope),
 		]);
 
@@ -398,8 +358,18 @@ export const getCitationsFn = createServerFn({ method: "GET" })
 		const { categoryCounts, totalCitations, pageTypeDistribution } = tallyClasses(summary.classes);
 		const whatsChanged = buildWhatsChanged(summary, brandDomains, competitorDomains, categorizeDomain);
 
+		// Google AI Mode module: Shopping products (brand vs competitor) + search
+		// queries, each tied to the prompts that triggered them.
 		const promptsById = new Map(allPrompts.map((prompt) => [prompt.id, prompt]));
 		const promptValue = (id: string) => promptsById.get(id)?.value;
+		const googleModule = googleModuleTotals(
+			buildGoogleModule(
+				googlePages,
+				brand?.name ?? "",
+				competitorsList.map((c) => ({ id: c.id, name: c.name })),
+				promptValue,
+			),
+		);
 
 		const timeSeriesArgs = {
 			rows: perPromptDailyClasses,
@@ -425,7 +395,7 @@ export const getCitationsFn = createServerFn({ method: "GET" })
 			uniqueDomains: summary.uniqueDomains,
 			categoryCounts,
 			pageTypeDistribution,
-			googleModule: googleModuleTotals(googleModule),
+			googleModule,
 			subreddits: summarizeSubreddits(
 				summary.redditPages.map((page) => ({
 					url: page.url,
@@ -447,6 +417,20 @@ export const getCitationsFn = createServerFn({ method: "GET" })
 			}),
 			whatsChanged,
 		};
+	});
+
+export const getCitationChannelsFn = createServerFn({ method: "GET" })
+	.validator(citationFiltersSchema)
+	.handler(async ({ data }): Promise<ChannelMix> => {
+		await requireBrandSession(data.brandId);
+		const { scope, brand, brandDomains, competitorsList } = await resolveCitationScope(data);
+		if (scope.promptIds.length === 0) return { totalCitations: 0, subjects: [], overall: {}, channels: [] };
+
+		return buildChannelMix({
+			rows: await getCitationChannelRows(scope),
+			brand: { name: brand?.name ?? "", domains: [...brandDomains] },
+			competitors: competitorsList.map((c) => ({ id: c.id, name: c.name, domains: c.domains })),
+		});
 	});
 
 const listPageSchema = {
@@ -482,8 +466,8 @@ function toUrlListItem(row: CitationUrlListRow): CitationUrlListItem {
 		title: row.title ?? undefined,
 		domain: row.domain,
 		count: row.count,
-		category: row.category as CitationCategory,
-		pageType: row.page_type as CitationPageType,
+		category: row.category,
+		pageType: row.page_type,
 		avgPosition: row.avg_position,
 		promptCount: row.prompt_count,
 		isNew: row.is_new,
@@ -521,7 +505,7 @@ function toDomainListItem(row: CitationDomainStatsRow): CitationDomainListItem {
 	return {
 		domain: row.domain,
 		count: row.count,
-		category: (row.category ?? "other") as CitationCategory,
+		category: row.category ?? "other",
 		exampleTitle: row.example_title ?? undefined,
 		previousCount: row.previous_count,
 		changePercent:
@@ -540,7 +524,14 @@ export const getGoogleShoppingFn = createServerFn({ method: "GET" })
 	)
 	.handler(async ({ data }) => {
 		await requireBrandSession(data.brandId);
-		const googleModule = await getGoogleModule(await resolveCitationScope(data));
+		const { scope, brand, competitorsList, allPrompts } = await resolveCitationScope(data);
+		const promptsById = new Map(allPrompts.map((prompt) => [prompt.id, prompt.value]));
+		const googleModule = buildGoogleModule(
+			scope.promptIds.length > 0 ? await getPerPromptGooglePages(scope) : [],
+			brand?.name ?? "",
+			competitorsList.map((c) => ({ id: c.id, name: c.name })),
+			(id) => promptsById.get(id),
+		);
 		const list =
 			data.list === "products" ? { kind: "products" as const, filter: data.attribution } : { kind: "queries" as const };
 		return pageGoogleList(googleModule, list, data.page * data.pageSize, data.pageSize);

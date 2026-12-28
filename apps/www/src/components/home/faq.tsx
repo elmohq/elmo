@@ -53,13 +53,13 @@ function FaqAnswer({ item }: { item: FaqItem }) {
 		parts = parts.flatMap((part) => {
 			if (typeof part !== "string" || !part.includes(link.text)) return [part];
 			const [before, ...rest] = part.split(link.text);
+			const external = link.href.startsWith("http");
 			return [
 				before,
 				<a
 					key={link.href}
 					href={link.href}
-					target="_blank"
-					rel={externalRel(link.href)}
+					{...(external ? { target: "_blank", rel: externalRel(link.href) } : {})}
 					className="font-medium text-zinc-950 underline decoration-zinc-300 underline-offset-4 hover:decoration-zinc-950"
 				>
 					{link.text}

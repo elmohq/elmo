@@ -46,9 +46,7 @@ const fonts = [
 ];
 
 const BRAND_BLUE = "#2563eb";
-const ZINC_50 = "#fafafa";
 const ZINC_200 = "#e4e4e7";
-const ZINC_400 = "#a1a1aa";
 const ZINC_500 = "#71717a";
 const ZINC_600 = "#52525b";
 const ZINC_700 = "#3f3f46";

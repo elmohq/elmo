@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { PROVIDERS_DOCS_URL } from "@workspace/config/constants";
-import { PLATFORM_TIER_LABELS, STANDARD_PLATFORM_MENU } from "@workspace/config/plans";
-import { parseScrapeTargets } from "@workspace/config/scrape-targets";
+import { STANDARD_PLATFORM_MENU } from "@workspace/config/plans";
+import { parseScrapeTargets, retiredScrapeTargets } from "@workspace/config/scrape-targets";
 import { TooltipProvider } from "@workspace/ui/components/tooltip";
 import type { ComponentType, ReactNode } from "react";
 import { expect, userEvent, within } from "storybook/test";
-import { platformGroupCopy } from "@/lib/platform-groups";
+import { platformGroupCopy, platformTierLabel } from "@/lib/platform-groups";
 import { Route } from "@/routes/_authed/app/org/$org/brand/$brand/settings/llms";
 import type { ModelPickerState, PlatformOption } from "@/server/platform-picks";
 import type { PremiumPool } from "@/server/premium-tracking";
@@ -23,12 +23,10 @@ const CLOUD_TARGETS = parseScrapeTargets(
 		"chatgpt:brightdata:online",
 		"google-ai-mode:brightdata:online",
 		"google-ai-overview:dataforseo:online",
-		"copilot:brightdata:online",
-		"perplexity:brightdata:online",
 		"gemini:brightdata:online",
 		"qwen:openrouter:qwen/qwen3-235b-a22b-2507",
 		"deepseek:openrouter:deepseek/deepseek-v3.2",
-		"grok:openrouter:x-ai/grok-4.5",
+		"grok:openrouter:x-ai/grok-4.7",
 		"mistral:openrouter:mistralai/mistral-medium-3.1",
 		"claude:anthropic-api:claude-sonnet-5",
 		"claude:anthropic-api:claude-sonnet-5:online",
@@ -100,9 +98,6 @@ function menuOptions(menu: readonly string[]): PlatformOption[] {
 	return PICKABLE.filter((option) => allowed.has(option.model));
 }
 
-// From the catalog, so a renamed tier fails here rather than drifting.
-const CARD_TITLES = PLATFORM_TIER_LABELS;
-
 const NO_PREMIUM_POOL: PremiumPool = { available: false, assigned: 0, total: 0 };
 
 function loader(picker: ModelPickerState, premium: PremiumPool = NO_PREMIUM_POOL) {
@@ -114,11 +109,12 @@ function standardPicker(overrides: Partial<ModelPickerState> = {}): ModelPickerS
 	return {
 		available: menuOptions(STANDARD_PLATFORM_MENU),
 		editable: true,
-		enabledModels: ["chatgpt", "google-ai-mode", "perplexity", "claude"],
+		enabledModels: ["chatgpt", "google-ai-mode", "gemini", "claude"],
 		planLimits: { platformPicks: 4, platformMenu: [...STANDARD_PLATFORM_MENU] },
 		upgradeOptions: [],
 		costBasis: null,
 		unconfiguredPlatforms: [],
+		retiredTargets: [],
 		...overrides,
 	};
 }
@@ -133,6 +129,7 @@ function unmeteredPicker(available: PlatformOption[], overrides: Partial<ModelPi
 		upgradeOptions: [],
 		costBasis: null,
 		unconfiguredPlatforms: [],
+		retiredTargets: [],
 		...overrides,
 	};
 }
@@ -175,8 +172,8 @@ export const CloudAtPickLimit: Story = {
 		const canvas = within(canvasElement);
 		await expect(await canvas.findByText("4 / 4 picks")).toBeVisible();
 		// Scraped engines and API models are separate cards, not pills in one grid.
-		await expect(await canvas.findByText(CARD_TITLES.scraped)).toBeVisible();
-		await expect(await canvas.findByText(CARD_TITLES.api)).toBeVisible();
+		await expect(await canvas.findByText(platformTierLabel("scraped"))).toBeVisible();
+		await expect(await canvas.findByText(platformTierLabel("api"))).toBeVisible();
 		await expect(await canvas.findByRole("checkbox", { name: /claude/i })).toBeChecked();
 		await expect(await canvas.findByRole("checkbox", { name: /mistral/i })).toHaveAttribute("aria-disabled", "true");
 	},
@@ -238,13 +235,14 @@ export const StarterSinglePlatform: Story = {
 			upgradeOptions: PICKABLE.filter((option) => option.model !== "chatgpt"),
 			costBasis: null,
 			unconfiguredPlatforms: [],
+			retiredTargets: [],
 		});
 		return <LlmsSettingsPage />;
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		// The tier names the card and also groups the upgrade options below it.
-		await expect((await canvas.findAllByText(CARD_TITLES.scraped)).length).toBeGreaterThan(0);
+		await expect((await canvas.findAllByText(platformTierLabel("scraped"))).length).toBeGreaterThan(0);
 		await expect(await canvas.findByText("ChatGPT")).toBeVisible();
 		await expect(canvas.queryByRole("checkbox")).toBeNull();
 		await expect(await canvas.findByText(/upgrade to track more platforms/i)).toBeVisible();
@@ -255,7 +253,7 @@ export const StarterSinglePlatform: Story = {
 /** A mid-tier plan keeps the picker but still names what a higher plan adds. */
 export const UpgradeableMidPlan: Story = {
 	render: () => {
-		const menu = ["chatgpt", "google-ai-mode", "perplexity", "claude"];
+		const menu = ["chatgpt", "google-ai-mode", "gemini", "claude"];
 		loader({
 			available: menuOptions(menu),
 			editable: true,
@@ -264,6 +262,7 @@ export const UpgradeableMidPlan: Story = {
 			upgradeOptions: PICKABLE.filter((option) => !menu.includes(option.model)),
 			costBasis: null,
 			unconfiguredPlatforms: [],
+			retiredTargets: [],
 		});
 		return <LlmsSettingsPage />;
 	},
@@ -292,7 +291,7 @@ export const UnlimitedPicks: Story = {
 		await expect(canvas.queryByText(/upgrade to track more platforms/i)).toBeNull();
 		// Both cards render; picks are stored by model name, so Claude appears once
 		// even when the instance configures a grounded target too.
-		await expect(await canvas.findByText(CARD_TITLES.scraped)).toBeVisible();
+		await expect(await canvas.findByText(platformTierLabel("scraped"))).toBeVisible();
 		await expect(await canvas.findAllByRole("checkbox", { name: /claude/i })).toHaveLength(1);
 	},
 };
@@ -318,7 +317,7 @@ export const PremiumPoolWithRoom: Story = {
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(await canvas.findByText(CARD_TITLES.premium)).toBeVisible();
+		await expect(await canvas.findByText(platformTierLabel("premium"))).toBeVisible();
 		await expect(await canvas.findByText("6 / 20 pairings")).toBeVisible();
 		await expect(await canvas.findByText(/14 of 20 pairings still available/i)).toBeVisible();
 		// Assignment happens in the prompts editor, not here.
@@ -349,7 +348,7 @@ export const NoClaudeAllowance: Story = {
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvas.queryByText(CARD_TITLES.premium)).toBeNull();
+		await expect(canvas.queryByText(platformTierLabel("premium"))).toBeNull();
 		// Ungrounded Claude is still pickable as a platform.
 		await expect(await canvas.findByRole("checkbox", { name: /claude/i })).toBeChecked();
 	},
@@ -396,13 +395,33 @@ export const SelfHostedTotalFollowsTheSelection: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		// BrightData at $0.01/run over 40 prompts x 1/day x 5 calls x 30 days is $60,
-		// so dropping Copilot should quote a smaller bill than the page total.
-		await userEvent.click(await canvas.findByRole("checkbox", { name: /copilot/i }));
+		// so dropping Gemini should quote a smaller bill than the page total.
+		await userEvent.click(await canvas.findByRole("checkbox", { name: /gemini/i }));
 		const bar = await canvas.findByText(/platforms selected · ≈\$[\d,.]+\/mo, down from \$[\d,.]+/);
 		await expect(bar).toBeVisible();
 
 		const [next, saved] = (bar.textContent ?? "").match(/\$([\d,.]+)/g) ?? [];
 		await expect(Number(next?.replace(/[$,]/g, ""))).toBeLessThan(Number(saved?.replace(/[$,]/g, "")));
+	},
+};
+
+/** An upgraded instance still listing a login-walled scrape target is told so here, not only in the server log. */
+export const SelfHostedFlagsRetiredTargets: Story = {
+	render: () => {
+		loader(
+			unmeteredPicker(optionsByModel(true, { excludePremium: false }), {
+				costBasis: { enabledPrompts: 12, runsPerDay: 1, replication: 5 },
+				retiredTargets: retiredScrapeTargets("chatgpt:cloro:online,perplexity:cloro:online,copilot:cloro:online"),
+			}),
+		);
+		return <LlmsSettingsPage />;
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByText("perplexity:cloro:online")).toBeVisible();
+		await expect(await canvas.findByText("perplexity:openrouter:perplexity/sonar:online")).toBeVisible();
+		await expect(await canvas.findByText("copilot:cloro:online")).toBeVisible();
+		await expect(await canvas.findByText("bing-ai-mode:cloro:online")).toBeVisible();
 	},
 };
 
@@ -438,7 +457,7 @@ export const SelfHostedSuggestsMorePlatforms: Story = {
 					unconfiguredPlatforms: [
 						{
 							// Reachable either way, and the two are not equivalent.
-							model: "perplexity",
+							model: "gemini",
 							providers: [
 								{
 									id: "brightdata",
@@ -446,7 +465,6 @@ export const SelfHostedSuggestsMorePlatforms: Story = {
 									access: "scraped",
 									docsUrl: `${PROVIDERS_DOCS_URL}#brightdata`,
 								},
-								{ id: "oxylabs", name: "Oxylabs", access: "scraped", docsUrl: `${PROVIDERS_DOCS_URL}#oxylabs` },
 								{
 									id: "openrouter",
 									name: "OpenRouter",
@@ -467,13 +485,14 @@ export const SelfHostedSuggestsMorePlatforms: Story = {
 							],
 						},
 						{
-							model: "copilot",
+							// Behind a login, so only its model API is left.
+							model: "perplexity",
 							providers: [
 								{
-									id: "brightdata",
-									name: "BrightData",
-									access: "scraped",
-									docsUrl: `${PROVIDERS_DOCS_URL}#brightdata`,
+									id: "openrouter",
+									name: "OpenRouter",
+									access: "api",
+									docsUrl: `${PROVIDERS_DOCS_URL}#direct-model-apis`,
 								},
 							],
 						},
@@ -489,7 +508,7 @@ export const SelfHostedSuggestsMorePlatforms: Story = {
 		// Scrapers and APIs are separate columns, since they return different data.
 		await expect(await canvas.findByText("Scrapers")).toBeVisible();
 		await expect(await canvas.findByText("Direct APIs")).toBeVisible();
-		// Claude has no scraper and Copilot has no API, so each shows a gap.
+		// Neither Claude nor Perplexity has a scraper, so each shows a gap.
 		await expect((await canvas.findAllByText("—")).length).toBe(2);
 
 		// Provider names link into their own section of the setup guide.
@@ -531,11 +550,12 @@ export const Whitelabel: Story = {
 		loader({
 			available: optionsByModel(false, { excludePremium: false }),
 			editable: false,
-			enabledModels: ["chatgpt", "perplexity", "claude"],
+			enabledModels: ["chatgpt", "gemini", "claude"],
 			planLimits: null,
 			upgradeOptions: [],
 			costBasis: null,
 			unconfiguredPlatforms: [],
+			retiredTargets: [],
 		});
 		return <LlmsSettingsPage />;
 	},
@@ -543,7 +563,7 @@ export const Whitelabel: Story = {
 		const canvas = within(canvasElement);
 		await expect(canvas.queryByRole("checkbox")).toBeNull();
 		await expect(canvas.queryByRole("button", { name: /save changes/i })).toBeNull();
-		await expect(await canvas.findByText(CARD_TITLES.scraped)).toBeVisible();
+		await expect(await canvas.findByText(platformTierLabel("scraped"))).toBeVisible();
 		await expect(await canvas.findByText("ChatGPT")).toBeVisible();
 
 		// Operator detail withheld, like cloud.
@@ -552,7 +572,7 @@ export const Whitelabel: Story = {
 		await expect(canvas.queryByText(/brightdata/i)).toBeNull();
 
 		// No plan means no grounded Claude pool to report.
-		await expect(canvas.queryByText(CARD_TITLES.premium)).toBeNull();
+		await expect(canvas.queryByText(platformTierLabel("premium"))).toBeNull();
 	},
 };
 
@@ -562,11 +582,12 @@ export const DemoIsNotEditable: Story = {
 		loader({
 			available: optionsByModel(false, { excludePremium: false }),
 			editable: false,
-			enabledModels: ["chatgpt", "perplexity"],
+			enabledModels: ["chatgpt", "gemini"],
 			planLimits: null,
 			upgradeOptions: [],
 			costBasis: null,
 			unconfiguredPlatforms: [],
+			retiredTargets: [],
 		});
 		return <LlmsSettingsPage />;
 	},
@@ -574,7 +595,7 @@ export const DemoIsNotEditable: Story = {
 		const canvas = within(canvasElement);
 		await expect(canvas.queryByRole("checkbox")).toBeNull();
 		await expect(await canvas.findByText("ChatGPT")).toBeVisible();
-		await expect(await canvas.findByText("Perplexity")).toBeVisible();
+		await expect(await canvas.findByText("Gemini")).toBeVisible();
 		// Configured but not tracked — listing it would imply it could be turned on.
 		await expect(canvas.queryByText("Grok")).toBeNull();
 	},

@@ -5,38 +5,45 @@ import { configuredWhen, reportedWebQueries } from "../config";
 import type { ModelConfig, Provider, ProviderOptions, ScrapeResult } from "../types";
 import { nonEmptyStrings } from "./scrape-shared";
 
-const OLOSTEP_PARSERS: Record<string, { parserId: string; urlTemplate: (q: string) => string; credits: number }> = {
+interface OlostepParser {
+	parserId: string;
+	urlTemplate: (q: string) => string;
+	credits: number;
+	googleUrl?: boolean;
+	unservedCountries?: readonly string[];
+}
+
+const OLOSTEP_PARSERS: Record<string, OlostepParser> = {
 	chatgpt: {
 		parserId: "@olostep/chatgpt-results",
 		urlTemplate: (q) => `https://chatgpt.com/?q=${encodeURIComponent(q)}`,
 		credits: 5,
+		unservedCountries: ["HK"],
 	},
 	"google-ai-mode": {
 		parserId: "@olostep/google-aimode-results",
 		urlTemplate: (q) => `https://google.com/aimode?q=${encodeURIComponent(q)}`,
 		credits: 3,
+		googleUrl: true,
 	},
 	"google-ai-overview": {
 		parserId: "@olostep/google-ai-overview-results",
 		urlTemplate: (q) => `https://www.google.com/search?q=${encodeURIComponent(q)}`,
 		credits: 3,
+		googleUrl: true,
 	},
 	gemini: {
 		parserId: "@olostep/gemini-results",
 		urlTemplate: (q) => `https://gemini.google.com/?q=${encodeURIComponent(q)}`,
 		credits: 3,
 	},
-	copilot: {
-		parserId: "@olostep/microsoft-copilot-results",
-		urlTemplate: (q) => `https://copilot.microsoft.com/chats?q=${encodeURIComponent(q)}`,
-		credits: 3,
-	},
-	perplexity: {
-		parserId: "@olostep/perplexity-results",
-		urlTemplate: (q) => `https://www.perplexity.ai/?q=${encodeURIComponent(q)}`,
-		credits: 3,
-	},
 };
+
+function requestUrl(parser: OlostepParser, prompt: string, country: string | undefined): string {
+	const url = parser.urlTemplate(prompt);
+	if (!country || !parser.googleUrl) return url;
+	return `${url}&gl=${country.toLowerCase()}`;
+}
 
 let _client: Olostep | null = null;
 let _clientApiKey: string | undefined;
@@ -104,15 +111,22 @@ export const olostep: Provider = {
 		return null;
 	},
 
-	async run(model: string, prompt: string, _options?: ProviderOptions): Promise<ScrapeResult> {
+	localizes(config: ModelConfig, country: string) {
+		return !OLOSTEP_PARSERS[config.model]?.unservedCountries?.includes(country);
+	},
+
+	async run(model: string, prompt: string, options?: ProviderOptions): Promise<ScrapeResult> {
 		const parserConfig = OLOSTEP_PARSERS[model];
 		if (!parserConfig) throw new Error(`Olostep does not support model "${model}"`);
 
 		const client = getClient();
-		const url = parserConfig.urlTemplate(prompt);
+		const url = requestUrl(parserConfig, prompt, options?.country);
 
 		// Use batch API — the /scrapes endpoint doesn't support all parsers
-		const batch = await client.batches.create([{ url, customId: "1" }], { parser: { id: parserConfig.parserId } });
+		const batch = await client.batches.create([{ url, customId: "1" }], {
+			parser: { id: parserConfig.parserId },
+			...(options?.country ? { country: options.country } : {}),
+		});
 
 		await batch.waitTillDone({ checkEveryNSecs: 5, timeoutSeconds: 1200 });
 
@@ -138,8 +152,6 @@ export const olostep: Provider = {
 			// Store the parsed content directly instead of the full retrieved
 			// wrapper (which double-encodes json_content as a string).
 			rawOutput: parsed,
-			// Mark as "unavailable" only when citations prove a search happened
-			// but the API didn't expose the query strings
 			webQueries: reportedWebQueries(webQueries, { searchProven: citations.length > 0 }),
 			modelVersion: parsed?.model ?? undefined,
 		};

@@ -3,6 +3,8 @@ import { db } from "@workspace/lib/db/db";
 import { getAllProviders } from "@workspace/lib/providers";
 import { type SQL, sql } from "drizzle-orm";
 
+// Timestamps and dates come back as Postgres text, not `Date`s: drizzle only
+// converts them in typed selects, where it knows the column.
 export async function queryPg<T>(query: SQL): Promise<T[]> {
 	const result = await db.execute(query);
 	return result.rows as T[];
@@ -58,9 +60,9 @@ export interface AnalyticsScope {
 	/** Undefined for every prompt; an empty list matches nothing. */
 	promptIds?: string[];
 	/**
-	 * The brand's other prompts, when `promptIds` is all of the rest. Filtering them
-	 * out instead of listing every included prompt keeps the planner's row estimate
-	 * honest: a long `IN` list reads as a small slice and gets nested-loop plans.
+	 * The brand's other prompts, set only when `promptIds` is all of the rest. Filtering
+	 * them out keeps the planner's row estimate honest: a long `IN` list reads as a small
+	 * slice of the brand and gets nested-loop plans.
 	 */
 	excludedPromptIds?: string[];
 	model?: string;
@@ -91,14 +93,13 @@ export function scopeFilter(scope: AnalyticsScope, columns: ScopeColumns): SQL {
 		${webSearchFilter(scope.webSearchEnabled, alias)}`;
 }
 
+export const rollupScope = (scope: AnalyticsScope, alias?: string) => scopeFilter(scope, { time: "bucket", alias });
+
 function promptFilter({ promptIds, excludedPromptIds }: AnalyticsScope, alias?: string): SQL {
-	if (promptIds?.length !== 0 && excludedPromptIds) {
-		return excludedPromptIds.length === 0
-			? sql``
-			: sql`AND ${column("prompt_id", alias)} NOT IN (${uuidList(excludedPromptIds)})`;
-	}
 	if (!promptIds) return sql``;
 	if (promptIds.length === 0) return sql`AND FALSE`;
+	if (excludedPromptIds?.length === 0) return sql``;
+	if (excludedPromptIds) return sql`AND ${column("prompt_id", alias)} NOT IN (${uuidList(excludedPromptIds)})`;
 	return sql`AND ${column("prompt_id", alias)} IN (${uuidList(promptIds)})`;
 }
 
@@ -107,7 +108,7 @@ function promptFilter({ promptIds, excludedPromptIds }: AnalyticsScope, alias?: 
 // A provider that picks its route per target (DataForSEO) is classified by its default,
 // since the row doesn't record which route ran. Older runs have no provider; rollups
 // store that as '', and both read it as not an API route.
-export const API_PROVIDER_IDS = getAllProviders()
+const API_PROVIDER_IDS = getAllProviders()
 	.filter((provider) => provider.access === "api")
 	.map((provider) => provider.id);
 
@@ -124,7 +125,7 @@ export function modelFilter(model?: string, opts?: { alias?: string }): SQL {
 	return sql`AND ${col("model")} = ${target.model} AND ${target.premium ? grounded : sql`NOT ${grounded}`}`;
 }
 
-export function apiProviderList(): SQL {
+function apiProviderList(): SQL {
 	return sql.join(
 		API_PROVIDER_IDS.map((id) => sql`${id}`),
 		sql`, `,
