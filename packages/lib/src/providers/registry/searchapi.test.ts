@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { extractRun } from "../../text-extraction";
-import { getProvider } from "../index";
 import { searchapi } from "./searchapi";
 
 /** What a run stores: extraction reads the payload, so a provider is right only if its payload yields this. */
@@ -136,24 +135,6 @@ describe("searchapi provider", () => {
 		expect(stored(result).citations.map((c) => c.domain)).toEqual(["runnersworld.com", "google.com"]);
 	});
 
-	it("credits a source Google served as a redirect to the site it leads to", async () => {
-		const gotoUrl = AI_OVERVIEW_SERP.ai_overview.reference_links[1].link;
-		vi.stubGlobal(
-			"fetch",
-			vi.fn(async (url: string) =>
-				url === gotoUrl
-					? new Response(null, { status: 302, headers: { Location: "https://www.rei.com/learn/running-shoes" } })
-					: jsonResponse(AI_OVERVIEW_SERP),
-			),
-		);
-
-		const result = await getProvider("searchapi").run("google-ai-overview", "best running shoes for beginners", {
-			webSearch: true,
-		});
-
-		expect(stored(result).citations.map((c) => c.domain)).toEqual(["runnersworld.com", "rei.com"]);
-	});
-
 	it("fails a query Google answered without an AI Overview", async () => {
 		vi.stubGlobal(
 			"fetch",
@@ -283,5 +264,32 @@ describe("searchapi provider", () => {
 			/401/,
 		);
 		expect(fetchMock).toHaveBeenCalledTimes(1);
+	});
+});
+
+describe("searchapi markets", () => {
+	it("asks ChatGPT from the market's country, in the parameter that engine takes", async () => {
+		const fetchMock = vi.fn().mockResolvedValue(jsonResponse(CHATGPT_RESPONSE));
+		vi.stubGlobal("fetch", fetchMock);
+
+		await searchapi.run("chatgpt", "melhor alto-falante", { webSearch: true, country: "BR" });
+
+		const params = requestedUrl(fetchMock).searchParams;
+		expect(params.get("country")).toBe("br");
+		expect(params.has("hl")).toBe(false);
+	});
+
+	it("leaves the request as it was for a run with no market", async () => {
+		const fetchMock = vi.fn().mockResolvedValue(jsonResponse(CHATGPT_RESPONSE));
+		vi.stubGlobal("fetch", fetchMock);
+
+		await searchapi.run("chatgpt", "best speaker", { webSearch: true });
+
+		expect(requestedUrl(fetchMock).searchParams.has("country")).toBe(false);
+	});
+
+	it("cannot place Bing's AI Mode in a country, so it only answers the default market", () => {
+		const bing = { model: "bing-ai-mode", provider: "searchapi", webSearch: true };
+		expect(searchapi.localizes?.(bing, "DE")).toBe(false);
 	});
 });

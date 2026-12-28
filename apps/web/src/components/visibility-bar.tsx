@@ -2,8 +2,11 @@ import { IconInfoCircle } from "@tabler/icons-react";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { Area, AreaChart, Tooltip as ChartTooltip, ResponsiveContainer, YAxis } from "recharts";
+import { RichMessage } from "@/components/rich-message";
 import { formatShortDate, getDaysFromLookback } from "@/lib/chart-utils";
 import type { LookbackPeriod } from "@/lib/lookback";
+import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 
 interface VisibilityTimeSeriesPoint {
 	date: string;
@@ -11,7 +14,7 @@ interface VisibilityTimeSeriesPoint {
 }
 
 interface VisibilityBarProps {
-	currentVisibility: number;
+	currentVisibilityPct: number;
 	totalRuns: number;
 	totalPrompts: number;
 	totalCitations: number;
@@ -23,29 +26,29 @@ interface VisibilityBarProps {
 function getVisibilityColors(value: number) {
 	if (value > 75) {
 		return {
-			bg: "bg-emerald-50 dark:bg-emerald-950/40",
-			text: "text-emerald-600 dark:text-emerald-400",
-			border: "border-emerald-200 dark:border-emerald-800/60",
-			muted: "text-emerald-600/70 dark:text-emerald-400/70",
+			bg: "bg-emerald-50",
+			text: "text-emerald-600",
+			border: "border-emerald-200",
+			muted: "text-emerald-600/70",
 			stroke: "#10b981",
 			fill: "#10b981",
 		};
 	}
 	if (value > 45) {
 		return {
-			bg: "bg-amber-50 dark:bg-amber-950/40",
-			text: "text-amber-600 dark:text-amber-400",
-			border: "border-amber-200 dark:border-amber-800/60",
-			muted: "text-amber-600/70 dark:text-amber-400/70",
+			bg: "bg-amber-50",
+			text: "text-amber-600",
+			border: "border-amber-200",
+			muted: "text-amber-600/70",
 			stroke: "#f59e0b",
 			fill: "#f59e0b",
 		};
 	}
 	return {
-		bg: "bg-rose-50 dark:bg-rose-950/40",
-		text: "text-rose-600 dark:text-rose-400",
-		border: "border-rose-200 dark:border-rose-800/60",
-		muted: "text-rose-600/70 dark:text-rose-400/70",
+		bg: "bg-rose-50",
+		text: "text-rose-600",
+		border: "border-rose-200",
+		muted: "text-rose-600/70",
 		stroke: "#ef4444",
 		fill: "#ef4444",
 	};
@@ -69,7 +72,7 @@ function PointTooltip({
 }
 
 export function VisibilityBar({
-	currentVisibility,
+	currentVisibilityPct,
 	totalRuns,
 	totalPrompts,
 	totalCitations,
@@ -86,11 +89,10 @@ export function VisibilityBar({
 		return null;
 	}
 
-	const colors = getVisibilityColors(currentVisibility);
+	const colors = getVisibilityColors(currentVisibilityPct);
 	// A week or less is too few points for the sparkline to read as a trend.
 	const showChart = getDaysFromLookback(lookback) > 7;
 
-	// Prepare chart data
 	const chartData = visibilityTimeSeries.map((point) => ({
 		date: point.date,
 		value: point.visibility ?? 0,
@@ -104,7 +106,7 @@ export function VisibilityBar({
 			{/* Left side: visibility + chart + info */}
 			<div className="flex items-center gap-2 min-w-0 shrink-0">
 				<span className={`text-base sm:text-lg font-semibold whitespace-nowrap ${colors.text}`}>
-					{currentVisibility}% <span className="font-normal">Visibility</span>
+					{currentVisibilityPct}% <span className="font-normal">{m.visibility()}</span>
 				</span>
 
 				{showChart && (
@@ -139,9 +141,7 @@ export function VisibilityBar({
 				<Tooltip>
 					<TooltipTrigger render={<IconInfoCircle className={`h-3.5 w-3.5 shrink-0 ${colors.muted} cursor-help`} />} />
 					<TooltipContent side="bottom" className="max-w-xs text-sm">
-						AI visibility for the {totalPrompts.toLocaleString()} prompt{totalPrompts !== 1 ? "s" : ""} shown below,
-						calculated as the percentage of AI responses that mention your brand over the time period for the selected
-						filters.
+						{m.ai_visibility_tooltip({ totalPrompts })}
 					</TooltipContent>
 				</Tooltip>
 			</div>
@@ -149,13 +149,25 @@ export function VisibilityBar({
 			{/* Right side: stats */}
 			<div className={`flex items-center gap-x-3 whitespace-nowrap text-xs sm:text-sm ${colors.muted}`}>
 				<span>
-					<span className="font-medium">{totalPrompts.toLocaleString()}</span> prompts
+					<RichMessage
+						message={m.prompts_count}
+						inputs={{ count: totalPrompts, formatted: totalPrompts.toLocaleString(getLocale()) }}
+						tags={{ count: (children) => <span className="font-medium">{children}</span> }}
+					/>
 				</span>
 				<span>
-					<span className="font-medium">{totalRuns.toLocaleString()}</span> runs
+					<RichMessage
+						message={m.runs_count}
+						inputs={{ count: totalRuns, formatted: totalRuns.toLocaleString(getLocale()) }}
+						tags={{ count: (children) => <span className="font-medium">{children}</span> }}
+					/>
 				</span>
 				<span>
-					<span className="font-medium">{totalCitations.toLocaleString()}</span> citations
+					<RichMessage
+						message={m.citations_count}
+						inputs={{ count: totalCitations, formatted: totalCitations.toLocaleString(getLocale()) }}
+						tags={{ count: (children) => <span className="font-medium">{children}</span> }}
+					/>
 				</span>
 			</div>
 		</div>
@@ -181,7 +193,7 @@ export function VisibilityBarSkeleton() {
 export function VisibilityBarEmpty() {
 	return (
 		<div className="flex items-center min-h-10 px-3 py-2 rounded-lg border border-border/60 bg-muted/20">
-			<span className="text-sm text-muted-foreground">No visibility data for the selected time range and filters.</span>
+			<span className="text-sm text-muted-foreground">{m.no_visibility_data_for()}</span>
 		</div>
 	);
 }

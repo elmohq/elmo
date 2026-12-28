@@ -33,11 +33,8 @@ import {
 import { useCallback, useEffect, useState } from "react";
 import { pageHead } from "@/lib/route-head";
 import { useWriteErrorMessage } from "@/lib/write-errors";
+import { getLocale } from "@/paraglide/runtime";
 import { getJobLogsFn, getWorkflowDataFn, retryJobFn } from "@/server/admin";
-
-// ============================================================================
-// Types
-// ============================================================================
 
 interface SchedulerInfo {
 	exists: boolean;
@@ -122,10 +119,6 @@ interface WorkflowsData {
 	brands: BrandScheduleSummary[];
 }
 
-// ============================================================================
-// Utility functions
-// ============================================================================
-
 function formatDuration(ms: number): string {
 	const seconds = Math.floor(ms / 1000);
 	const minutes = Math.floor(seconds / 60);
@@ -165,10 +158,6 @@ function formatFutureTime(timestamp: number | null): string {
 	return `in ${formatDuration(diffMs)}`;
 }
 
-// ============================================================================
-// Sub-components
-// ============================================================================
-
 function QueueStatsCard({ stats, title }: { stats: QueueStats; title: string }) {
 	const hasIssues = stats.failed > 0;
 
@@ -197,7 +186,7 @@ function QueueStatsCard({ stats, title }: { stats: QueueStats; title: string }) 
 					</div>
 					<div>
 						<p className="text-muted-foreground">Completed</p>
-						<p className="text-xl font-semibold">{stats.completed.toLocaleString()}</p>
+						<p className="text-xl font-semibold">{stats.completed.toLocaleString(getLocale())}</p>
 					</div>
 					<div>
 						<p className="text-muted-foreground">Failed</p>
@@ -437,7 +426,7 @@ function JobDetailsDialog({ job, onRetrySuccess }: { job: RecentJob; onRetrySucc
 						</div>
 						<div>
 							<p className="text-muted-foreground">Finished At</p>
-							<p>{job.finishedOn ? new Date(job.finishedOn).toLocaleString() : "Unknown"}</p>
+							<p>{job.finishedOn ? new Date(job.finishedOn).toLocaleString(getLocale()) : "Unknown"}</p>
 						</div>
 					</div>
 					{isFailed && job.failedReason && (
@@ -636,10 +625,6 @@ function BrandRow({
 	);
 }
 
-// ============================================================================
-// Route
-// ============================================================================
-
 export const Route = createFileRoute("/_authed/admin/workflows")({
 	staticData: { crumb: "Workflows" },
 	head: pageHead({ description: "Monitor prompt scheduling and job execution." }),
@@ -747,7 +732,6 @@ function WorkflowsPage() {
 
 	return (
 		<div className="space-y-8">
-			{/* Header */}
 			<div className="flex items-center justify-between">
 				<div className="space-y-2">
 					<h1 className="text-3xl font-bold tracking-tight">Workflows</h1>
@@ -761,7 +745,6 @@ function WorkflowsPage() {
 				</div>
 			</div>
 
-			{/* Summary Cards */}
 			<div className="grid gap-4 md:grid-cols-4">
 				<Card>
 					<CardHeader className="pb-2">
@@ -842,10 +825,8 @@ function WorkflowsPage() {
 				</Card>
 			</div>
 
-			{/* Queue Stats */}
 			<QueueStatsCard stats={data.queue} title="Prompt Queue" />
 
-			{/* Brands Table */}
 			<Card>
 				<CardHeader>
 					<CardTitle>Brand Workflow Status</CardTitle>

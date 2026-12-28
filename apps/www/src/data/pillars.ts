@@ -1,11 +1,11 @@
 import type { FaqItem } from "@/lib/faqs";
 
-export interface PillarStep {
+interface PillarStep {
 	name: string;
 	text: string;
 }
 
-export interface PillarSection {
+interface PillarSection {
 	id: string;
 	heading: string;
 	body: string[];
@@ -16,7 +16,6 @@ export interface PillarSection {
 
 export interface Pillar {
 	slug: string;
-	eyebrow: string;
 	h1: string;
 	metaTitle: string;
 	description: string;
@@ -29,7 +28,6 @@ export interface Pillar {
 
 const AEO: Pillar = {
 	slug: "answer-engine-optimization",
-	eyebrow: "Guide",
 	h1: "Answer Engine Optimization (AEO)",
 	metaTitle: "Answer Engine Optimization (AEO): The Complete Guide · Elmo",
 	description:
@@ -248,12 +246,16 @@ const AEO: Pillar = {
 			href: "/aeo-for",
 			description: "What the work looks like for SaaS, ecommerce, agencies, and other verticals.",
 		},
+		{
+			label: "Elmo documentation",
+			href: "/docs",
+			description: "How to set up Elmo and start tracking your brand across AI answer engines.",
+		},
 	],
 };
 
 const GEO: Pillar = {
 	slug: "generative-engine-optimization",
-	eyebrow: "Guide",
 	h1: "Generative Engine Optimization (GEO)",
 	metaTitle: "Generative Engine Optimization (GEO): The Complete Guide · Elmo",
 	description:
@@ -447,7 +449,7 @@ const GEO: Pillar = {
 	],
 };
 
-export const pillars: Pillar[] = [AEO, GEO];
+const pillars: Pillar[] = [AEO, GEO];
 
 export function getPillar(slug: string): Pillar | undefined {
 	return pillars.find((p) => p.slug === slug);

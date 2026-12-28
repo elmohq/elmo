@@ -1,6 +1,8 @@
 import { getModelMeta } from "@workspace/config/models";
 import { Button } from "@workspace/ui/components/button";
 import { PlatformPicker } from "@/components/platform-picker";
+import { WriteErrorMessage } from "@/components/write-error-message";
+import { m } from "@/paraglide/messages";
 import type { OnboardingPlatformState } from "@/server/platform-picks";
 
 interface PlatformSelectionStepProps {
@@ -38,8 +40,10 @@ export function PlatformSelectionStep({
 		<div className="space-y-4">
 			<p className="text-sm text-muted-foreground">
 				{locked && onlyOption
-					? `Your plan includes ${getModelMeta(onlyOption.model).label} tracking. You can change platforms anytime in settings.`
-					: `Your plan tracks up to ${limit} platform${limit === 1 ? "" : "s"} for this brand. You can change these anytime in settings.`}
+					? m.your_plan_includes_label({
+							label: getModelMeta(onlyOption.model).label,
+						})
+					: m.plan_platform_limit_change_later({ limit })}
 			</p>
 
 			<PlatformPicker
@@ -53,15 +57,21 @@ export function PlatformSelectionStep({
 
 			{!locked && (
 				<p className="text-xs text-muted-foreground">
-					{selected.size === 0 ? "Pick at least one platform." : `${selected.size} of ${limit} selected`}
+					{selected.size === 0
+						? m.pick_at_least_one_platform()
+						: m.selected_of_limit({ selected: selected.size, limit })}
 				</p>
 			)}
 
-			{error && <p className="text-sm text-destructive">{error}</p>}
+			{error && (
+				<p className="text-sm text-destructive">
+					<WriteErrorMessage message={error} />
+				</p>
+			)}
 
 			<div className="flex gap-2">
 				<Button type="button" variant="outline" onClick={onBack} disabled={disabled}>
-					Back
+					{m.back()}
 				</Button>
 				<Button type="button" className="flex-1" onClick={onSubmit} disabled={disabled || selected.size === 0}>
 					{submitLabel}

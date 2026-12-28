@@ -16,7 +16,7 @@ import {
 export const LANDSCAPE_METRICS = ["visibility", "share", "sentiment", "position"] as const;
 export type LandscapeMetric = (typeof LANDSCAPE_METRICS)[number];
 
-export type MetricValues = Record<LandscapeMetric, number | null>;
+type MetricValues = Record<LandscapeMetric, number | null>;
 
 export interface LandscapeCompany {
 	name: string;

@@ -4,7 +4,6 @@
 // @tanstack/router-plugin auto-splits into its own chunk, keeping these deps
 // out of the bundle that loads on other marketing pages.
 
-import browserCollections from "collections/browser";
 import { RootProvider } from "fumadocs-ui/provider/tanstack";
 import { ArrowLeft } from "lucide-react";
 import type { ComponentPropsWithoutRef } from "react";
@@ -13,6 +12,7 @@ import { AuthorByline } from "@/components/author-byline";
 import { Footer } from "@/components/footer";
 import { getMDXComponents } from "@/components/mdx";
 import { Navbar } from "@/components/navbar";
+import { blog } from "@/lib/collections";
 import type { BlogPostFaqItem, BlogPostLoaderData } from "@/routes/blog/$";
 
 function isElmoHref(href: string): boolean {
@@ -28,7 +28,7 @@ function isElmoHref(href: string): boolean {
 
 // Outbound hosts we intentionally pass SEO equity to (dofollow), e.g. partners
 // we've agreed to link to. An explicit allowlist keeps the default nofollow.
-const DOFOLLOW_HOSTS = ["semrush.com", "seranking.com", "xseek.io", "evatype.com"];
+const DOFOLLOW_HOSTS = ["semrush.com", "seranking.com", "xseek.io", "evatype.com", "listbrew.ai"];
 
 function isDofollowHref(href: string): boolean {
 	try {
@@ -57,11 +57,31 @@ function BlogLink({ href = "", ...props }: ComponentPropsWithoutRef<"a">) {
 // is built once at module scope rather than per render.
 const mdxComponents = getMDXComponents({ a: BlogLink });
 
-const clientLoader = browserCollections.blog.createClientLoader({
-	component({ default: MDX }, _props: undefined) {
-		return <MDX components={mdxComponents} />;
-	},
-});
+const blogClient = blog.client();
+
+function PostBody({ path }: { path: string }) {
+	const page = blogClient.getPage(path);
+	if (!page) throw new Error(`Unknown blog page: ${path}`);
+	const MDX = page.body;
+	return <MDX components={mdxComponents} />;
+}
+
+function FaqAnswer({ text }: { text: string }) {
+	return (
+		<>
+			{text.split(/(\[[^\]]+\]\([^)]+\))/).map((part) => {
+				const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+				if (!link) return part;
+				const [, label, href] = link;
+				return (
+					<BlogLink key={`${href}-${label}`} href={href}>
+						{label}
+					</BlogLink>
+				);
+			})}
+		</>
+	);
+}
 
 // Rendered from frontmatter `faq` so the visible Q&A and the FAQPage JSON-LD
 // (emitted in routes/blog/$.tsx) come from one source. Questions are h3s so
@@ -73,7 +93,9 @@ function PostFaq({ items }: { items: BlogPostFaqItem[] }) {
 			{items.map((item) => (
 				<div key={item.question}>
 					<h3>{item.question}</h3>
-					<p>{item.answer}</p>
+					<p>
+						<FaqAnswer text={item.answer} />
+					</p>
 				</div>
 			))}
 		</section>
@@ -82,7 +104,7 @@ function PostFaq({ items }: { items: BlogPostFaqItem[] }) {
 
 export function BlogPostLayout({ data }: { data: BlogPostLoaderData }) {
 	return (
-		<RootProvider theme={{ defaultTheme: "light", forcedTheme: "light" }} search={{ enabled: false }}>
+		<RootProvider theme={{ defaultTheme: "light", forcedTheme: "light", hotKey: false }} search={{ enabled: false }}>
 			<div className="min-h-screen">
 				<Navbar />
 				<main className="mx-auto max-w-3xl px-4 py-12 md:px-6 lg:py-16">
@@ -99,7 +121,18 @@ export function BlogPostLayout({ data }: { data: BlogPostLoaderData }) {
 						<div className="not-prose mb-10 mt-6 border-b border-zinc-200 pb-8">
 							<AuthorByline author={data.author} date={data.date} updated={data.updated} />
 						</div>
-						<Suspense>{clientLoader.useContent(data.path)}</Suspense>
+						{data.cover && (
+							<img
+								src={data.cover}
+								alt={data.title}
+								width={1600}
+								height={900}
+								className="not-prose mb-10 w-full rounded-md"
+							/>
+						)}
+						<Suspense>
+							<PostBody path={data.path} />
+						</Suspense>
 						{data.faq && data.faq.length > 0 && <PostFaq items={data.faq} />}
 					</article>
 				</main>

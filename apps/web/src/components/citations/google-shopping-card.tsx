@@ -2,78 +2,103 @@ import { IconChevronDown, IconInfoCircle, IconSearch } from "@tabler/icons-react
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@workspace/ui/components/card";
 import { Separator } from "@workspace/ui/components/separator";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { BrandPromptLink } from "@/components/brand-prompt-link";
 import { attributionDotClass } from "@/components/citations/shared";
 import type { GoogleModuleData } from "@/components/citations/types";
-import { ListPagination, usePagedList } from "@/components/list-pagination";
+import { ListPagination } from "@/components/list-pagination";
+import { RichMessage } from "@/components/rich-message";
+import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 
-const PRODUCTS_PAGE_SIZE = 10;
+export const PRODUCTS_PAGE_SIZE = 10;
+export const QUERIES_PAGE_SIZE = 5;
 
-function PromptCountList({ prompts }: { prompts: { id: string; value: string; count: number }[] }) {
+function PromptCountList({
+	prompts,
+	promptValues,
+}: {
+	prompts: { id: string; count: number }[];
+	promptValues: Record<string, string>;
+}) {
 	return (
 		<div className="pl-5 pb-2 space-y-0.5">
 			{prompts.map((p) => (
 				<BrandPromptLink key={p.id} promptId={p.id} className="flex items-center justify-between py-1 group text-xs">
 					<span className="text-muted-foreground group-hover:text-foreground group-hover:underline truncate min-w-0">
-						{p.value}
+						{promptValues[p.id]}
 					</span>
-					<span className="tabular-nums text-muted-foreground shrink-0 ml-3">{p.count.toLocaleString()}</span>
+					<span className="tabular-nums text-muted-foreground shrink-0 ml-3">
+						{p.count.toLocaleString(getLocale())}
+					</span>
 				</BrandPromptLink>
 			))}
 		</div>
 	);
 }
 
-export function GoogleShoppingCard({ googleModule }: { googleModule: GoogleModuleData }) {
+type GoogleProduct = GoogleModuleData["shopping"]["products"][number];
+type GoogleQuery = GoogleModuleData["search"]["queries"][number];
+type ProductFilter = "all" | "brand" | "competitor";
+
+interface GoogleList<T> {
+	items: T[];
+	total: number;
+	page: number;
+	setPage: (page: number) => void;
+	isFetching?: boolean;
+}
+
+export function GoogleShoppingCard({
+	totals,
+	products,
+	productFilter,
+	setProductFilter,
+	queries,
+	promptValues,
+}: {
+	totals: GoogleModuleData;
+	products: GoogleList<GoogleProduct>;
+	productFilter: ProductFilter;
+	setProductFilter: (filter: ProductFilter) => void;
+	queries: GoogleList<GoogleQuery>;
+	promptValues: Record<string, string>;
+}) {
 	const [expandedProduct, setExpandedProduct] = useState<string | null>(null);
-	const [productFilter, setProductFilter] = useState<"all" | "brand" | "competitor">("all");
 	const [expandedQuery, setExpandedQuery] = useState<string | null>(null);
-	const [showAllQueries, setShowAllQueries] = useState(false);
-
-	const filteredProducts = useMemo(() => {
-		const ps = googleModule.shopping.products;
-		return productFilter === "all" ? ps : ps.filter((p) => p.attribution === productFilter);
-	}, [googleModule, productFilter]);
-	const productCounts = useMemo(() => {
-		const ps = googleModule.shopping.products;
-		return {
-			all: ps.length,
-			brand: ps.filter((p) => p.attribution === "brand").length,
-			competitor: ps.filter((p) => p.attribution === "competitor").length,
-		};
-	}, [googleModule]);
-
-	const { page, setPage, pageItems, totalItems } = usePagedList(filteredProducts, PRODUCTS_PAGE_SIZE);
+	const googleModule = totals;
+	const productCounts = totals.shopping.productCounts;
 
 	return (
 		<Card>
 			<CardHeader>
 				<CardTitle className="flex items-center gap-1.5">
-					Google Shopping
+					{m.google_shopping()}
 					<Tooltip>
 						<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
-						<TooltipContent className="max-w-xs text-sm font-normal">
-							Product cards Google AI Mode showed when answering your prompts. The number next to each is how many times
-							that card appeared across results (card inclusions, not unique products). Kept separate from the citation
-							mix above.
-						</TooltipContent>
+						<TooltipContent className="max-w-xs text-sm font-normal">{m.product_cards_google_ai()}</TooltipContent>
 					</Tooltip>
 				</CardTitle>
 				<CardDescription>
-					Products Google AI Mode surfaced —{" "}
-					<span className="font-medium text-emerald-600">{googleModule.shopping.brandCount.toLocaleString()}</span>{" "}
-					appearances for yours vs{" "}
-					<span className="font-medium text-red-600">{googleModule.shopping.competitorCount.toLocaleString()}</span> for
-					competitors
+					<RichMessage
+						message={m.products_google_ai_mode}
+						inputs={{
+							brandCount: googleModule.shopping.brandCount.toLocaleString(getLocale()),
+							competitorCount: googleModule.shopping.competitorCount.toLocaleString(getLocale()),
+						}}
+						tags={{
+							brand: (children) => <span className="font-medium text-emerald-600">{children}</span>,
+							competitor: (children) => <span className="font-medium text-red-600">{children}</span>,
+						}}
+					/>
 				</CardDescription>
 			</CardHeader>
 			<Separator />
 			<CardContent className="space-y-6">
-				{googleModule.shopping.products.length > 0 && (
+				{productCounts.all > 0 && (
 					<div>
 						<div className="flex items-center justify-between mb-2 gap-2">
-							<h4 className="text-sm font-medium shrink-0">Products</h4>
+							<h4 className="text-sm font-medium shrink-0">{m.products()}</h4>
 							<div className="flex items-center gap-1">
 								{(
 									[
@@ -85,19 +110,16 @@ export function GoogleShoppingCard({ googleModule }: { googleModule: GoogleModul
 									<button
 										key={key}
 										type="button"
-										onClick={() => {
-											setProductFilter(key);
-											setPage(0);
-										}}
+										onClick={() => setProductFilter(key)}
 										className={`px-2 py-0.5 rounded text-[11px] cursor-pointer transition-colors ${productFilter === key ? "bg-muted text-foreground font-medium" : "text-muted-foreground hover:text-foreground"}`}
 									>
-										{label} ({productCounts[key].toLocaleString()})
+										{label} ({productCounts[key].toLocaleString(getLocale())})
 									</button>
 								))}
 							</div>
 						</div>
-						<div className="divide-y divide-border/50">
-							{pageItems.map((product) => {
+						<div className={`divide-y divide-border/50 transition-opacity ${products.isFetching ? "opacity-60" : ""}`}>
+							{products.items.map((product) => {
 								const isExpanded = expandedProduct === product.name;
 								return (
 									<div key={product.name}>
@@ -121,23 +143,30 @@ export function GoogleShoppingCard({ googleModule }: { googleModule: GoogleModul
 												)}
 											</button>
 											<span className="text-sm font-semibold tabular-nums shrink-0">
-												{product.count.toLocaleString()}
+												{product.count.toLocaleString(getLocale())}
 											</span>
 										</div>
-										{isExpanded && product.prompts.length > 0 && <PromptCountList prompts={product.prompts} />}
+										{isExpanded && product.prompts.length > 0 && (
+											<PromptCountList prompts={product.prompts} promptValues={promptValues} />
+										)}
 									</div>
 								);
 							})}
 						</div>
-						<ListPagination page={page} pageSize={PRODUCTS_PAGE_SIZE} totalItems={totalItems} onPageChange={setPage} />
+						<ListPagination
+							page={products.page}
+							pageSize={PRODUCTS_PAGE_SIZE}
+							totalItems={products.total}
+							onPageChange={products.setPage}
+						/>
 					</div>
 				)}
 
-				{googleModule.search.queries.length > 0 && (
+				{googleModule.search.queryCount > 0 && (
 					<div>
-						<h4 className="text-sm font-medium mb-2">Search queries</h4>
-						<div className="divide-y divide-border/50">
-							{(showAllQueries ? googleModule.search.queries : googleModule.search.queries.slice(0, 5)).map((q) => {
+						<h4 className="text-sm font-medium mb-2">{m.search_queries()}</h4>
+						<div className={`divide-y divide-border/50 transition-opacity ${queries.isFetching ? "opacity-60" : ""}`}>
+							{queries.items.map((q) => {
 								const isExpanded = expandedQuery === q.query;
 								return (
 									<div key={q.query}>
@@ -155,22 +184,23 @@ export function GoogleShoppingCard({ googleModule }: { googleModule: GoogleModul
 													{q.query}
 												</span>
 											</button>
-											<span className="text-sm font-semibold tabular-nums shrink-0">{q.count.toLocaleString()}</span>
+											<span className="text-sm font-semibold tabular-nums shrink-0">
+												{q.count.toLocaleString(getLocale())}
+											</span>
 										</div>
-										{isExpanded && q.prompts.length > 0 && <PromptCountList prompts={q.prompts} />}
+										{isExpanded && q.prompts.length > 0 && (
+											<PromptCountList prompts={q.prompts} promptValues={promptValues} />
+										)}
 									</div>
 								);
 							})}
 						</div>
-						{googleModule.search.queries.length > 5 && !showAllQueries && (
-							<button
-								type="button"
-								onClick={() => setShowAllQueries(true)}
-								className="mt-3 text-xs text-muted-foreground hover:text-foreground cursor-pointer px-3 py-1.5 rounded-md border border-border hover:bg-muted/60 transition-colors"
-							>
-								Show {googleModule.search.queries.length - 5} more
-							</button>
-						)}
+						<ListPagination
+							page={queries.page}
+							pageSize={QUERIES_PAGE_SIZE}
+							totalItems={queries.total}
+							onPageChange={queries.setPage}
+						/>
 					</div>
 				)}
 			</CardContent>

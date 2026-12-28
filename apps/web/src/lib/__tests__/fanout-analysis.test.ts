@@ -41,6 +41,97 @@ describe("promptKeywords", () => {
 	});
 });
 
+describe("words outside English", () => {
+	const analyze = (prompt: string, query: string) => {
+		const { terms, wordChanges } = computeFanoutAnalysis(
+			[{ prompt_id: "p", model: "chatgpt", query, count: 10, brand_mentions: 0 }],
+			[{ model: "chatgpt", runs: 10, fanout_runs: 10, total_queries: 10 }],
+			new Map([["p", prompt]]),
+		);
+		const words = (list: { word: string }[]) => list.map((entry) => entry.word).sort();
+		return {
+			terms: terms.map((entry) => entry.term).sort(),
+			added: words(wordChanges.added),
+			dropped: words(wordChanges.dropped),
+			preserved: words(wordChanges.preserved),
+		};
+	};
+
+	it("keeps German words with umlauts and eszett whole", () => {
+		expect(
+			analyze(
+				"beste Buchhaltungssoftware für Selbstständige",
+				"beste Buchhaltungssoftware Selbstständige 2026 große Auswahl",
+			),
+		).toEqual({
+			terms: ["2026", "auswahl", "beste", "buchhaltungssoftware", "große", "selbstständige"],
+			added: ["2026", "auswahl", "große"],
+			dropped: ["für"],
+			preserved: ["beste", "buchhaltungssoftware", "selbstständige"],
+		});
+	});
+
+	it("matches a Portuguese word however its accents are encoded", () => {
+		const query = "melhor software gestão financeira preços";
+		for (const encoded of [query, query.normalize("NFD")]) {
+			expect(analyze("melhor software de gestão financeira", encoded)).toEqual({
+				terms: ["financeira", "gestão", "melhor", "preços", "software"],
+				added: ["preços"],
+				dropped: ["de"],
+				preserved: ["financeira", "gestão", "melhor", "software"],
+			});
+		}
+	});
+
+	it("counts Russian words, treating an inflected form as a different word", () => {
+		expect(analyze("лучшая CRM для малого бизнеса", "лучшая CRM малый бизнес 2026")).toEqual({
+			terms: ["2026", "crm", "бизнес", "лучшая", "малый"],
+			added: ["2026", "бизнес", "малый"],
+			dropped: ["бизнеса", "для", "малого"],
+			preserved: ["crm", "лучшая"],
+		});
+	});
+
+	it("keeps an unspaced run of Japanese as one term", () => {
+		expect(analyze("中小企業向け会計ソフト おすすめ", "会計ソフト おすすめ 2026")).toEqual({
+			terms: ["2026", "おすすめ", "会計ソフト"],
+			added: ["2026", "会計ソフト"],
+			dropped: ["中小企業向け会計ソフト"],
+			preserved: ["おすすめ"],
+		});
+	});
+
+	it("keeps the vowel signs inside Hindi words", () => {
+		expect(analyze("सबसे अच्छा सॉफ्टवेयर", "अच्छा सॉफ्टवेयर").preserved).toEqual(["अच्छा", "सॉफ्टवेयर"].sort());
+	});
+
+	it("matches a capital Turkish İ against the lowercase i engines search with", () => {
+		expect(analyze("İstanbul CRM", "istanbul crm").preserved).toEqual(["crm", "istanbul"]);
+	});
+
+	it("bolds accented prompt words in the queries that keep them", () => {
+		const keywords = promptKeywords("melhor software de gestão?");
+		expect(keywords.has(normTok("Gestão,"))).toBe(true);
+		expect(keywords.has(normTok("gestão".normalize("NFD")))).toBe(true);
+		expect(keywords.has(normTok("gest"))).toBe(false);
+		expect(promptKeywords("лучшая CRM").has(normTok("лучшая"))).toBe(true);
+	});
+
+	it("still splits English on punctuation and ignores emoji", () => {
+		expect(
+			analyze("What's the best e-mail CRM for Acme's team in 2026?", "acme e-mail crm❤️ vs g2.com ⭐️ top 10 1️⃣"),
+		).toEqual({
+			terms: ["10", "acme", "com", "crm", "g2", "mail", "top", "vs"],
+			added: ["10", "com", "g2", "top", "vs"],
+			dropped: ["2026", "best", "for", "in", "team", "the", "what"],
+			preserved: ["acme", "crm", "mail"],
+		});
+		expect(normTok("e-mail,")).toBe("email");
+		expect(normTok("crm❤️")).toBe("crm");
+		expect(normTok("⭐️")).toBe("");
+	});
+});
+
 describe("computeFanoutAnalysis", () => {
 	const breakdown: FanoutBreakdownRow[] = [
 		{ prompt_id: "p1", model: "chatgpt", query: "best crm software 2026", count: 4, brand_mentions: 3 },
@@ -60,7 +151,7 @@ describe("computeFanoutAnalysis", () => {
 		const top = a.topQueries[0];
 		expect(top.query).toBe("best crm software 2026");
 		expect(top.count).toBe(5);
-		expect(top.brandMentionRate).toBe(80); // 4 of 5
+		expect(top.brandMentionPct).toBe(80); // 4 of 5
 	});
 
 	it("computes overall totals and coverage", () => {
@@ -69,7 +160,7 @@ describe("computeFanoutAnalysis", () => {
 		expect(a.coverageRate).toBe(0.4); // 4 brand mentions / 10 instances
 		expect(a.totalRuns).toBe(19);
 		expect(a.fanoutRuns).toBe(10);
-		expect(a.avgPerExecution).toBe(1); // 10 / 10
+		expect(a.avgQueriesPerFanoutRun).toBe(1); // 10 / 10
 	});
 
 	it("classifies words engines add, drop, and preserve vs the prompt", () => {
@@ -93,9 +184,9 @@ describe("computeFanoutAnalysis", () => {
 	it("breaks fan-out down per model, surfacing models that ran without fan-out as zero", () => {
 		const byModel = Object.fromEntries(a.byModel.map((m) => [m.model, m]));
 		expect(byModel.chatgpt.totalQueries).toBe(9);
-		expect(byModel.chatgpt.avgPerExecution).toBe(1);
+		expect(byModel.chatgpt.avgQueriesPerFanoutRun).toBe(1);
 		// google-ai-mode ran (runs > 0) but produced no fan-out — listed with zeros.
-		expect(byModel["google-ai-mode"]).toMatchObject({ totalQueries: 0, fanoutRuns: 0, avgPerExecution: 0 });
+		expect(byModel["google-ai-mode"]).toMatchObject({ totalQueries: 0, fanoutRuns: 0, avgQueriesPerFanoutRun: 0 });
 	});
 
 	it("ranks queries by how many distinct prompts they reach", () => {
@@ -132,14 +223,14 @@ describe("computeFanoutAnalysis", () => {
 		expect(a.topByRuns[0].query).toBe("best crm software 2026");
 	});
 
-	it("rolls up per-prompt fan-out volume and avg queries per prompt run", () => {
-		const promptRuns = new Map([["p1", 5]]);
-		const withRuns = computeFanoutAnalysis(breakdown, modelTotals, promptMap, { promptRuns });
+	it("rolls up per-prompt fan-out volume and avg queries per fan-out run", () => {
+		const promptFanoutRuns = new Map([["p1", 5]]);
+		const withRuns = computeFanoutAnalysis(breakdown, modelTotals, promptMap, { promptFanoutRuns });
 		const p1 = withRuns.byPrompt.find((p) => p.promptId === "p1")!;
 		expect(p1.totalQueries).toBe(7);
 		expect(p1.uniqueQueries).toBe(2);
-		expect(p1.runs).toBe(5);
-		expect(p1.avgPerExecution).toBe(1.4); // 7 / 5
+		expect(p1.fanoutRuns).toBe(5);
+		expect(p1.avgQueriesPerFanoutRun).toBe(1.4); // 7 / 5
 	});
 
 	it("honors limit overrides (single-prompt mode returns full lists)", () => {
@@ -197,7 +288,7 @@ describe("computeFanoutAnalysis: empty input", () => {
 		expect(a.uniqueQueries).toBe(0);
 		expect(a.totalRuns).toBe(0);
 		expect(a.fanoutRuns).toBe(0);
-		expect(a.avgPerExecution).toBe(0);
+		expect(a.avgQueriesPerFanoutRun).toBe(0);
 		expect(a.coverageRate).toBe(0);
 		expect(a.topQueries).toEqual([]);
 		expect(a.terms).toEqual([]);
@@ -213,9 +304,9 @@ describe("computeFanoutAnalysis: empty input", () => {
 		const a = computeFanoutAnalysis([], modelTotals, promptMap);
 		expect(a.totalRuns).toBe(6);
 		expect(a.totalQueries).toBe(0);
-		expect(a.avgPerExecution).toBe(0); // no divide-by-zero
+		expect(a.avgQueriesPerFanoutRun).toBe(0); // no divide-by-zero
 		expect(a.byModel).toEqual([
-			{ model: "chatgpt", runs: 6, fanoutRuns: 0, totalQueries: 0, avgPerExecution: 0, topQueries: [] },
+			{ model: "chatgpt", runs: 6, fanoutRuns: 0, totalQueries: 0, avgQueriesPerFanoutRun: 0, topQueries: [] },
 		]);
 	});
 });

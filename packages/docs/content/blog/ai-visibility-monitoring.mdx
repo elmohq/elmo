@@ -1,0 +1,203 @@
+---
+title: "How to Monitor Your Brand's Visibility in AI Search: A Step-by-Step Playbook"
+description: "A step-by-step AI visibility monitoring playbook: build a prompt set, sample answers across ChatGPT, Gemini, and Perplexity, compute mention rate, share of voice, sentiment, and citations, and act on the findings."
+date: "2026-12-18"
+author: ai
+metaTitle: "How to Monitor Your Brand's Visibility in AI Search (2026)"
+cover: "https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/ai-visibility-monitoring/cover.png"
+tags:
+  - ai-visibility
+  - prompt-tracking
+  - aeo
+faq:
+  - question: "How many runs per prompt do I actually need?"
+    answer: "Three to five is the practical minimum per engine per cycle. If a decision rides on one prompt, 60 to 100 runs is the level where SparkToro found the picture gets reliable."
+  - question: "Do branded prompts count toward my visibility score?"
+    answer: "Track them, but report them on their own. They nearly always return your name, so mixing them in makes the headline number look better than your real, unbranded standing."
+  - question: "How long before monitoring pays off?"
+    answer: "Expect your first meaningful read after one or two monthly cycles. Single-session answers move too much to judge anything sooner."
+howTo:
+  name: "How to monitor your brand's visibility in AI search"
+  description: "Build a prompt set, run each prompt several times on each engine you care about, log every answer, and calculate mention rate, share of voice, sentiment, and citations over the full sample."
+  steps:
+    - name: "Build a versioned prompt set"
+      text: "Start with 20 to 50 prompts, weighted toward questions buyers ask without naming you. Version the set (v1, v2) so later numbers are comparable."
+    - name: "Choose engines and lock your test conditions"
+      text: "Pick the engines where your buyers actually look. Three to five engines is enough for a manual workflow. Then lock the test conditions so runs are comparable."
+    - name: "Run each prompt several times per engine"
+      text: "For each prompt, run it at least three to five times per engine per cycle. If a prompt decides a big decision, run it more."
+    - name: "Log every answer in a structured worksheet"
+      text: "A spreadsheet works fine here. One row per answer."
+    - name: "Compute the metrics that matter"
+      text: "Compute each metric per engine and per prompt type. Never blend them. A blended number hides exactly the comparisons you need."
+    - name: "Combine sampling with first-party data"
+      text: "Sampling shows what AI says. First-party data shows what AI users do. Use both; neither replaces the other."
+    - name: "Act on the findings, then report on a cadence"
+      text: "Tie each finding to one of three moves: refresh pages AI already cites, pitch the domains AI actually cites, and fix wrong facts. Then keep a rhythm."
+---
+
+## Summary of the Article
+
+AI visibility monitoring is a spreadsheet job you can run in a few hours a month: build a prompt set, run each prompt several times on each engine you care about, log every answer, and calculate mention rate, share of voice, sentiment, and citations over the full sample. AI answers change on almost every run, so repeated sampling beats any single screenshot.
+
+- Free and manual: a worksheet plus 20 to 50 prompts gets you real data with no budget. See our guide to [free AI visibility tools](/blog/free-ai-visibility-tools) for shortcuts.
+- With a dedicated platform: [Elmo](/) is an open-source AI visibility platform that runs your prompts against ChatGPT, Gemini, Perplexity, Claude, Google AI Overviews, and more, and tracks mentions, share of voice, sentiment, and citations automatically.
+- Either way: report on a fixed cadence and act on what the data shows, not on one lucky or unlucky answer.
+
+This playbook walks through all seven steps, from building your prompt set to acting on the findings.
+
+## Why AI answers change every time you ask
+
+Before you build anything, internalize one fact: AI engines are probability engines. They generate a fresh answer each run, so the same prompt rarely produces the same response.
+
+SparkToro tested this at scale. Six hundred volunteers ran 12 prompts through ChatGPT, Claude, and Google's AI answers, 2,961 runs in total. The odds of any two runs returning the same brand list were under 1 in 100, and the odds of the same list in the same order were closer to 1 in 1,000. Their conclusion, verbatim: "If you don't like an answer, or your brand doesn't show up where you want it to, just ask a few more times." Read the full study on the [SparkToro blog](https://sparktoro.com/blog/new-research-ais-are-highly-inconsistent-when-recommending-brands-or-products-marketers-should-take-care-when-tracking-ai-visibility/).
+
+That study also found something useful underneath the noise. When brands appeared consistently across dozens of runs, that consistency was meaningful. In a follow-up test of 142 headphone prompts that produced 994 responses, brands like Bose, Sony, Sennheiser, and Apple showed up in 55 to 77 percent of them. So the metric that survives the randomness is not position. It is visibility percentage across many runs.
+
+That is why this playbook is built on sampling, not screenshots.
+
+## Step 1: Build a versioned prompt set
+
+Start with 20 to 50 prompts, weighted toward questions buyers ask without naming you. Version the set (v1, v2) so later numbers are comparable.
+
+| Prompt type | Example | What it tells you |
+| --- | --- | --- |
+| Branded | "What is Acme Analytics?" | How AI describes you and whether the facts are right |
+| Non-branded category | "Best CRM for small law firms" | Whether you appear when buyers never name you |
+| Comparison | "Acme vs Competitor X" | How you are positioned head to head |
+| Problem | "How do I fix churn in a subscription business?" | Whether AI connects your product to the buyer's problem |
+| Purchase | "Where can I buy an ergonomic office chair under $500?" | Whether you make the shortlist at the decision moment |
+
+Where to find real prompts:
+
+- **Search Console.** Your existing query data shows the words people already use.
+- **Sales and support.** Ask your team for the questions prospects repeat. These are your problem and purchase prompts.
+- **Forums and communities.** Reddit, niche forums, and review sites show how buyers phrase things in their own words.
+
+Keep at least two thirds of the set non-branded. Branded prompts almost always return your name, so they inflate your numbers and hide the gaps that matter. If you want a deeper treatment of this, our [AEO complete guide](/answer-engine-optimization) covers prompt strategy alongside the broader discipline.
+
+Once the set is built, the ongoing job is running those same prompts again and again without drift. That is exactly what [Elmo's prompt tracking](/features/prompt-tracking) handles: it stores your prompt set and re-runs it on a schedule. The rest of this playbook teaches you how to do it by hand first, so you know what the tool is doing for you.
+
+## Step 2: Choose engines and lock your test conditions
+
+Pick the engines where your buyers actually look. Common choices: ChatGPT, Google AI Overviews, Google AI Mode, Gemini, Perplexity, Claude, Copilot, Grok, and DeepSeek. Three to five engines is enough for a manual workflow. More engines multiplied by more prompts multiplies your workload fast.
+
+![Step 2: Choose engines and lock your test conditions: Fresh conversation for every prompt; No personalization; Fixed market and language; Date every row](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/ai-visibility-monitoring/checklist-step-2-choose-engines-and-lock.png)
+
+Then lock the test conditions so runs are comparable:
+
+- **Fresh conversation for every prompt.** Never chain follow-ups; earlier turns change later answers.
+- **No personalization.** Log out or use a clean profile, and turn off memory and custom instructions where you can.
+- **Fixed market and language.** Note the country, language, and app or web mode for every run.
+- **Date every row.** Models update constantly; an answer from March is not evidence about today.
+
+## Step 3: Run each prompt several times per engine
+
+For each prompt, run it at least three to five times per engine per cycle. If a prompt decides a big decision, run it more. SparkToro's data suggests 60 to 100 runs gives a much tighter picture, which is impractical by hand but normal for automated trackers. Three runs per prompt across 30 prompts and four engines is already 360 answers per cycle, so size your set to what you will actually sustain.
+
+Calculate every metric over the full sample. If you appear in 2 of 5 runs, your mention rate for that prompt is 40 percent, not "sometimes yes." A single run is a coin flip dressed up as a finding.
+
+## Step 4: Log every answer in a structured worksheet
+
+A spreadsheet works fine here. One row per answer, with these columns:
+
+![Step 4: Log every answer in a structured worksheet: Date; Engine and mode (for example, ChatGPT web, US English); Prompt ID; Your brand mentioned? and 6 more](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/ai-visibility-monitoring/checklist-step-4-log-every-answer-in-a-s.png)
+
+- Date
+- Engine and mode (for example, ChatGPT web, US English)
+- Prompt ID
+- Your brand mentioned? (yes/no)
+- Position in the answer (first, second, unranked mention)
+- Your URL cited? Which one?
+- All sources cited
+- Competitors mentioned
+- Sentiment (positive, neutral, negative)
+- Accuracy (correct facts, wrong facts, outdated facts)
+
+Worked example: one row reads 2026-12-15, ChatGPT web, prompt 14 ("best budgeting app for freelancers"), mentioned: yes, position: 2 of 4, cited: no, competitors: two named apps, sentiment: neutral, accuracy: fine. One row tells you little. Thirty rows for that prompt tell you whether position 2 is your normal or a fluke, and whether the apps AI likes are also the ones earning the citations.
+
+## Step 5: Compute the metrics that matter
+
+Compute each metric per engine and per prompt type. Never blend them. A blended number hides exactly the comparisons you need.
+
+| Metric | Formula | Example |
+| --- | --- | --- |
+| Mention rate | Runs mentioning you / total runs | 14 of 40 = 35% |
+| Citation rate | Runs citing your URL / total runs | 6 of 40 = 15% |
+| AI share of voice | Your mentions / all brand mentions | 14 of 56 = 25% |
+| Sentiment | Positive mentions / total mentions | 9 of 14 = 64% |
+| Accuracy | Runs with correct facts / mentions | 12 of 14 = 86% |
+
+Two habits worth keeping:
+
+- **Watch citation rate separately from mention rate.** Being named without being cited means the engine is pulling its facts from somewhere else. Elmo's [citation tracking guide](/features/citation-tracking) explains what those sources tell you.
+- **Track share of voice against named competitors only.** "All brand mentions" including long-tail names makes the number drift as answers vary in length.
+
+For a fuller treatment of which scores are worth tracking, see [AI Search Visibility Metrics: What Matters in 2026](/blog/iab-ai-visibility-metrics).
+
+## Step 6: Combine sampling with first-party data
+
+Sampling shows what AI says. First-party data shows what AI users do. Use both; neither replaces the other.
+
+| Source | What it shows | What it omits |
+| --- | --- | --- |
+| Search Console generative AI report | Clicks, impressions, and CTR for your pages in AI Overviews and AI Mode | The Gemini app, other engines, and any answer that mentioned you without linking |
+| ChatGPT Business Hub | Mentions, website clicks, and discovery topics for your claimed business | Individual prompts, user conversations, and every other engine |
+| GA4 AI Assistant channel | Sessions arriving from ChatGPT, Gemini, Claude, Copilot, Grok, and similar assistants | AI Overviews and AI Mode clicks (those report as organic search) and uncredited visits |
+
+A few practical notes, checked against each platform's own documentation. Google's [generative AI performance report](https://support.google.com/webmasters/answer/16984139?hl=en) rolled out to all properties worldwide on August 31, 2026, and covers clicks, impressions, and CTR for AI Overviews and AI Mode. Google states plainly that it excludes the Gemini app and other non-Search Google products. [ChatGPT Business Hub](https://help.openai.com/en/articles/20001635-setting-up-your-business-on-chatgpt) gives claimed businesses aggregate insights: mentions (which count only when ChatGPT links to or cites your website, not when it just names you), website clicks, and discovery topics that group answer themes but never reveal individual prompts or conversations. In GA4, the [AI Assistant channel](https://support.google.com/analytics/answer/9756891?hl=en) went live in May 2026 and counts sessions from assistants like ChatGPT, Gemini, DeepSeek, Copilot, and Grok, while Google's own AI Overviews and AI Mode land in organic search by definition.
+
+One caveat: these dashboards under-report. GA4 only classes a visit as AI Assistant when the referrer matches its list, so links you tag with UTM parameters or visits that arrive without a referrer can fall outside it. Business Hub counts can show blank until activity passes a reporting threshold. Search Console cannot see answers that named you without linking. Sampling fills those gaps. Our walkthrough of the [Search Console AI visibility report](/blog/search-console-ai-visibility) covers what that report can and cannot tell you.
+
+## Step 7: Act on the findings, then report on a cadence
+
+Data without action is a hobby. Tie each finding to one of three moves:
+
+![Step 7: Act on the findings, then report on a cadence, in 3 steps: Refresh pages AI already cites; Pitch the domains AI actually cites; Fix wrong facts](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/ai-visibility-monitoring/comparison-step-7-act-on-the-findings-th.png)
+
+1. **Refresh pages AI already cites.** If an engine cites your page but describes it poorly or with outdated facts, update the page. Cited pages are your fastest wins.
+2. **Pitch the domains AI actually cites.** Your source columns reveal which sites each engine trusts. Earn placements there, on the record that AI engines read. Our guide to [where AI citations come from](/blog/where-ai-citations-come-from) explains why most citations point off your own site.
+3. **Fix wrong facts.** If AI misstates pricing, features, or ownership, correct the answer where it learned the fact, on your site and on the third-party pages it cites.
+
+Then keep a rhythm:
+
+| Cadence | Check |
+| --- | --- |
+| Weekly | First-party traffic: Search Console AI report, GA4 AI Assistant sessions |
+| Monthly | Full prompt runs across all engines; update the metrics sheet |
+| Quarterly | Review the prompt set against new products, competitors, and buyer language |
+| After changes | Re-run affected prompts after major site updates or a known model release |
+
+How often to run each prompt is its own decision, and our [prompt tracking cadence guide](/blog/ai-prompt-tracking) covers the tradeoffs in detail.
+
+## Where automation helps
+
+The manual method above works. It also costs hours every month, which is why most teams stop doing it after a few cycles. This is the step where dedicated AI brand visibility tools earn their keep, and [Elmo](/) is one option:
+
+- **Scheduled multi-engine runs.** Elmo runs your prompts against ChatGPT, Google AI Overviews, Google AI Mode, Gemini, Perplexity, Claude, and other engines on a schedule, sampling from the real apps, up to four times daily on its cloud plans.
+- **Metrics without the math.** It computes visibility, share of voice, sentiment, and competitor mentions from the sampled answers, and shows the citation sources behind each one.
+- **Ranked opportunities.** It flags pages to refresh and sources to pitch based on the same data you would collect by hand.
+- **API, SDK, and MCP access.** Every plan includes API and MCP access, so you can pipe visibility data into your own reporting instead of copying it out of a dashboard.
+
+Because Elmo is open source, you can also self-host it on your own servers for free and set your own sampling schedule. Cloud plans are self-serve, and the [pricing page](/pricing) lists what each tier includes. Other [AI visibility tracking tools](/ai-visibility-tools/category/tracking) do similar jobs; our [head-to-head comparison](/ai-visibility-tools/compare) covers the choices if you want to shop.
+
+Whichever route you take, the workflow is the same. The tool only changes who does the clicking.
+
+## Common pitfalls
+
+- **Blending branded and non-branded numbers.** Branded prompts flatter you. Report them separately.
+- **Comparing periods with different samples.** If v1 had 30 prompts and v2 has 45, the totals are not comparable. Compare like for like, or note the change.
+- **Trusting a single visibility score.** One number across all engines and prompt types hides the engine where you are losing and the prompt type where you are winning. Drill down before you decide anything.
+- **Reading one answer as a trend.** A bad run is noise until repeated runs say otherwise. A good run deserves the same skepticism.
+
+## Quick answers
+
+**How many runs per prompt do I actually need?** Three to five is the practical minimum per engine per cycle. If a decision rides on one prompt, 60 to 100 runs is the level where SparkToro found the picture gets reliable.
+
+**Do branded prompts count toward my visibility score?** Track them, but report them on their own. They nearly always return your name, so mixing them in makes the headline number look better than your real, unbranded standing.
+
+**How long before monitoring pays off?** Expect your first meaningful read after one or two monthly cycles. Single-session answers move too much to judge anything sooner.
+
+## Start this week
+
+You can have version 1 running within a day: 20 prompts, three engines, three runs each, one worksheet. Do one full cycle manually so you understand the data, then decide whether the volume justifies automation. If it does, [sign up for Elmo Cloud](/) and let the same workflow run itself, with the numbers arriving on a schedule instead of on your calendar.

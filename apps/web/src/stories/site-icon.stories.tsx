@@ -5,7 +5,7 @@
  * network access to look right; the fallback story does not.
  */
 import type { Meta, StoryObj } from "@storybook/react";
-import { expect, waitFor, within } from "storybook/test";
+import { expect, waitFor } from "storybook/test";
 import { SiteIcon, type SiteIconSize } from "@/components/site-icon";
 
 const meta = {
@@ -45,6 +45,29 @@ export const Subjects: Story = {
 				<div key={subject.name} className="flex items-center gap-2 text-sm">
 					<SiteIcon domain={subject.domain} size="lg" />
 					{subject.name}
+				</div>
+			))}
+		</div>
+	),
+};
+
+/**
+ * A white mark on transparency gets a dark backdrop so it doesn't vanish on
+ * the page; dark marks and icons with their own background are left as is.
+ */
+export const LightMarks: Story = {
+	args: { domain: "peec.ai", size: "lg" },
+	render: () => (
+		<div className="flex flex-col gap-3 p-8">
+			{[
+				{ label: "white mark", domain: "peec.ai" },
+				{ label: "black mark", domain: "adidas.com" },
+				{ label: "own background", domain: "hubspot.com" },
+				{ label: "own background", domain: "apple.com" },
+			].map((subject) => (
+				<div key={subject.domain} className="flex items-center gap-2 text-sm">
+					<SiteIcon domain={subject.domain} size="lg" />
+					{subject.domain} — {subject.label}
 				</div>
 			))}
 		</div>

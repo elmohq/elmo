@@ -1,9 +1,10 @@
+import { PLAN_KEYS, PLANS } from "@workspace/config/plans";
 import { getMarketingOgImage } from "./og";
 
 export const SITE_URL = "https://www.elmohq.com";
 export const SITE_NAME = "Elmo";
 // Fallback description for pages without their own, and the description on the
-// WebSite/Organization/SoftwareApplication entities. Spells out "answer engine
+// WebSite and SoftwareApplication entities. Spells out "answer engine
 // optimization" because answer engines expand the acronym when they search, and
 // carries no pricing so it stays true wherever it is reused.
 export const SITE_DESCRIPTION =
@@ -19,6 +20,8 @@ export function ogMeta({
 	description,
 	path,
 	image,
+	imageWidth = 1200,
+	imageHeight = 630,
 	type = "website",
 	label,
 }: {
@@ -26,6 +29,8 @@ export function ogMeta({
 	description: string;
 	path: string;
 	image?: string;
+	imageWidth?: number;
+	imageHeight?: number;
 	type?: "website" | "article";
 	/** Section shown on the generated share image, e.g. "Blog". Ignored when `image` is given. */
 	label?: string;
@@ -42,8 +47,8 @@ export function ogMeta({
 		{ property: "og:type", content: type },
 		{ property: "og:locale", content: "en_US" },
 		{ property: "og:image", content: absoluteImage },
-		{ property: "og:image:width", content: "1200" },
-		{ property: "og:image:height", content: "630" },
+		{ property: "og:image:width", content: String(imageWidth) },
+		{ property: "og:image:height", content: String(imageHeight) },
 		{ property: "og:image:alt", content: title },
 		{ name: "twitter:card", content: "summary_large_image" },
 		{ name: "twitter:title", content: title },
@@ -79,7 +84,10 @@ export function organizationJsonLd() {
 		// character, so spell out the alternate names and what we actually do —
 		// the signals search engines use to tell entities apart.
 		alternateName: ["ElmoHQ", "Elmo AEO"],
-		description: SITE_DESCRIPTION,
+		description:
+			"Elmo (elmohq.com) is the open-source AI visibility tracker: an answer engine optimization (AEO) platform that tracks how AI answers mention and cite your brand.",
+		disambiguatingDescription:
+			"Elmo (elmohq.com) is open-source AI visibility tracking software made by Blue Whale Software, LLC. It is not the Sesame Street character and is not affiliated with ELMO Software, the HR and payroll software company.",
 		url: SITE_URL,
 		logo: SITE_LOGO_URL,
 		sameAs: [
@@ -89,6 +97,10 @@ export function organizationJsonLd() {
 			"https://stackshare.io/elmo-mp4ocwtq",
 			"https://x.com/tryelmo",
 			"https://www.linkedin.com/company/elmohq",
+			"https://www.tiktok.com/@elmohq",
+			"https://www.instagram.com/tryelmo",
+			"https://www.facebook.com/tryelmo",
+			"https://www.youtube.com/@TryElmo",
 			"https://discord.gg/s24nubCtKz",
 			"https://www.producthunt.com/products/elmo",
 			"https://www.crunchbase.com/organization/elmo-14db",
@@ -111,15 +123,41 @@ export function organizationJsonLd() {
 			addressRegion: "CA",
 			addressCountry: "US",
 		},
+		contactPoint: [
+			{
+				"@type": "ContactPoint",
+				contactType: "customer support",
+				email: "contact@elmohq.com",
+				url: canonicalUrl("/support"),
+				availableLanguage: "English",
+			},
+			{
+				"@type": "ContactPoint",
+				contactType: "security",
+				email: "security@elmohq.com",
+				url: canonicalUrl("/support"),
+				availableLanguage: "English",
+			},
+		],
 		parentOrganization: {
 			"@type": "Organization",
 			name: "Blue Whale Software, LLC",
 			url: "https://bluewhale.dev",
+			address: {
+				"@type": "PostalAddress",
+				streetAddress: "2108 N St Ste 4414",
+				addressLocality: "Sacramento",
+				addressRegion: "CA",
+				postalCode: "95816",
+				addressCountry: "US",
+			},
 		},
 	});
 }
 
+/** The prices the homepage pricing section shows. */
 export function softwareApplicationJsonLd() {
+	const cloudPlans = PLAN_KEYS.map((key) => PLANS[key]);
 	return jsonLd({
 		"@type": "SoftwareApplication",
 		name: SITE_NAME,
@@ -127,20 +165,75 @@ export function softwareApplicationJsonLd() {
 		applicationCategory: "BusinessApplication",
 		operatingSystem: "Any",
 		offers: {
-			"@type": "Offer",
-			price: "0",
+			"@type": "AggregateOffer",
 			priceCurrency: "USD",
+			lowPrice: "0",
+			highPrice: String(Math.max(...cloudPlans.map((plan) => plan.monthlyPriceUsd))),
+			offerCount: cloudPlans.length + 1,
+			offers: [
+				{ "@type": "Offer", name: "Self-hosted", price: "0", priceCurrency: "USD" },
+				...cloudPlans.map((plan) => ({
+					"@type": "Offer",
+					name: `Elmo Cloud ${plan.name}`,
+					price: String(plan.monthlyPriceUsd),
+					priceCurrency: "USD",
+					priceSpecification: {
+						"@type": "UnitPriceSpecification",
+						price: String(plan.monthlyPriceUsd),
+						priceCurrency: "USD",
+						unitText: "MONTH",
+					},
+				})),
+			],
 		},
 		url: SITE_URL,
 	});
 }
 
-export function articleJsonLd({ title, description, path }: { title: string; description: string; path: string }) {
+export function featureSoftwareJsonLd({
+	name,
+	description,
+	path,
+	price,
+}: {
+	name: string;
+	description: string;
+	path: string;
+	price: number;
+}) {
+	return jsonLd({
+		"@type": "SoftwareApplication",
+		name: `${SITE_NAME} ${name}`,
+		description,
+		applicationCategory: "BusinessApplication",
+		operatingSystem: "Any",
+		url: canonicalUrl(path),
+		offers: {
+			"@type": "Offer",
+			price: String(price),
+			priceCurrency: "USD",
+			url: canonicalUrl("/pricing"),
+		},
+	});
+}
+
+export function articleJsonLd({
+	title,
+	description,
+	path,
+	dateModified,
+}: {
+	title: string;
+	description: string;
+	path: string;
+	dateModified?: string;
+}) {
 	return jsonLd({
 		"@type": "TechArticle",
 		headline: title,
 		description,
 		url: canonicalUrl(path),
+		...(dateModified && { dateModified }),
 		publisher: {
 			"@type": "Organization",
 			name: SITE_NAME,
@@ -156,12 +249,14 @@ export function blogPostingJsonLd({
 	datePublished,
 	dateModified,
 	authorName,
+	image,
 }: {
 	title: string;
 	description: string;
 	path: string;
 	datePublished: string;
 	dateModified?: string;
+	image?: string;
 	/** A real person's name. Omit for AI-generated posts — the org is credited. */
 	authorName?: string;
 }) {
@@ -172,6 +267,7 @@ export function blogPostingJsonLd({
 		url: canonicalUrl(path),
 		datePublished,
 		...(dateModified ? { dateModified } : {}),
+		...(image ? { image } : {}),
 		author: authorName
 			? { "@type": "Person", name: authorName }
 			: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
@@ -201,9 +297,14 @@ export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
  * lift verbatim. Pair it with a visibly rendered FAQ (the <Faq> component, or
  * the blog FAQ block) so the markup and the content stay in sync.
  */
-export function faqJsonLd(items: { question: string; answer: string }[]) {
+export function faqJsonLd(
+	items: { question: string; answer: string }[],
+	page?: { path: string; dateModified?: string },
+) {
 	return jsonLd({
 		"@type": "FAQPage",
+		...(page && { url: canonicalUrl(page.path) }),
+		...(page?.dateModified && { dateModified: page.dateModified }),
 		mainEntity: items.map((item) => ({
 			"@type": "Question",
 			name: item.question,

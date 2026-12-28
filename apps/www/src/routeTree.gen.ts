@@ -12,10 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AnswerEngineOptimizationRouteImport } from './routes/answer-engine-optimization'
+import { Route as AuthDotmdRouteImport } from './routes/auth[.]md'
 import { Route as BrandRouteImport } from './routes/brand'
 import { Route as ChangelogRouteImport } from './routes/changelog'
 import { Route as DemoRouteImport } from './routes/demo'
-import { Route as FeaturesRouteImport } from './routes/features'
 import { Route as GenerativeEngineOptimizationRouteImport } from './routes/generative-engine-optimization'
 import { Route as LlmsFullDottxtRouteImport } from './routes/llms-full[.]txt'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
@@ -33,13 +33,15 @@ import { Route as VisionRouteImport } from './routes/vision'
 import { Route as DotwellKnownAiCatalogDotjsonRouteImport } from './routes/[.]well-known/ai-catalog[.]json'
 import { Route as DotwellKnownApiCatalogRouteImport } from './routes/[.]well-known/api-catalog'
 import { Route as DotwellKnownArdDotjsonRouteImport } from './routes/[.]well-known/ard[.]json'
+import { Route as DotwellKnownOauthProtectedResourceRouteImport } from './routes/[.]well-known/oauth-protected-resource'
+import { Route as DotwellKnownPoppyDotjsonRouteImport } from './routes/[.]well-known/poppy[.]json'
 import { Route as AeoForIndexRouteImport } from './routes/aeo-for/index'
 import { Route as AeoForSlugRouteImport } from './routes/aeo-for/$slug'
-import { Route as AeoForProfoundUsersRouteImport } from './routes/aeo-for/profound-users'
 import { Route as AiSearchIndexRouteImport } from './routes/ai-search/index'
 import { Route as AiSearchSlugRouteImport } from './routes/ai-search/$slug'
 import { Route as AiVisibilityToolsIndexRouteImport } from './routes/ai-visibility-tools/index'
 import { Route as AiVisibilityToolsSlugRouteImport } from './routes/ai-visibility-tools/$slug'
+import { Route as AiVisibilityToolsGraveyardRouteImport } from './routes/ai-visibility-tools/graveyard'
 import { Route as ApiOpenapiDotjsonRouteImport } from './routes/api/openapi[.]json'
 import { Route as ApiSearchRouteImport } from './routes/api/search'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
@@ -47,12 +49,15 @@ import { Route as BlogSplatRouteImport } from './routes/blog/$'
 import { Route as BlogRssDotxmlRouteImport } from './routes/blog/rss[.]xml'
 import { Route as DocsIndexRouteImport } from './routes/docs/index'
 import { Route as DocsSplatRouteImport } from './routes/docs/$'
+import { Route as FeaturesIndexRouteImport } from './routes/features/index'
+import { Route as FeaturesSlugRouteImport } from './routes/features/$slug'
 import { Route as GlossaryIndexRouteImport } from './routes/glossary/index'
 import { Route as GlossarySlugRouteImport } from './routes/glossary/$slug'
 import { Route as LegalIndexRouteImport } from './routes/legal/index'
 import { Route as LegalSplatRouteImport } from './routes/legal/$'
 import { Route as OffSiteAeoBookRouteImport } from './routes/off-site-aeo_.book'
 import { Route as OgStatusDotpngRouteImport } from './routes/og/status[.]png'
+import { Route as DotwellKnownMcpServerCardDotjsonRouteImport } from './routes/[.]well-known/mcp/server-card[.]json'
 import { Route as AiVisibilityToolsAlternativesIndexRouteImport } from './routes/ai-visibility-tools/alternatives/index'
 import { Route as AiVisibilityToolsAlternativesSlugRouteImport } from './routes/ai-visibility-tools/alternatives/$slug'
 import { Route as AiVisibilityToolsCategoryIndexRouteImport } from './routes/ai-visibility-tools/category/index'
@@ -62,12 +67,11 @@ import { Route as AiVisibilityToolsCompareIndexRouteImport } from './routes/ai-v
 import { Route as AiVisibilityToolsCompareSlugRouteImport } from './routes/ai-visibility-tools/compare/$slug'
 import { Route as AiVisibilityToolsFeaturesIndexRouteImport } from './routes/ai-visibility-tools/features/index'
 import { Route as AiVisibilityToolsFeaturesSlugRouteImport } from './routes/ai-visibility-tools/features/$slug'
+import { Route as AiVisibilityToolsPricingSlugRouteImport } from './routes/ai-visibility-tools/pricing/$slug'
 import { Route as ApiRepoActivityRefreshRouteImport } from './routes/api/repo-activity/refresh'
 import { Route as LlmsDotmdxBlogSplatRouteImport } from './routes/llms[.]mdx.blog.$'
 import { Route as LlmsDotmdxDocsSplatRouteImport } from './routes/llms[.]mdx.docs.$'
 import { Route as OgDocsSplatRouteImport } from './routes/og/docs/$'
-import { Route as ApiPlausibleEventIndexRouteImport } from './routes/api/plausible/event/index'
-import { Route as ApiPlausibleJsScriptIndexRouteImport } from './routes/api/plausible/js/script/index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -85,6 +89,11 @@ const AnswerEngineOptimizationRoute =
     path: '/answer-engine-optimization',
     getParentRoute: () => rootRouteImport,
   } as any)
+const AuthDotmdRoute = AuthDotmdRouteImport.update({
+  id: '/auth.md',
+  path: '/auth.md',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BrandRoute = BrandRouteImport.update({
   id: '/brand',
   path: '/brand',
@@ -98,11 +107,6 @@ const ChangelogRoute = ChangelogRouteImport.update({
 const DemoRoute = DemoRouteImport.update({
   id: '/demo',
   path: '/demo',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FeaturesRoute = FeaturesRouteImport.update({
-  id: '/features',
-  path: '/features',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GenerativeEngineOptimizationRoute =
@@ -192,6 +196,18 @@ const DotwellKnownArdDotjsonRoute = DotwellKnownArdDotjsonRouteImport.update({
   path: '/.well-known/ard.json',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DotwellKnownOauthProtectedResourceRoute =
+  DotwellKnownOauthProtectedResourceRouteImport.update({
+    id: '/.well-known/oauth-protected-resource',
+    path: '/.well-known/oauth-protected-resource',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const DotwellKnownPoppyDotjsonRoute =
+  DotwellKnownPoppyDotjsonRouteImport.update({
+    id: '/.well-known/poppy.json',
+    path: '/.well-known/poppy.json',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AeoForIndexRoute = AeoForIndexRouteImport.update({
   id: '/aeo-for/',
   path: '/aeo-for/',
@@ -200,11 +216,6 @@ const AeoForIndexRoute = AeoForIndexRouteImport.update({
 const AeoForSlugRoute = AeoForSlugRouteImport.update({
   id: '/aeo-for/$slug',
   path: '/aeo-for/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AeoForProfoundUsersRoute = AeoForProfoundUsersRouteImport.update({
-  id: '/aeo-for/profound-users',
-  path: '/aeo-for/profound-users',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AiSearchIndexRoute = AiSearchIndexRouteImport.update({
@@ -227,6 +238,12 @@ const AiVisibilityToolsSlugRoute = AiVisibilityToolsSlugRouteImport.update({
   path: '/ai-visibility-tools/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AiVisibilityToolsGraveyardRoute =
+  AiVisibilityToolsGraveyardRouteImport.update({
+    id: '/ai-visibility-tools/graveyard',
+    path: '/ai-visibility-tools/graveyard',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiOpenapiDotjsonRoute = ApiOpenapiDotjsonRouteImport.update({
   id: '/api/openapi.json',
   path: '/api/openapi.json',
@@ -262,6 +279,16 @@ const DocsSplatRoute = DocsSplatRouteImport.update({
   path: '/docs/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FeaturesIndexRoute = FeaturesIndexRouteImport.update({
+  id: '/features/',
+  path: '/features/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeaturesSlugRoute = FeaturesSlugRouteImport.update({
+  id: '/features/$slug',
+  path: '/features/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GlossaryIndexRoute = GlossaryIndexRouteImport.update({
   id: '/glossary/',
   path: '/glossary/',
@@ -292,6 +319,12 @@ const OgStatusDotpngRoute = OgStatusDotpngRouteImport.update({
   path: '/og/status.png',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DotwellKnownMcpServerCardDotjsonRoute =
+  DotwellKnownMcpServerCardDotjsonRouteImport.update({
+    id: '/.well-known/mcp/server-card.json',
+    path: '/.well-known/mcp/server-card.json',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AiVisibilityToolsAlternativesIndexRoute =
   AiVisibilityToolsAlternativesIndexRouteImport.update({
     id: '/ai-visibility-tools/alternatives/',
@@ -346,6 +379,12 @@ const AiVisibilityToolsFeaturesSlugRoute =
     path: '/ai-visibility-tools/features/$slug',
     getParentRoute: () => rootRouteImport,
   } as any)
+const AiVisibilityToolsPricingSlugRoute =
+  AiVisibilityToolsPricingSlugRouteImport.update({
+    id: '/ai-visibility-tools/pricing/$slug',
+    path: '/ai-visibility-tools/pricing/$slug',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiRepoActivityRefreshRoute = ApiRepoActivityRefreshRouteImport.update({
   id: '/api/repo-activity/refresh',
   path: '/api/repo-activity/refresh',
@@ -366,26 +405,15 @@ const OgDocsSplatRoute = OgDocsSplatRouteImport.update({
   path: '/og/docs/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPlausibleEventIndexRoute = ApiPlausibleEventIndexRouteImport.update({
-  id: '/api/plausible/event/',
-  path: '/api/plausible/event/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPlausibleJsScriptIndexRoute =
-  ApiPlausibleJsScriptIndexRouteImport.update({
-    id: '/api/plausible/js/script/',
-    path: '/api/plausible/js/script/',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/answer-engine-optimization': typeof AnswerEngineOptimizationRoute
+  '/auth.md': typeof AuthDotmdRoute
   '/brand': typeof BrandRoute
   '/changelog': typeof ChangelogRoute
   '/demo': typeof DemoRoute
-  '/features': typeof FeaturesRoute
   '/generative-engine-optimization': typeof GenerativeEngineOptimizationRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
@@ -403,15 +431,18 @@ export interface FileRoutesByFullPath {
   '/.well-known/ai-catalog.json': typeof DotwellKnownAiCatalogDotjsonRoute
   '/.well-known/api-catalog': typeof DotwellKnownApiCatalogRoute
   '/.well-known/ard.json': typeof DotwellKnownArdDotjsonRoute
+  '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRoute
+  '/.well-known/poppy.json': typeof DotwellKnownPoppyDotjsonRoute
   '/aeo-for/$slug': typeof AeoForSlugRoute
-  '/aeo-for/profound-users': typeof AeoForProfoundUsersRoute
   '/ai-search/$slug': typeof AiSearchSlugRoute
   '/ai-visibility-tools/$slug': typeof AiVisibilityToolsSlugRoute
+  '/ai-visibility-tools/graveyard': typeof AiVisibilityToolsGraveyardRoute
   '/api/openapi.json': typeof ApiOpenapiDotjsonRoute
   '/api/search': typeof ApiSearchRoute
   '/blog/$': typeof BlogSplatRoute
   '/blog/rss.xml': typeof BlogRssDotxmlRoute
   '/docs/$': typeof DocsSplatRoute
+  '/features/$slug': typeof FeaturesSlugRoute
   '/glossary/$slug': typeof GlossarySlugRoute
   '/legal/$': typeof LegalSplatRoute
   '/off-site-aeo/book': typeof OffSiteAeoBookRoute
@@ -421,13 +452,16 @@ export interface FileRoutesByFullPath {
   '/ai-visibility-tools/': typeof AiVisibilityToolsIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/docs/': typeof DocsIndexRoute
+  '/features/': typeof FeaturesIndexRoute
   '/glossary/': typeof GlossaryIndexRoute
   '/legal/': typeof LegalIndexRoute
+  '/.well-known/mcp/server-card.json': typeof DotwellKnownMcpServerCardDotjsonRoute
   '/ai-visibility-tools/alternatives/$slug': typeof AiVisibilityToolsAlternativesSlugRoute
   '/ai-visibility-tools/category/$slug': typeof AiVisibilityToolsCategorySlugRoute
   '/ai-visibility-tools/category/open-source': typeof AiVisibilityToolsCategoryOpenSourceRoute
   '/ai-visibility-tools/compare/$slug': typeof AiVisibilityToolsCompareSlugRoute
   '/ai-visibility-tools/features/$slug': typeof AiVisibilityToolsFeaturesSlugRoute
+  '/ai-visibility-tools/pricing/$slug': typeof AiVisibilityToolsPricingSlugRoute
   '/api/repo-activity/refresh': typeof ApiRepoActivityRefreshRoute
   '/llms.mdx/blog/$': typeof LlmsDotmdxBlogSplatRoute
   '/llms.mdx/docs/$': typeof LlmsDotmdxDocsSplatRoute
@@ -436,17 +470,15 @@ export interface FileRoutesByFullPath {
   '/ai-visibility-tools/category/': typeof AiVisibilityToolsCategoryIndexRoute
   '/ai-visibility-tools/compare/': typeof AiVisibilityToolsCompareIndexRoute
   '/ai-visibility-tools/features/': typeof AiVisibilityToolsFeaturesIndexRoute
-  '/api/plausible/event/': typeof ApiPlausibleEventIndexRoute
-  '/api/plausible/js/script/': typeof ApiPlausibleJsScriptIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/answer-engine-optimization': typeof AnswerEngineOptimizationRoute
+  '/auth.md': typeof AuthDotmdRoute
   '/brand': typeof BrandRoute
   '/changelog': typeof ChangelogRoute
   '/demo': typeof DemoRoute
-  '/features': typeof FeaturesRoute
   '/generative-engine-optimization': typeof GenerativeEngineOptimizationRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
@@ -464,15 +496,18 @@ export interface FileRoutesByTo {
   '/.well-known/ai-catalog.json': typeof DotwellKnownAiCatalogDotjsonRoute
   '/.well-known/api-catalog': typeof DotwellKnownApiCatalogRoute
   '/.well-known/ard.json': typeof DotwellKnownArdDotjsonRoute
+  '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRoute
+  '/.well-known/poppy.json': typeof DotwellKnownPoppyDotjsonRoute
   '/aeo-for/$slug': typeof AeoForSlugRoute
-  '/aeo-for/profound-users': typeof AeoForProfoundUsersRoute
   '/ai-search/$slug': typeof AiSearchSlugRoute
   '/ai-visibility-tools/$slug': typeof AiVisibilityToolsSlugRoute
+  '/ai-visibility-tools/graveyard': typeof AiVisibilityToolsGraveyardRoute
   '/api/openapi.json': typeof ApiOpenapiDotjsonRoute
   '/api/search': typeof ApiSearchRoute
   '/blog/$': typeof BlogSplatRoute
   '/blog/rss.xml': typeof BlogRssDotxmlRoute
   '/docs/$': typeof DocsSplatRoute
+  '/features/$slug': typeof FeaturesSlugRoute
   '/glossary/$slug': typeof GlossarySlugRoute
   '/legal/$': typeof LegalSplatRoute
   '/off-site-aeo/book': typeof OffSiteAeoBookRoute
@@ -482,13 +517,16 @@ export interface FileRoutesByTo {
   '/ai-visibility-tools': typeof AiVisibilityToolsIndexRoute
   '/blog': typeof BlogIndexRoute
   '/docs': typeof DocsIndexRoute
+  '/features': typeof FeaturesIndexRoute
   '/glossary': typeof GlossaryIndexRoute
   '/legal': typeof LegalIndexRoute
+  '/.well-known/mcp/server-card.json': typeof DotwellKnownMcpServerCardDotjsonRoute
   '/ai-visibility-tools/alternatives/$slug': typeof AiVisibilityToolsAlternativesSlugRoute
   '/ai-visibility-tools/category/$slug': typeof AiVisibilityToolsCategorySlugRoute
   '/ai-visibility-tools/category/open-source': typeof AiVisibilityToolsCategoryOpenSourceRoute
   '/ai-visibility-tools/compare/$slug': typeof AiVisibilityToolsCompareSlugRoute
   '/ai-visibility-tools/features/$slug': typeof AiVisibilityToolsFeaturesSlugRoute
+  '/ai-visibility-tools/pricing/$slug': typeof AiVisibilityToolsPricingSlugRoute
   '/api/repo-activity/refresh': typeof ApiRepoActivityRefreshRoute
   '/llms.mdx/blog/$': typeof LlmsDotmdxBlogSplatRoute
   '/llms.mdx/docs/$': typeof LlmsDotmdxDocsSplatRoute
@@ -497,18 +535,16 @@ export interface FileRoutesByTo {
   '/ai-visibility-tools/category': typeof AiVisibilityToolsCategoryIndexRoute
   '/ai-visibility-tools/compare': typeof AiVisibilityToolsCompareIndexRoute
   '/ai-visibility-tools/features': typeof AiVisibilityToolsFeaturesIndexRoute
-  '/api/plausible/event': typeof ApiPlausibleEventIndexRoute
-  '/api/plausible/js/script': typeof ApiPlausibleJsScriptIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/answer-engine-optimization': typeof AnswerEngineOptimizationRoute
+  '/auth.md': typeof AuthDotmdRoute
   '/brand': typeof BrandRoute
   '/changelog': typeof ChangelogRoute
   '/demo': typeof DemoRoute
-  '/features': typeof FeaturesRoute
   '/generative-engine-optimization': typeof GenerativeEngineOptimizationRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
@@ -526,15 +562,18 @@ export interface FileRoutesById {
   '/.well-known/ai-catalog.json': typeof DotwellKnownAiCatalogDotjsonRoute
   '/.well-known/api-catalog': typeof DotwellKnownApiCatalogRoute
   '/.well-known/ard.json': typeof DotwellKnownArdDotjsonRoute
+  '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRoute
+  '/.well-known/poppy.json': typeof DotwellKnownPoppyDotjsonRoute
   '/aeo-for/$slug': typeof AeoForSlugRoute
-  '/aeo-for/profound-users': typeof AeoForProfoundUsersRoute
   '/ai-search/$slug': typeof AiSearchSlugRoute
   '/ai-visibility-tools/$slug': typeof AiVisibilityToolsSlugRoute
+  '/ai-visibility-tools/graveyard': typeof AiVisibilityToolsGraveyardRoute
   '/api/openapi.json': typeof ApiOpenapiDotjsonRoute
   '/api/search': typeof ApiSearchRoute
   '/blog/$': typeof BlogSplatRoute
   '/blog/rss.xml': typeof BlogRssDotxmlRoute
   '/docs/$': typeof DocsSplatRoute
+  '/features/$slug': typeof FeaturesSlugRoute
   '/glossary/$slug': typeof GlossarySlugRoute
   '/legal/$': typeof LegalSplatRoute
   '/off-site-aeo_/book': typeof OffSiteAeoBookRoute
@@ -544,13 +583,16 @@ export interface FileRoutesById {
   '/ai-visibility-tools/': typeof AiVisibilityToolsIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/docs/': typeof DocsIndexRoute
+  '/features/': typeof FeaturesIndexRoute
   '/glossary/': typeof GlossaryIndexRoute
   '/legal/': typeof LegalIndexRoute
+  '/.well-known/mcp/server-card.json': typeof DotwellKnownMcpServerCardDotjsonRoute
   '/ai-visibility-tools/alternatives/$slug': typeof AiVisibilityToolsAlternativesSlugRoute
   '/ai-visibility-tools/category/$slug': typeof AiVisibilityToolsCategorySlugRoute
   '/ai-visibility-tools/category/open-source': typeof AiVisibilityToolsCategoryOpenSourceRoute
   '/ai-visibility-tools/compare/$slug': typeof AiVisibilityToolsCompareSlugRoute
   '/ai-visibility-tools/features/$slug': typeof AiVisibilityToolsFeaturesSlugRoute
+  '/ai-visibility-tools/pricing/$slug': typeof AiVisibilityToolsPricingSlugRoute
   '/api/repo-activity/refresh': typeof ApiRepoActivityRefreshRoute
   '/llms.mdx/blog/$': typeof LlmsDotmdxBlogSplatRoute
   '/llms.mdx/docs/$': typeof LlmsDotmdxDocsSplatRoute
@@ -559,8 +601,6 @@ export interface FileRoutesById {
   '/ai-visibility-tools/category/': typeof AiVisibilityToolsCategoryIndexRoute
   '/ai-visibility-tools/compare/': typeof AiVisibilityToolsCompareIndexRoute
   '/ai-visibility-tools/features/': typeof AiVisibilityToolsFeaturesIndexRoute
-  '/api/plausible/event/': typeof ApiPlausibleEventIndexRoute
-  '/api/plausible/js/script/': typeof ApiPlausibleJsScriptIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -568,10 +608,10 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/answer-engine-optimization'
+    | '/auth.md'
     | '/brand'
     | '/changelog'
     | '/demo'
-    | '/features'
     | '/generative-engine-optimization'
     | '/llms-full.txt'
     | '/llms.txt'
@@ -589,15 +629,18 @@ export interface FileRouteTypes {
     | '/.well-known/ai-catalog.json'
     | '/.well-known/api-catalog'
     | '/.well-known/ard.json'
+    | '/.well-known/oauth-protected-resource'
+    | '/.well-known/poppy.json'
     | '/aeo-for/$slug'
-    | '/aeo-for/profound-users'
     | '/ai-search/$slug'
     | '/ai-visibility-tools/$slug'
+    | '/ai-visibility-tools/graveyard'
     | '/api/openapi.json'
     | '/api/search'
     | '/blog/$'
     | '/blog/rss.xml'
     | '/docs/$'
+    | '/features/$slug'
     | '/glossary/$slug'
     | '/legal/$'
     | '/off-site-aeo/book'
@@ -607,13 +650,16 @@ export interface FileRouteTypes {
     | '/ai-visibility-tools/'
     | '/blog/'
     | '/docs/'
+    | '/features/'
     | '/glossary/'
     | '/legal/'
+    | '/.well-known/mcp/server-card.json'
     | '/ai-visibility-tools/alternatives/$slug'
     | '/ai-visibility-tools/category/$slug'
     | '/ai-visibility-tools/category/open-source'
     | '/ai-visibility-tools/compare/$slug'
     | '/ai-visibility-tools/features/$slug'
+    | '/ai-visibility-tools/pricing/$slug'
     | '/api/repo-activity/refresh'
     | '/llms.mdx/blog/$'
     | '/llms.mdx/docs/$'
@@ -622,17 +668,15 @@ export interface FileRouteTypes {
     | '/ai-visibility-tools/category/'
     | '/ai-visibility-tools/compare/'
     | '/ai-visibility-tools/features/'
-    | '/api/plausible/event/'
-    | '/api/plausible/js/script/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
     | '/answer-engine-optimization'
+    | '/auth.md'
     | '/brand'
     | '/changelog'
     | '/demo'
-    | '/features'
     | '/generative-engine-optimization'
     | '/llms-full.txt'
     | '/llms.txt'
@@ -650,15 +694,18 @@ export interface FileRouteTypes {
     | '/.well-known/ai-catalog.json'
     | '/.well-known/api-catalog'
     | '/.well-known/ard.json'
+    | '/.well-known/oauth-protected-resource'
+    | '/.well-known/poppy.json'
     | '/aeo-for/$slug'
-    | '/aeo-for/profound-users'
     | '/ai-search/$slug'
     | '/ai-visibility-tools/$slug'
+    | '/ai-visibility-tools/graveyard'
     | '/api/openapi.json'
     | '/api/search'
     | '/blog/$'
     | '/blog/rss.xml'
     | '/docs/$'
+    | '/features/$slug'
     | '/glossary/$slug'
     | '/legal/$'
     | '/off-site-aeo/book'
@@ -668,13 +715,16 @@ export interface FileRouteTypes {
     | '/ai-visibility-tools'
     | '/blog'
     | '/docs'
+    | '/features'
     | '/glossary'
     | '/legal'
+    | '/.well-known/mcp/server-card.json'
     | '/ai-visibility-tools/alternatives/$slug'
     | '/ai-visibility-tools/category/$slug'
     | '/ai-visibility-tools/category/open-source'
     | '/ai-visibility-tools/compare/$slug'
     | '/ai-visibility-tools/features/$slug'
+    | '/ai-visibility-tools/pricing/$slug'
     | '/api/repo-activity/refresh'
     | '/llms.mdx/blog/$'
     | '/llms.mdx/docs/$'
@@ -683,17 +733,15 @@ export interface FileRouteTypes {
     | '/ai-visibility-tools/category'
     | '/ai-visibility-tools/compare'
     | '/ai-visibility-tools/features'
-    | '/api/plausible/event'
-    | '/api/plausible/js/script'
   id:
     | '__root__'
     | '/'
     | '/about'
     | '/answer-engine-optimization'
+    | '/auth.md'
     | '/brand'
     | '/changelog'
     | '/demo'
-    | '/features'
     | '/generative-engine-optimization'
     | '/llms-full.txt'
     | '/llms.txt'
@@ -711,15 +759,18 @@ export interface FileRouteTypes {
     | '/.well-known/ai-catalog.json'
     | '/.well-known/api-catalog'
     | '/.well-known/ard.json'
+    | '/.well-known/oauth-protected-resource'
+    | '/.well-known/poppy.json'
     | '/aeo-for/$slug'
-    | '/aeo-for/profound-users'
     | '/ai-search/$slug'
     | '/ai-visibility-tools/$slug'
+    | '/ai-visibility-tools/graveyard'
     | '/api/openapi.json'
     | '/api/search'
     | '/blog/$'
     | '/blog/rss.xml'
     | '/docs/$'
+    | '/features/$slug'
     | '/glossary/$slug'
     | '/legal/$'
     | '/off-site-aeo_/book'
@@ -729,13 +780,16 @@ export interface FileRouteTypes {
     | '/ai-visibility-tools/'
     | '/blog/'
     | '/docs/'
+    | '/features/'
     | '/glossary/'
     | '/legal/'
+    | '/.well-known/mcp/server-card.json'
     | '/ai-visibility-tools/alternatives/$slug'
     | '/ai-visibility-tools/category/$slug'
     | '/ai-visibility-tools/category/open-source'
     | '/ai-visibility-tools/compare/$slug'
     | '/ai-visibility-tools/features/$slug'
+    | '/ai-visibility-tools/pricing/$slug'
     | '/api/repo-activity/refresh'
     | '/llms.mdx/blog/$'
     | '/llms.mdx/docs/$'
@@ -744,18 +798,16 @@ export interface FileRouteTypes {
     | '/ai-visibility-tools/category/'
     | '/ai-visibility-tools/compare/'
     | '/ai-visibility-tools/features/'
-    | '/api/plausible/event/'
-    | '/api/plausible/js/script/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AnswerEngineOptimizationRoute: typeof AnswerEngineOptimizationRoute
+  AuthDotmdRoute: typeof AuthDotmdRoute
   BrandRoute: typeof BrandRoute
   ChangelogRoute: typeof ChangelogRoute
   DemoRoute: typeof DemoRoute
-  FeaturesRoute: typeof FeaturesRoute
   GenerativeEngineOptimizationRoute: typeof GenerativeEngineOptimizationRoute
   LlmsFullDottxtRoute: typeof LlmsFullDottxtRoute
   LlmsDottxtRoute: typeof LlmsDottxtRoute
@@ -773,15 +825,18 @@ export interface RootRouteChildren {
   DotwellKnownAiCatalogDotjsonRoute: typeof DotwellKnownAiCatalogDotjsonRoute
   DotwellKnownApiCatalogRoute: typeof DotwellKnownApiCatalogRoute
   DotwellKnownArdDotjsonRoute: typeof DotwellKnownArdDotjsonRoute
+  DotwellKnownOauthProtectedResourceRoute: typeof DotwellKnownOauthProtectedResourceRoute
+  DotwellKnownPoppyDotjsonRoute: typeof DotwellKnownPoppyDotjsonRoute
   AeoForSlugRoute: typeof AeoForSlugRoute
-  AeoForProfoundUsersRoute: typeof AeoForProfoundUsersRoute
   AiSearchSlugRoute: typeof AiSearchSlugRoute
   AiVisibilityToolsSlugRoute: typeof AiVisibilityToolsSlugRoute
+  AiVisibilityToolsGraveyardRoute: typeof AiVisibilityToolsGraveyardRoute
   ApiOpenapiDotjsonRoute: typeof ApiOpenapiDotjsonRoute
   ApiSearchRoute: typeof ApiSearchRoute
   BlogSplatRoute: typeof BlogSplatRoute
   BlogRssDotxmlRoute: typeof BlogRssDotxmlRoute
   DocsSplatRoute: typeof DocsSplatRoute
+  FeaturesSlugRoute: typeof FeaturesSlugRoute
   GlossarySlugRoute: typeof GlossarySlugRoute
   LegalSplatRoute: typeof LegalSplatRoute
   OffSiteAeoBookRoute: typeof OffSiteAeoBookRoute
@@ -791,13 +846,16 @@ export interface RootRouteChildren {
   AiVisibilityToolsIndexRoute: typeof AiVisibilityToolsIndexRoute
   BlogIndexRoute: typeof BlogIndexRoute
   DocsIndexRoute: typeof DocsIndexRoute
+  FeaturesIndexRoute: typeof FeaturesIndexRoute
   GlossaryIndexRoute: typeof GlossaryIndexRoute
   LegalIndexRoute: typeof LegalIndexRoute
+  DotwellKnownMcpServerCardDotjsonRoute: typeof DotwellKnownMcpServerCardDotjsonRoute
   AiVisibilityToolsAlternativesSlugRoute: typeof AiVisibilityToolsAlternativesSlugRoute
   AiVisibilityToolsCategorySlugRoute: typeof AiVisibilityToolsCategorySlugRoute
   AiVisibilityToolsCategoryOpenSourceRoute: typeof AiVisibilityToolsCategoryOpenSourceRoute
   AiVisibilityToolsCompareSlugRoute: typeof AiVisibilityToolsCompareSlugRoute
   AiVisibilityToolsFeaturesSlugRoute: typeof AiVisibilityToolsFeaturesSlugRoute
+  AiVisibilityToolsPricingSlugRoute: typeof AiVisibilityToolsPricingSlugRoute
   ApiRepoActivityRefreshRoute: typeof ApiRepoActivityRefreshRoute
   LlmsDotmdxBlogSplatRoute: typeof LlmsDotmdxBlogSplatRoute
   LlmsDotmdxDocsSplatRoute: typeof LlmsDotmdxDocsSplatRoute
@@ -806,8 +864,6 @@ export interface RootRouteChildren {
   AiVisibilityToolsCategoryIndexRoute: typeof AiVisibilityToolsCategoryIndexRoute
   AiVisibilityToolsCompareIndexRoute: typeof AiVisibilityToolsCompareIndexRoute
   AiVisibilityToolsFeaturesIndexRoute: typeof AiVisibilityToolsFeaturesIndexRoute
-  ApiPlausibleEventIndexRoute: typeof ApiPlausibleEventIndexRoute
-  ApiPlausibleJsScriptIndexRoute: typeof ApiPlausibleJsScriptIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -833,6 +889,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AnswerEngineOptimizationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth.md': {
+      id: '/auth.md'
+      path: '/auth.md'
+      fullPath: '/auth.md'
+      preLoaderRoute: typeof AuthDotmdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/brand': {
       id: '/brand'
       path: '/brand'
@@ -852,13 +915,6 @@ declare module '@tanstack/react-router' {
       path: '/demo'
       fullPath: '/demo'
       preLoaderRoute: typeof DemoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/features': {
-      id: '/features'
-      path: '/features'
-      fullPath: '/features'
-      preLoaderRoute: typeof FeaturesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/generative-engine-optimization': {
@@ -980,6 +1036,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DotwellKnownArdDotjsonRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/.well-known/oauth-protected-resource': {
+      id: '/.well-known/oauth-protected-resource'
+      path: '/.well-known/oauth-protected-resource'
+      fullPath: '/.well-known/oauth-protected-resource'
+      preLoaderRoute: typeof DotwellKnownOauthProtectedResourceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/poppy.json': {
+      id: '/.well-known/poppy.json'
+      path: '/.well-known/poppy.json'
+      fullPath: '/.well-known/poppy.json'
+      preLoaderRoute: typeof DotwellKnownPoppyDotjsonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/aeo-for/': {
       id: '/aeo-for/'
       path: '/aeo-for'
@@ -992,13 +1062,6 @@ declare module '@tanstack/react-router' {
       path: '/aeo-for/$slug'
       fullPath: '/aeo-for/$slug'
       preLoaderRoute: typeof AeoForSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/aeo-for/profound-users': {
-      id: '/aeo-for/profound-users'
-      path: '/aeo-for/profound-users'
-      fullPath: '/aeo-for/profound-users'
-      preLoaderRoute: typeof AeoForProfoundUsersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ai-search/': {
@@ -1027,6 +1090,13 @@ declare module '@tanstack/react-router' {
       path: '/ai-visibility-tools/$slug'
       fullPath: '/ai-visibility-tools/$slug'
       preLoaderRoute: typeof AiVisibilityToolsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ai-visibility-tools/graveyard': {
+      id: '/ai-visibility-tools/graveyard'
+      path: '/ai-visibility-tools/graveyard'
+      fullPath: '/ai-visibility-tools/graveyard'
+      preLoaderRoute: typeof AiVisibilityToolsGraveyardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/openapi.json': {
@@ -1078,6 +1148,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocsSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/features/': {
+      id: '/features/'
+      path: '/features'
+      fullPath: '/features/'
+      preLoaderRoute: typeof FeaturesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/features/$slug': {
+      id: '/features/$slug'
+      path: '/features/$slug'
+      fullPath: '/features/$slug'
+      preLoaderRoute: typeof FeaturesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/glossary/': {
       id: '/glossary/'
       path: '/glossary'
@@ -1118,6 +1202,13 @@ declare module '@tanstack/react-router' {
       path: '/og/status.png'
       fullPath: '/og/status.png'
       preLoaderRoute: typeof OgStatusDotpngRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/mcp/server-card.json': {
+      id: '/.well-known/mcp/server-card.json'
+      path: '/.well-known/mcp/server-card.json'
+      fullPath: '/.well-known/mcp/server-card.json'
+      preLoaderRoute: typeof DotwellKnownMcpServerCardDotjsonRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ai-visibility-tools/alternatives/': {
@@ -1183,6 +1274,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AiVisibilityToolsFeaturesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ai-visibility-tools/pricing/$slug': {
+      id: '/ai-visibility-tools/pricing/$slug'
+      path: '/ai-visibility-tools/pricing/$slug'
+      fullPath: '/ai-visibility-tools/pricing/$slug'
+      preLoaderRoute: typeof AiVisibilityToolsPricingSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/repo-activity/refresh': {
       id: '/api/repo-activity/refresh'
       path: '/api/repo-activity/refresh'
@@ -1211,20 +1309,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OgDocsSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/plausible/event/': {
-      id: '/api/plausible/event/'
-      path: '/api/plausible/event'
-      fullPath: '/api/plausible/event/'
-      preLoaderRoute: typeof ApiPlausibleEventIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/plausible/js/script/': {
-      id: '/api/plausible/js/script/'
-      path: '/api/plausible/js/script'
-      fullPath: '/api/plausible/js/script/'
-      preLoaderRoute: typeof ApiPlausibleJsScriptIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -1232,10 +1316,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AnswerEngineOptimizationRoute: AnswerEngineOptimizationRoute,
+  AuthDotmdRoute: AuthDotmdRoute,
   BrandRoute: BrandRoute,
   ChangelogRoute: ChangelogRoute,
   DemoRoute: DemoRoute,
-  FeaturesRoute: FeaturesRoute,
   GenerativeEngineOptimizationRoute: GenerativeEngineOptimizationRoute,
   LlmsFullDottxtRoute: LlmsFullDottxtRoute,
   LlmsDottxtRoute: LlmsDottxtRoute,
@@ -1253,15 +1337,19 @@ const rootRouteChildren: RootRouteChildren = {
   DotwellKnownAiCatalogDotjsonRoute: DotwellKnownAiCatalogDotjsonRoute,
   DotwellKnownApiCatalogRoute: DotwellKnownApiCatalogRoute,
   DotwellKnownArdDotjsonRoute: DotwellKnownArdDotjsonRoute,
+  DotwellKnownOauthProtectedResourceRoute:
+    DotwellKnownOauthProtectedResourceRoute,
+  DotwellKnownPoppyDotjsonRoute: DotwellKnownPoppyDotjsonRoute,
   AeoForSlugRoute: AeoForSlugRoute,
-  AeoForProfoundUsersRoute: AeoForProfoundUsersRoute,
   AiSearchSlugRoute: AiSearchSlugRoute,
   AiVisibilityToolsSlugRoute: AiVisibilityToolsSlugRoute,
+  AiVisibilityToolsGraveyardRoute: AiVisibilityToolsGraveyardRoute,
   ApiOpenapiDotjsonRoute: ApiOpenapiDotjsonRoute,
   ApiSearchRoute: ApiSearchRoute,
   BlogSplatRoute: BlogSplatRoute,
   BlogRssDotxmlRoute: BlogRssDotxmlRoute,
   DocsSplatRoute: DocsSplatRoute,
+  FeaturesSlugRoute: FeaturesSlugRoute,
   GlossarySlugRoute: GlossarySlugRoute,
   LegalSplatRoute: LegalSplatRoute,
   OffSiteAeoBookRoute: OffSiteAeoBookRoute,
@@ -1271,8 +1359,10 @@ const rootRouteChildren: RootRouteChildren = {
   AiVisibilityToolsIndexRoute: AiVisibilityToolsIndexRoute,
   BlogIndexRoute: BlogIndexRoute,
   DocsIndexRoute: DocsIndexRoute,
+  FeaturesIndexRoute: FeaturesIndexRoute,
   GlossaryIndexRoute: GlossaryIndexRoute,
   LegalIndexRoute: LegalIndexRoute,
+  DotwellKnownMcpServerCardDotjsonRoute: DotwellKnownMcpServerCardDotjsonRoute,
   AiVisibilityToolsAlternativesSlugRoute:
     AiVisibilityToolsAlternativesSlugRoute,
   AiVisibilityToolsCategorySlugRoute: AiVisibilityToolsCategorySlugRoute,
@@ -1280,6 +1370,7 @@ const rootRouteChildren: RootRouteChildren = {
     AiVisibilityToolsCategoryOpenSourceRoute,
   AiVisibilityToolsCompareSlugRoute: AiVisibilityToolsCompareSlugRoute,
   AiVisibilityToolsFeaturesSlugRoute: AiVisibilityToolsFeaturesSlugRoute,
+  AiVisibilityToolsPricingSlugRoute: AiVisibilityToolsPricingSlugRoute,
   ApiRepoActivityRefreshRoute: ApiRepoActivityRefreshRoute,
   LlmsDotmdxBlogSplatRoute: LlmsDotmdxBlogSplatRoute,
   LlmsDotmdxDocsSplatRoute: LlmsDotmdxDocsSplatRoute,
@@ -1289,8 +1380,6 @@ const rootRouteChildren: RootRouteChildren = {
   AiVisibilityToolsCategoryIndexRoute: AiVisibilityToolsCategoryIndexRoute,
   AiVisibilityToolsCompareIndexRoute: AiVisibilityToolsCompareIndexRoute,
   AiVisibilityToolsFeaturesIndexRoute: AiVisibilityToolsFeaturesIndexRoute,
-  ApiPlausibleEventIndexRoute: ApiPlausibleEventIndexRoute,
-  ApiPlausibleJsScriptIndexRoute: ApiPlausibleJsScriptIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

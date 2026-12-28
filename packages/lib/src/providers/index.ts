@@ -1,10 +1,10 @@
 import { PROVIDERS_DOCS_URL } from "@workspace/config/constants";
-import { extractorFor } from "../text-extraction";
-import { resolveCitationRedirects } from "./citation-redirects";
+import { DEFAULT_MARKET } from "@workspace/config/markets";
 import { anthropicApi } from "./registry/anthropic-api";
 import { brightdata } from "./registry/brightdata";
 import { cloro } from "./registry/cloro";
 import { dataforseo } from "./registry/dataforseo";
+import { geminiApi } from "./registry/gemini-api";
 import { mistralApi } from "./registry/mistral-api";
 import { olostep } from "./registry/olostep";
 import { openaiApi } from "./registry/openai-api";
@@ -12,6 +12,7 @@ import { openrouter } from "./registry/openrouter";
 import { oxylabs } from "./registry/oxylabs";
 import { searchapi } from "./registry/searchapi";
 import { stub } from "./registry/stub";
+import { zaiApi } from "./registry/zai-api";
 import type { ModelConfig, Provider, ProviderAccess } from "./types";
 
 export { validateScrapeTargets } from "./config";
@@ -27,39 +28,21 @@ export type {
 	TestResult,
 } from "./types";
 
-/**
- * Cited redirects are resolved here rather than in each provider: every vendor
- * that scrapes Google AI Overview or AI Mode hands back the same `/goto` links,
- * and they have to be followed before they expire.
- */
-function resolvingCitationRedirects(provider: Provider): Provider {
-	return {
-		...provider,
-		async run(model, prompt, options) {
-			const result = await provider.run(model, prompt, options);
-			await resolveCitationRedirects(result.rawOutput, extractorFor({ provider: provider.id, model }));
-			return result;
-		},
-	};
-}
-
-const registry: Provider[] = [
+const providerMap: Record<string, Provider> = {
 	searchapi,
 	olostep,
 	brightdata,
 	oxylabs,
 	cloro,
-	openaiApi,
-	anthropicApi,
-	mistralApi,
+	"openai-api": openaiApi,
+	"anthropic-api": anthropicApi,
+	"mistral-api": mistralApi,
+	"gemini-api": geminiApi,
+	"zai-api": zaiApi,
 	dataforseo,
 	openrouter,
 	stub,
-];
-
-const providerMap: Record<string, Provider> = Object.fromEntries(
-	registry.map((provider) => [provider.id, resolvingCitationRedirects(provider)]),
-);
+};
 
 export function getProvider(id: string): Provider {
 	const p = providerMap[id];
@@ -87,6 +70,21 @@ export function resolveProviderAccess(config: ModelConfig): ProviderAccess {
  */
 export function isGroundedApiTarget(config: ModelConfig): boolean {
 	return config.webSearch && resolveProviderAccess(config) === "api";
+}
+
+export type CountryHandling = "localized" | "location-free" | "provider-default";
+
+export function describeCountryHandling(config: ModelConfig, country: string): CountryHandling {
+	if (getProvider(config.provider).localizes?.(config, country)) return "localized";
+	return !config.webSearch && resolveProviderAccess(config) === "api" ? "location-free" : "provider-default";
+}
+
+export function countryToSend(config: ModelConfig, country: string): string {
+	return describeCountryHandling(config, country) === "localized" ? country : DEFAULT_MARKET.country;
+}
+
+export function sentCountry(config: ModelConfig, country: string): string | null {
+	return describeCountryHandling(config, country) === "localized" ? country : null;
 }
 
 /**

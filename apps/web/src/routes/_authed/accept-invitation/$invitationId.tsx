@@ -11,9 +11,11 @@ import { Alert, AlertDescription } from "@workspace/ui/components/alert";
 import { Button, buttonVariants } from "@workspace/ui/components/button";
 import { useState } from "react";
 import FullPageCard from "@/components/full-page-card";
+import { WriteErrorMessage } from "@/components/write-error-message";
 import { useOrganizationsChanged } from "@/hooks/use-organizations";
 import { buildTitle, getAppName } from "@/lib/route-head";
 import { useWriteErrorMessage } from "@/lib/write-errors";
+import { m } from "@/paraglide/messages";
 import { acceptInvitationFn, getInvitationFn } from "@/server/team";
 
 export const Route = createFileRoute("/_authed/accept-invitation/$invitationId")({
@@ -24,7 +26,7 @@ export const Route = createFileRoute("/_authed/accept-invitation/$invitationId")
 		} catch (err) {
 			return {
 				invitation: null,
-				error: err instanceof Error ? err.message : "This invitation could not be loaded",
+				error: err instanceof Error ? err.message : m.this_invitation_could_not(),
 			};
 		}
 	},
@@ -32,8 +34,8 @@ export const Route = createFileRoute("/_authed/accept-invitation/$invitationId")
 		const appName = getAppName(match);
 		return {
 			meta: [
-				{ title: buildTitle("Accept invitation", { appName }) },
-				{ name: "description", content: "Join your team." },
+				{ title: buildTitle(m.accept_invitation(), { appName }) },
+				{ name: "description", content: m.join_your_team() },
 			],
 		};
 	},
@@ -51,16 +53,14 @@ function AcceptInvitationPage() {
 
 	if (loadError || !invitation) {
 		return (
-			<FullPageCard title="Invitation unavailable">
+			<FullPageCard title={m.invitation_unavailable()}>
 				<div className="space-y-4 w-full">
 					<Alert variant="destructive">
-						<AlertDescription>{loadError ?? "This invitation could not be loaded"}</AlertDescription>
+						<AlertDescription>{loadError ?? m.this_invitation_could_not()}</AlertDescription>
 					</Alert>
-					<p className="text-sm text-muted-foreground text-center">
-						Make sure you're signed in with the email address that received this invitation.
-					</p>
+					<p className="text-sm text-muted-foreground text-center">{m.make_sure_youre_signed()}</p>
 					<Link to="/auth/logout" className={buttonVariants({ variant: "outline", className: "w-full" })}>
-						Switch account
+						{m.switch_account()}
 					</Link>
 				</div>
 			</FullPageCard>
@@ -74,24 +74,26 @@ function AcceptInvitationPage() {
 			const { orgSlug } = await acceptInvitationFn({ data: { invitationId } });
 			await organizationsChanged(() => navigate({ to: "/app/org/$org", params: { org: orgSlug } }));
 		} catch (err) {
-			setAcceptError(writeError(err, "Failed to accept the invitation"));
+			setAcceptError(writeError(err, m.failed_to_accept_invitation()));
 			setAccepting(false);
 		}
 	}
 
 	return (
 		<FullPageCard
-			title={`You've been invited to join ${invitation.organizationName}`}
-			subtitle={`Invited by ${invitation.inviterEmail}`}
+			title={m.youve_been_invited_to({ organizationName: invitation.organizationName })}
+			subtitle={m.invited_by_inviter_email({ inviterEmail: invitation.inviterEmail })}
 		>
 			<div className="space-y-4 w-full">
 				{acceptError && (
 					<Alert variant="destructive">
-						<AlertDescription>{acceptError}</AlertDescription>
+						<AlertDescription>
+							<WriteErrorMessage message={acceptError} />
+						</AlertDescription>
 					</Alert>
 				)}
 				<Button className="w-full" onClick={handleAccept} disabled={accepting}>
-					{accepting ? "Accepting..." : "Accept invitation"}
+					{accepting ? m.accepting() : m.accept_invitation()}
 				</Button>
 			</div>
 		</FullPageCard>

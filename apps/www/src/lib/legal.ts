@@ -1,9 +1,9 @@
-import { legal } from "collections/server";
 import { loader } from "fumadocs-core/source";
+import { legal } from "@/lib/collections";
 
 // Third fumadocs source (alongside docs in @/lib/source and the blog in
 // @/lib/blog) for the published legal policies. Server-only — importing this
-// pulls in fumadocs-core/source and the generated server collections, so only
+// pulls in fumadocs-core/source and the content collections, so only
 // import it inside server functions and server route handlers.
 export const legalSource = loader({ legal: legal.toFumadocsSource() }, { baseUrl: "/legal" });
 

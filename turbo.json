@@ -3,6 +3,7 @@
   "agentGuidance": false,
   "globalEnv": [
     "DATABASE_URL",
+    "DATABASE_POOL_MAX",
     "APP_URL",
     "BETTER_AUTH_SECRET",
     "AUTH0_DOMAIN",
@@ -17,8 +18,12 @@
     "DATAFORSEO_LOGIN",
     "DATAFORSEO_PASSWORD",
     "OPENAI_API_KEY",
+    "OPENAI_BASE_URL",
     "ANTHROPIC_API_KEY",
     "MISTRAL_API_KEY",
+    "GEMINI_API_KEY",
+    "ZAI_API_KEY",
+    "ZAI_BASE_URL",
     "SCRAPE_TARGETS",
     "SEARCHAPI_API_KEY",
     "OLOSTEP_API_KEY",
@@ -55,6 +60,7 @@
     "SENTRY_ORG",
     "SENTRY_PROJECT",
     "SENTRY_AUTH_TOKEN",
+    "SENTRY_TRACES_SAMPLE_RATE",
     "VITE_SENTRY_DSN",
     "VITE_POSTHOG_KEY",
     "VITE_CHART_COLORS",
@@ -64,7 +70,9 @@
     "RESEND_API_KEY",
     "GOOGLE_CLIENT_ID",
     "GOOGLE_CLIENT_SECRET",
-    "RESEND_FROM_EMAIL"
+    "RESEND_FROM_EMAIL",
+    "TURNSTILE_SECRET_KEY",
+    "VITE_TURNSTILE_SITE_KEY"
   ],
   "tasks": {
     "//#format": {
@@ -88,7 +96,10 @@
       "outputs": []
     },
     "codegen": {
-      "outputs": [".source/**"]
+      "outputs": []
+    },
+    "@workspace/web#codegen": {
+      "outputs": ["src/paraglide/**"]
     },
     "@workspace/lib#codegen": {
       "inputs": ["$TURBO_DEFAULT$", "!src/db/schema-auth.ts"],

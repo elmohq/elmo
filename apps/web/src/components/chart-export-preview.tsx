@@ -4,6 +4,7 @@ import { Badge } from "@workspace/ui/components/badge";
 import type { ChartDataPoint, ChartSubject } from "@/lib/chart-utils";
 import { visibilityBadgeProps } from "@/lib/chart-utils";
 import type { LookbackPeriod } from "@/lib/lookback";
+import { m } from "@/paraglide/messages";
 import { BaseChart } from "./base-chart";
 
 interface ChartExportBranding {
@@ -53,7 +54,6 @@ export function ChartExportPreview({
 			style={{ width: EXPORT_W, height: EXPORT_H, paddingTop: HEADER_TOP, fontSize: 16 }}
 			className="bg-white overflow-hidden flex flex-col"
 		>
-			{/* Title bar */}
 			<div
 				style={{ height: HEADER_H, marginBottom: GAP_HEADER_CARD }}
 				className="flex items-center justify-between px-10 gap-6 shrink-0"
@@ -67,12 +67,11 @@ export function ChartExportPreview({
 						className={`${visibilityBadgeProps(visibility).className} shrink-0`}
 						style={{ fontSize: 16, padding: "4px 14px" }}
 					>
-						{visibility}% Visibility
+						{m.visibility_percent({ visibility })}
 					</Badge>
 				)}
 			</div>
 
-			{/* Chart card */}
 			<div className="px-8 shrink-0">
 				<div
 					className="rounded-xl border border-gray-200 overflow-hidden pl-0"
@@ -83,8 +82,6 @@ export function ChartExportPreview({
 						lookback={lookback}
 						brand={brand}
 						competitors={competitors}
-						isAnimationActive={false}
-						chartType="line"
 						chartColors={branding.chartColors}
 						chartHeight={`${CHART_H}px`}
 					/>
@@ -97,7 +94,7 @@ export function ChartExportPreview({
 					{isWhitelabel && hasCustomIcon && (
 						<img
 							src={branding.icon}
-							alt={`${name} logo`}
+							alt={m.name_logo({ name })}
 							style={{ width: 28, height: 28 }}
 							className="object-contain"
 							crossOrigin="anonymous"
@@ -109,7 +106,7 @@ export function ChartExportPreview({
 						</span>
 					) : (
 						<span className="font-titan-one font-normal lowercase text-blue-600" style={{ fontSize: 24 }}>
-							elmo
+							{"elmo"}
 						</span>
 					)}
 				</div>

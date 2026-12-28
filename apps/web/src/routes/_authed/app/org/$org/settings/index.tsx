@@ -5,13 +5,15 @@ import { Input } from "@workspace/ui/components/input";
 import { Label } from "@workspace/ui/components/label";
 import { useState } from "react";
 import { SlugField } from "@/components/slug-field";
+import { WriteErrorMessage } from "@/components/write-error-message";
 import { useOrganization, useOrganizationsChanged } from "@/hooks/use-organizations";
 import { pageHead } from "@/lib/route-head";
 import { useWriteErrorMessage } from "@/lib/write-errors";
+import { m } from "@/paraglide/messages";
 import { updateOrganizationFn } from "@/server/organizations";
 
 export const Route = createFileRoute("/_authed/app/org/$org/settings/")({
-	head: pageHead({ title: "Organization", description: "The organization's name and URL." }),
+	head: pageHead({ title: m.organization, description: m.the_organizations_name_and }),
 	component: OrganizationSettingsPage,
 });
 
@@ -48,7 +50,7 @@ function OrganizationSettingsPage() {
 					: undefined,
 			);
 		} catch (err) {
-			setError(writeError(err, "Failed to save the organization."));
+			setError(writeError(err, m.failed_to_save_organization()));
 		} finally {
 			setSaving(false);
 		}
@@ -56,11 +58,11 @@ function OrganizationSettingsPage() {
 
 	return (
 		<div className="max-w-2xl space-y-6">
-			<h1 className="text-3xl font-bold">Organization</h1>
+			<h1 className="text-3xl font-bold">{m.organization()}</h1>
 
 			<form onSubmit={handleSave} className="space-y-4">
 				<div className="space-y-2">
-					<Label htmlFor="organization-name">Organization Name</Label>
+					<Label htmlFor="organization-name">{m.organization_name()}</Label>
 					<Input
 						id="organization-name"
 						value={name}
@@ -72,17 +74,21 @@ function OrganizationSettingsPage() {
 
 				<SlugField
 					id="organization-slug"
-					label="Organization Slug"
+					label={m.organization_slug()}
 					prefix={ORG_URL_PREFIX}
 					value={slug}
 					onChange={setSlug}
 					className="w-72"
 				/>
 
-				{error && <div className="text-sm text-destructive bg-destructive/10 p-3 rounded-md">{error}</div>}
+				{error && (
+					<div className="text-sm text-destructive bg-destructive/10 p-3 rounded-md">
+						<WriteErrorMessage message={error} />
+					</div>
+				)}
 
 				<Button type="submit" disabled={saving || !isDirty || !isComplete}>
-					{saving ? "Saving..." : "Save"}
+					{saving ? m.saving() : m.save()}
 				</Button>
 			</form>
 		</div>

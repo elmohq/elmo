@@ -2,6 +2,7 @@ import { Calendar } from "@workspace/ui/components/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@workspace/ui/components/popover";
 import { ArrowRight, Check, X } from "lucide-react";
 import { type ComponentProps, type ReactElement, useState } from "react";
+import { dateFormatter } from "@/lib/date-formatter";
 import {
 	type DateRange,
 	formatCustomLookback,
@@ -10,32 +11,40 @@ import {
 	type LookbackPreset,
 	parseCustomLookback,
 } from "@/lib/lookback";
+import { m } from "@/paraglide/messages";
 
 const PRESET_LABELS: Record<LookbackPreset, string> = {
-	"1w": "Last 7 days",
-	"1m": "Last 30 days",
-	"3m": "Last 3 months",
-	"6m": "Last 6 months",
-	"1y": "Last 12 months",
-	all: "All time",
+	get "1w"() {
+		return m.last_7_days();
+	},
+	get "1m"() {
+		return m.last_30_days();
+	},
+	get "3m"() {
+		return m.last_3_months();
+	},
+	get "6m"() {
+		return m.last_6_months();
+	},
+	get "1y"() {
+		return m.last_12_months();
+	},
+	get all() {
+		return m.all_time();
+	},
 };
 
 // Calendar days are bare dates: read and write them in UTC so the viewer's
 // offset can never move a range end onto the neighbouring day.
-const rangeFormatter = new Intl.DateTimeFormat(undefined, {
-	month: "short",
-	day: "numeric",
-	year: "numeric",
-	timeZone: "UTC",
-});
+const rangeFormatter = () => dateFormatter({ month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
 export function formatLookbackLabel(lookback: LookbackPeriod): string {
 	const custom = parseCustomLookback(lookback);
 	if (!custom) return PRESET_LABELS[lookback as LookbackPreset];
 	const asDate = (date: string) => new Date(`${date}T00:00:00Z`);
-	if (custom.from && custom.to) return rangeFormatter.formatRange(asDate(custom.from), asDate(custom.to));
-	if (custom.from) return `Since ${rangeFormatter.format(asDate(custom.from))}`;
-	return `Until ${rangeFormatter.format(asDate(custom.to as string))}`;
+	if (custom.from && custom.to) return rangeFormatter().formatRange(asDate(custom.from), asDate(custom.to));
+	if (custom.from) return m.since_date({ date: rangeFormatter().format(asDate(custom.from)) });
+	return m.until_date({ date: rangeFormatter().format(asDate(custom.to as string)) });
 }
 
 // react-day-picker works in local Dates; the range is plain YYYY-MM-DD.
@@ -83,7 +92,7 @@ export function CustomRangeFields({
 	return (
 		<div className="flex items-center gap-2">
 			<DateField
-				label="Start date"
+				label={m.start_date()}
 				align="start"
 				value={from}
 				onChange={(date) => commit({ from: date, to })}
@@ -93,7 +102,7 @@ export function CustomRangeFields({
 			/>
 			<ArrowRight aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
 			<DateField
-				label="End date"
+				label={m.end_date()}
 				align="end"
 				value={to}
 				onChange={(date) => commit({ from, to: date })}
@@ -120,7 +129,7 @@ function DateField({
 	disabled: ComponentProps<typeof Calendar>["disabled"];
 }) {
 	const [open, setOpen] = useState(false);
-	const display = value ? rangeFormatter.format(new Date(`${toDateString(value)}T00:00:00Z`)) : null;
+	const display = value ? rangeFormatter().format(new Date(`${toDateString(value)}T00:00:00Z`)) : null;
 
 	return (
 		<div className="relative min-w-0 flex-1">
@@ -156,7 +165,7 @@ function DateField({
 				<button
 					type="button"
 					onClick={() => onChange(undefined)}
-					aria-label={`Clear ${label.toLowerCase()}`}
+					aria-label={m.clear_label({ label: label.toLowerCase() })}
 					className="absolute top-1/2 right-1.5 flex size-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded text-muted-foreground hover:text-foreground"
 				>
 					<X className="size-3.5" />
@@ -189,7 +198,7 @@ export function LookbackPicker({
 		<Popover open={open} onOpenChange={setOpen}>
 			<PopoverTrigger render={trigger} />
 			<PopoverContent align={align} className="w-80 p-0">
-				<div role="listbox" aria-label="Date range" className="py-1">
+				<div role="listbox" aria-label={m.date_range()} className="py-1">
 					{LOOKBACK_PERIODS.map((period) => (
 						<button
 							key={period}

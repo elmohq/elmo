@@ -2,6 +2,7 @@ import {
 	IconBriefcase,
 	IconCheck,
 	IconExternalLink,
+	IconKey,
 	IconLogout,
 	IconPlus,
 	IconRefresh,
@@ -27,12 +28,13 @@ import type { NavItem } from "@/components/nav-main";
 import { OrganizationRowIcon } from "@/components/organization-row-icon";
 import { useAuth } from "@/hooks/use-auth";
 import { useBrandId } from "@/hooks/use-brand-id";
-import { useBranding, useDeploymentFeatures } from "@/hooks/use-deployment-features";
+import { useBranding, useDeploymentFeatures, useDeploymentMode } from "@/hooks/use-deployment-features";
 import { useOrganizations } from "@/hooks/use-organizations";
 import { resetCrispSession } from "@/lib/crisp";
 import { organizationTree } from "@/lib/organizations/tree";
 import type { OrganizationSummary } from "@/lib/organizations/types";
 import { resetPostHog } from "@/lib/posthog";
+import { m } from "@/paraglide/messages";
 
 const INLINE_ORGANIZATION_LIMIT = 3;
 
@@ -66,7 +68,7 @@ export function NavUser({
 						render={
 							<SidebarMenuButton
 								size="lg"
-								aria-label={showOrganizations ? "Account and organizations" : "Account"}
+								aria-label={showOrganizations ? m.account_and_organizations() : m.account()}
 								className="data-popup-open:bg-sidebar-accent data-popup-open:text-sidebar-accent-foreground cursor-pointer"
 							/>
 						}
@@ -79,7 +81,7 @@ export function NavUser({
 						</Avatar>
 						<div className="grid flex-1 text-left text-sm leading-tight">
 							<span className="truncate font-medium">{user.name}</span>
-							<span className="truncate text-xs">{isNameEmailSame ? "Your Account" : user.email}</span>
+							<span className="truncate text-xs">{isNameEmailSame ? m.your_account() : user.email}</span>
 						</div>
 						<IconSelector className="ml-auto size-4" />
 					</DropdownMenuTrigger>
@@ -101,23 +103,22 @@ export function NavUser({
 									</Avatar>
 									<div className="grid flex-1 text-left text-sm leading-tight">
 										<span className="truncate font-medium">{user.name}</span>
-										<span className="truncate text-xs">{isNameEmailSame ? "Your Account" : user.email}</span>
+										<span className="truncate text-xs">{isNameEmailSame ? m.your_account() : user.email}</span>
 									</div>
 								</div>
 							</DropdownMenuLabel>
 						</DropdownMenuGroup>
-						<DropdownMenuSeparator />
 
 						{showOrganizations && (
 							<>
 								<OrganizationSwitcher onNavigate={close} />
 								{features?.canCreateOrganizations && (
 									<>
+										<DropdownMenuSeparator />
 										<DropdownMenuItem render={<Link to="/app/new" onClick={close} />} className="cursor-pointer">
 											<IconPlus />
-											New organization
+											{m.new_organization()}
 										</DropdownMenuItem>
-										<DropdownMenuSeparator />
 									</>
 								)}
 							</>
@@ -125,8 +126,9 @@ export function NavUser({
 
 						{adminItems.length > 0 && (
 							<>
+								<DropdownMenuSeparator />
 								<DropdownMenuGroup>
-									<DropdownMenuLabel className="text-muted-foreground text-xs">Admin</DropdownMenuLabel>
+									<DropdownMenuLabel className="text-muted-foreground text-xs">{m.admin()}</DropdownMenuLabel>
 									{adminItems.map((item) => (
 										<DropdownMenuItem
 											key={item.title}
@@ -138,45 +140,65 @@ export function NavUser({
 										</DropdownMenuItem>
 									))}
 								</DropdownMenuGroup>
-								<DropdownMenuSeparator />
 							</>
 						)}
 
 						{parentDashboard && (
 							<>
+								<DropdownMenuSeparator />
 								<DropdownMenuGroup>
 									<DropdownMenuItem
 										render={<a href={parentDashboard.url} target="_blank" rel="noreferrer" />}
 										className="cursor-pointer"
 									>
 										<IconExternalLink />
-										{parentDashboard.name} Dashboard
+										{m.name_dashboard({ name: parentDashboard.name })}
 									</DropdownMenuItem>
 								</DropdownMenuGroup>
-								<DropdownMenuSeparator />
 							</>
 						)}
-						<DropdownMenuItem
-							className="cursor-pointer"
-							onClick={() => {
-								authClient.signOut({
-									fetchOptions: {
-										onSuccess: () => {
-											resetPostHog();
-											resetCrispSession();
-											window.location.href = "/auth/logout";
-										},
-									},
-								});
-							}}
-						>
-							<IconLogout />
-							Log out
-						</DropdownMenuItem>
+						<AccountActions onNavigate={close} />
 					</DropdownMenuContent>
 				</DropdownMenu>
 			</SidebarMenuItem>
 		</SidebarMenu>
+	);
+}
+
+function AccountActions({ onNavigate }: { onNavigate: () => void }) {
+	const mode = useDeploymentMode();
+	const canLogOut = mode !== "demo";
+	const canChangePassword = mode === "local" || mode === "cloud";
+
+	return (
+		<>
+			{(canChangePassword || canLogOut) && <DropdownMenuSeparator />}
+			{canChangePassword && (
+				<DropdownMenuItem render={<Link to="/change-password" onClick={onNavigate} />} className="cursor-pointer">
+					<IconKey />
+					{m.change_password()}
+				</DropdownMenuItem>
+			)}
+			{canLogOut && (
+				<DropdownMenuItem
+					className="cursor-pointer"
+					onClick={() => {
+						authClient.signOut({
+							fetchOptions: {
+								onSuccess: () => {
+									resetPostHog();
+									resetCrispSession();
+									window.location.href = "/auth/logout";
+								},
+							},
+						});
+					}}
+				>
+					<IconLogout />
+					{m.log_out()}
+				</DropdownMenuItem>
+			)}
+		</>
 	);
 }
 
@@ -187,11 +209,11 @@ function OrganizationSwitcher({ onNavigate }: { onNavigate: () => void }) {
 	if (organizations.length > INLINE_ORGANIZATION_LIMIT) {
 		return (
 			<>
+				<DropdownMenuSeparator />
 				<DropdownMenuItem render={<Link to="/app" onClick={onNavigate} />} className="cursor-pointer">
 					<IconStatusChange />
-					Switch Brand
+					{m.switch_brand()}
 				</DropdownMenuItem>
-				<DropdownMenuSeparator />
 			</>
 		);
 	}
@@ -207,9 +229,10 @@ function OrganizationSwitcher({ onNavigate }: { onNavigate: () => void }) {
 				/>
 			))}
 
+			{(isLoading || error) && <DropdownMenuSeparator />}
 			{isLoading && (
 				<DropdownMenuItem disabled>
-					<span className="text-muted-foreground">Loading organizations…</span>
+					<span className="text-muted-foreground">{m.loading_organizations()}</span>
 				</DropdownMenuItem>
 			)}
 			{error && (
@@ -221,7 +244,7 @@ function OrganizationSwitcher({ onNavigate }: { onNavigate: () => void }) {
 					}}
 				>
 					<IconRefresh className={isFetching ? "animate-spin" : undefined} />
-					{isFetching ? "Retrying…" : "Couldn't load your organizations — retry"}
+					{isFetching ? m.retrying() : m.couldnt_load_your_organizations()}
 				</DropdownMenuItem>
 			)}
 		</>
@@ -241,6 +264,7 @@ function OrganizationSection({
 
 	return (
 		<DropdownMenuGroup aria-label={organization.name}>
+			<DropdownMenuSeparator />
 			<DropdownMenuItem
 				render={<Link {...heading.link} onClick={onNavigate} />}
 				aria-label={heading.ariaLabel}
@@ -254,7 +278,7 @@ function OrganizationSection({
 			</DropdownMenuItem>
 
 			{children.length > 0 && (
-				<div className="mb-2 ml-4 border-l pl-1">
+				<div className="ml-4 border-l pl-1">
 					{children.map((row) => (
 						<DropdownMenuItem
 							key={row.key}
@@ -272,8 +296,6 @@ function OrganizationSection({
 					))}
 				</div>
 			)}
-
-			<DropdownMenuSeparator />
 		</DropdownMenuGroup>
 	);
 }

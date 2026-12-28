@@ -15,6 +15,8 @@ import { join, resolve } from "node:path";
  *   - openrouter:    OpenRouter chat/completions + plugins:[{web,native}]
  *   - anthropic-api: Anthropic Messages API + web_search_20250305 tool
  *   - mistral-api:   Mistral Conversations API + web_search tool
+ *   - gemini-api:    Gemini generateContent + google_search grounding
+ *   - zai-api:       Z.ai chat completions (JSON mode) + web_search tool
  *
  * Usage:
  *   pnpm --filter @workspace/lib compare:onboarding nike.com
@@ -38,10 +40,6 @@ import { getProvider } from "../src/providers";
 import { isPromptBranded } from "../src/tag-utils";
 
 type ProviderId = ResearchProviderId;
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
 
 function resolveHomePath(p: string): string {
 	if (p === "~") return homedir();
@@ -91,10 +89,6 @@ async function loadDotEnv(path: string): Promise<void> {
 	}
 }
 
-// ---------------------------------------------------------------------------
-// Per-provider runner
-// ---------------------------------------------------------------------------
-
 interface RunResult {
 	providerId: ProviderId;
 	model: string;
@@ -134,10 +128,6 @@ async function runProvider(providerId: ProviderId, ctx: AnalysisContext, timeout
 		brandedCount,
 	};
 }
-
-// ---------------------------------------------------------------------------
-// Reporting
-// ---------------------------------------------------------------------------
 
 function formatMs(ms: number): string {
 	return `${(ms / 1000).toFixed(2)}s`;
@@ -250,10 +240,6 @@ function tabulatedComparison(results: RunResult[]): string {
 	}
 	return lines.join("\n");
 }
-
-// ---------------------------------------------------------------------------
-// Main
-// ---------------------------------------------------------------------------
 
 function parseList(value: string | undefined): string[] {
 	return (value ?? "")

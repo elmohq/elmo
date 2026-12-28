@@ -1,11 +1,11 @@
-import { IconArrowDown, IconArrowUp } from "@tabler/icons-react";
+import { IconArrowDown, IconArrowUp, IconInfoCircle } from "@tabler/icons-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { getModelMeta } from "@workspace/config/models";
 import { ModelIcon } from "@workspace/ui/brand/model-icon";
 import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@workspace/ui/components/table";
-import { TooltipProvider } from "@workspace/ui/components/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { cn } from "@workspace/ui/lib/utils";
 import { useMemo, useState } from "react";
 import { BrandPromptLink } from "@/components/brand-prompt-link";
@@ -28,16 +28,33 @@ import { brandOf, chartedCompanies, type Landscape } from "@/lib/landscape";
 import { METRIC_META } from "@/lib/overview-metrics";
 import { pageHead } from "@/lib/route-head";
 import { SENTIMENT_STYLES, SENTIMENTS, sentimentTotal } from "@/lib/sentiment";
+import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 import type { PromptSentiment, SentimentQuote } from "@/server/analytics-core";
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/sentiment")({
-	staticData: { crumb: "Sentiment" },
-	head: pageHead({ description: "See how AI answers describe your brand when they mention it." }),
+	staticData: { crumb: m.sentiment },
+	head: pageHead({ description: m.see_how_ai_answers }),
 	component: SentimentPage,
 });
 
 /** Side-by-side cards share a header height, so a title beside a control lines up with one beside none. */
 const ROW_HEADER = "flex min-h-8 flex-row items-center";
+
+function TitleWithInfo({ title, children }: { title: string; children: React.ReactNode }) {
+	return (
+		<CardTitle className="flex items-center gap-1.5">
+			{title}
+			<Tooltip>
+				<TooltipTrigger
+					aria-label={m.about_title({ title })}
+					render={<IconInfoCircle className="size-3.5 cursor-help text-muted-foreground" />}
+				/>
+				<TooltipContent className="max-w-xs text-sm font-normal">{children}</TooltipContent>
+			</Tooltip>
+		</CardTitle>
+	);
+}
 
 /** The top row's two cards; they sit in the page's grid so their columns line up with the row below. */
 function SentimentOverview({ landscape, colors }: { landscape: Landscape; colors: Map<string, string> }) {
@@ -46,7 +63,7 @@ function SentimentOverview({ landscape, colors }: { landscape: Landscape; colors
 		<>
 			<Card>
 				<CardHeader>
-					<CardTitle>Sentiment</CardTitle>
+					<TitleWithInfo title={m.sentiment()}>{m.how_ai_answers_that()}</TitleWithInfo>
 				</CardHeader>
 				<CardContent>
 					<RingChart
@@ -62,7 +79,7 @@ function SentimentOverview({ landscape, colors }: { landscape: Landscape; colors
 			</Card>
 			<Card>
 				<CardHeader>
-					<CardTitle>Sentiment Trends</CardTitle>
+					<TitleWithInfo title={m.sentiment_trends()}>{m.your_sentiment_score_each()}</TitleWithInfo>
 				</CardHeader>
 				<CardContent>
 					<CompanyTrendChart
@@ -82,15 +99,23 @@ function SentimentOverview({ landscape, colors }: { landscape: Landscape; colors
 	);
 }
 
-function Quotes({ criticism, praise }: { criticism: SentimentQuote[]; praise: SentimentQuote[] }) {
-	const [side, setSide] = useState<"criticism" | "praise">(criticism.length > 0 ? "criticism" : "praise");
-	const quotes = side === "criticism" ? criticism : praise;
+const QUOTE_SIDES = {
+	praise: m.no_positive_answers_in,
+	mixed: m.no_mixed_answers_in,
+	criticism: m.no_negative_answers_in,
+} as const;
+
+type QuoteSide = keyof typeof QUOTE_SIDES;
+
+function Quotes({ quotesBySide }: { quotesBySide: Record<QuoteSide, SentimentQuote[]> }) {
+	const [side, setSide] = useState<QuoteSide>("praise");
+	const quotes = quotesBySide[side];
 	return (
 		<Card>
 			<CardHeader className={`${ROW_HEADER} flex-wrap justify-between gap-4`}>
-				<CardTitle>What AI Says About You</CardTitle>
-				<div role="tablist" aria-label="Sentiment" className="inline-flex rounded-lg bg-muted p-0.5 text-sm">
-					{(["criticism", "praise"] as const).map((value) => (
+				<TitleWithInfo title={m.what_ai_says_about()}>{m.the_passages_from_this()}</TitleWithInfo>
+				<div role="tablist" aria-label={m.sentiment()} className="inline-flex rounded-lg bg-muted p-0.5 text-sm">
+					{(Object.keys(QUOTE_SIDES) as QuoteSide[]).map((value) => (
 						<button
 							key={value}
 							type="button"
@@ -109,9 +134,7 @@ function Quotes({ criticism, praise }: { criticism: SentimentQuote[]; praise: Se
 			</CardHeader>
 			<CardContent>
 				{quotes.length === 0 ? (
-					<p className="py-8 text-center text-sm text-muted-foreground">
-						{side === "criticism" ? "No negative or mixed answers in this period." : "No positive answers yet."}
-					</p>
+					<p className="py-8 text-center text-sm text-muted-foreground">{QUOTE_SIDES[side]()}</p>
 				) : (
 					<div className="divide-y">
 						{quotes.map((quote) => (
@@ -148,10 +171,10 @@ function QuoteRow({ quote }: { quote: SentimentQuote }) {
 						search={{ tab: "responses", sentiment: quote.sentiment }}
 						className="truncate hover:text-foreground hover:underline"
 					>
-						{quote.prompt || "(untitled prompt)"}
+						{quote.prompt || m.untitled_prompt()}
 					</BrandPromptLink>
 					<span>·</span>
-					<span className="shrink-0">{new Date(quote.createdAt).toLocaleDateString()}</span>
+					<span className="shrink-0">{new Date(quote.createdAt).toLocaleDateString(getLocale())}</span>
 				</figcaption>
 			</div>
 		</figure>
@@ -220,7 +243,7 @@ function SentimentAnswersLink({ prompt, sentiment }: { prompt: PromptSentiment; 
 			search={(prev) => ({ ...prev, prompts: prompt.promptId, sentiment })}
 			className={cn("whitespace-nowrap hover:underline", SENTIMENT_STYLES[sentiment].text)}
 		>
-			{count} {count === 1 ? "answer" : "answers"}
+			{m.count_answers({ count })}
 		</Link>
 	);
 }
@@ -240,36 +263,36 @@ function PromptTable({ prompts }: { prompts: PromptSentiment[] }) {
 	return (
 		<Card>
 			<CardHeader>
-				<CardTitle>Sentiment by Prompt</CardTitle>
+				<TitleWithInfo title={m.sentiment_by_prompt()}>{m.every_answer_in_period()}</TitleWithInfo>
 			</CardHeader>
 			<CardContent>
 				{prompts.length === 0 ? (
-					<p className="py-8 text-center text-sm text-muted-foreground">No prompt mentions you yet.</p>
+					<p className="py-8 text-center text-sm text-muted-foreground">{m.no_prompt_mentions_you()}</p>
 				) : (
 					<Table>
 						<TableHeader>
 							<TableRow>
-								<TableHead className="w-[40%]">Prompt</TableHead>
-								<TableHead className="w-[24%] max-sm:min-w-16">Sentiment</TableHead>
+								<TableHead className="w-[40%]">{m.prompt()}</TableHead>
+								<TableHead className="w-[24%] max-sm:min-w-16">{m.sentiment()}</TableHead>
 								<SortableHead
 									className="max-sm:hidden"
 									sortKey="mentions"
-									label="Mentions"
+									label={m.mentions()}
 									sort={sort}
 									onSort={onSort}
 								/>
-								<SortableHead sortKey="score" label="Score" sort={sort} onSort={onSort} />
+								<SortableHead sortKey="score" label={m.score()} sort={sort} onSort={onSort} />
 								<SortableHead
 									className="max-sm:hidden"
 									sortKey="positive"
-									label="Positive"
+									label={m.positive()}
 									sort={sort}
 									onSort={onSort}
 								/>
 								<SortableHead
 									className="max-sm:hidden"
 									sortKey="negative"
-									label="Negative"
+									label={m.negative()}
 									sort={sort}
 									onSort={onSort}
 								/>
@@ -284,7 +307,7 @@ function PromptTable({ prompts }: { prompts: PromptSentiment[] }) {
 											search={{ tab: "responses" }}
 											className="font-medium hover:underline"
 										>
-											{p.value || "(untitled prompt)"}
+											{p.value || m.untitled_prompt()}
 										</BrandPromptLink>
 										{p.tags.length > 0 && <div className="text-xs text-muted-foreground">{p.tags.join(" · ")}</div>}
 									</TableCell>
@@ -292,7 +315,7 @@ function PromptTable({ prompts }: { prompts: PromptSentiment[] }) {
 										<SentimentBar counts={p.sentiment} className="h-1.5" />
 									</TableCell>
 									<TableCell className="text-right tabular-nums text-muted-foreground max-sm:hidden">
-										{sentimentTotal(p.sentiment).toLocaleString()}
+										{sentimentTotal(p.sentiment).toLocaleString(getLocale())}
 									</TableCell>
 									<TableCell className="text-right font-medium tabular-nums">
 										{p.sentiment.score === null ? "—" : METRIC_META.sentiment.format(p.sentiment.score)}
@@ -315,31 +338,28 @@ function PromptTable({ prompts }: { prompts: PromptSentiment[] }) {
 
 function SentimentPage() {
 	const brandId = useBrandId();
-	const { model, lookback, tags } = useListFilters();
+	const { model, lookback, tags, countries, languages } = useListFilters();
 	const { data: brand } = useBrand(brandId);
 	const modelParam = model === ALL_MODELS_VALUE ? undefined : model;
 	const { data: promptsSummary } = usePromptsSummary(brandId, { lookback, model: modelParam });
-	const filters = { lookback, model: modelParam, tags };
+	const filters = { lookback, model: modelParam, tags, countries, languages };
 	const { data, isLoading, error } = useBrandSentiment(brandId, filters);
 	const { data: landscape, error: landscapeError } = useCompetitiveLandscape(brandId, filters);
 	const colors = useCompanyColors(landscape);
 
 	const infoContent = (
-		<p>
-			Each answer that mentions your brand is read for its sentiment toward it: positive, neutral, mixed or negative.
-			Answers that don't mention you aren't counted. The score runs from 0 to 100: positive answers count 100, neutral
-			and mixed 50, and negative 0, so 50 means AI is neutral about you on balance. Like visibility, the figures count
-			each prompt's latest answers; the prompt table covers the whole period.
-		</p>
+		<div className="space-y-2">
+			<p>{m.when_ai_answer_mentions()}</p>
+			<p>{m.the_score_turns_those()}</p>
+			<p>{m.answers_that_dont_mention()}</p>
+		</div>
 	);
 
 	let content: React.ReactNode;
 	if ((error && !data) || (landscapeError && !landscape)) {
 		content = (
 			<Card>
-				<CardContent className="py-8 text-center text-muted-foreground">
-					Couldn't load sentiment right now. Reload the page to try again.
-				</CardContent>
+				<CardContent className="py-8 text-center text-muted-foreground">{m.couldnt_load_sentiment_right()}</CardContent>
 			</Card>
 		);
 	} else if ((isLoading && !data) || !landscape) {
@@ -347,9 +367,7 @@ function SentimentPage() {
 	} else if (!data || brandOf(landscape).totals.sentiment === null) {
 		content = (
 			<Card>
-				<CardContent className="py-8 text-center text-muted-foreground">
-					No answers mention you for the selected filters yet.
-				</CardContent>
+				<CardContent className="py-8 text-center text-muted-foreground">{m.no_answers_mention_you()}</CardContent>
 			</Card>
 		);
 	} else {
@@ -360,14 +378,14 @@ function SentimentPage() {
 						<SentimentOverview landscape={landscape} colors={colors} />
 						<Card>
 							<CardHeader className={ROW_HEADER}>
-								<CardTitle>Sentiment by Model</CardTitle>
+								<TitleWithInfo title={m.sentiment_by_model()}>{m.each_companys_sentiment_score()}</TitleWithInfo>
 							</CardHeader>
 							{/* A long field of competitors scrolls in place rather than stretching the page. */}
 							<CardContent className="max-h-[560px] overflow-auto">
 								<ModelGrid landscape={landscape} metric="sentiment" />
 							</CardContent>
 						</Card>
-						<Quotes criticism={data.criticism} praise={data.praise} />
+						<Quotes quotesBySide={data} />
 					</div>
 					<PromptTable prompts={data.prompts} />
 				</div>
@@ -376,11 +394,7 @@ function SentimentPage() {
 	}
 
 	return (
-		<PageHeader
-			title="Sentiment"
-			subtitle="How AI answers describe your brand when they mention it."
-			infoContent={infoContent}
-		>
+		<PageHeader title={m.sentiment()} subtitle={m.how_ai_answers_describe()} infoContent={infoContent}>
 			<FilterSection>
 				<FilterBar
 					availableTags={promptsSummary?.availableTags ?? []}
