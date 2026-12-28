@@ -378,7 +378,7 @@ export const WhitelabelHasNoBillingOrTeam: StoryObj = {
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(await canvas.findByText("Users")).toBeInTheDocument();
+		await expect(await canvas.findByText("Brands")).toBeInTheDocument();
 		await expect(canvas.queryByText("Team")).toBeNull();
 		await expect(canvas.queryByText("Billing")).toBeNull();
 
