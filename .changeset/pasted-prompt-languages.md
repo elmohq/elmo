@@ -2,4 +2,4 @@
 "@workspace/web": patch
 ---
 
-Prompts added together with Add Multiple each show the language they were detected in, instead of some staying on the brand's.
+Prompts keep their detected language when several are added together or a translation is added.

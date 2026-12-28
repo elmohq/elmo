@@ -329,6 +329,58 @@ export const TranslateIntoLanguages: StoryObj = {
 	},
 };
 
+let finishTranslating = () => {};
+
+/** Answers language detection only once a translation is under way, and holds that translation until `finishTranslating`. */
+const detectWhileTranslating = (locales: PromptLocales): PromptLocales => {
+	const started = Promise.withResolvers<void>();
+	const finished = Promise.withResolvers<void>();
+	finishTranslating = finished.resolve;
+	return {
+		...locales,
+		translate: async (...args) => {
+			started.resolve();
+			await finished.promise;
+			return locales.translate(...args);
+		},
+		detectLanguage: async (text) => {
+			await started.promise;
+			return locales.detectLanguage(text);
+		},
+	};
+};
+
+/** A language detected while a translation is running is still there once the translation is added. */
+export const TranslatingKeepsDetectedLanguages: StoryObj = {
+	render: () => (
+		<Harness
+			variants
+			locales={detectWhileTranslating(localesFor(selfHostedMarketSupport))}
+			initial={entries(["best crm for small business"], { id: "crm" })}
+		/>
+	),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const page = within(document.body);
+		// The open dialog hides the rows behind it from the accessibility tree.
+		const newPromptLanguage = () => canvas.getAllByRole("combobox", { name: "Language", hidden: true }).at(-1)!;
+		await userEvent.click(canvas.getByRole("button", { name: "Add Prompt" }));
+		await userEvent.type(canvas.getAllByPlaceholderText("Enter prompt text...").at(-1)!, "Laufschuhe für Anfänger");
+
+		await userEvent.click(canvas.getAllByRole("button", { name: 'Actions for "best crm for small business"' }).at(-1)!);
+		await userEvent.click(await page.findByRole("menuitem", { name: "Translate" }));
+		const dialog = within(await page.findByRole("dialog"));
+		await userEvent.click(dialog.getByRole("option", { name: /^French/ }));
+		await expect(newPromptLanguage()).toHaveTextContent("English");
+		await userEvent.click(dialog.getByRole("button", { name: /^Add/ }));
+		await waitFor(() => expect(newPromptLanguage()).toHaveTextContent("German"));
+
+		finishTranslating();
+		await expect(await canvas.findAllByDisplayValue("best crm for small business (fr-US)")).not.toHaveLength(0);
+		await expect(newPromptLanguage()).toHaveTextContent("German");
+	},
+};
+
 /** Cloud: no prices, so a new prompt is counted against the plan instead. */
 export const CountriesOnAPlan: StoryObj = {
 	render: () => <Harness variants locales={localesFor(planMarketSupport)} initial={MARKET_PROMPTS} />,

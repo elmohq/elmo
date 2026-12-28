@@ -913,12 +913,13 @@ export function PromptsListEditor({
 		);
 	};
 	const addTranslations = (drafts: TranslatedDraft[]) =>
-		onChange(
-			drafts.reduce(
-				(rows, draft) => insertIntoGroup(rows, toDraftRow(draft, leads.get(draft.source.groupId))),
-				prompts,
-			),
-		);
+		onChange((current) => {
+			const currentLeads = groupLeads(current);
+			return drafts.reduce(
+				(rows, draft) => insertIntoGroup(rows, toDraftRow(draft, currentLeads.get(draft.source.groupId))),
+				current,
+			);
+		});
 	const leadOf = (prompt: EditablePrompt) => {
 		const lead = leads.get(prompt.groupId);
 		return lead === prompt ? undefined : lead;
