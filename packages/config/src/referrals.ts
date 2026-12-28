@@ -2,7 +2,7 @@
 
 export const MARKETING_SITE_URL = "https://www.elmohq.com";
 export const CLOUD_APP_URL = "https://app.elmohq.com";
-const DEMO_SITE_URL = "https://demo.elmohq.com";
+export const DEMO_SITE_URL = "https://demo.elmohq.com";
 
 /** A closed set: in analytics a typo is indistinguishable from a real source. */
 export type ReferralSource =
@@ -29,6 +29,9 @@ export type ReferralSource =
 	| "marketing-support"
 	| "marketing-webmcp"
 	| "marketing-blog"
+	| "marketing-docs"
+	| "marketing-comparison"
+	| "marketing-glossary"
 	| "demo-chat"
 	| "demo-header"
 	| "demo-read-only"
@@ -58,6 +61,10 @@ export function cloudAppUrl(ref: ReferralSource): string {
 
 export function cloudSignupUrl(ref: ReferralSource): string {
 	return tagged(`${CLOUD_APP_URL}/auth/register`, ref);
+}
+
+export function cloudLoginUrl(ref: ReferralSource): string {
+	return tagged(`${CLOUD_APP_URL}/auth/login`, ref);
 }
 
 export function cloudPricingUrl(ref: ReferralSource): string {

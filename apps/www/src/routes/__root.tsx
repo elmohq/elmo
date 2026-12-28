@@ -15,6 +15,7 @@ import { AiReferralBanner } from "@/components/ai-referral-banner";
 import { NotFound } from "@/components/not-found";
 import { getConsentRegion } from "@/lib/consent-region";
 import { initCrisp } from "@/lib/crisp";
+import { trackCtaClicks } from "@/lib/cta-click";
 import { getGitHubStars } from "@/lib/github-stars";
 import { markdownCopyPath } from "@/lib/markdown-copy";
 import { getMarketingOgImage } from "@/lib/og";
@@ -122,7 +123,7 @@ function RootComponent() {
 		const required = isConsentRequired(consentRegion);
 		setConsentRequired(required);
 		initCrisp();
-		const stops = [initAnalytics(required), initAdTags(required), registerWebMcpTools()];
+		const stops = [initAnalytics(required), initAdTags(required), registerWebMcpTools(), trackCtaClicks()];
 		return () => {
 			for (const stop of stops) stop();
 		};
