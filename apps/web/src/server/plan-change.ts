@@ -1,6 +1,10 @@
 import type { PlanKey } from "@workspace/config/plans";
 import { isOrgAdminRole } from "@workspace/config/roles";
-import { changeSubscriptionPlan, PlanPaymentError } from "@workspace/deployment/billing";
+import {
+	changeSubscriptionPlan,
+	PlanPaymentError,
+	SubscriptionNotSwitchableError,
+} from "@workspace/deployment/billing";
 import { getOrgBillingState } from "@workspace/lib/entitlements";
 import { m } from "@/paraglide/messages";
 
@@ -23,7 +27,9 @@ export async function changeOrganizationPlan(org: { id: string; role: string }, 
 		organizationId: org.id,
 		plan,
 	}).catch((error: unknown) => {
+		console.error("Plan switch failed", error);
 		if (error instanceof PlanPaymentError) throw new Error(m.plan_payment_did_not_go_through());
-		throw error;
+		if (error instanceof SubscriptionNotSwitchableError) throw new Error(m.only_active_subscription_can_switch());
+		throw new Error(m.could_not_change_plan(), { cause: error });
 	});
 }

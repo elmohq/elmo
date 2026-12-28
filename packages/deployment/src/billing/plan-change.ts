@@ -27,7 +27,7 @@ import { getStripeClient } from "./stripe-client";
  * price, and add-on items are dropped when the plan doesn't sell the add-on —
  * otherwise Stripe would keep billing for pairings the plan no longer grants.
  */
-export function planChangeItems(
+function planChangeItems(
 	items: SubscriptionItemLike[],
 	plan: PlanKey,
 	priceId: string,
@@ -48,7 +48,7 @@ export function planChangeItems(
  * new plan for up to a year before paying for it. A cheaper plan's credit waits
  * for the next invoice, since there is nothing to collect.
  */
-export function planChangeBilling(
+function planChangeBilling(
 	items: SubscriptionItemLike[],
 	newUnitAmount: number | null,
 ): Pick<Stripe.SubscriptionUpdateParams, "proration_behavior" | "payment_behavior"> {
@@ -77,6 +77,9 @@ async function releasePluginSchedule(stripe: Stripe, subscription: Stripe.Subscr
 /** The upgrade was not paid, so Stripe left the subscription on its old plan. */
 export class PlanPaymentError extends Error {}
 
+/** Stripe credits a downgrade as if open invoices will be paid, so an unpaid subscription can't switch. */
+export class SubscriptionNotSwitchableError extends Error {}
+
 export async function changeSubscriptionPlan(input: {
 	stripeSubscriptionId: string;
 	organizationId: string;
@@ -84,6 +87,9 @@ export async function changeSubscriptionPlan(input: {
 }): Promise<void> {
 	const stripe = getStripeClient();
 	const current = await stripe.subscriptions.retrieve(input.stripeSubscriptionId);
+	if (current.status !== "active" && current.status !== "trialing") {
+		throw new SubscriptionNotSwitchableError(`Subscription is ${current.status}`);
+	}
 	const items = current.items.data;
 
 	const lookupKey = stripePlanLookupKey(input.plan, baseItemInterval(items));

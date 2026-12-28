@@ -51,7 +51,7 @@ vi.mock("@workspace/lib/db/db", () => ({
 	},
 }));
 
-const { changeSubscriptionPlan, PlanPaymentError } = await import("./plan-change");
+const { changeSubscriptionPlan, PlanPaymentError, SubscriptionNotSwitchableError } = await import("./plan-change");
 
 function item(id: string, lookupKey: string, quantity = 1) {
 	const interval = lookupKey.endsWith("annual") ? "year" : "month";
@@ -71,7 +71,7 @@ function switchTo(plan: "basic" | "pro" | "business") {
 
 describe("changeSubscriptionPlan", () => {
 	beforeEach(() => {
-		fake.subscription = { id: "sub_1", schedule: null, items: { data: [proPlan, addon] } };
+		fake.subscription = { id: "sub_1", status: "active", schedule: null, items: { data: [proPlan, addon] } };
 		fake.schedule = {};
 		fake.updateError = null;
 		fake.planWrites = [];
@@ -140,6 +140,14 @@ describe("changeSubscriptionPlan", () => {
 		await expect(switchTo("business")).rejects.toThrow(PlanPaymentError);
 		expect(fake.planWrites).toEqual([]);
 		expect(fake.addonWrites).toEqual([]);
+	});
+
+	it("refuses a subscription Stripe reports as unpaid, even if the webhook hasn't landed", async () => {
+		fake.subscription.status = "past_due";
+
+		await expect(switchTo("basic")).rejects.toThrow(SubscriptionNotSwitchableError);
+		expect(fake.update).not.toHaveBeenCalled();
+		expect(fake.planWrites).toEqual([]);
 	});
 
 	it("refuses a subscription with no plan item", async () => {

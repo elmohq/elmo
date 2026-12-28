@@ -4,11 +4,13 @@ const mocks = vi.hoisted(() => ({
 	subscription: null as { stripeSubscriptionId: string | null; status: string; plan: string } | null,
 	changeSubscriptionPlan: vi.fn(async () => {}),
 	PlanPaymentError: class extends Error {},
+	SubscriptionNotSwitchableError: class extends Error {},
 }));
 
 vi.mock("@workspace/deployment/billing", () => ({
 	changeSubscriptionPlan: mocks.changeSubscriptionPlan,
 	PlanPaymentError: mocks.PlanPaymentError,
+	SubscriptionNotSwitchableError: mocks.SubscriptionNotSwitchableError,
 }));
 vi.mock("@workspace/lib/entitlements", () => ({
 	getOrgBillingState: async () => ({ subscription: mocks.subscription }),
@@ -58,6 +60,16 @@ describe("changeOrganizationPlan", () => {
 	it("tells the customer their plan is unchanged when the payment is declined", async () => {
 		mocks.changeSubscriptionPlan.mockRejectedValueOnce(new mocks.PlanPaymentError("declined"));
 		await expect(changeOrganizationPlan(admin, "business")).rejects.toThrow(/your plan hasn't changed/);
+	});
+
+	it("refuses when Stripe says the subscription is no longer in good standing", async () => {
+		mocks.changeSubscriptionPlan.mockRejectedValueOnce(new mocks.SubscriptionNotSwitchableError("past_due"));
+		await expect(changeOrganizationPlan(admin, "business")).rejects.toThrow(/active subscription/);
+	});
+
+	it("keeps internal error details from the customer", async () => {
+		mocks.changeSubscriptionPlan.mockRejectedValueOnce(new Error("price_123 is misconfigured"));
+		await expect(changeOrganizationPlan(admin, "business")).rejects.toThrow("Could not change the plan");
 	});
 
 	it("leaves Stripe alone when the org is already on the plan", async () => {
