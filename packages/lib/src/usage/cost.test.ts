@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { estimateRunCostUsd, failedRunCostUsd, projectMonthlyTargetCostUsd, runCostUsd } from "./cost";
+import { estimateRunCostUsd, projectMonthlyTargetCostUsd, runCostUsd } from "./cost";
 
 describe("estimateRunCostUsd", () => {
 	it("prices a run by provider", () => {
@@ -62,25 +62,32 @@ describe("runCostUsd", () => {
 		expect(runCostUsd({ provider: "cloro", webSearchEnabled: true, billedCredits: 7 })).toBeCloseTo(0.014, 9);
 	});
 
-	it("falls back to the flat estimate for billed credits when no rate is configured", () => {
+	it.each(["", "  ", "unknown", "-1", "Infinity", "1e6"])(
+		"keeps the estimate for an unusable credit rate %j",
+		(rate) => {
+			vi.stubEnv("CLORO_USD_PER_CREDIT", rate);
+			expect(runCostUsd({ provider: "cloro", webSearchEnabled: true, billedCredits: 7 })).toBe(
+				estimateRunCostUsd("cloro", true),
+			);
+		},
+	);
+
+	it("keeps a reported zero even without a credit rate", () => {
 		vi.stubEnv("CLORO_USD_PER_CREDIT", "");
-		expect(runCostUsd({ provider: "cloro", webSearchEnabled: true, billedCredits: 7 })).toBe(
-			estimateRunCostUsd("cloro", true),
-		);
+		expect(runCostUsd({ provider: "cloro", webSearchEnabled: true, billedCredits: 0 })).toBe(0);
+		expect(runCostUsd({ provider: "openrouter", webSearchEnabled: false, billedUsd: 0 })).toBe(0);
 	});
+
+	it.each([undefined, -1, Number.NaN, Number.POSITIVE_INFINITY, 1e6])(
+		"keeps the estimate when the reported cost is missing or invalid (%s)",
+		(billedUsd) => {
+			expect(runCostUsd({ provider: "openrouter", webSearchEnabled: false, billedUsd })).toBe(
+				estimateRunCostUsd("openrouter", false),
+			);
+		},
+	);
 
 	it("falls back to the flat estimate when the provider reported nothing", () => {
 		expect(runCostUsd({ provider: "brightdata", webSearchEnabled: true })).toBe(estimateRunCostUsd("brightdata", true));
-	});
-});
-
-describe("failedRunCostUsd", () => {
-	it("costs nothing for providers that only bill results", () => {
-		expect(failedRunCostUsd("cloro", true)).toBe(0);
-		expect(failedRunCostUsd("openrouter", false)).toBe(0);
-	});
-
-	it("keeps the estimate for providers that may bill a failed call", () => {
-		expect(failedRunCostUsd("brightdata", true)).toBe(estimateRunCostUsd("brightdata", true));
 	});
 });

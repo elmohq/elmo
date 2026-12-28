@@ -1,12 +1,13 @@
 import { getCredential } from "../../secrets";
 import { type Citation, normalizeCitationTitle } from "../../text-extraction";
 import { API_PROVIDER_MAX_OUTPUT_TOKENS, configuredWhen, reportedWebQueries, warnIfOutputCapped } from "../config";
-import type {
-	Provider,
-	ProviderOptions,
-	ScrapeResult,
-	StructuredResearchOptions,
-	StructuredResearchResult,
+import {
+	type Provider,
+	type ProviderOptions,
+	type ScrapeResult,
+	type StructuredResearchOptions,
+	type StructuredResearchResult,
+	UnbilledProviderError,
 } from "../types";
 import { jsonSchemaResponseFormat, parseSchemaJson } from "./ai-sdk";
 
@@ -130,7 +131,8 @@ export const openrouter: Provider = {
 		});
 
 		if (!res.ok) {
-			throw new Error(`OpenRouter API error (${res.status}): ${await res.text()}`);
+			const Failure = [400, 401, 402, 403, 404, 429].includes(res.status) ? UnbilledProviderError : Error;
+			throw new Failure(`OpenRouter API error (${res.status}): ${await res.text()}`);
 		}
 
 		const data: any = await res.json();

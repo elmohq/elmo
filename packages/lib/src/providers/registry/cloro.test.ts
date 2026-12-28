@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { extractRun } from "../../text-extraction";
+import { UnbilledProviderError } from "../types";
 import { cloro } from "./cloro";
 
 /** What a run stores: extraction reads the payload, so a provider is right only if its payload yields this. */
@@ -299,6 +300,7 @@ describe("cloro provider", () => {
 		);
 		await vi.runAllTimersAsync();
 		await assertion;
+		await expect(promise).rejects.toBeInstanceOf(UnbilledProviderError);
 	});
 
 	// Bing AI Mode answers some prompts with a list of results and no written
@@ -403,6 +405,7 @@ describe("cloro provider", () => {
 		await vi.runAllTimersAsync();
 		await assertion;
 
+		await expect(promise).rejects.not.toBeInstanceOf(UnbilledProviderError);
 		expect(Date.now() - startedAt).toBe(60 * 60 * 1000);
 	});
 

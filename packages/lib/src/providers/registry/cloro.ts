@@ -2,7 +2,13 @@ import { DEFAULT_MARKET } from "@workspace/config/markets";
 import { getCredential } from "../../secrets";
 import { type Citation, cloroAnswer, extractCitationsFromCloro } from "../../text-extraction";
 import { configuredWhen, reportedWebQueries } from "../config";
-import type { ModelConfig, Provider, ProviderOptions, ScrapeResult } from "../types";
+import {
+	type ModelConfig,
+	type Provider,
+	type ProviderOptions,
+	type ScrapeResult,
+	UnbilledProviderError,
+} from "../types";
 import { pollTask, type TaskState } from "./poll-task";
 import { failureDetails, isTransientStatus, queriesFromKeys, responseError } from "./scrape-shared";
 
@@ -78,7 +84,8 @@ async function submitTask(taskType: string, payload: Record<string, any>): Promi
 	});
 
 	if (!res.ok) {
-		throw new Error(`Cloro task submission failed (${await responseError(res)})`);
+		const Failure = res.status < 500 ? UnbilledProviderError : Error;
+		throw new Failure(`Cloro task submission failed (${await responseError(res)})`);
 	}
 
 	const body = (await res.json()) as { task?: CloroTask };
@@ -116,6 +123,7 @@ async function runAsyncTask(taskType: string, payload: Record<string, any>): Pro
 		initial: { task: submitted },
 		poll: () => getTask(taskId),
 		classify: cloroTaskState,
+		failureError: UnbilledProviderError,
 		describeFailure: (latest) => failureDetails(latest.response?.error ?? latest.task?.error),
 		describeStatus: (latest) => latest?.task?.status?.toUpperCase() ?? "unknown",
 		totalTimeoutMs: CLORO_DELIVERY_MINUTES * 60 * 1000,

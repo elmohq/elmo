@@ -8,6 +8,7 @@ export interface PollTaskOptions<T> {
 	poll: () => Promise<T | null>;
 	classify: (payload: T) => TaskState;
 	failureVerb?: string;
+	failureError?: new (message: string) => Error;
 	describeFailure?: (payload: T) => string;
 	describeStatus?: (payload: T | undefined) => string;
 	totalTimeoutMs: number;
@@ -20,7 +21,8 @@ export interface PollTaskOptions<T> {
 
 function taskFailed<T>(options: PollTaskOptions<T>, latest: T): Error {
 	const detail = options.describeFailure?.(latest) ?? "";
-	return new Error(`${options.describe} ${options.failureVerb ?? "failed"}${detail}`);
+	const Failure = options.failureError ?? Error;
+	return new Failure(`${options.describe} ${options.failureVerb ?? "failed"}${detail}`);
 }
 
 function taskTimedOut<T>(options: PollTaskOptions<T>, latest: T | undefined, elapsedMs: number): Error {

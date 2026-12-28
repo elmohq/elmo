@@ -13,6 +13,8 @@ export interface ScrapeResult {
 	billedCredits?: number;
 }
 
+export class UnbilledProviderError extends Error {}
+
 export interface ProviderOptions {
 	webSearch?: boolean;
 	version?: string;

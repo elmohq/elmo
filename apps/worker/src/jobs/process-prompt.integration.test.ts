@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { db } from "@workspace/lib/db/db";
 import { brands, organization, promptRuns, prompts, usageEvents } from "@workspace/lib/db/schema";
+import { getProvider } from "@workspace/lib/providers";
+import { estimateRunCostUsd } from "@workspace/lib/usage";
 import { eq } from "drizzle-orm";
 import type { Job } from "pg-boss";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -28,6 +30,8 @@ afterEach(async () => {
 	await db.delete(brands).where(eq(brands.id, brandId));
 	await db.delete(organization).where(eq(organization.id, brandId));
 	vi.unstubAllEnvs();
+	vi.unstubAllGlobals();
+	vi.restoreAllMocks();
 });
 
 async function createBrand(market: { country: string; language: string }) {
@@ -68,5 +72,54 @@ describe("processPromptJob markets", () => {
 		const runs = await runPrompt({ value: "meilleur CRM", country: "FR", language: "fr" });
 
 		expect(runs).toEqual([{ model: "chatgpt", country: "FR" }]);
+	});
+});
+
+describe("processPromptJob usage", () => {
+	beforeEach(async () => {
+		vi.stubEnv("RUNS_PER_PROMPT", "1");
+		vi.stubEnv("SCRAPE_TARGETS", "chatgpt:openrouter:openai/gpt-5-mini");
+		vi.stubEnv("OPENROUTER_API_KEY", "test-key");
+		await createBrand({ country: "US", language: "en" });
+	});
+
+	async function recordedUsage() {
+		await runPrompt({ value: "best CRM" });
+		return db
+			.select({ eventType: usageEvents.eventType, cost: usageEvents.estimatedCostUsd })
+			.from(usageEvents)
+			.where(eq(usageEvents.brandId, brandId));
+	}
+
+	it("records the reported cost once, rounded to six decimals", async () => {
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async () => Response.json({ usage: { cost: 0.0010127 } })),
+		);
+		expect(await recordedUsage()).toEqual([{ eventType: "prompt_run", cost: "0.001013" }]);
+	});
+
+	it("keeps the charge when a paid answer cannot be serialized for storage", async () => {
+		vi.spyOn(getProvider("openrouter"), "run").mockResolvedValue({
+			rawOutput: { value: BigInt(1) },
+			webQueries: [],
+			billedUsd: 0.012,
+		});
+		expect(await recordedUsage()).toEqual([{ eventType: "prompt_run_failed", cost: "0.012000" }]);
+	});
+
+	it("records a request rejected for insufficient funds as unbilled", async () => {
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async () => new Response("insufficient funds", { status: 402 })),
+		);
+		expect(await recordedUsage()).toEqual([{ eventType: "prompt_run_failed", cost: "0.000000" }]);
+	});
+
+	it("keeps the estimate when a connection failure leaves billing unknown", async () => {
+		vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("connection lost")));
+		expect(await recordedUsage()).toEqual([
+			{ eventType: "prompt_run_failed", cost: estimateRunCostUsd("openrouter", false)?.toFixed(6) },
+		]);
 	});
 });

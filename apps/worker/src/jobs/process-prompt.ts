@@ -13,6 +13,7 @@ import {
 	type Provider,
 	type ScrapeResult,
 	sentCountry,
+	UnbilledProviderError,
 } from "@workspace/lib/providers";
 import { PROCESS_PROMPT_QUEUE, PROMPT_JOB_OPTIONS, promptSingletonKey } from "@workspace/lib/queues/prompt-jobs";
 import {
@@ -28,7 +29,7 @@ import {
 	slowestIntervalHours,
 	type TargetPlan,
 } from "@workspace/lib/run-policy";
-import { failedRunCostUsd, runCostUsd } from "@workspace/lib/usage";
+import { runCostUsd } from "@workspace/lib/usage";
 import { and, eq, gt, sql } from "drizzle-orm";
 import type { Job } from "pg-boss";
 import { getBoss } from "../boss";
@@ -170,10 +171,7 @@ async function recordUsageEvent(input: {
 }): Promise<void> {
 	try {
 		const { provider, webSearch } = input.config;
-		const cost =
-			input.eventType === "prompt_run"
-				? runCostUsd({ provider, webSearchEnabled: webSearch, ...input.billing })
-				: failedRunCostUsd(provider, webSearch);
+		const cost = runCostUsd({ provider, webSearchEnabled: webSearch, ...input.billing });
 		await db.insert(usageEvents).values({
 			organizationId: input.organizationId,
 			brandId: input.brandId,
@@ -208,6 +206,8 @@ async function runModelIteration({
 	runIndex: number;
 }): Promise<void> {
 	const logPrefix = `[${config.model}_${runIndex}]`;
+	let billing: Pick<ScrapeResult, "billedUsd" | "billedCredits"> | undefined;
+	let eventType: "prompt_run" | "prompt_run_failed" = "prompt_run_failed";
 
 	try {
 		const result = await providerImpl.run(config.model, promptValue, {
@@ -222,6 +222,7 @@ async function runModelIteration({
 		// providers whose query field is fabricated (DataForSEO) write the
 		// `unavailable` sentinel in their own extractor instead.
 		const { rawOutput, webQueries, modelVersion, billedUsd, billedCredits } = result;
+		billing = { billedUsd, billedCredits };
 		const recordedVersion = modelVersion ?? config.version ?? config.provider;
 
 		// Only the answer is saved here. Its text, citations and mentions are derived in their own
@@ -246,15 +247,9 @@ async function runModelIteration({
 			console.error(`${logPrefix} Couldn't queue judging for run ${promptRunId}; the sweep will:`, error),
 		);
 
-		await recordUsageEvent({
-			organizationId: brand.organizationId,
-			brandId: brand.id,
-			promptId,
-			eventType: "prompt_run",
-			config,
-			billing: { billedUsd, billedCredits },
-		});
+		eventType = "prompt_run";
 	} catch (error) {
+		if (error instanceof UnbilledProviderError) billing = { billedUsd: 0 };
 		// A single run's failure doesn't fail the job, so report it here to keep
 		// per-provider failure rates visible.
 		Sentry.withScope((scope) => {
@@ -264,14 +259,16 @@ async function runModelIteration({
 			scope.setContext("run", { promptId, brandId: brand.id, runIndex });
 			Sentry.captureException(error);
 		});
+		throw error;
+	} finally {
 		await recordUsageEvent({
 			organizationId: brand.organizationId,
 			brandId: brand.id,
 			promptId,
-			eventType: "prompt_run_failed",
+			eventType,
 			config,
+			billing,
 		});
-		throw error;
 	}
 }
 
