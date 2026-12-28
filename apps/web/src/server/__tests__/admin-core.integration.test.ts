@@ -1,7 +1,7 @@
 import { db } from "@workspace/lib/db/db";
 import { brandRunHealth, subscription } from "@workspace/lib/db/schema";
 import { eq } from "drizzle-orm";
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { listAdminBrands, loadAdminBrandDetail, loadAdminTrends } from "@/server/admin-core";
 import { createBrand, createPrompt, createRun, deleteBrand, rebuildRollups } from "@/test/integration/stats-fixtures";
 
@@ -36,6 +36,10 @@ beforeAll(async () => {
 		{ id: `sub-${late}`, plan: "pro", referenceId: late, status: "active" },
 		{ id: `sub-${churned}`, plan: "basic", referenceId: churned, status: "canceled", endedAt: new Date("2026-03-03") },
 	]);
+});
+
+beforeEach(() => {
+	vi.stubEnv("DEPLOYMENT_MODE", "local");
 });
 
 afterEach(() => vi.unstubAllEnvs());
