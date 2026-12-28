@@ -2,4 +2,4 @@
 "@elmohq/cli": patch
 ---
 
-`elmo lab audit` samples the right pages from sitemaps that also list images.
+`elmo lab audit` excludes images from sitemaps during processing.
