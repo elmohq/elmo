@@ -2,4 +2,4 @@
 "@elmohq/cli": patch
 ---
 
-`elmo lab audit` now excludes images from sitemaps during processing.
+The `elmo lab audit` command now excludes images from sitemaps during processing.
