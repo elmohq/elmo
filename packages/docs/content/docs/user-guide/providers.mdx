@@ -52,7 +52,7 @@ The Query Fan-Out page shows the web searches an engine ran while answering a pr
 
 | Surface | Cloro | BrightData | Oxylabs | SearchApi | Olostep | DataForSEO |
 | --- | :---: | :---: | :---: | :---: | :---: | :---: |
-| ChatGPT | ✅ | Stopped Sep 27, 2026 | Stopped Sep 29, 2026 | ✅ | ✅ | ✅ |
+| ChatGPT | ✅ | Stopped Sep 27, 2026 | ✅ | ✅ | ✅ | ✅ |
 | Google AI Mode | – | – | – | – | – | – |
 | Google AI Overview | – | – | – | – | – | – |
 | Gemini | – | – | Not offered | – | – | – (✅ with a pinned model) |
@@ -214,7 +214,7 @@ Adding a version slug switches ChatGPT or Gemini to the **LLM Responses** API, w
 
 ```bash
 chatgpt:dataforseo:gpt-5.5:online          # LLM Responses, pinned to gpt-5.5
-gemini:dataforseo:gemini-2.5-flash:online
+gemini:dataforseo:gemini-3.8-flash:online
 ```
 
 That route is much faster and cheaper but doesn't reflect the real ChatGPT or Gemini experience — reach for it when you specifically want to track a named model, or to run both side by side as separate targets. It's the only route that can honor a `model_name`, so the scraped and SERP surfaces reject a version slug rather than silently ignoring it.
