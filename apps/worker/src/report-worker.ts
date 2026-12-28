@@ -1,7 +1,8 @@
+import { setTimeout as sleep } from "node:timers/promises";
 import { parseScrapeTargets } from "@workspace/config/scrape-targets";
 import { getRunsPerPrompt } from "@workspace/lib/constants";
 import { db } from "@workspace/lib/db/db";
-import { type Brand, brands, reports } from "@workspace/lib/db/schema";
+import { reports } from "@workspace/lib/db/schema";
 import type { MentionConfig } from "@workspace/lib/mentions";
 import { analyzeBrand } from "@workspace/lib/onboarding";
 import { getProvider, type ModelConfig } from "@workspace/lib/providers";
@@ -26,8 +27,6 @@ interface PromptData {
 
 const TARGET_PROMPTS_COUNT = 70;
 const CANDIDATE_PROMPTS_COUNT = Math.ceil(TARGET_PROMPTS_COUNT * 1.2);
-const MIN_BRAND_MENTIONS = 14;
-const MAX_BRAND_MENTIONS = 28;
 
 // Whitelabel reports use fixed asymmetric per-candidate sample counts. A model
 // outside this map is a configuration error. Other deployment modes use
@@ -176,7 +175,7 @@ async function judgeWithRetries(text: string, config: MentionConfig, question: s
 		} catch (error) {
 			if (attempt >= JUDGE_ATTEMPTS) throw error;
 			console.error(`Mention judge failed (attempt ${attempt} of ${JUDGE_ATTEMPTS}); retrying:`, error);
-			await new Promise((resolve) => setTimeout(resolve, JUDGE_RETRY_DELAY_MS * attempt));
+			await sleep(JUDGE_RETRY_DELAY_MS * attempt);
 		}
 	}
 }
@@ -282,8 +281,7 @@ async function testCandidates(args: {
 	for (let i = 0; i < candidatePrompts.length; i += CANDIDATE_BATCH_SIZE) {
 		results.push(...(await Promise.all(candidatePrompts.slice(i, i + CANDIDATE_BATCH_SIZE).map(testOne))));
 		// Avoid sending a new provider burst immediately after the previous batch.
-		if (i + CANDIDATE_BATCH_SIZE < candidatePrompts.length)
-			await new Promise((resolve) => setTimeout(resolve, CANDIDATE_BATCH_PAUSE_MS));
+		if (i + CANDIDATE_BATCH_SIZE < candidatePrompts.length) await sleep(CANDIDATE_BATCH_PAUSE_MS);
 	}
 
 	// A report built from no answers would read as "never mentioned"; fail it instead.

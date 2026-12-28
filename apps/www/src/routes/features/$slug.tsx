@@ -1,6 +1,18 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { PLANS } from "@workspace/config/plans";
 import { cloudAppUrl, demoSiteUrl } from "@workspace/config/referrals";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from "lucide-react";
+import {
+	ExplainedSections,
+	MetricLines,
+	Notes,
+	Outcomes,
+	PlanLine,
+	PlanTable,
+	ProofStrip,
+	WaysToTrack,
+	WorkedExample,
+} from "@/components/feature-sections";
 import { FeatureGraphic, featurePath } from "@/components/features";
 import { Footer } from "@/components/footer";
 import { Closing } from "@/components/home/closing";
@@ -9,9 +21,9 @@ import { HOME_FONT_CLASS, HomeStyles } from "@/components/home/styles";
 import { CARD, SectionHeading } from "@/components/home/ui";
 import { Navbar } from "@/components/navbar";
 import { type FeatureLink, getProductFeature, type ProductFeature } from "@/data/features";
-import { FEATURE_SLUGS, getFeatureLabel, indexableFeatureKeys } from "@/lib/competitors";
+import { FEATURE_SLUGS, getFeatureLabel, indexableFeatureKeys, toolsWithFeature } from "@/lib/competitors";
 import { externalRel } from "@/lib/external-link";
-import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, ogMeta } from "@/lib/seo";
+import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, featureSoftwareJsonLd, ogMeta } from "@/lib/seo";
 
 const FROM = "marketing-features-hero";
 
@@ -31,7 +43,9 @@ export const Route = createFileRoute("/features/$slug")({
 			.filter((key) => indexable.has(key))
 			.map((key) => ({
 				kind: "Tool directory",
-				title: `AI visibility tools with ${getFeatureLabel(key).toLowerCase()}`,
+				title:
+					feature.directoryTitles?.[key]?.replace("{count}", String(toolsWithFeature(key).length)) ??
+					`AI visibility tools with ${getFeatureLabel(key).toLowerCase()}`,
 				href: `/ai-visibility-tools/features/${FEATURE_SLUGS[key]}`,
 			}));
 		return { feature, related, directory };
@@ -54,6 +68,12 @@ export const Route = createFileRoute("/features/$slug")({
 					{ name: f.name, path },
 				]),
 				faqJsonLd(f.faqs, { path, dateModified: f.updated }),
+				featureSoftwareJsonLd({
+					name: f.name,
+					description: f.metaDescription,
+					path,
+					price: PLANS[f.plan ?? "starter"].monthlyPriceUsd,
+				}),
 			],
 		};
 	},
@@ -70,13 +90,20 @@ function FeatureHero({ feature }: { feature: ProductFeature }) {
 				className="pointer-events-none absolute inset-0 [background-image:linear-gradient(to_right,rgb(0_0_0/0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgb(0_0_0/0.04)_1px,transparent_1px)] [background-size:48px_48px] [mask-image:linear-gradient(to_bottom,black,transparent_85%)]"
 			/>
 			<div className="relative mx-auto max-w-6xl px-4 pb-16 pt-8 md:px-6 lg:pb-24">
-				<a
-					href="/features"
-					className="inline-flex items-center gap-1 text-sm text-zinc-500 transition-colors hover:text-zinc-950"
-				>
-					<ArrowLeft className="size-3" aria-hidden="true" />
-					All features
-				</a>
+				<p className="flex items-center gap-1 text-sm text-zinc-500">
+					<a href="/features" className="inline-flex items-center gap-1 transition-colors hover:text-zinc-950">
+						<ArrowLeft className="size-3" aria-hidden="true" />
+						All features
+					</a>
+					{feature.parent ? (
+						<>
+							<span aria-hidden="true">/</span>
+							<a href={featurePath(feature.parent.slug)} className="transition-colors hover:text-zinc-950">
+								{feature.parent.name}
+							</a>
+						</>
+					) : null}
+				</p>
 				<div className="mt-10 grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
 					<div className="lg:col-span-5">
 						<h1 className="text-[2.5rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance text-zinc-950 sm:text-5xl">
@@ -105,6 +132,17 @@ function FeatureHero({ feature }: { feature: ProductFeature }) {
 							>
 								{feature.docs.title}
 							</a>
+							{feature.statusLink ? (
+								<>
+									{" · "}
+									<a
+										href="/status"
+										className="font-medium text-zinc-600 underline decoration-zinc-300 underline-offset-4 hover:text-zinc-950 hover:decoration-zinc-500"
+									>
+										Provider status
+									</a>
+								</>
+							) : null}
 						</p>
 					</div>
 					<div className="lg:col-span-7">
@@ -266,13 +304,27 @@ function FeaturePage() {
 			<Navbar />
 			<main>
 				<FeatureHero feature={feature} />
+				<ProofStrip feature={feature} />
 				<Steps feature={feature} />
-				<Metrics feature={feature} />
+				{feature.sections ? (
+					<>
+						<ExplainedSections feature={feature} />
+						<MetricLines feature={feature} />
+					</>
+				) : (
+					<Metrics feature={feature} />
+				)}
+				<Notes feature={feature} />
+				<WorkedExample feature={feature} />
+				<Outcomes feature={feature} />
+				<WaysToTrack feature={feature} />
+				{feature.planTable ? <PlanTable feature={feature} /> : null}
 				<UseCasesAndWhy feature={feature} />
+				{feature.planTable ? null : <PlanLine feature={feature} />}
 				<LearnMore links={links} />
 				<RelatedFeatures related={related} />
 				<Faq items={feature.faqs} />
-				<Closing from="marketing-features-closing" />
+				<Closing from="marketing-features-closing" lede={feature.closing} />
 			</main>
 			<Footer />
 		</div>

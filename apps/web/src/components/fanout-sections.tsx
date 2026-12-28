@@ -23,6 +23,8 @@ import {
 	type WordChanges,
 } from "@/lib/fanout-analysis";
 import { getModelDisplayName } from "@/lib/utils";
+import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 
 const FANOUT_PURPLE = "#8b5cf6";
 
@@ -49,9 +51,9 @@ export function UnknownQueriesNote({ byModel }: { byModel: ModelFanoutStat[] }) 
 	if (hidden.length === 0) return null;
 	return (
 		<div className="text-muted-foreground text-xs">
-			{hidden.map((m) => getModelDisplayName(m.model)).join(", ")} ran with web search enabled but the queries are
-			unknown — the engine may not have searched, searched with just the prompt itself, or searched without revealing
-			its queries.
+			{m.engines_queries_unknown({
+				engines: hidden.map((m) => getModelDisplayName(m.model)).join(", "),
+			})}
 		</div>
 	);
 }
@@ -93,13 +95,15 @@ export function VariationLine({
 			{modelCounts?.length ? (
 				<span
 					className="text-muted-foreground shrink-0 text-right text-xs tabular-nums leading-6"
-					title="Times each engine ran this search"
+					title={m.times_each_engine_ran()}
 				>
-					{modelCounts.map((mc) => `${mc.count.toLocaleString()}× ${getModelDisplayName(mc.model)}`).join(" · ")}
+					{modelCounts
+						.map((mc) => `${mc.count.toLocaleString(getLocale())}× ${getModelDisplayName(mc.model)}`)
+						.join(" · ")}
 				</span>
 			) : (
-				<span className="text-muted-foreground shrink-0 text-sm tabular-nums" title="Times engines ran this search">
-					{variation.count.toLocaleString()}×
+				<span className="text-muted-foreground shrink-0 text-sm tabular-nums" title={m.times_engines_ran_this()}>
+					{variation.count.toLocaleString(getLocale())}×
 				</span>
 			)}
 		</div>
@@ -120,7 +124,7 @@ export function VariationsList({
 	modelCounts?: Map<string, VariationModelCount[]>;
 }) {
 	if (variations.length === 0) {
-		return <div className="text-muted-foreground py-4 text-sm">No web queries for this selection.</div>;
+		return <div className="text-muted-foreground py-4 text-sm">{m.no_web_queries_for()}</div>;
 	}
 	return (
 		<div className="space-y-2">
@@ -129,7 +133,10 @@ export function VariationsList({
 			))}
 			{totalUnique !== undefined && totalUnique > variations.length && (
 				<div className="text-muted-foreground text-xs">
-					Top {variations.length} of {totalUnique.toLocaleString()} variations shown
+					{m.top_variations_shown({
+						shown: variations.length,
+						totalUnique: totalUnique.toLocaleString(getLocale()),
+					})}
 				</div>
 			)}
 		</div>
@@ -138,10 +145,25 @@ export function VariationsList({
 
 type WordTab = "added" | "preserved" | "dropped";
 
-const WORD_TAB_HELP: Record<WordTab, string> = {
-	added: "Words engines add that weren't in your prompt — the intent they layer on (e.g. “best”, “2026”, “vs”).",
-	preserved: "Words from your prompt engines keep in their searches.",
-	dropped: "Words from your prompt engines leave out of their searches.",
+const WORD_TAB_HELP: Record<WordTab, () => string> = {
+	added: m.words_engines_add_that,
+	preserved: m.words_engines_keep,
+	dropped: m.words_engines_leave_out,
+};
+
+const NO_WORDS: Record<WordTab, { all: () => string; withoutStopWords: () => string }> = {
+	added: {
+		all: m.no_added_words,
+		withoutStopWords: m.no_added_words_try,
+	},
+	preserved: {
+		all: m.no_preserved_words,
+		withoutStopWords: m.no_preserved_words_try,
+	},
+	dropped: {
+		all: m.no_dropped_words,
+		withoutStopWords: m.no_dropped_words_try,
+	},
 };
 
 export function QueryWordsSection({ terms, wordChanges }: { terms: TermStat[]; wordChanges: WordChanges }) {
@@ -169,23 +191,23 @@ export function QueryWordsSection({ terms, wordChanges }: { terms: TermStat[]; w
 					<div className="flex flex-wrap items-center justify-between gap-3">
 						<div>
 							<CardTitle className="flex items-center gap-1.5 text-base">
-								Word Changes
-								<InfoTip>{WORD_TAB_HELP[tab]}</InfoTip>
+								{m.word_changes()}
+								<InfoTip>{WORD_TAB_HELP[tab]()}</InfoTip>
 							</CardTitle>
-							<CardDescription>How engines rewrite your prompt wording.</CardDescription>
+							<CardDescription>{m.how_engines_rewrite_your()}</CardDescription>
 						</div>
 						<div className="flex items-center gap-4">
 							<div className="flex items-center gap-2">
 								<Switch id="qf-hide-stop" checked={hideStop} onCheckedChange={setHideStop} />
 								<label htmlFor="qf-hide-stop" className="text-muted-foreground cursor-pointer text-sm">
-									Hide stop words
+									{m.hide_stop_words()}
 								</label>
 							</div>
 							<Tabs value={tab} onValueChange={(v) => setTab(v as WordTab)}>
 								<TabsList>
-									<TabsTrigger value="added">Added</TabsTrigger>
-									<TabsTrigger value="preserved">Preserved</TabsTrigger>
-									<TabsTrigger value="dropped">Dropped</TabsTrigger>
+									<TabsTrigger value="added">{m.added()}</TabsTrigger>
+									<TabsTrigger value="preserved">{m.preserved()}</TabsTrigger>
+									<TabsTrigger value="dropped">{m.dropped()}</TabsTrigger>
 								</TabsList>
 							</Tabs>
 						</div>
@@ -197,7 +219,7 @@ export function QueryWordsSection({ terms, wordChanges }: { terms: TermStat[]; w
 						<ProgressBarChart items={items} defaultColor={FANOUT_PURPLE} />
 					) : (
 						<div className="text-muted-foreground py-6 text-center text-sm">
-							No {tab} words{hideStop ? " (try showing stop words)" : ""}.
+							{hideStop ? NO_WORDS[tab].withoutStopWords() : NO_WORDS[tab].all()}
 						</div>
 					)}
 				</CardContent>

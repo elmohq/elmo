@@ -4,10 +4,12 @@ import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
 import pkg from "./package.json" with { type: "json" };
+import { paraglide } from "./paraglide.ts";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
+	plugins: [paraglide()],
 	define: {
 		__APP_VERSION__: JSON.stringify(pkg.version),
 	},
@@ -31,7 +33,7 @@ export default defineConfig({
 				test: {
 					name: "integration",
 					include: ["src/**/*.integration.test.ts"],
-					globalSetup: ["src/test/integration/global-setup.ts"],
+					globalSetup: ["../../packages/lib/src/test/integration/global-setup.ts"],
 					// Its own variable rather than DATABASE_URL, which in a dev checkout
 					// points at data these tests would write into.
 					env: { DATABASE_URL: process.env.TEST_DATABASE_URL ?? "" },

@@ -7,6 +7,7 @@
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { createServer } from "node:net";
+import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
 const SERVER = fileURLToPath(new URL("../.output/server/index.mjs", import.meta.url));
@@ -32,7 +33,7 @@ async function fetchSitemap(port, deadline) {
 		} catch {
 			// Not listening yet.
 		}
-		await new Promise((resolve) => setTimeout(resolve, 250));
+		await sleep(250);
 	}
 	throw new Error("The built server didn't serve /sitemap.xml within 30 seconds.");
 }
