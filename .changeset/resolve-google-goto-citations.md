@@ -3,4 +3,4 @@
 "@workspace/worker": patch
 ---
 
-Google AI Overview citations tracked through DataForSEO now credit the site they link to instead of google.com.
+Improved source links for Google AI Overview citations from DataForSEO.
