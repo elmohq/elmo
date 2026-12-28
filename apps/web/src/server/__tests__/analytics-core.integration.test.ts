@@ -4,6 +4,7 @@ import {
 	getBrandCitationDomains,
 	getBrandCitationUrls,
 	getBrandPromptPerformance,
+	getBrandQueryFanout,
 	getBrandShareOfVoice,
 	getBrandVisibility,
 	getCompetitiveLandscape,
@@ -46,6 +47,7 @@ beforeAll(async () => {
 		at: "2026-03-01T10:00:00Z",
 		brandMentioned: true,
 		competitors: ["Globex"],
+		webQueries: ["acme pricing 2026"],
 	});
 	await createCitation(r1, "https://acme.example/pricing");
 	await createCitation(r1, "https://globex.example/x");
@@ -54,6 +56,7 @@ beforeAll(async () => {
 		at: "2026-03-02T10:00:00Z",
 		brandMentioned: true,
 		competitors: ["Globex", "Initech"],
+		webQueries: ["acme reviews"],
 	});
 	await createCitation(r3, "https://review.example/best");
 	const r4 = await createRun(brandId, pricing, { at: "2026-03-03T10:00:00Z", brandMentioned: true });
@@ -126,6 +129,16 @@ describe("brand visibility", () => {
 			totalCitations: 0,
 			series: [],
 		});
+	});
+});
+
+describe("query fan-out", () => {
+	const queriesFor = async (prompts?: string) =>
+		(await getBrandQueryFanout(brandId, window, { prompts })).topQueries.map((row) => row.query).sort();
+
+	it("lists only the searches behind the prompts picked by ID", async () => {
+		expect(await queriesFor()).toEqual(["acme pricing 2026", "acme reviews"]);
+		expect(await queriesFor(pricing)).toEqual(["acme pricing 2026"]);
 	});
 });
 
