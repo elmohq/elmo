@@ -340,20 +340,31 @@ export const DowngradeStatesPromptsAndPlatformsLost: Story = {
 		await userEvent.click(await canvas.findByRole("button", { name: "Switch to Starter" }));
 		const dialog = within(await screen.findByRole("dialog"));
 		await expect(await dialog.findByText(/tracks 50 prompts, so your newest 34 stop running/)).toBeVisible();
-		await expect(await dialog.findByText(/tracks only ChatGPT/)).toBeVisible();
+		await expect(await dialog.findByText(/includes only ChatGPT/)).toBeVisible();
 		await expect(await dialog.findByText(/1 time a day instead of 4/)).toBeVisible();
 	},
 };
 
 /** Limits agreed for one org outlive a switch, so they aren't listed as lost. */
 export const DowngradeKeepsAgreedLimits: Story = {
-	render: () => renderWith({ overrides: { maxPrompts: 500, standardRunsPerDay: 2, extraPlatforms: ["perplexity"] } }),
+	render: () => renderWith({ overrides: { maxPrompts: 500, standardRunsPerDay: 1 } }),
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(await canvas.findByRole("button", { name: "Switch to Starter" }));
 		const dialog = within(await screen.findByRole("dialog"));
 		await expect(await dialog.findByText(/no premium pairings/)).toBeVisible();
-		await expect(dialog.queryByText(/times? a day|tracks only|tracks 50 prompts/)).toBeNull();
+		await expect(dialog.queryByText(/times? a day|tracks 50 prompts/)).toBeNull();
+	},
+};
+
+/** An extra platform agreed for one org doesn't bring the rest of the old plan's platforms along. */
+export const DowngradeWithAgreedPlatformStillWarns: Story = {
+	render: () => renderWith({ overrides: { extraPlatforms: ["perplexity"] } }),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(await canvas.findByRole("button", { name: "Switch to Starter" }));
+		const dialog = within(await screen.findByRole("dialog"));
+		await expect(await dialog.findByText(/outside your new plan stop running/)).toBeVisible();
 	},
 };
 

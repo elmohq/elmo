@@ -622,8 +622,7 @@ function planChangeLosses(state: BillingState, plan: PlanDefinition): string[] {
 	if (runsPerDay !== null && runsPerDayNow !== null && runsPerDay < runsPerDayNow) {
 		losses.push(m.plan_runs_prompts_less_often({ name: plan.name, runsPerDay, currentRunsPerDay: runsPerDayNow }));
 	}
-	const hasExtraPlatforms = (entitlements.platformMenu?.length ?? 0) > (current?.platformMenu.length ?? 0);
-	if (current && !hasExtraPlatforms && current.platformMenu.length > 1 && plan.platformMenu.length === 1) {
+	if (current && current.platformMenu.length > 1 && plan.platformMenu.length === 1) {
 		losses.push(m.plan_tracks_one_platform({ name: plan.name, platform: getModelMeta(plan.platformMenu[0]).label }));
 	}
 	return [...losses, ...premiumLosses(state, current, plan)];

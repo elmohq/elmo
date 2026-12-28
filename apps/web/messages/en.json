@@ -942,7 +942,7 @@
 			}
 		}
 	],
-	"plan_tracks_one_platform": "{name} tracks only {platform}. Other platforms stop running, and a brand without {platform} selected stops until you select it.",
+	"plan_tracks_one_platform": "{name} includes only {platform}. Platforms outside your new plan stop running, and a brand left with none selected stops until you select one.",
 	"plans": "Plans",
 	"plans_start_at_cloud": "Plans start at ${price}/mo. Cancel any time.",
 	"platform": "Platform",
