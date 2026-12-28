@@ -87,6 +87,7 @@
 		"linkedom": "catalog:",
 		"olostep": "catalog:",
 		"pg": "catalog:",
+		"pg-boss": "catalog:",
 		"request-filtering-agent": "^3.3.1",
 		"zod": "catalog:"
 	},

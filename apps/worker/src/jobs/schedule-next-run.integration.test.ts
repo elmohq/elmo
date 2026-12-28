@@ -1,10 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { db } from "@workspace/lib/db/db";
-import { PROCESS_PROMPT_QUEUE, PROMPT_JOB_OPTIONS, promptSingletonKey } from "@workspace/lib/queues/prompt-jobs";
+import {
+	PROCESS_PROMPT_QUEUE,
+	PROMPT_JOB_OPTIONS,
+	promptSingletonKey,
+	schedulePromptJob,
+} from "@workspace/lib/queues/prompt-jobs";
 import { sql } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { getBoss } from "../boss";
-import { scheduleNextRun } from "./process-prompt";
+import { PROMPT_WORK_OPTIONS, scheduleNextRun } from "./process-prompt";
 
 let promptId: string;
 
@@ -26,13 +31,8 @@ afterEach(async () => {
 	await db.execute(sql`DELETE FROM pgboss.job WHERE data->>'promptId' = ${promptId}`);
 });
 
-async function queuedJobs(): Promise<{ consecutiveFailures: number }[]> {
-	const result = await db.execute<{ data: { consecutiveFailures: number } }>(sql`
-		SELECT data FROM pgboss.job
-		WHERE name = ${PROCESS_PROMPT_QUEUE} AND state = 'created' AND data->>'promptId' = ${promptId}
-		ORDER BY start_after
-	`);
-	return result.rows.map((row) => row.data);
+async function queuedJobs() {
+	return getBoss().findJobs(PROCESS_PROMPT_QUEUE, { key: promptSingletonKey(promptId), queued: true });
 }
 
 async function runningJob(): Promise<string> {
@@ -52,7 +52,7 @@ describe("scheduleNextRun", () => {
 
 		await scheduleNextRun(promptId, 2, 2);
 
-		expect(await queuedJobs()).toEqual([expect.objectContaining({ consecutiveFailures: 2 })]);
+		expect(await queuedJobs()).toMatchObject([{ data: { consecutiveFailures: 2 } }]);
 	});
 
 	it("queues the follow-up after an earlier job for the prompt has finished", async () => {
@@ -61,7 +61,7 @@ describe("scheduleNextRun", () => {
 
 		await scheduleNextRun(promptId, 2, 3);
 
-		expect(await queuedJobs()).toEqual([expect.objectContaining({ consecutiveFailures: 3 })]);
+		expect(await queuedJobs()).toMatchObject([{ data: { consecutiveFailures: 3 } }]);
 	});
 
 	it("does not add a second job when one is already waiting to run", async () => {
@@ -80,25 +80,53 @@ describe("scheduleNextRun", () => {
 		expect(await queuedJobs()).toHaveLength(1);
 	});
 
-	it("keeps a backoff retry that is due before the job already waiting", async () => {
+	it("moves a later cadence job to the retry time and protects it from stale maintenance", async () => {
 		await scheduleNextRun(promptId, 24, 0);
 		await scheduleNextRun(promptId, 0.25, 1);
+		await schedulePromptJob(getBoss(), promptId, { kind: "maintenance" });
 
-		expect(await queuedJobs()).toEqual([
-			expect.objectContaining({ consecutiveFailures: 1 }),
-			expect.objectContaining({ consecutiveFailures: 0 }),
-		]);
+		const jobs = await queuedJobs();
+		expect(jobs).toMatchObject([{ data: { consecutiveFailures: 1 } }]);
+		const delaySeconds = (jobs[0].startAfter.getTime() - Date.now()) / 1000;
+		expect(delaySeconds).toBeGreaterThan(14 * 60);
+		expect(delaySeconds).toBeLessThanOrEqual(15 * 60);
 	});
 
-	it("does not queue behind a manual retry that is waiting to run", async () => {
-		await getBoss().send(
-			PROCESS_PROMPT_QUEUE,
-			{ promptId },
-			{ singletonKey: promptSingletonKey(promptId), ...PROMPT_JOB_OPTIONS },
-		);
+	it("passes the streak to an earlier run without postponing it", async () => {
+		await scheduleNextRun(promptId, 1, 0);
+		const [earlier] = await queuedJobs();
+		await scheduleNextRun(promptId, 2, 4);
 
-		await scheduleNextRun(promptId, 24, 0);
+		expect(await queuedJobs()).toMatchObject([{ startAfter: earlier.startAfter, data: { consecutiveFailures: 4 } }]);
+	});
 
-		expect(await queuedJobs()).toHaveLength(1);
+	it("keeps one immediate retry when a request and a failed cycle race", async () => {
+		await Promise.all([schedulePromptJob(getBoss(), promptId, { kind: "request" }), scheduleNextRun(promptId, 2, 4)]);
+
+		const jobs = await queuedJobs();
+		expect(jobs).toMatchObject([{ data: { consecutiveFailures: 4 } }]);
+		expect(jobs[0].startAfter.getTime()).toBeLessThanOrEqual(Date.now());
+	});
+
+	it("runs a requested cycle only after the active one finishes", async () => {
+		const boss = getBoss();
+		await schedulePromptJob(boss, promptId, { kind: "request" });
+		const [active] = await boss.fetch(PROCESS_PROMPT_QUEUE, PROMPT_WORK_OPTIONS);
+		expect(active.data).toMatchObject({ promptId });
+
+		await schedulePromptJob(boss, promptId, { kind: "request" });
+		expect(await boss.fetch(PROCESS_PROMPT_QUEUE, PROMPT_WORK_OPTIONS)).toHaveLength(0);
+		await scheduleNextRun(promptId, 0.25, 1);
+		await boss.complete(PROCESS_PROMPT_QUEUE, active.id);
+
+		const next = await boss.fetch(PROCESS_PROMPT_QUEUE, PROMPT_WORK_OPTIONS);
+		expect(next).toMatchObject([{ data: { promptId, consecutiveFailures: 1 } }]);
+		expect(await queuedJobs()).toHaveLength(0);
+	});
+
+	it("does not overlap a running job from before per-prompt groups", async () => {
+		await runningJob();
+		await schedulePromptJob(getBoss(), promptId, { kind: "request" });
+		expect(await queuedJobs()).toHaveLength(0);
 	});
 });

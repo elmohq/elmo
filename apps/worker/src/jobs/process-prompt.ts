@@ -7,7 +7,7 @@ import { db } from "@workspace/lib/db/db";
 import { type Brand, brands, promptRuns, prompts, usageEvents } from "@workspace/lib/db/schema";
 import { getOrgEntitlements } from "@workspace/lib/entitlements";
 import { countryToSend, getProvider, type ModelConfig, type Provider, sentCountry } from "@workspace/lib/providers";
-import { PROCESS_PROMPT_QUEUE, PROMPT_JOB_OPTIONS, promptSingletonKey } from "@workspace/lib/queues/prompt-jobs";
+import { PROCESS_PROMPT_QUEUE, schedulePromptJob } from "@workspace/lib/queues/prompt-jobs";
 import {
 	afterPromptCycle,
 	dailyRunCeiling,
@@ -28,6 +28,8 @@ import { getBoss } from "../boss";
 import { trackWorkerEvent } from "../telemetry";
 import { DERIVE_PRIORITY, sendDeriveRuns } from "./derive-runs";
 
+export const PROMPT_WORK_OPTIONS = { localConcurrency: 10, groupConcurrency: 1 } as const;
+
 export interface ProcessPromptData {
 	promptId: string;
 	/** Accepted for queued jobs created by older app versions; the worker resolves cadence from current policy. */
@@ -46,35 +48,8 @@ export async function scheduleNextRun(
 	delayHours: number,
 	consecutiveFailures: number,
 ): Promise<void> {
-	const delayMs = Math.round(delayHours * 60 * 60) * 1000;
-	const singletonKey = promptSingletonKey(promptId);
-
 	try {
-		const boss = getBoss();
-		// A lock rather than singletonSeconds: pg-boss places that slot at send time, so the job
-		// running now can hold the slot its own follow-up needs, and the send is silently dropped.
-		const jobId = await db.transaction(async (tx) => {
-			await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('elmo-prompt-follow-up'), hashtext(${promptId}))`);
-			// Read under the lock and from the database, so whoever holds it later is never due earlier.
-			const clock = await tx.execute<{ now_ms: string }>(
-				sql`SELECT extract(epoch FROM clock_timestamp()) * 1000 AS now_ms`,
-			);
-			const runAt = new Date(Math.floor(Number(clock.rows[0].now_ms)) + delayMs);
-			const queued = await boss.findJobs(PROCESS_PROMPT_QUEUE, { key: singletonKey, queued: true });
-			// A job due later doesn't cover this one: a backoff retry still has to run before the cadence job.
-			if (queued.some((job) => job.startAfter <= runAt)) return null;
-			return boss.send(
-				PROCESS_PROMPT_QUEUE,
-				{ promptId, consecutiveFailures },
-				{ singletonKey, startAfter: runAt, ...PROMPT_JOB_OPTIONS },
-			);
-		});
-		if (!jobId) {
-			console.log(`A run for prompt ${promptId} is already queued within ${delayHours}h; not scheduling another`);
-			return;
-		}
-		const reason = consecutiveFailures > 0 ? ` (backing off after ${consecutiveFailures} failed cycle(s))` : "";
-		console.log(`Scheduled next run for prompt ${promptId} in ${delayHours}h${reason}`);
+		await schedulePromptJob(getBoss(), promptId, { kind: "follow-up", delayHours, consecutiveFailures });
 	} catch (error) {
 		console.error(`Failed to schedule next run for prompt ${promptId}:`, error);
 		// The cycle's runs are already saved; a failed reschedule shouldn't fail the job.
