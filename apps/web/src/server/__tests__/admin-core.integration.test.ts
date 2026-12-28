@@ -83,6 +83,18 @@ describe("listAdminBrands", () => {
 		expect(rows.find((brand) => brand.id === late)).toMatchObject({ runs: 0, lastRunAt: "2026-03-04T23:55:00.000Z" });
 	});
 
+	it("spreads each brand's runs over the window, ending on its last day", async () => {
+		expect((await row(late))?.runTrend).toEqual([1, 0, 0, 1, 0, 0, 0, 0, 0, 0]);
+		const { rows } = await listAdminBrands({ ...all, lookback: "2026-02-19..2026-03-31" });
+		const trend = rows.find((brand) => brand.id === late)?.runTrend ?? [];
+		expect(trend).toHaveLength(21);
+		expect(trend.flatMap((runs, step) => (runs > 0 ? [[step, runs]] : []))).toEqual([
+			[1, 1],
+			[5, 1],
+			[7, 1],
+		]);
+	});
+
 	it("filters by status group and plan while the tabs keep their counts", async () => {
 		vi.stubEnv("DEPLOYMENT_MODE", "cloud");
 		const inactive = await listAdminBrands({ ...all, group: "inactive" });

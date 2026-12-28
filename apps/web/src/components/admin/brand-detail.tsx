@@ -3,10 +3,10 @@ import { Button } from "@workspace/ui/components/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@workspace/ui/components/dialog";
 import { Spinner } from "@workspace/ui/components/spinner";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@workspace/ui/components/table";
-import { AlertTriangle, CheckCircle2, Play } from "lucide-react";
+import { Play } from "lucide-react";
 import { useState } from "react";
 import { QueryError, RowSkeletons } from "@/components/admin/query-state";
-import { formatRelative } from "@/lib/admin/format";
+import { formatRelativeShort } from "@/lib/admin/format";
 import { useWriteErrorMessage } from "@/lib/write-errors";
 import { m } from "@/paraglide/messages";
 import { getAdminBrandDetailFn, getLastPromptJobFn, runPromptNowFn } from "@/server/admin";
@@ -25,22 +25,26 @@ export function BrandDetail({ brandId }: { brandId: string }) {
 	if (!data) return <RowSkeletons rows={3} className="h-8" />;
 
 	return (
-		<div className="max-h-[480px] overflow-auto">
+		<div className="max-h-[420px] overflow-auto rounded-lg border bg-background">
 			<Table>
 				<TableHeader>
 					<TableRow>
 						<TableHead>{m.prompt()}</TableHead>
 						{data.targetColumns.map((column) => (
-							<TableHead key={column.key}>{column.label}</TableHead>
+							<TableHead key={column.key} className="min-w-24 whitespace-normal">
+								{column.label}
+							</TableHead>
 						))}
 						<TableHead>{m.next_run()}</TableHead>
-						<TableHead className="text-right">{m.actions()}</TableHead>
+						<TableHead>
+							<span className="sr-only">{m.actions()}</span>
+						</TableHead>
 					</TableRow>
 				</TableHeader>
 				<TableBody>
 					{data.prompts.map((prompt) => (
 						<TableRow key={prompt.id} className={prompt.enabled ? "" : "opacity-50"}>
-							<TableCell className="max-w-xs truncate" title={prompt.value}>
+							<TableCell className="max-w-64 truncate" title={prompt.value}>
 								{prompt.value}
 							</TableCell>
 							{data.targetColumns.map((column) => (
@@ -65,12 +69,10 @@ export function BrandDetail({ brandId }: { brandId: string }) {
 
 function TargetCell({ target }: { target?: AdminTargetStatus }) {
 	if (!target) return <span className="text-muted-foreground">–</span>;
-	const Icon = target.isLate ? AlertTriangle : CheckCircle2;
 	return (
-		<span className={`flex items-center gap-1 text-xs ${target.isLate ? "text-red-700" : "text-muted-foreground"}`}>
-			<Icon className={`size-3 ${target.isLate ? "" : "text-emerald-600"}`} aria-hidden />
-			{target.isLate && <span className="sr-only">{m.brand_status_late()}</span>}
-			{target.lastRunAt ? formatRelative(target.lastRunAt) : m.never()}
+		<span className={`text-xs ${target.isLate ? "font-medium text-red-600" : "text-muted-foreground"}`}>
+			{target.lastRunAt ? formatRelativeShort(target.lastRunAt) : m.never()}
+			{target.isLate && <span className="sr-only"> {m.brand_status_late()}</span>}
 		</span>
 	);
 }
@@ -80,8 +82,9 @@ function nextRunText({ enabled, targets, job }: AdminPromptStatus): string {
 	if (Object.keys(targets).length === 0) return m.not_in_plan();
 	if (!job) return m.nothing_queued();
 	if (job.state === "active") return m.running_now();
-	const when = new Date(job.startAfter).getTime() <= Date.now() ? m.waiting_in_queue() : formatRelative(job.startAfter);
-	return job.failedCycles > 0 ? `${m.failed_cycles({ count: job.failedCycles })} · ${when}` : when;
+	const when =
+		new Date(job.startAfter).getTime() <= Date.now() ? m.waiting_in_queue() : formatRelativeShort(job.startAfter);
+	return job.failedCycles > 0 ? `${when} · ${m.failed_cycles({ count: job.failedCycles })}` : when;
 }
 
 function RunNowButton({ prompt, brandId }: { prompt: AdminPromptStatus; brandId: string }) {

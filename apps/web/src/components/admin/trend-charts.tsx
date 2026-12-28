@@ -1,124 +1,172 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@workspace/ui/components/card";
+import { Card } from "@workspace/ui/components/card";
 import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@workspace/ui/components/chart";
-import { Bar, BarChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
+import { useId } from "react";
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { formatNumber } from "@/lib/admin/format";
 import { formatLongDate, formatShortDate } from "@/lib/chart-utils";
 import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 import type { AdminTrends } from "@/server/admin-core";
-
-const BLUE = "#2a78d6";
-const ORANGE = "#eb6834";
 
 type SeriesKey = Exclude<keyof AdminTrends["points"][number], "date">;
 
+interface Series {
+	key: SeriesKey;
+	label: string;
+	color: string;
+}
+
+const compact = (value: number) => value.toLocaleString(getLocale(), { notation: "compact" });
+
+function Change({ points, series }: { points: AdminTrends["points"]; series: SeriesKey }) {
+	const change = (points.at(-1)?.[series] ?? 0) - (points[0]?.[series] ?? 0);
+	if (change === 0) return null;
+	return (
+		<span className="text-sm text-muted-foreground">
+			<span className={`font-medium tabular-nums ${change > 0 ? "text-emerald-600" : "text-red-600"}`}>
+				{change > 0 ? "+" : "−"}
+				{formatNumber(Math.abs(change))}
+			</span>{" "}
+			{m.in_this_period()}
+		</span>
+	);
+}
+
 function TrendCard({
 	title,
-	description,
+	hint,
+	total,
 	points,
 	series,
 	bars = false,
 }: {
 	title: string;
-	description?: string;
+	hint?: string;
+	total?: number;
 	points: AdminTrends["points"];
-	series: { key: SeriesKey; label: string; color: string }[];
+	series: Series[];
 	bars?: boolean;
 }) {
+	const gradientId = useId();
 	const config: ChartConfig = Object.fromEntries(series.map(({ key, label, color }) => [key, { label, color }]));
-	const Chart = bars ? BarChart : LineChart;
+	const Chart = bars ? BarChart : AreaChart;
 	return (
-		<Card>
-			<CardHeader>
-				<CardTitle>{title}</CardTitle>
-				{description && <CardDescription>{description}</CardDescription>}
-				{series.length > 1 && (
-					<div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-						{series.map(({ key, label, color }) => (
-							<span key={key} className="flex items-center gap-1.5">
-								<span className="size-2.5 rounded-[2px]" style={{ backgroundColor: color }} />
-								{label}
-								<span className="font-medium text-foreground tabular-nums">
-									{formatNumber(points.at(-1)?.[key] ?? 0)}
+		<Card className="gap-3 pt-5 pb-3">
+			<div className="flex items-start justify-between gap-4 px-6">
+				<div>
+					<h2 className="text-sm font-medium text-muted-foreground">{title}</h2>
+					<p className="mt-1 flex items-baseline gap-2">
+						<span className="text-3xl font-semibold tracking-tight tabular-nums">
+							{formatNumber(total ?? points.at(-1)?.[series[0].key] ?? 0)}
+						</span>
+						{!bars && <Change points={points} series={series[0].key} />}
+					</p>
+				</div>
+				<div className="flex flex-col items-end gap-1 text-xs text-muted-foreground">
+					{series.length > 1
+						? series.map(({ key, label, color }) => (
+								<span key={key} className="flex items-center gap-1.5">
+									<span className="size-2 rounded-full" style={{ backgroundColor: color }} />
+									{label}
+									<span className="font-medium text-foreground tabular-nums">
+										{formatNumber(points.at(-1)?.[key] ?? 0)}
+									</span>
 								</span>
-							</span>
+							))
+						: hint}
+				</div>
+			</div>
+			<ChartContainer config={config} className="aspect-auto h-[150px] w-full px-3">
+				<Chart data={points} accessibilityLayer margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
+					<defs>
+						{series.map(({ key, color }) => (
+							<linearGradient key={key} id={`${gradientId}-${key}`} x1="0" y1="0" x2="0" y2="1">
+								<stop offset="0%" stopColor={color} stopOpacity={bars ? 1 : 0.45} />
+								<stop offset="100%" stopColor={color} stopOpacity={bars ? 0.65 : 0.04} />
+							</linearGradient>
 						))}
-					</div>
-				)}
-			</CardHeader>
-			<CardContent className="mt-auto">
-				<ChartContainer config={config} className="aspect-auto h-[180px] w-full">
-					<Chart data={points} accessibilityLayer>
-						<CartesianGrid vertical={false} />
-						<XAxis
-							dataKey="date"
-							tickLine={false}
-							axisLine={false}
-							tickMargin={8}
-							minTickGap={40}
-							tickFormatter={formatShortDate}
-						/>
-						<YAxis
-							tickLine={false}
-							axisLine={false}
-							width={48}
-							allowDecimals={false}
-							tickFormatter={(value) => formatNumber(Number(value))}
-						/>
-						<ChartTooltip
-							isAnimationActive={false}
-							content={
-								<ChartTooltipContent className="min-w-[180px]" labelFormatter={(day) => formatLongDate(String(day))} />
-							}
-						/>
-						{series.map(({ key, color }) =>
-							bars ? (
-								<Bar
-									key={key}
-									dataKey={key}
-									fill={color}
-									radius={[4, 4, 0, 0]}
-									maxBarSize={24}
-									isAnimationActive={false}
-								/>
-							) : (
-								<Line key={key} dataKey={key} stroke={color} strokeWidth={2} dot={false} isAnimationActive={false} />
-							),
-						)}
-					</Chart>
-				</ChartContainer>
-			</CardContent>
+					</defs>
+					<CartesianGrid vertical={false} strokeDasharray="3 3" />
+					<XAxis
+						dataKey="date"
+						tickLine={false}
+						axisLine={false}
+						tickMargin={8}
+						minTickGap={48}
+						tickFormatter={formatShortDate}
+					/>
+					<YAxis
+						tickLine={false}
+						axisLine={false}
+						width={44}
+						tickCount={4}
+						allowDecimals={false}
+						tickFormatter={(value) => compact(Number(value))}
+					/>
+					<ChartTooltip
+						isAnimationActive={false}
+						content={
+							<ChartTooltipContent className="min-w-[180px]" labelFormatter={(day) => formatLongDate(String(day))} />
+						}
+					/>
+					{series.map(({ key, color }) =>
+						bars ? (
+							<Bar
+								key={key}
+								dataKey={key}
+								fill={`url(#${gradientId}-${key})`}
+								radius={[4, 4, 0, 0]}
+								maxBarSize={24}
+								isAnimationActive={false}
+							/>
+						) : (
+							<Area
+								key={key}
+								type="monotone"
+								dataKey={key}
+								stroke={color}
+								strokeWidth={2}
+								fill={`url(#${gradientId}-${key})`}
+								isAnimationActive={false}
+							/>
+						),
+					)}
+				</Chart>
+			</ChartContainer>
 		</Card>
 	);
 }
 
 export function TrendCharts({ trends }: { trends: AdminTrends }) {
 	const { points, stepDays, totalRuns } = trends;
-	const step = stepDays > 1 ? ` · ${m.trend_step_days({ days: stepDays })}` : "";
 	return (
-		<div className="grid gap-4 lg:grid-cols-3">
+		<div className="grid gap-4 lg:grid-cols-2">
+			<TrendCard
+				title={m.all_brands()}
+				points={points}
+				series={[{ key: "brands", label: m.all_brands(), color: "#3b82f6" }]}
+			/>
+			<TrendCard
+				title={m.active_brands()}
+				hint={m.ran_in_last_30_days()}
+				points={points}
+				series={[{ key: "activeBrands", label: m.active_brands(), color: "#22c55e" }]}
+			/>
+			<TrendCard
+				title={m.enabled_prompts()}
+				points={points}
+				series={[
+					{ key: "enabledPrompts", label: m.enabled(), color: "#06b6d4" },
+					{ key: "disabledPrompts", label: m.disabled(), color: "#f59e0b" },
+				]}
+			/>
 			<TrendCard
 				title={m.runs()}
-				description={m.runs_in_window({ formatted: formatNumber(totalRuns) }) + step}
+				hint={stepDays > 1 ? m.each_bar_covers_days({ days: stepDays }) : m.runs_per_day()}
+				total={totalRuns}
 				points={points}
-				series={[{ key: "runs", label: m.runs(), color: BLUE }]}
+				series={[{ key: "runs", label: m.runs(), color: "#8b5cf6" }]}
 				bars
-			/>
-			<TrendCard
-				title={m.brands()}
-				points={points}
-				series={[
-					{ key: "brands", label: m.all_brands(), color: BLUE },
-					{ key: "activeBrands", label: m.active_brands_series(), color: ORANGE },
-				]}
-			/>
-			<TrendCard
-				title={m.prompts()}
-				description={m.prompts_trend_description()}
-				points={points}
-				series={[
-					{ key: "enabledPrompts", label: m.enabled(), color: BLUE },
-					{ key: "disabledPrompts", label: m.disabled(), color: ORANGE },
-				]}
 			/>
 		</div>
 	);

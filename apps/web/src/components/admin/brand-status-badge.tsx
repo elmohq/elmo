@@ -19,32 +19,28 @@ const STATUS_TEXT: Record<AdminBrandStatus, { label: () => string; detail: () =>
 };
 
 const GROUP_STYLE: Record<AdminStatusGroup, { className: string; icon: LucideIcon }> = {
-	attention: { className: "border-transparent bg-red-100 text-red-800", icon: AlertTriangle },
-	running: { className: "border-transparent bg-emerald-100 text-emerald-800", icon: CheckCircle2 },
-	inactive: { className: "text-muted-foreground", icon: CircleSlash },
+	attention: { className: "border-transparent bg-red-50 text-red-700", icon: AlertTriangle },
+	running: { className: "border-transparent bg-emerald-50 text-emerald-700", icon: CheckCircle2 },
+	inactive: { className: "border-transparent bg-muted text-muted-foreground", icon: CircleSlash },
 };
 
-export function BrandStatusBadge({ status }: { status: AdminBrandStatus }) {
+export function BrandStatusBadge({ brand }: { brand: AdminBrandRow }) {
+	const { status, latePrompts, enabledPrompts, failingPrompts, lateSince } = brand;
 	const { className, icon } = GROUP_STYLE[statusGroup(status)];
 	const Icon = status === "awaiting_check" ? Clock : icon;
 	return (
 		<Tooltip>
 			<TooltipTrigger render={<Badge variant="outline" className={className} />}>
 				<Icon />
-				{STATUS_TEXT[status].label()}
+				{status === "late"
+					? m.late_of_tracked({ late: formatNumber(latePrompts), total: formatNumber(enabledPrompts) })
+					: STATUS_TEXT[status].label()}
 			</TooltipTrigger>
-			<TooltipContent className="max-w-xs">{STATUS_TEXT[status].detail()}</TooltipContent>
+			<TooltipContent className="max-w-xs">
+				{STATUS_TEXT[status].detail()}
+				{lateSince && <div>{m.late_since({ ago: formatRelative(lateSince) })}</div>}
+				{failingPrompts > 0 && <div>{m.failing_at_provider({ count: failingPrompts })}</div>}
+			</TooltipContent>
 		</Tooltip>
-	);
-}
-
-export function LateSummary({ brand }: { brand: AdminBrandRow }) {
-	if (brand.status !== "late") return null;
-	return (
-		<div className="text-xs text-muted-foreground">
-			{m.late_of_tracked({ late: formatNumber(brand.latePrompts), total: brand.enabledPrompts })}
-			{brand.lateSince && ` · ${m.late_since({ ago: formatRelative(brand.lateSince) })}`}
-			{brand.failingPrompts > 0 && <div>{m.failing_at_provider({ count: brand.failingPrompts })}</div>}
-		</div>
 	);
 }

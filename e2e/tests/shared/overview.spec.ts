@@ -66,7 +66,7 @@ test.describe("Overview Page", () => {
     await adminLink.click();
     await page.waitForURL(/\/admin$/);
 
-    await expect(page.locator('a[href="/admin/brands"][data-sidebar="menu-button"]')).toBeVisible({
+    await expect(page.locator('a[href="/admin/users"][data-sidebar="menu-button"]')).toBeVisible({
       timeout: 15_000,
     });
   });

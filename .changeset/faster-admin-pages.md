@@ -4,4 +4,4 @@
 "@workspace/lib": patch
 ---
 
-The admin dashboard now loads quickly on large instances, shows each brand's plan and why it isn't running, and has a lookback filter for its charts.
+The admin dashboard now loads quickly on large instances, has a lookback filter, and shows each brand's plan, run history, and why it isn't running.

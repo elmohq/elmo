@@ -203,8 +203,35 @@ function countGroups(rows: AdminBrandRow[]): Record<AdminStatusGroup, number> {
 	return counts;
 }
 
+export interface AdminBrandListRow extends AdminBrandRow {
+	/** Runs across the window, oldest first, in equal steps of whole days. */
+	runTrend: number[];
+}
+
+const RUN_TREND_STEPS = 30;
+
+async function loadRunTrends(brandIds: string[], { from, to }: DayWindow): Promise<Map<string, number[]>> {
+	const days = (Date.parse(to) - Date.parse(from)) / 86_400_000 + 1;
+	const stepDays = Math.ceil(days / RUN_TREND_STEPS);
+	const steps = Math.ceil(days / stepDays);
+	const trends = new Map(brandIds.map((id) => [id, Array<number>(steps).fill(0)]));
+	if (brandIds.length === 0) return trends;
+	// Steps end on the last day, so only the oldest can be short.
+	const stepsAgo = sql<number>`((${to}::date - ${brandRunDays.day}) / ${sql.raw(String(stepDays))})::int`;
+	const rows = await db
+		.select({ brandId: brandRunDays.brandId, stepsAgo, runs: sql<number>`sum(${brandRunDays.runs})::int` })
+		.from(brandRunDays)
+		.where(and(inArray(brandRunDays.brandId, brandIds), sql`${brandRunDays.day} BETWEEN ${from}::date AND ${to}::date`))
+		.groupBy(brandRunDays.brandId, sql`2`);
+	for (const row of rows) {
+		const trend = trends.get(row.brandId);
+		if (trend) trend[steps - 1 - row.stepsAgo] = row.runs;
+	}
+	return trends;
+}
+
 export interface AdminBrandPage {
-	rows: AdminBrandRow[];
+	rows: AdminBrandListRow[];
 	total: number;
 	pageSize: number;
 	/** Within the search and plan filter, so each tab says what choosing it would show. */
@@ -212,7 +239,8 @@ export interface AdminBrandPage {
 }
 
 export async function listAdminBrands(query: AdminBrandQuery): Promise<AdminBrandPage> {
-	const all = await loadBrandRows(await resolveWindow(query.lookback));
+	const window = await resolveWindow(query.lookback);
+	const all = await loadBrandRows(window);
 	const term = query.search.trim().toLowerCase();
 	const matching = all.filter(
 		(row) =>
@@ -221,8 +249,15 @@ export async function listAdminBrands(query: AdminBrandQuery): Promise<AdminBran
 	);
 	const shown = query.group ? matching.filter((row) => statusGroup(row.status) === query.group) : matching;
 	const start = query.page * ADMIN_BRANDS_PAGE_SIZE;
+	const rows = shown
+		.sort((a, b) => COMPARE[query.sort](a, b) || byName(a, b))
+		.slice(start, start + ADMIN_BRANDS_PAGE_SIZE);
+	const trends = await loadRunTrends(
+		rows.map((row) => row.id),
+		window,
+	);
 	return {
-		rows: shown.sort((a, b) => COMPARE[query.sort](a, b) || byName(a, b)).slice(start, start + ADMIN_BRANDS_PAGE_SIZE),
+		rows: rows.map((row) => ({ ...row, runTrend: trends.get(row.id) ?? [] })),
 		total: shown.length,
 		pageSize: ADMIN_BRANDS_PAGE_SIZE,
 		groups: countGroups(matching),
@@ -312,18 +347,12 @@ export interface AdminProviderHealth {
 }
 
 export interface AdminSystemHealth {
-	groups: Record<AdminStatusGroup, number>;
-	totalBrands: number;
-	latePrompts: number;
-	attention: AdminBrandRow[];
 	/** Null when no check has finished within the queue's retention. */
 	lastCheckAt: string | null;
 	/** Null before the worker has ever created its queues. */
-	queue: { waiting: number; running: number; scheduled: number; oldestWaitingAt: string | null } | null;
+	queue: { waiting: number; running: number; scheduled: number } | null;
 	providers: AdminProviderHealth[];
 }
-
-const ATTENTION_PREVIEW = 5;
 
 async function hasQueueTables(): Promise<boolean> {
 	const [row] = await rowsOf<{ exists: boolean }>(sql`SELECT to_regclass('pgboss.job') IS NOT NULL AS exists`);
@@ -333,12 +362,11 @@ async function hasQueueTables(): Promise<boolean> {
 async function loadQueue(): Promise<Pick<AdminSystemHealth, "lastCheckAt" | "queue">> {
 	if (!(await hasQueueTables())) return { lastCheckAt: null, queue: null };
 	const [[queue], [check]] = await Promise.all([
-		rowsOf<{ waiting: number; running: number; scheduled: number; oldest: Date | string | null }>(sql`
+		rowsOf<{ waiting: number; running: number; scheduled: number }>(sql`
 			SELECT
 				(count(*) FILTER (WHERE state IN ('created', 'retry') AND start_after <= now()))::int AS waiting,
 				(count(*) FILTER (WHERE state = 'active'))::int AS running,
-				(count(*) FILTER (WHERE state IN ('created', 'retry') AND start_after > now()))::int AS scheduled,
-				min(start_after) FILTER (WHERE state IN ('created', 'retry') AND start_after <= now()) AS oldest
+				(count(*) FILTER (WHERE state IN ('created', 'retry') AND start_after > now()))::int AS scheduled
 			FROM pgboss.job
 			WHERE name = ${PROCESS_PROMPT_QUEUE} AND state IN ('created', 'retry', 'active')
 		`),
@@ -348,12 +376,7 @@ async function loadQueue(): Promise<Pick<AdminSystemHealth, "lastCheckAt" | "que
 	]);
 	return {
 		lastCheckAt: iso(check?.at ?? null),
-		queue: {
-			waiting: queue.waiting,
-			running: queue.running,
-			scheduled: queue.scheduled,
-			oldestWaitingAt: iso(queue.oldest),
-		},
+		queue,
 	};
 }
 
@@ -385,20 +408,8 @@ async function loadProviderHealth(): Promise<AdminProviderHealth[]> {
 }
 
 export async function loadAdminSystemHealth(): Promise<AdminSystemHealth> {
-	const [rows, queue, providers] = await Promise.all([
-		resolveWindow("1w").then(loadBrandRows),
-		loadQueue(),
-		loadProviderHealth(),
-	]);
-	const attention = rows.filter((row) => statusGroup(row.status) === "attention").sort(COMPARE.status);
-	return {
-		groups: countGroups(rows),
-		totalBrands: rows.length,
-		latePrompts: attention.reduce((sum, row) => sum + row.latePrompts, 0),
-		attention: attention.slice(0, ATTENTION_PREVIEW),
-		...queue,
-		providers,
-	};
+	const [queue, providers] = await Promise.all([loadQueue(), loadProviderHealth()]);
+	return { ...queue, providers };
 }
 
 export interface AdminTargetStatus {

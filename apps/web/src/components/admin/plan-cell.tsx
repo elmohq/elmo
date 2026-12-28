@@ -29,9 +29,11 @@ export function PlanCell({ plan }: { plan: AdminPlan }) {
 	return (
 		<>
 			<div>{plan.key ? planDisplayName(plan.key) : m.no_plan()}</div>
-			<div className={`text-xs ${NEEDS_NOTICE.has(plan.state) ? "text-amber-700" : "text-muted-foreground"}`}>
-				{planStateText(plan)}
-			</div>
+			{plan.state !== "active" && (
+				<div className={`text-xs ${NEEDS_NOTICE.has(plan.state) ? "text-amber-700" : "text-muted-foreground"}`}>
+					{planStateText(plan)}
+				</div>
+			)}
 		</>
 	);
 }

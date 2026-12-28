@@ -98,9 +98,9 @@ export function DelayOverrideDialog({
 			<DialogTrigger
 				render={
 					<Button
-						variant="outline"
-						size="sm"
-						className="cursor-pointer"
+						variant="ghost"
+						size="icon"
+						className="size-8 cursor-pointer text-muted-foreground"
 						aria-label={`Configure Job Delay for ${brand.name}`}
 					/>
 				}

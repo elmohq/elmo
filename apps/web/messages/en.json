@@ -1450,53 +1450,16 @@
 	"youve_used_every_brand": "You've used every brand on your plan",
 	"yr": "/yr",
 	"admin_dashboard": "Admin Dashboard",
-	"admin_dashboard_subtitle": "Whether every account is getting the runs it should, and how the instance is growing.",
-	"admin_brands_subtitle": "Every brand on this instance, and whether it is getting the runs it should.",
+	"admin_dashboard_subtitle": "Growth, run health, and every brand on this instance.",
 	"worker_never_checked": "The worker hasn't checked in",
 	"worker_check_stale": "The worker last checked schedules {ago}",
 	"worker_check_stale_detail": "It normally checks every 5 minutes. Until it does again, late runs aren't restarted and the statuses here may be out of date.",
 	"needs_attention": "Needs Attention",
 	"not_running": "Not Running",
 	"on_track": "On Track",
-	"prompt_queue": "Prompt Queue",
 	"schedules_checked": "Schedules checked {ago}",
-	"late_prompts_total": [
-		{
-			"declarations": ["input count", "input formatted", "local countPlural = count: plural"],
-			"selectors": ["countPlural"],
-			"match": {
-				"countPlural=one": "{formatted} prompt is late",
-				"countPlural=other": "{formatted} prompts are late"
-			}
-		}
-	],
-	"of_total_brands": [
-		{
-			"declarations": ["input count", "input formatted", "local countPlural = count: plural"],
-			"selectors": ["countPlural"],
-			"match": {
-				"countPlural=one": "of {formatted} brand",
-				"countPlural=other": "of {formatted} brands"
-			}
-		}
-	],
-	"not_running_hint": "Not owed any runs: no plan, no prompts, or turned off",
-	"queue_waiting": "waiting",
-	"queue_running_scheduled": "{running} running, {scheduled} scheduled for later",
-	"queue_oldest_waiting": "Oldest was due {ago}",
 	"queue_not_created": "The worker hasn't created its queue yet",
-	"no_brands_need_attention": "Every brand that should be running is on schedule.",
-	"view_all": "View All",
-	"provider_health": "Provider Health",
-	"provider_health_description": "Calls to each provider in the last 24 hours",
 	"no_provider_calls": "No provider calls in the last 24 hours.",
-	"calls": "Calls",
-	"failed_calls": "Failed",
-	"trends": "Trends",
-	"trend_step_days": "Each point covers {days} days",
-	"active_brands_series": "Ran in the Last 30 Days",
-	"prompts_trend_description": "By creation date and whether they are enabled today",
-	"runs_in_window": "{formatted} in this period",
 	"runs": "Runs",
 	"brand_status_late": "Late",
 	"brand_status_unscheduled": "Nothing Scheduled",
@@ -1516,24 +1479,15 @@
 	"brand_status_no_plan_detail": "The account never started a subscription, so no runs are owed.",
 	"brand_status_brand_disabled_detail": "The brand is turned off, so no runs are owed.",
 	"brand_status_no_prompts_detail": "The brand has no enabled prompts to run.",
-	"late_of_tracked": [
-		{
-			"declarations": ["input total", "input late", "local totalPlural = total: plural"],
-			"selectors": ["totalPlural"],
-			"match": {
-				"totalPlural=one": "{late} of {total} prompt",
-				"totalPlural=other": "{late} of {total} prompts"
-			}
-		}
-	],
-	"late_since": "started {ago}",
+	"late_of_tracked": "{late} of {total} Late",
+	"late_since": "Started {ago}.",
 	"failing_at_provider": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} failing at its provider",
-				"countPlural=other": "{count} failing at their provider"
+				"countPlural=one": "{count} prompt is failing at its provider.",
+				"countPlural=other": "{count} prompts are failing at their provider."
 			}
 		}
 	],
@@ -1548,14 +1502,13 @@
 	"plan_state_none": "Never Subscribed",
 	"plan": "Plan",
 	"all_plans": "All Plans",
-	"search_brands_and_organizations": "Search by brand, website, or organization",
+	"search_brands_and_organizations": "Search brands or organizations",
 	"no_brands_match": "No brands match these filters.",
 	"could_not_load_admin": "Couldn't load this",
 	"status": "Status",
 	"last_run": "Last Run",
 	"cadence": "Cadence",
 	"custom_cadence": "Custom",
-	"prompts_added": "+{formatted} added",
 	"show_prompts_for": "Show prompts for {brandName}",
 	"next_run": "Next Run",
 	"run_now": "Run Now",
@@ -1568,8 +1521,8 @@
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "Last attempt failed",
-				"countPlural=other": "Last {count} attempts failed"
+				"countPlural=one": "1 failure",
+				"countPlural=other": "{count} failures"
 			}
 		}
 	],
@@ -1577,5 +1530,16 @@
 	"last_job_for_prompt": "Last Job for This Prompt",
 	"no_finished_job": "No finished job is still on record for this prompt.",
 	"could_not_run_prompt": "Couldn't run this prompt",
-	"not_in_plan": "Not running on this plan"
+	"not_in_plan": "Not running on this plan",
+	"ran_in_last_30_days": "Ran in the last 30 days",
+	"runs_per_day": "Runs per day",
+	"each_bar_covers_days": "Each bar covers {days} days",
+	"run_health": "Run Health",
+	"queue_summary": "{waiting} waiting, {running} running, {scheduled} scheduled",
+	"percent_failed": "{percent}% failed",
+	"provider_calls_today": "{provider} · {formatted} calls in 24h",
+	"active_brands": "Active Brands",
+	"enabled_prompts": "Enabled Prompts",
+	"web_search": "Web Search",
+	"in_this_period": "in this period"
 }
