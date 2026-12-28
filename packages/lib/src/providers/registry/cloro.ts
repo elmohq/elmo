@@ -1,7 +1,8 @@
+import { DEFAULT_MARKET } from "@workspace/config/markets";
 import { getCredential } from "../../secrets";
 import { type Citation, cloroAnswer, extractCitationsFromCloro } from "../../text-extraction";
 import { configuredWhen, reportedWebQueries } from "../config";
-import type { ModelConfig, Provider, ScrapeResult } from "../types";
+import type { ModelConfig, Provider, ProviderOptions, ScrapeResult } from "../types";
 import { pollTask, type TaskState } from "./poll-task";
 import { failureDetails, isTransientStatus, queriesFromKeys, responseError } from "./scrape-shared";
 
@@ -12,6 +13,7 @@ type CloroTaskConfig = {
 	field: "prompt" | "query";
 	include: Record<string, unknown>;
 	params?: Record<string, unknown>;
+	unservedCountries?: readonly string[];
 };
 
 const CLORO_TASKS: Record<string, CloroTaskConfig> = {
@@ -22,27 +24,32 @@ const CLORO_TASKS: Record<string, CloroTaskConfig> = {
 		field: "prompt",
 		include: { markdown: true, searchQueries: true },
 		params: { legacy: true },
+		unservedCountries: ["HK"],
 	},
-	perplexity: { taskType: "PERPLEXITY", field: "prompt", include: { markdown: true } },
-	copilot: { taskType: "COPILOT", field: "prompt", include: { markdown: true } },
+	// bing.com/copilotsearch. Cloro's COPILOT task reads the Copilot app, which now requires a login.
+	"bing-ai-mode": {
+		taskType: "BING_AIMODE",
+		field: "prompt",
+		include: { markdown: true },
+		unservedCountries: ["KR"],
+	},
 	gemini: { taskType: "GEMINI", field: "prompt", include: { markdown: true } },
 	"google-ai-mode": { taskType: "AIMODE", field: "prompt", include: { markdown: true } },
-	"google-ai-overview": { taskType: "GOOGLE", field: "query", include: { aioverview: { markdown: true } } },
+	"google-ai-overview": {
+		taskType: "GOOGLE",
+		field: "query",
+		include: { aioverview: { markdown: true } },
+	},
+	meta: { taskType: "META_AI", field: "prompt", include: { markdown: true }, unservedCountries: ["UA"] },
 };
 
 // Answers can take minutes, so tasks go through the async queue. It absorbs work
-// past the plan's concurrency rather than 429ing, and everything queued is billed.
+// past the plan's concurrency rather than 429ing.
 const CLORO_TASK_URL = "https://api.cloro.dev/v1/async/task";
 
-/**
- * One deadline covers queued and running time, since Cloro retries a failing
- * attempt by re-queueing it. Sized past the deepest backlog one cycle can queue,
- * so a task that never settles can't pin a worker.
- */
-const CLORO_TOTAL_TIMEOUT_MS = 60 * 60 * 1000;
-
-// Cloro localizes every answer; default to a US audience.
-const CLORO_COUNTRY = "US";
+// Cloro re-queues failed attempts. Give it the same deadline as the poller
+// so it won't bill for an answer that arrives after we stop waiting.
+const CLORO_DELIVERY_MINUTES = 60;
 
 interface CloroTask {
 	id?: string;
@@ -67,7 +74,7 @@ async function submitTask(taskType: string, payload: Record<string, any>): Promi
 	const res = await fetch(CLORO_TASK_URL, {
 		method: "POST",
 		headers: requestHeaders(),
-		body: JSON.stringify({ taskType, payload }),
+		body: JSON.stringify({ taskType, payload, deliverWithinMinutes: CLORO_DELIVERY_MINUTES }),
 	});
 
 	if (!res.ok) {
@@ -109,17 +116,13 @@ async function runAsyncTask(taskType: string, payload: Record<string, any>): Pro
 		initial: { task: submitted },
 		poll: () => getTask(taskId),
 		classify: cloroTaskState,
-		// A failed task carries its error in `response`.
 		describeFailure: (latest) => failureDetails(latest.response?.error ?? latest.task?.error),
 		describeStatus: (latest) => latest?.task?.status?.toUpperCase() ?? "unknown",
-		totalTimeoutMs: CLORO_TOTAL_TIMEOUT_MS,
+		totalTimeoutMs: CLORO_DELIVERY_MINUTES * 60 * 1000,
 	});
 }
 
-// Perplexity echoes the prompt as its query; that is stored as reported and the
-// fan-out read path drops it. Its `related_queries` are suggested follow-ups, not
-// searches it ran.
-const CLORO_QUERY_KEYS = ["searchQueries", "search_model_queries", "mapSearchQueries"] as const;
+const CLORO_QUERY_KEYS = ["searchQueries", "mapSearchQueries"] as const;
 
 export const cloro: Provider = {
 	id: "cloro",
@@ -140,7 +143,11 @@ export const cloro: Provider = {
 		return null;
 	},
 
-	async run(model: string, prompt: string): Promise<ScrapeResult> {
+	localizes(config: ModelConfig, country: string) {
+		return !CLORO_TASKS[config.model]?.unservedCountries?.includes(country);
+	},
+
+	async run(model: string, prompt: string, options?: ProviderOptions): Promise<ScrapeResult> {
 		const task = CLORO_TASKS[model];
 		if (!task) {
 			throw new Error(`Cloro: no task mapping for model "${model}". Supported: ${Object.keys(CLORO_TASKS).join(", ")}`);
@@ -148,7 +155,7 @@ export const cloro: Provider = {
 
 		const payload: Record<string, any> = {
 			[task.field]: prompt,
-			country: CLORO_COUNTRY,
+			country: options?.country ?? DEFAULT_MARKET.country,
 			include: task.include,
 			...task.params,
 		};

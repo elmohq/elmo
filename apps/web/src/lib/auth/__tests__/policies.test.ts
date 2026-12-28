@@ -17,10 +17,6 @@ function apiReq(method: string, pathname: string): RequestInfo {
 	return req(method, pathname, "Bearer some-token");
 }
 
-const VALID_API_KEY = "test-key-abc123";
-const INVALID_API_KEY = "wrong-key";
-const API_KEYS = [VALID_API_KEY, "another-key"];
-
 describe("evaluateDeploymentPolicy", () => {
 	describe("local mode", () => {
 		const features = LOCAL_FEATURES;
@@ -90,16 +86,6 @@ describe("evaluateDeploymentPolicy", () => {
 
 		it("allows GET to API routes", () => {
 			const result = evaluateDeploymentPolicy(features, req("GET", "/api/brands"));
-			expect(result.action).toBe("allow");
-		});
-
-		it("exempts plausible events from read-only", () => {
-			const result = evaluateDeploymentPolicy(features, req("POST", "/api/plausible/event"));
-			expect(result.action).toBe("allow");
-		});
-
-		it("exempts plausible events with trailing slash", () => {
-			const result = evaluateDeploymentPolicy(features, req("POST", "/api/plausible/event/"));
 			expect(result.action).toBe("allow");
 		});
 

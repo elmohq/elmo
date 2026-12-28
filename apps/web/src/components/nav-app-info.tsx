@@ -11,6 +11,7 @@ import {
 } from "@workspace/ui/components/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { openCookiePreferences } from "@workspace/ui/lib/cookie-consent";
+import { m } from "@/paraglide/messages";
 
 export function NavAppInfo() {
 	const context = useRouteContext({ strict: false }) as { clientConfig?: ClientConfig };
@@ -43,7 +44,7 @@ export function NavAppInfo() {
 				</Tooltip>
 				{showsLegalLinks(mode) && (
 					<DropdownMenu>
-						<DropdownMenuTrigger className={linkClass} aria-label="Legal" title="Legal">
+						<DropdownMenuTrigger className={linkClass} aria-label={m.legal()} title={m.legal()}>
 							<IconScale className="size-4" />
 						</DropdownMenuTrigger>
 						<DropdownMenuContent align="start" side="top" className="w-48">
@@ -59,7 +60,7 @@ export function NavAppInfo() {
 							{isElmoHosted(mode) && (
 								<>
 									<DropdownMenuSeparator />
-									<DropdownMenuItem onClick={openCookiePreferences}>Cookie Preferences</DropdownMenuItem>
+									<DropdownMenuItem onClick={openCookiePreferences}>{m.cookie_preferences()}</DropdownMenuItem>
 								</>
 							)}
 						</DropdownMenuContent>
@@ -71,7 +72,7 @@ export function NavAppInfo() {
 					>
 						<IconBrandGithub className="size-4" />
 					</TooltipTrigger>
-					<TooltipContent>View on GitHub</TooltipContent>
+					<TooltipContent>{m.view_on_github()}</TooltipContent>
 				</Tooltip>
 			</div>
 		</div>

@@ -25,6 +25,7 @@ export function getDefaultDelayHours(): number {
 }
 
 export const MAX_COMPETITORS = 500;
+export const MAX_ALIASES = 50;
 export const MAX_PROMPTS = 100;
 
 export const PROMPT_SUGGESTION_RUNS_PER_DAY = 5;

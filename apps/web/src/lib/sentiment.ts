@@ -1,6 +1,8 @@
 // Imported by the browser too, so it reads nothing from the database layer.
 import type { Sentiment } from "@workspace/lib/mentions";
 import { z } from "zod";
+import type { sentimentSummarySchema } from "@/lib/api/schemas/sentiment";
+import { m } from "@/paraglide/messages";
 
 export type { Sentiment };
 export const SENTIMENTS = ["positive", "neutral", "mixed", "negative"] as const satisfies readonly Sentiment[];
@@ -20,25 +22,33 @@ export type SentimentFilterCounts = Record<SentimentFilter, number> & { all: num
  */
 export const SENTIMENT_STYLES: Record<Sentiment, { label: string; color: string; text: string; soft: string }> = {
 	positive: {
-		label: "Positive",
+		get label() {
+			return m.positive();
+		},
 		color: "#009E73",
 		text: "text-[#00795a]",
 		soft: "bg-[#009E73]/15",
 	},
 	neutral: {
-		label: "Neutral",
+		get label() {
+			return m.neutral();
+		},
 		color: "#cbd5e1",
 		text: "text-slate-500",
 		soft: "bg-slate-200/70",
 	},
 	mixed: {
-		label: "Mixed",
+		get label() {
+			return m.mixed();
+		},
 		color: "#E69F00",
 		text: "text-[#a66f00]",
 		soft: "bg-[#E69F00]/20",
 	},
 	negative: {
-		label: "Negative",
+		get label() {
+			return m.negative();
+		},
 		color: "#D55E00",
 		text: "text-[#b34d00]",
 		soft: "bg-[#D55E00]/15",
@@ -73,14 +83,7 @@ export const NO_ASSESSMENTS: AssessmentSums = {
 
 export type SentimentCounts = Record<Sentiment, number>;
 
-export interface SentimentSummary extends SentimentCounts {
-	/**
-	 * Net sentiment on a 0–1 scale: positive counts 1, neutral and mixed ½, negative 0. So ½ means AI is
-	 * neutral about the company on balance, rather than counting a factual mention against it. Null with
-	 * no mention that has a sentiment.
-	 */
-	score: number | null;
-}
+export type SentimentSummary = z.infer<typeof sentimentSummarySchema>;
 
 export interface MentionQuality {
 	sentiment: SentimentSummary;
@@ -91,12 +94,6 @@ export interface MentionQuality {
 /** Runs with a sentiment; shares are of these. */
 const sentimentRuns = (sums: AssessmentSums) =>
 	sums.positive_runs + sums.neutral_runs + sums.negative_runs + sums.mixed_runs;
-
-export interface PositionPoint {
-	date: string;
-	/** The brand's average position that day, 1 being named first; null when never ranked. */
-	average: number | null;
-}
 
 /** One decimal: positions are small whole numbers, so a finer average only adds noise. */
 export function averagePosition(sum: number, runs: number): number | null {

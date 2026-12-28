@@ -30,7 +30,7 @@ Use WebFetch to read the competitor's website at `$ARGUMENTS`. Gather:
 Read the feature definitions in `apps/www/src/lib/competitors/types.ts` (the `FEATURE_CATEGORIES` constant). Based on your research, determine which features the competitor supports. Set each to `true` or omit it (defaults to `false`). The features are:
 
 - `multiLlmTracking` — tracks across multiple AI platforms (ChatGPT, Claude, Gemini, etc.)
-- Engines tracked, one flag each: `chatgpt`, `googleAiOverviews`, `googleAiMode`, `gemini`, `perplexity`, `copilot`, `claude`, `grok`, `deepseek`, `metaAi` — check the pricing page too, since engines are often gated by plan (still `true`)
+- Engines tracked, one flag each: `chatgpt`, `googleAiOverviews`, `googleAiMode`, `gemini`, `perplexity`, `copilot`, `bingAi`, `claude`, `grok`, `deepseek`, `metaAi` — check the pricing page too, since engines are often gated by plan (still `true`)
 - `anyModel` — users can add arbitrary models (e.g. any OpenRouter model) rather than a fixed list
 - `uiCapture` — the vendor says it captures answers from the real consumer apps, not only model APIs
 - `byoKeys` — customers can plug in their own scraper or model API keys
@@ -54,7 +54,7 @@ Read the feature definitions in `apps/www/src/lib/competitors/types.ts` (the `FE
 - `typescriptSdk` / `pythonSdk` — an official, published client library for their API (not just curl snippets)
 - `mcpServer` — an MCP server for AI assistants
 - `biConnectors` — Looker Studio, NinjaCat, etc.
-- `whiteLabelAgency` — white-label or agency features
+- `whiteLabelAgency` — white-label: custom-branded dashboards or reports for agency clients (multi-client workspaces alone don't count)
 - `openSource` — source code available
 - `contentGeneration` — AI content creation
 

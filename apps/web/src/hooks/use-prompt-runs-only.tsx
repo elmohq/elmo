@@ -9,6 +9,7 @@ interface PromptRunsOptions {
 	lookback: LookbackPeriod;
 	sentiment?: SentimentFilter;
 	sort: ResponseSort;
+	variants?: string[];
 }
 
 const promptRunsKeys = {
@@ -23,6 +24,7 @@ export function usePromptRunsOnly(promptId?: string, options?: Partial<PromptRun
 		lookback: options?.lookback ?? "1w",
 		sentiment: options?.sentiment,
 		sort: options?.sort ?? "newest",
+		variants: options?.variants,
 	};
 
 	const query = useQuery({

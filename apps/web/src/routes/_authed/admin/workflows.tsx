@@ -33,6 +33,7 @@ import {
 import { useCallback, useEffect, useState } from "react";
 import { pageHead } from "@/lib/route-head";
 import { useWriteErrorMessage } from "@/lib/write-errors";
+import { getLocale } from "@/paraglide/runtime";
 import { getJobLogsFn, getWorkflowDataFn, retryJobFn } from "@/server/admin";
 
 interface SchedulerInfo {
@@ -185,7 +186,7 @@ function QueueStatsCard({ stats, title }: { stats: QueueStats; title: string }) 
 					</div>
 					<div>
 						<p className="text-muted-foreground">Completed</p>
-						<p className="text-xl font-semibold">{stats.completed.toLocaleString()}</p>
+						<p className="text-xl font-semibold">{stats.completed.toLocaleString(getLocale())}</p>
 					</div>
 					<div>
 						<p className="text-muted-foreground">Failed</p>
@@ -425,7 +426,7 @@ function JobDetailsDialog({ job, onRetrySuccess }: { job: RecentJob; onRetrySucc
 						</div>
 						<div>
 							<p className="text-muted-foreground">Finished At</p>
-							<p>{job.finishedOn ? new Date(job.finishedOn).toLocaleString() : "Unknown"}</p>
+							<p>{job.finishedOn ? new Date(job.finishedOn).toLocaleString(getLocale()) : "Unknown"}</p>
 						</div>
 					</div>
 					{isFailed && job.failedReason && (

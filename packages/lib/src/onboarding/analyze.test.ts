@@ -214,6 +214,29 @@ describe("analyzeBrand", () => {
 		]);
 	});
 
+	it("keeps non-ASCII letters in tags", async () => {
+		(runStructuredResearchPrompt as any).mockResolvedValueOnce({
+			brandName: "Acme",
+			additionalDomains: [],
+			aliases: [],
+			competitors: [],
+			suggestedPrompts: [
+				// "transcric\u0327a\u0303o" is "transcrição" with combining marks (NFD).
+				{ prompt: "melhor bot", tags: ["Moderação", "português", "transcric\u0327a\u0303o"] },
+				{ prompt: "лучший бот", tags: ["модерация бота"] },
+				{ prompt: "सबसे अच्छा बॉट", tags: ["हिंदी", "İstanbul"] },
+			],
+		});
+
+		const result = await analyzeBrand({ website: "acme.com" });
+
+		expect(result.suggestedPrompts).toEqual([
+			{ prompt: "melhor bot", tags: ["moderação", "português", "transcrição"] },
+			{ prompt: "лучший бот", tags: ["модерация-бота"] },
+			{ prompt: "सबसे अच्छा बॉट", tags: ["हिंदी", "istanbul"] },
+		]);
+	});
+
 	it("falls back to inferred brand name when LLM omits it", async () => {
 		(runStructuredResearchPrompt as any).mockResolvedValueOnce({
 			brandName: "",

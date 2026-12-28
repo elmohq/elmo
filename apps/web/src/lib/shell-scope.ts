@@ -1,8 +1,8 @@
-import type { BrandWithPrompts } from "@workspace/lib/db/schema";
+import type { Brand } from "@workspace/lib/db/schema";
 import type { OrganizationSummary } from "@/lib/organizations/types";
 import { routeSubjects } from "@/lib/route-subject";
 
-export type ShellSection = "brand" | "organization" | "admin" | "account";
+type ShellSection = "brand" | "organization" | "admin" | "account";
 
 declare module "@tanstack/react-router" {
 	interface StaticDataRouteOption {
@@ -13,7 +13,7 @@ declare module "@tanstack/react-router" {
 export interface ShellScope {
 	section: ShellSection;
 	organization?: OrganizationSummary;
-	brand?: BrandWithPrompts;
+	brand?: Brand;
 }
 
 interface ScopeMatch {

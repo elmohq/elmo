@@ -50,17 +50,6 @@ const AI_OVERVIEW_RESPONSE = {
 	},
 };
 
-// Perplexity echoes the prompt back under `search_model_queries`, and suggests
-// follow-up questions under `related_queries`.
-const PERPLEXITY_RESPONSE = {
-	text: "The Sonos Era 100 lasts longer than the Bose SoundLink Flex.",
-	markdown:
-		"The **Sonos Era 100** lasts longer than the Bose SoundLink Flex. ([Era 100 review](https://www.soundguys.com/era-100-review))",
-	sources: [{ position: 1, url: "https://www.soundguys.com/era-100-review", label: "Era 100 review" }],
-	search_model_queries: ["Compare the Sonos Era 100 and the Bose SoundLink Flex"],
-	related_queries: ["Which is better for a pool party", "What about the JBL Charge 6"],
-};
-
 // `relatedLinks` is what Google offers alongside the overview, not what it drew
 // on — here a Shopping deep link, which is still not a source for the answer.
 const AI_OVERVIEW_WITH_RELATED_LINKS = {
@@ -132,6 +121,7 @@ describe("cloro provider", () => {
 			},
 		});
 		expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+			deliverWithinMinutes: 60,
 			taskType: "CHATGPT",
 			payload: {
 				prompt: "What is a well-reviewed speaker?",
@@ -187,6 +177,7 @@ describe("cloro provider", () => {
 		const result = await promise;
 
 		expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+			deliverWithinMinutes: 60,
 			taskType: "GOOGLE",
 			payload: {
 				query: "best running shoes for beginners",
@@ -200,25 +191,6 @@ describe("cloro provider", () => {
 		expect(stored(result).citations[0].domain).toBe("runnersworld.com");
 		// The overview exposes no query strings, but its citations prove a search ran.
 		expect(result.webQueries).toEqual(["unavailable"]);
-	});
-
-	it("stores Perplexity's reported query verbatim and ignores its follow-up suggestions", async () => {
-		vi.useFakeTimers();
-		const fetchMock = vi
-			.fn()
-			.mockResolvedValueOnce(jsonResponse({ success: true, task: { id: "task-pplx", status: "QUEUED" } }))
-			.mockResolvedValueOnce(
-				jsonResponse({ task: { id: "task-pplx", status: "COMPLETED" }, response: PERPLEXITY_RESPONSE }),
-			);
-		vi.stubGlobal("fetch", fetchMock);
-
-		const promise = cloro.run("perplexity", "Compare the Sonos Era 100 and the Bose SoundLink Flex");
-		await vi.runAllTimersAsync();
-		const result = await promise;
-
-		// The prompt echo is kept as reported — excluding it is the fan-out read
-		// path's job — and `related_queries` never counts as a search.
-		expect(result.webQueries).toEqual(["Compare the Sonos Era 100 and the Bose SoundLink Flex"]);
 	});
 
 	it("does not cite AI Overview's related links", async () => {
@@ -259,10 +231,10 @@ describe("cloro provider", () => {
 	// downgrades to `text` — the same answer with its citations stripped.
 	it.each([
 		["chatgpt", "CHATGPT", { markdown: true, searchQueries: true }],
-		["perplexity", "PERPLEXITY", { markdown: true }],
-		["copilot", "COPILOT", { markdown: true }],
 		["gemini", "GEMINI", { markdown: true }],
 		["google-ai-mode", "AIMODE", { markdown: true }],
+		["bing-ai-mode", "BING_AIMODE", { markdown: true }],
+		["meta", "META_AI", { markdown: true }],
 		// The overview is one section of a SERP response, so the flag rides inside
 		// the block that asks for it rather than sitting at the top level.
 		["google-ai-overview", "GOOGLE", { aioverview: { markdown: true } }],
@@ -291,13 +263,14 @@ describe("cloro provider", () => {
 			.mockResolvedValueOnce(jsonResponse({ task: { id: "task-2", status: "COMPLETED" }, response: CHATGPT_RESPONSE }));
 		vi.stubGlobal("fetch", fetchMock);
 
-		const promise = cloro.run("perplexity", "What is a well-reviewed speaker?");
+		const promise = cloro.run("gemini", "What is a well-reviewed speaker?");
 		await vi.runAllTimersAsync();
 		const result = await promise;
 
 		expect(fetchMock).toHaveBeenCalledTimes(4);
 		expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
-			taskType: "PERPLEXITY",
+			deliverWithinMinutes: 60,
+			taskType: "GEMINI",
 			payload: { prompt: "What is a well-reviewed speaker?", country: "US", include: { markdown: true } },
 		});
 		expect(stored(result).textContent).toContain("Sonos Era 300");
@@ -324,11 +297,36 @@ describe("cloro provider", () => {
 		await assertion;
 	});
 
+	// Bing AI Mode answers some prompts with a list of results and no written
+	// answer. That is what the visitor saw, so it is tracked like any other run.
+	it("keeps a Bing AI Mode run that Bing answered with search results only", async () => {
+		vi.useFakeTimers();
+		const searchResults = {
+			text: "Search results\n\nWhat Hi-Fi?\n\nSonos Era 300 review",
+			markdown:
+				"## Search results\n\nWhat Hi-Fi?\n\n[Sonos Era 300 review](https://www.whathifi.com/reviews/sonos-era-300)",
+			sources: [{ position: 1, url: "https://www.whathifi.com/reviews/sonos-era-300", label: "Sonos Era 300 review" }],
+			citationPills: [],
+		};
+		const fetchMock = vi
+			.fn()
+			.mockResolvedValueOnce(jsonResponse({ success: true, task: { id: "task-bing", status: "QUEUED" } }))
+			.mockResolvedValueOnce(jsonResponse({ task: { id: "task-bing", status: "COMPLETED" }, response: searchResults }));
+		vi.stubGlobal("fetch", fetchMock);
+
+		const promise = cloro.run("bing-ai-mode", "What is a well-reviewed speaker?");
+		await vi.runAllTimersAsync();
+		const result = await promise;
+
+		expect(stored(result).textContent).toContain("Sonos Era 300 review");
+		expect(stored(result).citations.map((c) => c.domain)).toEqual(["whathifi.com"]);
+	});
+
 	it("surfaces task submission errors", async () => {
 		const fetchMock = vi.fn().mockResolvedValueOnce(jsonResponse({ error: "Invalid or missing API key" }, 401));
 		vi.stubGlobal("fetch", fetchMock);
 
-		await expect(cloro.run("copilot", "What is a well-reviewed speaker?")).rejects.toThrow(
+		await expect(cloro.run("gemini", "What is a well-reviewed speaker?")).rejects.toThrow(
 			'Cloro task submission failed (401: {"error":"Invalid or missing API key"})',
 		);
 	});
@@ -388,58 +386,20 @@ describe("cloro provider", () => {
 		expect(stored(await promise).textContent).toContain("Sonos Era 300");
 	});
 
-	it("bounds a running task at the ceiling", async () => {
+	it.each(["PROCESSING", "QUEUED"])("stops polling after one hour in %s", async (status) => {
 		vi.useFakeTimers();
+		const startedAt = Date.now();
 		vi.stubGlobal(
 			"fetch",
-			vi
-				.fn()
-				.mockImplementation(() =>
-					Promise.resolve(jsonResponse({ success: true, task: { id: "task-p", status: "PROCESSING" } })),
-				),
+			vi.fn(async () => jsonResponse({ task: { id: "task-stuck", status } })),
 		);
 
 		const promise = cloro.run("chatgpt", "What is a well-reviewed speaker?");
-		const settled: Promise<Error> = promise.then(
-			() => {
-				throw new Error("expected the run to reject");
-			},
-			(e: unknown) => e as Error,
-		);
+		const assertion = expect(promise).rejects.toThrow(`timed out after 3600s in status ${status}`);
 		await vi.runAllTimersAsync();
-		const error = await settled;
+		await assertion;
 
-		expect(error.message).toMatch(/in status PROCESSING/);
-		expect(Number(error.message.match(/timed out after (\d+)s/)?.[1])).toBeGreaterThanOrEqual(60 * 60);
-	});
-
-	it("bounds a task that never leaves the queue at the ceiling", async () => {
-		vi.useFakeTimers();
-		vi.stubGlobal(
-			"fetch",
-			vi
-				.fn()
-				.mockImplementation((url: string) =>
-					Promise.resolve(
-						url.includes("/task/")
-							? jsonResponse({ task: { id: "task-stuck", status: "QUEUED" } })
-							: jsonResponse({ success: true, task: { id: "task-stuck", status: "QUEUED" } }),
-					),
-				),
-		);
-
-		const promise = cloro.run("chatgpt", "What is a well-reviewed speaker?");
-		const settled: Promise<Error> = promise.then(
-			() => {
-				throw new Error("expected the run to reject");
-			},
-			(e: unknown) => e as Error,
-		);
-		await vi.runAllTimersAsync();
-		const error = await settled;
-
-		expect(error.message).toMatch(/in status QUEUED/);
-		expect(Number(error.message.match(/timed out after (\d+)s/)?.[1])).toBeGreaterThanOrEqual(60 * 60);
+		expect(Date.now() - startedAt).toBe(60 * 60 * 1000);
 	});
 
 	it("returns an answer that lands on the poll the deadline falls on", async () => {

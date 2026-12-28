@@ -15,9 +15,7 @@ const GENERIC_FAILURE = "Brand analysis failed. Please try again.";
 
 /** Discriminated status returned to the wizard while it polls. */
 export type AnalyzeBrandStatus =
-	| { status: "pending" }
-	| { status: "done"; suggestion: OnboardingSuggestion }
-	| { status: "failed"; error: string };
+	{ status: "pending" } | { status: "done"; suggestion: OnboardingSuggestion } | { status: "failed"; error: string };
 
 export interface AnalyzeBrandInput {
 	/** Brand id (== org id) the analysis belongs to. Must be access-checked by the caller. */

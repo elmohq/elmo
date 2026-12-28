@@ -1,7 +1,8 @@
 import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { log, sleep } from "./util.js";
+import { setTimeout as sleep } from "node:timers/promises";
+import { log } from "./util.js";
 
 type ComposeService = {
 	Service: string;

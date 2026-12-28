@@ -1,11 +1,19 @@
 import * as Sentry from "@sentry/node";
 import type { Entitlements } from "@workspace/config/entitlements";
+import { resolveMarket } from "@workspace/config/markets";
 import { parseScrapeTargets } from "@workspace/config/scrape-targets";
 import { getDefaultDelayHours } from "@workspace/lib/constants";
 import { db } from "@workspace/lib/db/db";
 import { type Brand, brands, promptRuns, prompts, usageEvents } from "@workspace/lib/db/schema";
 import { getOrgEntitlements } from "@workspace/lib/entitlements";
-import { getProvider, type ModelConfig, type Provider, type ScrapeResult } from "@workspace/lib/providers";
+import {
+	countryToSend,
+	getProvider,
+	type ModelConfig,
+	type Provider,
+	type ScrapeResult,
+	sentCountry,
+} from "@workspace/lib/providers";
 import { PROCESS_PROMPT_QUEUE, PROMPT_JOB_OPTIONS, promptSingletonKey } from "@workspace/lib/queues/prompt-jobs";
 import {
 	afterPromptCycle,
@@ -105,8 +113,8 @@ async function resolvePlanForPrompt(
 		defaultDelayHours: getDefaultDelayHours(),
 		entitlements,
 		orgPrompts,
-		brand: { enabledModels: brand.enabledModels, delayOverrideHours: brand.delayOverrideHours },
-		prompts: [{ id: prompt.id, premiumModels: prompt.premiumModels }],
+		brand,
+		prompts: [prompt],
 	});
 	const plan = plans.get(prompt.id) ?? { targets: [], rescheduleHours: null };
 	return { plan, entitlements };
@@ -120,7 +128,7 @@ async function getLastRunsByTargetKey(promptId: string, maxIntervalHours: number
 			model: promptRuns.model,
 			provider: promptRuns.provider,
 			webSearchEnabled: promptRuns.webSearchEnabled,
-			lastRunAt: sql<Date>`MAX(${promptRuns.createdAt})`.as("last_run_at"),
+			lastRunAt: sql<string>`MAX(${promptRuns.createdAt})`.as("last_run_at"),
 		})
 		.from(promptRuns)
 		.where(and(eq(promptRuns.promptId, promptId), gt(promptRuns.createdAt, windowStart)))
@@ -185,6 +193,7 @@ async function recordUsageEvent(input: {
 async function runModelIteration({
 	promptId,
 	promptValue,
+	country,
 	brand,
 	config,
 	providerImpl,
@@ -192,6 +201,7 @@ async function runModelIteration({
 }: {
 	promptId: string;
 	promptValue: string;
+	country: string;
 	brand: Brand;
 	config: ModelConfig;
 	providerImpl: Provider;
@@ -203,6 +213,7 @@ async function runModelIteration({
 		const result = await providerImpl.run(config.model, promptValue, {
 			webSearch: config.webSearch,
 			version: config.version,
+			country: countryToSend(config, country),
 		});
 
 		// `webQueries` is stored exactly as the provider reported it — engines do
@@ -224,6 +235,7 @@ async function runModelIteration({
 				provider: config.provider,
 				version: recordedVersion,
 				webSearchEnabled: config.webSearch,
+				country: sentCountry(config, country),
 				rawOutput,
 				webQueries,
 			})
@@ -329,12 +341,14 @@ async function runCycle(
 	targets: TargetPlan[],
 ): Promise<{ attempted: number; succeeded: number }> {
 	const { prompt, brand } = context;
+	const { country } = resolveMarket(prompt, brand);
 	const runPromises = targets.flatMap((target) => {
 		const providerImpl = getProvider(target.config.provider);
 		return Array.from({ length: target.replication }, (_, i) =>
 			runModelIteration({
 				promptId: prompt.id,
 				promptValue: prompt.value,
+				country,
 				brand,
 				config: target.config,
 				providerImpl,

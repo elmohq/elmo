@@ -27,8 +27,3 @@ const css = `
 export function HomeStyles() {
 	return <style>{css}</style>;
 }
-
-/** Staggers an entrance by `ms`, for elements carrying home-rise or home-grow. */
-export function delay(ms: number): React.CSSProperties {
-	return { "--d": `${ms}ms` } as React.CSSProperties;
-}

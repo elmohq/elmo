@@ -1,5 +1,102 @@
 # @workspace/www
 
+## 0.8.3
+
+### Patch Changes
+
+- Updated dependencies [d3fadf2]
+  - @workspace/api-spec@0.8.3
+  - @workspace/config@0.8.3
+  - @workspace/docs@0.8.3
+  - @workspace/og@0.8.3
+  - @workspace/ui@0.8.3
+
+## 0.8.2
+
+### Patch Changes
+
+- Updated dependencies [de9837b]
+- Updated dependencies [6e9eb84]
+- Updated dependencies [d7d5c90]
+  - @workspace/config@0.8.2
+  - @workspace/docs@0.8.2
+  - @workspace/og@0.8.2
+  - @workspace/api-spec@0.8.2
+  - @workspace/ui@0.8.2
+
+## 0.8.1
+
+### Patch Changes
+
+- @workspace/api-spec@0.8.1
+  - @workspace/config@0.8.1
+  - @workspace/docs@0.8.1
+  - @workspace/og@0.8.1
+  - @workspace/ui@0.8.1
+
+## 0.8.0
+
+### Patch Changes
+
+- Updated dependencies [506eea6]
+- Updated dependencies [1b29482]
+  - @workspace/api-spec@0.8.0
+  - @workspace/docs@0.8.0
+  - @workspace/config@0.8.0
+  - @workspace/og@0.8.0
+  - @workspace/ui@0.8.0
+
+## 0.7.13
+
+### Patch Changes
+
+- Updated dependencies [61b902b]
+  - @workspace/api-spec@0.7.13
+  - @workspace/config@0.7.13
+  - @workspace/docs@0.7.13
+  - @workspace/og@0.7.13
+  - @workspace/ui@0.7.13
+
+## 0.7.12
+
+### Patch Changes
+
+- @workspace/api-spec@0.7.12
+  - @workspace/config@0.7.12
+  - @workspace/docs@0.7.12
+  - @workspace/og@0.7.12
+  - @workspace/ui@0.7.12
+
+## 0.7.11
+
+### Patch Changes
+
+- @workspace/api-spec@0.7.11
+  - @workspace/config@0.7.11
+  - @workspace/docs@0.7.11
+  - @workspace/og@0.7.11
+  - @workspace/ui@0.7.11
+
+## 0.7.10
+
+### Patch Changes
+
+- @workspace/api-spec@0.7.10
+  - @workspace/config@0.7.10
+  - @workspace/docs@0.7.10
+  - @workspace/og@0.7.10
+  - @workspace/ui@0.7.10
+
+## 0.7.9
+
+### Patch Changes
+
+- @workspace/api-spec@0.7.9
+  - @workspace/config@0.7.9
+  - @workspace/docs@0.7.9
+  - @workspace/og@0.7.9
+  - @workspace/ui@0.7.9
+
 ## 0.7.8
 
 ### Patch Changes

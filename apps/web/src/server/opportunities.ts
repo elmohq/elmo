@@ -22,7 +22,7 @@ import {
 	type PerPromptRunStats,
 } from "@/lib/rollup-read";
 import { resolveLookbackRange, resolveTimezone } from "@/lib/timezone-utils";
-import { computeVolatility, type DailyDomainCount, stabilityScore } from "@/lib/visibility-stats";
+import { computeVolatility, stabilityScore } from "@/lib/visibility-stats";
 import { resolveFilteredPrompts } from "@/server/prompt-resolution";
 
 /** First occurrence of each entry, by whatever `key` identifies it. */
@@ -102,7 +102,7 @@ export interface CitedPage {
 	domain: string;
 	url: string;
 }
-export interface ReportOpportunity extends Omit<RawReport["opportunities"][number], "relatedPrompts"> {
+interface ReportOpportunity extends Omit<RawReport["opportunities"][number], "relatedPrompts"> {
 	relatedPrompts: ReportPrompt[];
 	/** Cited pages on the brand's own domains, for the prompts this opportunity targets. */
 	yourCitations: CitedPage[];

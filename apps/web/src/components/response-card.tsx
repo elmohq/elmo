@@ -12,6 +12,8 @@ import { passageRange } from "@/lib/passage";
 import { isSentiment, SENTIMENT_STYLES, type Sentiment } from "@/lib/sentiment";
 import { skeletonRows } from "@/lib/skeleton-rows";
 import { getModelDisplayName } from "@/lib/utils";
+import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 
 export interface ResponseCardRun {
 	model: string;
@@ -25,7 +27,7 @@ export interface ResponseCardRun {
 	rawOutput: unknown;
 }
 
-const formatDate = (value: Date | string) => new Date(value).toLocaleString(undefined, { timeZoneName: "short" });
+const formatDate = (value: Date | string) => new Date(value).toLocaleString(getLocale(), { timeZoneName: "short" });
 
 const formatRawOutput = (rawOutput: unknown) =>
 	typeof rawOutput === "string" ? rawOutput : JSON.stringify(rawOutput, null, 2);
@@ -58,21 +60,21 @@ export function ResponseCard({
 			<CardHeader className="pb-0 gap-y-0">
 				{prompt && (
 					<div className="mb-3 text-sm">
-						<span className="text-muted-foreground block text-xs mb-0.5">Prompt</span>
+						<span className="text-muted-foreground block text-xs mb-0.5">{m.prompt()}</span>
 						{prompt}
 					</div>
 				)}
 				<div className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm sm:grid-cols-3">
 					<div>
-						<span className="text-muted-foreground block text-xs mb-0.5">Model</span>
+						<span className="text-muted-foreground block text-xs mb-0.5">{m.model()}</span>
 						<span>{getModelDisplayName(run.model)}</span>
 					</div>
 					<div>
-						<span className="text-muted-foreground block text-xs mb-0.5">Version</span>
+						<span className="text-muted-foreground block text-xs mb-0.5">{m.version()}</span>
 						<span>{run.version}</span>
 					</div>
 					<div className="col-span-2 sm:col-span-1">
-						<span className="text-muted-foreground block text-xs mb-0.5">Evaluated</span>
+						<span className="text-muted-foreground block text-xs mb-0.5">{m.evaluated()}</span>
 						<span>{formatDate(run.createdAt)}</span>
 					</div>
 				</div>
@@ -81,7 +83,7 @@ export function ResponseCard({
 			<CardContent className="space-y-5">
 				{run.webQueries && run.webQueries.length > 0 && (
 					<div>
-						<span className="text-xs text-muted-foreground block mb-1.5">Web Queries</span>
+						<span className="text-xs text-muted-foreground block mb-1.5">{m.web_queries()}</span>
 						<div className="flex flex-wrap gap-1.5">
 							{[...new Set<string>(run.webQueries)].map((query) => (
 								<Badge
@@ -97,12 +99,12 @@ export function ResponseCard({
 				)}
 
 				<div>
-					<span className="text-xs text-muted-foreground block mb-1.5">Brands Mentioned</span>
+					<span className="text-xs text-muted-foreground block mb-1.5">{m.brands_mentioned()}</span>
 					<MentionedBrands companies={companies} selected={selected} onSelect={setSelected} domainFor={domainFor} />
 				</div>
 
 				<div>
-					<span className="text-xs text-muted-foreground block mb-1.5">LLM Response</span>
+					<span className="text-xs text-muted-foreground block mb-1.5">{m.llm_response()}</span>
 					<div ref={answerRef} className="rounded-md border bg-muted/30 p-4 max-h-64 overflow-auto">
 						<ResponseMarkdown highlight={highlight} markRange={markRange}>
 							{text}
@@ -111,7 +113,7 @@ export function ResponseCard({
 				</div>
 
 				<div>
-					<span className="text-xs text-muted-foreground block mb-1.5">Raw Output</span>
+					<span className="text-xs text-muted-foreground block mb-1.5">{m.raw_output()}</span>
 					<div className="rounded-md border bg-muted/20 p-4 max-h-64 overflow-auto">
 						<pre className="text-xs font-mono leading-relaxed whitespace-pre-wrap">
 							<Highlighted
@@ -159,8 +161,9 @@ const ordinal = (n: number) => {
 
 function badgeTip(company: MentionedCompany): string {
 	const parts: string[] = [];
-	if (company.record?.position) parts.push(`Named ${ordinal(company.record.position)} among the tracked companies.`);
-	if (company.passage) parts.push("Click to mark the passage this rests on.");
+	if (company.record?.position)
+		parts.push(m.named_position_among_tracked({ position: ordinal(company.record.position) }));
+	if (company.passage) parts.push(m.click_to_mark_passage());
 	return parts.join(" ");
 }
 
@@ -179,7 +182,7 @@ function MentionedBrands({
 	onSelect: (name: string | null) => void;
 	domainFor: (name: string) => string | undefined;
 }) {
-	if (companies.length === 0) return <span className="text-xs text-muted-foreground">None</span>;
+	if (companies.length === 0) return <span className="text-xs text-muted-foreground">{m.none()}</span>;
 	return (
 		<div className="flex flex-wrap items-center gap-1.5">
 			{companies.map((company) => {
