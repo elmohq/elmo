@@ -3,7 +3,7 @@
  * carried forward over the days it didn't run, summed across prompts. So the last day is the current
  * figure every headline shows. Shares are fractions of 1; position is an average place, 1 being named first.
  */
-import { bucketDateIndexes, type DateBucket } from "@/lib/chart-buckets";
+import { bucketDateIndexes, bucketDates, type DateBucket } from "@/lib/chart-buckets";
 import { carryForward } from "@/lib/chart-utils";
 import type { PromptModelDailyCompetitor, PromptModelDailyRuns } from "@/lib/rollup-read";
 import {
@@ -237,7 +237,7 @@ export function buildLandscape(input: LandscapeInput): Landscape {
 
 	return {
 		dates: input.dates,
-		trendBuckets: bucketIndexes.map(({ from, to }) => ({ start: input.dates[from], end: input.dates[to - 1] })),
+		trendBuckets: bucketDates(input.dates),
 		models,
 		companies: [
 			company(input.brand.name, input.brand.domain, true),

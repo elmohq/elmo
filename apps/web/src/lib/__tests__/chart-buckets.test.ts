@@ -92,18 +92,19 @@ describe("bucketChartData", () => {
 
 describe("draggedRange", () => {
 	const weeks = bucketDates(days(90));
-	const last = weeks[weeks.length - 1];
-	const earlier = weeks[weeks.length - 3];
+	const last = weeks.length - 1;
+	const earlier = last - 2;
+	const picked = { start: weeks[earlier].start, end: weeks[last].end };
 
 	it("takes in every day from the earlier point's first to the later point's last", () => {
-		expect(draggedRange(weeks, earlier.end, last.end)).toEqual({ start: earlier.start, end: last.end });
+		expect(draggedRange(weeks, earlier, last)).toEqual(picked);
 	});
 
 	it("selects the same days when dragged right to left", () => {
-		expect(draggedRange(weeks, last.end, earlier.end)).toEqual({ start: earlier.start, end: last.end });
+		expect(draggedRange(weeks, last, earlier)).toEqual(picked);
 	});
 
 	it("selects nothing when the drag never left its starting point", () => {
-		expect(draggedRange(weeks, last.end, last.end)).toBeNull();
+		expect(draggedRange(weeks, last, last)).toBeNull();
 	});
 });

@@ -10,7 +10,7 @@ const LONGEST_DAILY_RANGE = 35;
 const LONGEST_WEEKLY_RANGE = 548;
 
 /** Daily points crowd into noise past a month, and weekly ones past a year and a half. */
-export function bucketDaysForRange(dayCount: number): 1 | 7 | 30 {
+function bucketDaysForRange(dayCount: number): 1 | 7 | 30 {
 	if (dayCount <= LONGEST_DAILY_RANGE) return 1;
 	return dayCount <= LONGEST_WEEKLY_RANGE ? 7 : 30;
 }
@@ -37,15 +37,13 @@ export function bucketDates(dates: string[]): DateBucket[] {
 }
 
 /**
- * The days a drag across a chart takes in, whichever way it was dragged: from the
- * first day of the earlier point to the last day of the later one. A drag that
- * never left its starting point selects nothing.
+ * The days between two points, whichever way round they were picked: from the first
+ * day of the earlier point to the last day of the later one. One point selects nothing.
  */
-export function draggedRange(buckets: DateBucket[], anchorEnd: string, currentEnd: string): DateBucket | null {
-	if (anchorEnd === currentEnd) return null;
-	const [earlier, later] = anchorEnd < currentEnd ? [anchorEnd, currentEnd] : [currentEnd, anchorEnd];
-	const first = buckets.find((bucket) => bucket.end === earlier);
-	return first ? { start: first.start, end: later } : null;
+export function draggedRange(buckets: DateBucket[], anchor: number, current: number): DateBucket | null {
+	const first = buckets[Math.min(anchor, current)];
+	const last = buckets[Math.max(anchor, current)];
+	return anchor !== current && first && last ? { start: first.start, end: last.end } : null;
 }
 
 export function formatBucket(bucket: DateBucket): string {

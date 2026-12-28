@@ -26,36 +26,43 @@ const surfaceOf = async (canvasElement: HTMLElement) => {
 	});
 };
 
-/** Presses at one fraction of the chart's width, moves to another, and releases outside the chart. */
-async function drag(surface: SVGSVGElement, from: number, to: number, button = 0) {
+/** Presses at one fraction of the chart's width and releases at another before the browser can draw a frame. */
+function drag(surface: SVGSVGElement, from: number, to: number, button = 0) {
 	const { left, top, width, height } = surface.getBoundingClientRect();
 	const at = (fraction: number) => ({ clientX: left + width * fraction, clientY: top + height / 2, button });
 	fireEvent.mouseMove(surface, at(from));
-	await new Promise((resolve) => setTimeout(resolve, 50));
 	fireEvent.mouseDown(surface, at(from));
 	fireEvent.mouseMove(surface, at((from + to) / 2));
-	await new Promise((resolve) => setTimeout(resolve, 50));
 	fireEvent.mouseMove(surface, at(to));
-	await new Promise((resolve) => setTimeout(resolve, 50));
-	fireEvent.mouseUp(document.body, { button });
+	fireEvent.mouseUp(surface, at(to));
+	if (button === 0) fireEvent.click(surface, at(to));
 }
 
 async function selectsWholeWeeks({ canvasElement }: { canvasElement: HTMLElement }) {
 	const surface = await surfaceOf(canvasElement);
-
-	await drag(surface, 0.5, 0.5);
-	await drag(surface, 0.5, 0.99, 2);
+	drag(surface, 0.5, 0.99, 2);
 	await expect(onSelectRange).not.toHaveBeenCalled();
 
-	await drag(surface, 0.5, 0.99);
-	await waitFor(() => expect(onSelectRange).toHaveBeenCalledTimes(1));
+	drag(surface, 0.5, 1.5);
+	await expect(onSelectRange).toHaveBeenCalledTimes(1);
 	const [forward] = onSelectRange.mock.calls[0];
 	await expect(forward.end).toBe("2026-06-30");
 	await expect(WEEKS.map((week) => week.start)).toContain(forward.start);
 
-	await drag(surface, 0.99, 0.5);
-	await waitFor(() => expect(onSelectRange).toHaveBeenCalledTimes(2));
+	drag(surface, 1.5, 0.5);
+	await expect(onSelectRange).toHaveBeenCalledTimes(2);
 	await expect(onSelectRange.mock.calls[1][0]).toEqual(forward);
+
+	// A finished drag stays finished: later movement and clicks select nothing more.
+	await new Promise((resolve) => setTimeout(resolve, 100));
+	fireEvent.mouseMove(surface, { clientX: 300, clientY: 100 });
+	fireEvent.mouseUp(document.body);
+	await expect(onSelectRange).toHaveBeenCalledTimes(2);
+	await expect(canvasElement.querySelector("[data-sticky='true']")).toBeNull();
+
+	const unsteadyClick = 4 / surface.getBoundingClientRect().width;
+	for (let from = 0.4; from < 0.6; from += 0.01) drag(surface, from, from + unsteadyClick);
+	await expect(onSelectRange).toHaveBeenCalledTimes(2);
 }
 
 export const PromptVisibility = {

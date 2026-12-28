@@ -6,11 +6,11 @@ import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { scalePoint } from "@tanstack/charts/scales/point";
 import { tooltip } from "@tanstack/charts/tooltip";
 import { curveBumpX } from "d3-shape";
-import type { CSSProperties, MouseEvent, ReactNode } from "react";
-import { useChartRangeSelect } from "@/hooks/use-chart-range-select";
+import type { CSSProperties } from "react";
 import { bucketOfPoint, type DateBucket, formatBucket } from "@/lib/chart-buckets";
 import { type ChartDataPoint, formatShortDate, isExtendedDataPoint } from "@/lib/chart-utils";
 import { m } from "@/paraglide/messages";
+import { ChartRangeSelect } from "./chart-range-select";
 
 export interface LineSeries {
 	id: string;
@@ -30,6 +30,12 @@ const bump = d3Curve(curveBumpX);
 const Y_AXIS_WIDTH = 60;
 const EDGE_MARGIN = 5;
 const X_AXIS_HEIGHT = 30;
+const PLOT_INSETS = {
+	top: EDGE_MARGIN,
+	right: EDGE_MARGIN,
+	bottom: X_AXIS_HEIGHT + EDGE_MARGIN,
+	left: Y_AXIS_WIDTH + EDGE_MARGIN,
+};
 const TICK_LABEL_GAP = 14;
 const DATE_LABEL_SPACING = 70;
 const Y_MAX = 100;
@@ -123,12 +129,7 @@ function definitionFor(data: ChartDataPoint[], series: LineSeries[], activeSerie
 		const labelEvery = Math.max(1, Math.ceil(DATE_LABEL_SPACING / dayWidth));
 		return {
 			marks,
-			margin: {
-				top: EDGE_MARGIN,
-				right: EDGE_MARGIN,
-				bottom: X_AXIS_HEIGHT + EDGE_MARGIN,
-				left: Y_AXIS_WIDTH + EDGE_MARGIN,
-			},
+			margin: PLOT_INSETS,
 			scales: {
 				x: {
 					scale: () => scalePoint<string>().domain(dates).padding(0),
@@ -165,51 +166,6 @@ function definitionFor(data: ChartDataPoint[], series: LineSeries[], activeSerie
 	}, INTERACTION);
 }
 
-const PLOT_LEFT = Y_AXIS_WIDTH + EDGE_MARGIN;
-const PLOT_INSET = PLOT_LEFT + EDGE_MARGIN;
-
-/** Holds the drag's state apart from the chart, so shading a selection never redraws the lines. */
-function RangeSelect({
-	buckets,
-	onSelect,
-	children,
-}: {
-	buckets: DateBucket[];
-	onSelect: (range: DateBucket) => void;
-	children: ReactNode;
-}) {
-	const { handlers, selection } = useChartRangeSelect(buckets, onSelect);
-	const lastIndex = buckets.length - 1;
-	const nearestPoint = (event: MouseEvent<HTMLElement>) => {
-		const { left, width } = event.currentTarget.getBoundingClientRect();
-		const fraction = (event.clientX - left - PLOT_LEFT) / (width - PLOT_INSET);
-		const index = Math.round(Math.min(1, Math.max(0, fraction)) * lastIndex);
-		return { activeLabel: buckets[index]?.end };
-	};
-	const positionOf = (end: string) => buckets.findIndex((bucket) => bucket.end === end) / Math.max(1, lastIndex);
-	const edges = selection && [positionOf(selection.x1), positionOf(selection.x2)].sort((a, b) => a - b);
-	return (
-		<figure
-			className="relative flex min-h-0 w-full flex-1 cursor-crosshair select-none flex-col"
-			onMouseDown={(event) => handlers.onMouseDown?.(nearestPoint(event), event)}
-			onMouseMove={(event) => handlers.onMouseMove?.(nearestPoint(event))}
-		>
-			{children}
-			{edges && (
-				<div
-					className="pointer-events-none absolute bg-foreground/8"
-					style={{
-						top: EDGE_MARGIN,
-						bottom: X_AXIS_HEIGHT + EDGE_MARGIN,
-						left: `calc(${PLOT_LEFT}px + (100% - ${PLOT_INSET}px) * ${edges[0]})`,
-						width: `calc((100% - ${PLOT_INSET}px) * ${edges[1] - edges[0]})`,
-					}}
-				/>
-			)}
-		</figure>
-	);
-}
-
 export function LineChart({
 	data,
 	series,
@@ -224,39 +180,39 @@ export function LineChart({
 	const buckets = data.map(bucketOfPoint);
 	const bucketByEnd = new Map(buckets.map((bucket) => [bucket.end, bucket]));
 	const titleOf = (end: string) => formatBucket(bucketByEnd.get(end) ?? { start: end, end });
-	const chart = (
-		<Chart
-			definition={definitionFor(data, series, activeSeries)}
-			ariaLabel={m.visibility_over_time()}
-			className="min-h-0 w-full flex-1 text-muted-foreground"
-			style={BARE_TOOLTIP}
-			renderTooltipBody={({ points }) => (
-				<div className="border-border/50 bg-background text-foreground grid min-w-[8rem] items-start gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs shadow-xl">
-					<div className="font-medium">{titleOf(String(points[0]?.xValue))}</div>
-					<div className="grid gap-1.5">
-						{series.map((line) => {
-							const point = points.find((candidate) => candidate.datum.series === line.id);
-							if (!point) return null;
-							return (
-								<div key={line.id} className="flex w-full items-center gap-2">
-									<div className="h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ backgroundColor: line.color }} />
-									<div className="flex flex-1 items-center justify-between gap-4 leading-none">
-										<span className="text-muted-foreground">{line.label}</span>
-										<span className="text-foreground font-mono tabular-nums">{String(point.yValue)}%</span>
+	return (
+		<ChartRangeSelect
+			buckets={buckets}
+			insets={PLOT_INSETS}
+			onSelect={onSelectRange}
+			className="flex min-h-0 w-full flex-1 flex-col"
+		>
+			<Chart
+				definition={definitionFor(data, series, activeSeries)}
+				ariaLabel={m.visibility_over_time()}
+				className="min-h-0 w-full flex-1 text-muted-foreground"
+				style={BARE_TOOLTIP}
+				renderTooltipBody={({ points }) => (
+					<div className="border-border/50 bg-background text-foreground grid min-w-[8rem] select-text items-start gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs shadow-xl">
+						<div className="font-medium">{titleOf(String(points[0]?.xValue))}</div>
+						<div className="grid gap-1.5">
+							{series.map((line) => {
+								const point = points.find((candidate) => candidate.datum.series === line.id);
+								if (!point) return null;
+								return (
+									<div key={line.id} className="flex w-full items-center gap-2">
+										<div className="h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ backgroundColor: line.color }} />
+										<div className="flex flex-1 items-center justify-between gap-4 leading-none">
+											<span className="text-muted-foreground">{line.label}</span>
+											<span className="text-foreground font-mono tabular-nums">{String(point.yValue)}%</span>
+										</div>
 									</div>
-								</div>
-							);
-						})}
+								);
+							})}
+						</div>
 					</div>
-				</div>
-			)}
-		/>
-	);
-	return onSelectRange ? (
-		<RangeSelect buckets={buckets} onSelect={onSelectRange}>
-			{chart}
-		</RangeSelect>
-	) : (
-		chart
+				)}
+			/>
+		</ChartRangeSelect>
 	);
 }
