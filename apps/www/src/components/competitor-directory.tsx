@@ -14,6 +14,7 @@ import {
 	getFeatureLabel,
 	getPopularityGrade,
 } from "@/lib/competitors";
+import { CloudOrSelfHost } from "./cloud-cta";
 import { FeatureMark } from "./feature-mark";
 
 export const DIRECTORY_HEADING = `AI Visibility Tools Directory: ${directoryCompetitors.length} Tools Compared`;
@@ -98,12 +99,11 @@ export function CompetitorDirectory() {
 				<div className="mx-auto max-w-3xl px-4 text-center md:px-6">
 					<h2 className="font-heading text-3xl text-zinc-950 md:text-4xl">Why teams choose Elmo</h2>
 					<p className="mx-auto mt-4 max-w-xl text-lg text-balance text-zinc-600">
-						Open source, self-hosted, and transparent. Track AI visibility without vendor lock-in or inflated pricing.
+						Open source and transparent, in our cloud or on your own servers. Track AI visibility without vendor lock-in
+						or inflated pricing.
 					</p>
 					<div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-						<Link to="/docs" className={buttonVariants({ size: "sm" })}>
-							Read the Docs
-						</Link>
+						<CloudOrSelfHost from="marketing-cta" />
 						<a
 							href="https://github.com/elmohq/elmo"
 							target="_blank"

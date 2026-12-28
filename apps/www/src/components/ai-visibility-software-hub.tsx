@@ -1,6 +1,5 @@
-import { Link } from "@tanstack/react-router";
 import { buttonVariants } from "@workspace/ui/components/button";
-import { ArrowRight } from "lucide-react";
+import { CloudOrSelfHost } from "./cloud-cta";
 
 const LINK = "font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900";
 
@@ -138,10 +137,7 @@ export function AiVisibilitySoftwareHub() {
 							</p>
 						</div>
 						<div className="mt-8 flex flex-wrap gap-3">
-							<Link to="/docs" className={buttonVariants({ size: "sm" })}>
-								Read the docs
-								<ArrowRight className="size-3.5" />
-							</Link>
+							<CloudOrSelfHost from="marketing-cta" />
 							<a
 								href="https://github.com/elmohq/elmo"
 								target="_blank"

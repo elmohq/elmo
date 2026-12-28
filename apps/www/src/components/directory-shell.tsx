@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
 import type { CompareExplainer, ElmoFeatureCard, FeatureExplainer } from "@/lib/competitors";
 import { SELF_HOST_LINK } from "@/lib/self-host-link";
+import { CloudOrSelfHost } from "./cloud-cta";
 
 const CLOUD_URL = cloudAppUrl("marketing-directory-card");
 const TEXT_LINK = "text-zinc-950 underline underline-offset-2 hover:text-blue-600";
@@ -131,15 +132,11 @@ export function ElmoCta({ cloudSignUp = false }: { cloudSignUp?: boolean }) {
 							mention, and cite your brand.
 						</>
 					) : (
-						"Deploy Elmo in minutes and start monitoring how ChatGPT, Claude, and Google AI Overviews talk about your brand. Open source, self-hosted, free."
+						"Start on Elmo Cloud or self-host for free, and monitor how ChatGPT, Claude, and Google AI Overviews talk about your brand."
 					)}
 				</p>
 				<div className="mt-8 flex flex-wrap justify-center gap-3">
-					{cloudSignUp ? null : (
-						<Link {...SELF_HOST_LINK} className={buttonVariants({ size: "sm" })}>
-							Deploy Elmo
-						</Link>
-					)}
+					{cloudSignUp ? null : <CloudOrSelfHost from="marketing-cta" />}
 					<a
 						href="https://github.com/elmohq/elmo"
 						target="_blank"

@@ -1,9 +1,10 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
+import { buttonVariants } from "@workspace/ui/components/button";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { CloudOrSelfHost } from "@/components/cloud-cta";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
 import { type GlossaryTerm, getGlossaryTerm, glossaryTerms } from "@/data/glossary";
-import { SELF_HOST_LINK } from "@/lib/self-host-link";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, ogMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/glossary/$slug")({
@@ -119,21 +120,13 @@ function GlossaryTermPage() {
 					<div className="mx-auto max-w-3xl px-4 text-center md:px-6">
 						<h2 className="font-heading text-2xl text-zinc-950">See it in your own data</h2>
 						<p className="mx-auto mt-3 max-w-xl text-zinc-600">
-							Elmo is an open-source AI visibility platform. Self-host it for free and track how AI answer engines
-							mention and cite your brand.
+							Elmo is an open-source AI visibility platform. Run it in our cloud or self-host it for free, and track how
+							AI answer engines mention and cite your brand.
 						</p>
 						<div className="mt-6 flex flex-wrap justify-center gap-3">
-							<Link
-								{...SELF_HOST_LINK}
-								className="inline-flex h-9 items-center rounded-md bg-blue-600 px-4 text-sm font-medium text-white hover:bg-blue-700"
-							>
-								Get started
-							</Link>
-							<a
-								href="/ai-visibility-tools"
-								className="inline-flex h-9 items-center rounded-md border border-zinc-200 bg-white px-4 text-sm font-medium text-zinc-700 hover:text-zinc-950"
-							>
-								Compare tools
+							<CloudOrSelfHost from="marketing-glossary" />
+							<a href="/ai-visibility-tools" className={buttonVariants({ variant: "outline", size: "sm" })}>
+								Compare Tools
 							</a>
 						</div>
 					</div>

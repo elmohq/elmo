@@ -9,6 +9,7 @@ import { ArrowLeft } from "lucide-react";
 import type { ComponentPropsWithoutRef } from "react";
 import { Suspense } from "react";
 import { AuthorByline } from "@/components/author-byline";
+import { BlogCloudCallout } from "@/components/cloud-cta";
 import { Footer } from "@/components/footer";
 import { getMDXComponents } from "@/components/mdx";
 import { Navbar } from "@/components/navbar";
@@ -135,6 +136,7 @@ export function BlogPostLayout({ data }: { data: BlogPostLoaderData }) {
 						</Suspense>
 						{data.faq && data.faq.length > 0 && <PostFaq items={data.faq} />}
 					</article>
+					<BlogCloudCallout />
 				</main>
 				<Footer />
 			</div>
