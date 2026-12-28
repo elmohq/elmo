@@ -88,34 +88,39 @@ const sentimentsFor = (positive: number) => {
 
 export const mockLandscape = {
 	dates: DATES,
+	trendBuckets: DATES.map((date) => ({ start: date, end: date })),
 	models: MODELS,
-	companies: COMPANIES.map((c, ci) => ({
-		name: c.name,
-		isBrand: c.isBrand,
-		domain: c.domain,
-		totals: { visibility: c.visibility, share: c.share, sentiment: c.sentiment, position: c.position },
-		sentiments: sentimentsFor(c.sentiment),
-		byModel: Object.fromEntries(
-			MODELS.map((model, mi) => {
-				const wobble = Math.sin((ci + 3) * (mi + 1)) * 0.12;
-				return [
-					model,
-					Object.fromEntries(
-						METRICS.map((metric) => [
-							metric,
-							metric === "position" ? Math.max(1, c.position * (1 + wobble)) : Math.min(1, c[metric] * (1 + wobble)),
-						]),
-					),
-				];
-			}),
-		),
-		series: {
+	companies: COMPANIES.map((c, ci) => {
+		const series = {
 			visibility: endingAt(wave(c.visibility - 0.04, 0.03, ci, 0.0015), c.visibility),
 			share: endingAt(wave(c.share - 0.02, 0.015, ci + 1, 0.0008), c.share),
 			sentiment: endingAt(wave(c.sentiment - 0.03, 0.03, ci + 2, 0.001), c.sentiment),
 			position: endingAt(wave(c.position + 0.2, 0.15, ci + 3, -0.007), c.position),
-		},
-	})),
+		};
+		return {
+			name: c.name,
+			isBrand: c.isBrand,
+			domain: c.domain,
+			totals: { visibility: c.visibility, share: c.share, sentiment: c.sentiment, position: c.position },
+			sentiments: sentimentsFor(c.sentiment),
+			byModel: Object.fromEntries(
+				MODELS.map((model, mi) => {
+					const wobble = Math.sin((ci + 3) * (mi + 1)) * 0.12;
+					return [
+						model,
+						Object.fromEntries(
+							METRICS.map((metric) => [
+								metric,
+								metric === "position" ? Math.max(1, c.position * (1 + wobble)) : Math.min(1, c[metric] * (1 + wobble)),
+							]),
+						),
+					];
+				}),
+			),
+			series,
+			trend: series,
+		};
+	}),
 };
 
 const brandSeries = (metric: (typeof METRICS)[number]) =>
