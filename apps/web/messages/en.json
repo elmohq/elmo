@@ -1422,7 +1422,7 @@
 	"your_plan_includes_label": "Your plan includes {label} tracking. You can change platforms anytime in settings.",
 	"your_plan_what_it": "Your plan, what it costs, and how much of it you're using.",
 	"your_prompts_are_evaluated": "Your prompts are evaluated against these AI models to track how your brand appears across different types of AI search.",
-	"your_sentiment_score_each": "Your sentiment score each day beside your closest competitors'. A company only has a score on days when an answer mentions it.",
+	"your_sentiment_score_over_time": "Your sentiment score over time beside your closest competitors'. A company only has a score when an answer mentions it.",
 	"your_subscription_is_set": "Your subscription is set to cancel on {periodEnd}. You can restore it from the billing portal.",
 	"youre_not_cited_for": "You're not cited for these prompts yet.",
 	"youre_signed_out": "You're signed out",

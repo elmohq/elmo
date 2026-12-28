@@ -11,6 +11,7 @@ import { List } from "lucide-react";
 import { Fragment, memo, useCallback, useMemo } from "react";
 import { useOptionalChartDataContext } from "@/contexts/chart-data-context";
 import { useChartExport } from "@/hooks/use-chart-export";
+import { useZoomToDateRange } from "@/hooks/use-list-filters";
 import { useBrandParams } from "@/hooks/use-route-params";
 import { visibilityBadgeProps } from "@/lib/chart-utils";
 import type { LookbackPeriod } from "@/lib/lookback";
@@ -169,6 +170,7 @@ export const CachedPromptChart = memo(function CachedPromptChart({
 	variants = NO_VARIANTS,
 }: CachedPromptChartProps) {
 	const chartContext = useOptionalChartDataContext();
+	const zoomToRange = useZoomToDateRange();
 
 	const chartData = useMemo(() => {
 		if (!chartContext) return null;
@@ -298,7 +300,13 @@ export const CachedPromptChart = memo(function CachedPromptChart({
 				<Separator className="py-0 my-0" />
 				<CardContent className="pl-0 pr-6">
 					{brand && data && competitors && (
-						<BaseChart data={data} lookback={lookback} brand={brand} competitors={competitors} />
+						<BaseChart
+							data={data}
+							lookback={lookback}
+							brand={brand}
+							competitors={competitors}
+							onSelectRange={zoomToRange}
+						/>
 					)}
 				</CardContent>
 				<div className="print:hidden">

@@ -2,6 +2,7 @@ import { useRouteContext } from "@tanstack/react-router";
 import type { ClientConfig } from "@workspace/config/types";
 import type { Competitor } from "@workspace/lib/db/schema";
 import * as React from "react";
+import { bucketChartData, type DateBucket } from "@/lib/chart-buckets";
 import {
 	type ChartDataPoint,
 	type ChartSubject,
@@ -71,6 +72,8 @@ interface BaseChartProps {
 	competitors: Competitor[];
 	chartColors?: string[];
 	chartHeight?: string;
+	/** Called with the days a drag across the chart takes in. */
+	onSelectRange?: (range: DateBucket) => void;
 }
 
 export function BaseChart({
@@ -80,6 +83,7 @@ export function BaseChart({
 	competitors,
 	chartColors: chartColorsProp,
 	chartHeight = "250px",
+	onSelectRange,
 }: BaseChartProps) {
 	const completeData = filterAndCompleteChartData(data, lookback);
 	const context = useRouteContext({ strict: false }) as { clientConfig?: ClientConfig };
@@ -105,17 +109,16 @@ export function BaseChart({
 		.filter((series) => shown.has(series.id));
 	// The brand is drawn last so it stays visible where dots overlap.
 	const series = [...competitorSeries, brandSeries];
+	const seriesIds = series.map((line) => line.id);
 
 	return (
 		<div className="flex-1">
 			<div className="flex flex-col" style={{ height: chartHeight }}>
 				<LineChart
-					data={extendLinesToChartEdges(
-						completeData,
-						series.map((line) => line.id),
-					)}
+					data={extendLinesToChartEdges(bucketChartData(completeData, seriesIds), seriesIds)}
 					series={series}
 					activeSeries={activeSeries}
+					onSelectRange={onSelectRange}
 				/>
 				<SeriesLegend
 					series={[brandSeries, ...competitorSeries]}
