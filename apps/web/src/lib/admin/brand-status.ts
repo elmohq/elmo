@@ -49,15 +49,17 @@ interface SubscriptionFacts {
 
 const PAYMENT_FAILED = new Set(["unpaid", "paused"]);
 
-export function resolveBrandStatus(input: {
+interface BrandFacts {
 	brandEnabled: boolean;
 	enabledPrompts: number;
 	enabledModels: string[] | null;
-	orgEnabledPrompts: number;
+	firstPoolPosition: number | null;
 	entitlements: Pick<Entitlements, "standing" | "maxPrompts">;
 	subscriptionStatus: string | null;
 	health: { trackedPrompts: number; latePrompts: number } | null;
-}): AdminBrandStatus {
+}
+
+export function resolveBrandStatus(input: BrandFacts): AdminBrandStatus {
 	const { standing } = input.entitlements;
 	if (standing === "paused") return "payment_paused";
 	if (standing === "none") {
@@ -69,9 +71,13 @@ export function resolveBrandStatus(input: {
 	if (!input.health) return "awaiting_check";
 	if (input.health.latePrompts > 0) return "late";
 	if (input.health.trackedPrompts > 0) return "on_schedule";
-	if (input.enabledModels?.length === 0) return "no_platforms";
-	const { maxPrompts } = input.entitlements;
-	return maxPrompts !== null && input.orgEnabledPrompts > maxPrompts ? "over_prompt_limit" : "unscheduled";
+	return whyNothingRuns(input);
+}
+
+function whyNothingRuns({ enabledModels, firstPoolPosition, entitlements: { maxPrompts } }: BrandFacts) {
+	if (enabledModels?.length === 0) return "no_platforms";
+	const isPastLimit = maxPrompts !== null && firstPoolPosition !== null && firstPoolPosition > maxPrompts;
+	return isPastLimit ? "over_prompt_limit" : "unscheduled";
 }
 
 type AdminPlanState = "active" | "trialing" | "canceling" | "past_due" | "paused" | "canceled" | "none";

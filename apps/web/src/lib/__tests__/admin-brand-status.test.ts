@@ -5,7 +5,7 @@ const paying = {
 	brandEnabled: true,
 	enabledPrompts: 5,
 	enabledModels: null,
-	orgEnabledPrompts: 5,
+	firstPoolPosition: 1,
 	entitlements: { standing: "active" as const, maxPrompts: 50 },
 	subscriptionStatus: "active",
 	health: { trackedPrompts: 5, latePrompts: 0 },
@@ -52,9 +52,10 @@ describe("resolveBrandStatus", () => {
 	it("doesn't flag a brand that has nothing to run by its own setup", () => {
 		const idle = { ...paying, health: { trackedPrompts: 0, latePrompts: 0 } };
 		expect(resolveBrandStatus({ ...idle, enabledModels: [] })).toBe("no_platforms");
-		expect(resolveBrandStatus({ ...idle, orgEnabledPrompts: 80 })).toBe("over_prompt_limit");
+		expect(resolveBrandStatus({ ...idle, firstPoolPosition: 51 })).toBe("over_prompt_limit");
+		expect(resolveBrandStatus({ ...idle, firstPoolPosition: 50 })).toBe("unscheduled");
 		const unlimited = { standing: "active" as const, maxPrompts: null };
-		expect(resolveBrandStatus({ ...idle, orgEnabledPrompts: 80, entitlements: unlimited })).toBe("unscheduled");
+		expect(resolveBrandStatus({ ...idle, firstPoolPosition: 51, entitlements: unlimited })).toBe("unscheduled");
 	});
 
 	it("doesn't call an unchecked brand healthy or late", () => {

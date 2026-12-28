@@ -93,7 +93,7 @@ function latenessOf(status: AdminBrandStatus, health: typeof brandRunHealth.$inf
 }
 
 async function loadBrandRows(window: DayWindow): Promise<AdminBrandRow[]> {
-	const [brandRows, promptCounts, healthRows, runRows, lastRunRows] = await Promise.all([
+	const [brandRows, promptCounts, poolRows, healthRows, runRows, lastRunRows] = await Promise.all([
 		db
 			.select({
 				id: brands.id,
@@ -117,6 +117,13 @@ async function loadBrandRows(window: DayWindow): Promise<AdminBrandRow[]> {
 			})
 			.from(prompts)
 			.groupBy(prompts.brandId),
+		rowsOf<{ brand_id: string; first: number }>(sql`
+			SELECT brand_id, min(position)::int AS first FROM (
+				SELECT p.brand_id, row_number() OVER (PARTITION BY b.organization_id ORDER BY p.created_at, p.id) AS position
+				FROM ${prompts} p JOIN ${brands} b ON b.id = p.brand_id
+				WHERE p.enabled AND b.enabled
+			) pool GROUP BY brand_id
+		`),
 		db.select().from(brandRunHealth),
 		db
 			.select({ brandId: brandRunDays.brandId, runs: sql<number>`sum(${brandRunDays.runs})::int` })
@@ -134,14 +141,10 @@ async function loadBrandRows(window: DayWindow): Promise<AdminBrandRow[]> {
 	const billing = await getOrgBillingStates([...new Set(brandRows.map((brand) => brand.organizationId))]);
 
 	const promptsByBrand = new Map(promptCounts.map((row) => [row.brandId, row]));
+	const firstPoolPositions = new Map(poolRows.map((row) => [row.brand_id, row.first]));
 	const healthByBrand = new Map(healthRows.map((row) => [row.brandId, row]));
 	const runsByBrand = new Map(runRows.map((row) => [row.brandId, row.runs]));
 	const lastRunByBrand = new Map(lastRunRows.map((row) => [row.brand_id, row.last_run_at]));
-
-	const enabledByOrg = new Map<string, number>();
-	for (const { id, organizationId } of brandRows) {
-		enabledByOrg.set(organizationId, (enabledByOrg.get(organizationId) ?? 0) + (promptsByBrand.get(id)?.enabled ?? 0));
-	}
 
 	return brandRows.map((brand) => {
 		const { entitlements, subscription } = billing.get(brand.organizationId) as OrgBillingState;
@@ -151,7 +154,7 @@ async function loadBrandRows(window: DayWindow): Promise<AdminBrandRow[]> {
 			brandEnabled: brand.enabled,
 			enabledPrompts: counts.enabled,
 			enabledModels: brand.enabledModels,
-			orgEnabledPrompts: enabledByOrg.get(brand.organizationId) ?? 0,
+			firstPoolPosition: firstPoolPositions.get(brand.id) ?? null,
 			entitlements,
 			subscriptionStatus: subscription?.status ?? null,
 			health,
@@ -571,7 +574,7 @@ function targetStatuses(
 
 export async function loadAdminBrandDetail(brandId: string): Promise<AdminBrandDetail> {
 	const brand = await db.query.brands.findFirst({ where: eq(brands.id, brandId) });
-	if (!brand) throw new Error("Brand not found");
+	if (!brand) throw new Error(m.brand_not_found());
 
 	const [entitlements, orgPrompts] = await Promise.all([
 		getOrgEntitlements(brand.organizationId),
@@ -642,7 +645,8 @@ export async function loadAdminBrandDetail(brandId: string): Promise<AdminBrandD
 
 /**
  * Reuses the queued job, since a second one would leave the prompt rescheduling
- * itself twice. False only when the prompt has none.
+ * itself twice. False only when the prompt has none. The job gives up its
+ * singleton slot, which would otherwise swallow the next run it schedules.
  */
 export async function expeditePendingJob(promptId: string): Promise<boolean> {
 	for (let attempt = 0; attempt < 3; attempt++) {
@@ -650,7 +654,7 @@ export async function expeditePendingJob(promptId: string): Promise<boolean> {
 		if (!job) return false;
 		if (job.state === "active") break;
 		const updated = await db.execute(
-			sql`UPDATE pgboss.job SET start_after = now()
+			sql`UPDATE pgboss.job SET start_after = now(), singleton_on = NULL
 				WHERE name = ${PROCESS_PROMPT_QUEUE} AND id = ${job.id}::uuid AND state IN ('created', 'retry')`,
 		);
 		if ((updated.rowCount ?? 0) > 0) return true;

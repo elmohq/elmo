@@ -1,7 +1,7 @@
 import { db } from "@workspace/lib/db/db";
-import { brandRunHealth, brands, subscription } from "@workspace/lib/db/schema";
-import { PROCESS_PROMPT_QUEUE } from "@workspace/lib/queues/prompt-jobs";
-import { eq, sql } from "drizzle-orm";
+import { brandRunHealth, brands, prompts, subscription } from "@workspace/lib/db/schema";
+import { PROCESS_PROMPT_QUEUE, promptSingletonKey } from "@workspace/lib/queues/prompt-jobs";
+import { eq, like, sql } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { getBoss } from "@/lib/boss-client";
 import { expeditePendingJob, listAdminBrands, loadAdminBrandDetail, loadAdminTrends } from "@/server/admin-core";
@@ -107,6 +107,35 @@ describe("listAdminBrands", () => {
 		expect(rows).toHaveLength(2);
 	});
 
+	it("blames the prompt limit only on brands whose prompts are all past it", async () => {
+		vi.stubEnv("DEPLOYMENT_MODE", "cloud");
+		const newer = await createBrand({ name: `${NAME} Newer` });
+		try {
+			await db.update(brands).set({ organizationId: late }).where(eq(brands.id, newer));
+			await createPrompt(newer);
+			await db.insert(prompts).values(
+				Array.from({ length: 500 }, (_, n) => ({
+					brandId: late,
+					value: `limit filler ${n}`,
+					createdAt: new Date("2026-01-01T00:00:00Z"),
+				})),
+			);
+			const idle = { trackedPrompts: 0, latePrompts: 0, failingPrompts: 0, lateSince: null, checkedAt: new Date() };
+			await db.insert(brandRunHealth).values({ brandId: newer, ...idle });
+			await db.update(brandRunHealth).set(idle).where(eq(brandRunHealth.brandId, late));
+			expect((await row(newer))?.status).toBe("over_prompt_limit");
+			expect((await row(late))?.status).toBe("unscheduled");
+		} finally {
+			await db.delete(prompts).where(like(prompts.value, "limit filler %"));
+			await db
+				.update(brandRunHealth)
+				.set({ trackedPrompts: 1, latePrompts: 1, failingPrompts: 1, lateSince: new Date("2026-03-05T00:00:00Z") })
+				.where(eq(brandRunHealth.brandId, late));
+			await db.update(brands).set({ organizationId: newer }).where(eq(brands.id, newer));
+			await deleteBrand(newer);
+		}
+	});
+
 	it("filters by status group and plan while the tabs keep their counts", async () => {
 		vi.stubEnv("DEPLOYMENT_MODE", "cloud");
 		const inactive = await listAdminBrands({ ...all, group: "inactive" });
@@ -195,12 +224,14 @@ describe("deletePrompt", () => {
 });
 
 describe("expeditePendingJob", () => {
+	const nextRun = { startAfter: 3600, singletonKey: "", singletonSeconds: 10 * 365 * 86_400 };
 	const jobs = () =>
 		db.execute(sql`SELECT state, start_after <= now() AS due FROM pgboss.job WHERE data->>'promptId' = ${latePrompt}`);
 
 	beforeAll(async () => {
+		nextRun.singletonKey = promptSingletonKey(latePrompt);
 		const boss = await getBoss();
-		await boss.send(PROCESS_PROMPT_QUEUE, { promptId: latePrompt }, { startAfter: 3600 });
+		await boss.send(PROCESS_PROMPT_QUEUE, { promptId: latePrompt }, nextRun);
 	});
 
 	afterAll(async () => {
@@ -220,5 +251,8 @@ describe("expeditePendingJob", () => {
 
 		await db.execute(sql`UPDATE pgboss.job SET state = 'completed' WHERE data->>'promptId' = ${latePrompt}`);
 		expect(await expeditePendingJob(latePrompt)).toBe(false);
+
+		const boss = await getBoss();
+		expect(await boss.send(PROCESS_PROMPT_QUEUE, { promptId: latePrompt }, nextRun)).not.toBeNull();
 	});
 });
