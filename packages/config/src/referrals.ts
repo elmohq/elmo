@@ -18,6 +18,7 @@ export type ReferralSource =
 	| "marketing-demo-frame"
 	| "marketing-closing"
 	| "marketing-pricing-closing"
+	| "marketing-pricing-faq"
 	| "marketing-aeo-for-hero"
 	| "marketing-aeo-for-closing"
 	| "marketing-features-hero"

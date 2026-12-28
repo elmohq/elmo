@@ -4,7 +4,6 @@ import { buttonVariants } from "@workspace/ui/components/button";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
 import type { CompareExplainer, ElmoFeatureCard, FeatureExplainer } from "@/lib/competitors";
-import { SELF_HOST_LINK } from "@/lib/self-host-link";
 import { CloudOrSelfHost } from "./cloud-cta";
 
 const CLOUD_URL = cloudAppUrl("marketing-directory-card");
@@ -74,9 +73,7 @@ export function DirectoryElmoBanner({
 						</p>
 					) : null}
 					<div className="mt-4 flex flex-wrap gap-3">
-						<Link {...SELF_HOST_LINK} className={buttonVariants({ size: "sm" })}>
-							Deploy Elmo
-						</Link>
+						<CloudOrSelfHost from="marketing-directory-card" />
 						{cloudSignUp ? null : (
 							<Link
 								to="/ai-visibility-tools/$slug"
