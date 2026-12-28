@@ -241,13 +241,34 @@ export const LanguageFollowsTypingUntilChosen: StoryObj = {
 	},
 };
 
+const PASTED_GERMAN_PROMPTS = ["bestes CRM für Gründer", "Laufschuhe für Anfänger", "günstige Flüge nach Köln"];
+
+/** Holds every answer until `count` prompts have asked, so none can render before the next arrives. */
+const answerTogether = (count: number, locales: PromptLocales): PromptLocales => {
+	const { promise: allAsked, resolve } = Promise.withResolvers<void>();
+	let asked = 0;
+	return {
+		...locales,
+		detectLanguage: async (text) => {
+			asked += 1;
+			if (asked === count) resolve();
+			await allAsked;
+			return locales.detectLanguage(text);
+		},
+	};
+};
+
 /** Prompts pasted together each get their own language, even when the answers arrive at once. */
 export const DetectsEveryPastedLanguage: StoryObj = {
-	render: () => <Harness variants locales={localesFor(selfHostedMarketSupport)} initial={[]} />,
+	render: () => (
+		<Harness
+			variants
+			locales={answerTogether(PASTED_GERMAN_PROMPTS.length, localesFor(selfHostedMarketSupport))}
+			initial={[]}
+		/>
+	),
 	play: async (context) => {
-		await pasteIntoBulkPanel(
-			["bestes CRM für Gründer", "Laufschuhe für Anfänger", "günstige Flüge nach Köln"].join("\n"),
-		)(context);
+		await pasteIntoBulkPanel(PASTED_GERMAN_PROMPTS.join("\n"))(context);
 		const canvas = within(context.canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: "Add 3 Prompts" }));
 		await waitFor(() => {
