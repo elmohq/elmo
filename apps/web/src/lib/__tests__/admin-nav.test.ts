@@ -6,17 +6,17 @@ function links(flags: Parameters<typeof adminNavItems>[0]) {
 }
 
 const allAdminLinks = [
-	["Brands", "/admin"],
+	["Overview", "/admin"],
+	["Brands", "/admin/brands"],
 	["Reports", "/reports"],
 	["Users", "/admin/users"],
-	["Workflows", "/admin/workflows"],
 	["Tools", "/admin/tools"],
 ];
 
 const adminLinksWithoutReports = [
-	["Brands", "/admin"],
+	["Overview", "/admin"],
+	["Brands", "/admin/brands"],
 	["Users", "/admin/users"],
-	["Workflows", "/admin/workflows"],
 	["Tools", "/admin/tools"],
 ];
 
