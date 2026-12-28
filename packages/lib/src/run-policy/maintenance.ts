@@ -72,6 +72,23 @@ function actionForPrompt(state: MaintenancePromptState, nowMs: number): Maintena
 	return expedite ? { kind: "expedite", jobId: state.pendingJob.jobId } : { kind: "none" };
 }
 
+export interface BrandRunHealthSummary {
+	trackedPrompts: number;
+	latePrompts: number;
+	failingPrompts: number;
+}
+
+/** Late by the same measure that pages, so the admin pages and the alert never disagree. */
+export function summarizeRunHealth(promptStates: MaintenancePromptState[], now: Date): BrandRunHealthSummary {
+	const tracked = promptStates.filter((state) => state.plan.targets.length > 0);
+	const late = tracked.filter((state) => isPromptOverdue(state, now.getTime(), OVERDUE_ALERT_GRACE_MS));
+	return {
+		trackedPrompts: tracked.length,
+		latePrompts: late.length,
+		failingPrompts: late.filter((state) => (state.pendingJob?.consecutiveFailures ?? 0) > 0).length,
+	};
+}
+
 export function computeMaintenanceDecisions(promptStates: MaintenancePromptState[], now: Date): MaintenanceDecisions {
 	const nowMs = now.getTime();
 	const decisions: MaintenanceDecisions = { toSchedule: [], toExpedite: [], alertOverdueCount: 0 };

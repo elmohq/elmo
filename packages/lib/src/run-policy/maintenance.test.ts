@@ -4,6 +4,7 @@ import {
 	computePoolPositions,
 	lastRunQueryWindowMs,
 	type MaintenancePromptState,
+	summarizeRunHealth,
 } from "./maintenance";
 import { type PromptRunPlan, targetKey } from "./policy";
 
@@ -273,5 +274,30 @@ describe("lastRunQueryWindowMs", () => {
 	it("covers twice the slowest cadence plus grace", () => {
 		expect(lastRunQueryWindowMs(24)).toBeGreaterThan(48 * HOUR);
 		expect(lastRunQueryWindowMs(24)).toBeLessThan(50 * HOUR);
+	});
+});
+
+describe("summarizeRunHealth", () => {
+	const ranHoursAgo = (hours: number) => new Map([[targetKey(CHATGPT), new Date(NOW.getTime() - hours * HOUR)]]);
+
+	it("counts late prompts exactly as the alert does, and which of them keep failing", () => {
+		const states = [
+			state({ promptId: "fresh", lastRunAtByKey: ranHoursAgo(2) }),
+			state({ promptId: "within-grace", lastRunAtByKey: ranHoursAgo(24.25) }),
+			state({ promptId: "stalled", lastRunAtByKey: ranHoursAgo(30) }),
+			state({
+				promptId: "failing",
+				lastRunAtByKey: ranHoursAgo(30),
+				pendingJob: { jobId: "job", state: "created", consecutiveFailures: 3 },
+			}),
+		];
+		const health = summarizeRunHealth(states, NOW);
+		expect(health).toEqual({ trackedPrompts: 4, latePrompts: 2, failingPrompts: 1 });
+		expect(health.latePrompts).toBe(computeMaintenanceDecisions(states, NOW).alertOverdueCount);
+	});
+
+	it("doesn't count prompts whose plan runs nothing", () => {
+		const parked = state({ promptId: "parked", plan: { targets: [], rescheduleHours: null } });
+		expect(summarizeRunHealth([parked], NOW)).toEqual({ trackedPrompts: 0, latePrompts: 0, failingPrompts: 0 });
 	});
 });
