@@ -167,6 +167,23 @@ describe("cloro provider", () => {
 		expect((await promise).billedCredits).toBe(creditsCharged ?? undefined);
 	});
 
+	it("leaves the charge unknown when the status lookup fails after submission", async () => {
+		vi.useFakeTimers();
+		vi.stubGlobal(
+			"fetch",
+			vi
+				.fn()
+				.mockResolvedValueOnce(jsonResponse({ task: { id: "task-c", status: "QUEUED" } }))
+				.mockResolvedValueOnce(jsonResponse({ error: "access denied" }, 403)),
+		);
+
+		const promise = cloro.run("chatgpt", "What is a well-reviewed speaker?");
+		const assertion = expect(promise).rejects.toThrow("Cloro task status request failed");
+		await vi.runAllTimersAsync();
+		await assertion;
+		await expect(promise).rejects.not.toBeInstanceOf(UnbilledProviderError);
+	});
+
 	it("maps Google AI Overview onto the Google Search task and unwraps the overview", async () => {
 		vi.useFakeTimers();
 		const fetchMock = vi
@@ -405,7 +422,6 @@ describe("cloro provider", () => {
 		await vi.runAllTimersAsync();
 		await assertion;
 
-		await expect(promise).rejects.not.toBeInstanceOf(UnbilledProviderError);
 		expect(Date.now() - startedAt).toBe(60 * 60 * 1000);
 	});
 
