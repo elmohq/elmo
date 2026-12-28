@@ -1,12 +1,12 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
+import { CloudOrSelfHost } from "@/components/cloud-cta";
 import { ElmoCta } from "@/components/directory-shell";
 import { Faq } from "@/components/faq";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
 import { type AiSearchEngine, aiSearchEngines, getAiSearchEngine } from "@/data/ai-search-engines";
 import type { FaqItem } from "@/lib/faqs";
-import { SELF_HOST_LINK } from "@/lib/self-host-link";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, howToJsonLd, ogMeta } from "@/lib/seo";
 
 function engineFaqs(e: AiSearchEngine): FaqItem[] {
@@ -119,13 +119,8 @@ function EnginePage() {
 									</>
 								)}
 							</p>
-							<div className="mt-4">
-								<Link
-									{...SELF_HOST_LINK}
-									className="inline-flex h-9 items-center rounded-md bg-blue-600 px-4 text-sm font-medium text-white hover:bg-blue-700"
-								>
-									Start tracking with Elmo
-								</Link>
+							<div className="mt-4 flex flex-wrap gap-3">
+								<CloudOrSelfHost from="marketing-cta" />
 							</div>
 						</div>
 

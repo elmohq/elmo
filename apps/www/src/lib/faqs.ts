@@ -1,3 +1,5 @@
+import { demoSiteUrl } from "@workspace/config/referrals";
+
 export interface FaqItem {
 	question: string;
 	answer: string;
@@ -86,7 +88,17 @@ export const PRICING_FAQS: FaqItem[] = [
 	{
 		question: "Do I need a credit card to get started?",
 		answer:
-			"No. Self-hosting Elmo does not require an account or a credit card. Clone the open-source repository, deploy with the CLI, and start tracking your AI visibility.",
+			"Not to self-host: that needs no account and no card. Elmo Cloud is a paid subscription from day one, starting at $29/mo, so you add a card when you pick a plan.",
+	},
+	{
+		question: "Is there a free trial of Elmo Cloud?",
+		answer: "No. To look around before paying, open the live demo, which needs no account, or self-host Elmo for free.",
+		links: [{ text: "live demo", href: demoSiteUrl("marketing-pricing-faq") }],
+	},
+	{
+		question: "Can I cancel Elmo Cloud any time?",
+		answer:
+			"Yes. Cancel from your billing settings and we won't bill you again. You normally keep access until the end of the period you already paid for.",
 	},
 	{
 		question: "Do I need to talk to sales to use Elmo Cloud?",

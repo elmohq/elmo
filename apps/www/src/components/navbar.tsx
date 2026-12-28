@@ -1,5 +1,5 @@
 import { Link, useLoaderData } from "@tanstack/react-router";
-import { cloudAppUrl } from "@workspace/config/referrals";
+import { cloudAppUrl, cloudLoginUrl } from "@workspace/config/referrals";
 import { Button } from "@workspace/ui/components/button";
 import {
 	NavigationMenu,
@@ -17,6 +17,7 @@ import { formatStarCount } from "@/lib/github-stars";
 import { Logo } from "./logo";
 
 const CLOUD_URL = cloudAppUrl("marketing-nav");
+const LOGIN_URL = cloudLoginUrl("marketing-nav");
 
 const featureLinks = productFeatures.map((f) => ({ href: `/features/${f.slug}`, label: titleCase(f.name) }));
 
@@ -91,6 +92,11 @@ export function Navbar() {
 											</NavigationMenuLink>
 										</NavigationMenuItem>
 									))}
+									<NavigationMenuItem className="w-full">
+										<NavigationMenuLink href={LOGIN_URL} className="py-1.5">
+											Log In
+										</NavigationMenuLink>
+									</NavigationMenuItem>
 								</NavigationMenuList>
 							</PopoverContent>
 						</Popover>
@@ -170,10 +176,16 @@ export function Navbar() {
 						)}
 					</a>
 					<a
+						href={LOGIN_URL}
+						className="hidden h-8 items-center px-2 text-sm font-medium text-zinc-600 hover:text-zinc-950 md:inline-flex"
+					>
+						Log In
+					</a>
+					<a
 						href={CLOUD_URL}
 						className="inline-flex h-8 items-center gap-1.5 rounded-md bg-blue-600 px-3 text-sm font-medium leading-none text-white ring-1 ring-blue-600 hover:bg-blue-700"
 					>
-						Sign up
+						Sign Up
 						<ArrowRight className="size-3.5" />
 					</a>
 				</div>

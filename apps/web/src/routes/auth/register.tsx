@@ -24,6 +24,7 @@ import { LegalConsentNotice } from "@/components/legal-consent-notice";
 import { RichMessage } from "@/components/rich-message";
 import { CaptchaError, captchaFailedMessage, isCaptchaRejection, useTurnstile } from "@/hooks/use-turnstile";
 import { type AttributionParams, attributionParams } from "@/lib/attribution";
+import { trackEvent } from "@/lib/posthog";
 import { safeReturnTo } from "@/lib/return-to";
 import { buildTitle, getAppName } from "@/lib/route-head";
 import { m } from "@/paraglide/messages";
@@ -88,10 +89,15 @@ export function RegisterForm({
 	const turnstile = useTurnstile();
 	const source = isCloud ? "cloud-signup" : "self-hosted-signup";
 
+	function trackSignupStarted(method: "email" | "google") {
+		if (isCloud) trackEvent("signup_started", { method });
+	}
+
 	async function handleSubmit(e: React.FormEvent) {
 		e.preventDefault();
 		setError(null);
 		setLoading(true);
+		trackSignupStarted("email");
 
 		try {
 			const result = await authClient.signUp.email({
@@ -111,6 +117,7 @@ export function RegisterForm({
 			}
 
 			if (isCloud) {
+				trackEvent("signup_verification_sent");
 				setPendingVerification(true);
 				setLoading(false);
 				return;
@@ -140,7 +147,10 @@ export function RegisterForm({
 						type="button"
 						variant="outline"
 						className="w-full"
-						onClick={() => authClient.signIn.social({ provider: "google", callbackURL: safeReturnTo(returnTo) })}
+						onClick={() => {
+							trackSignupStarted("google");
+							void authClient.signIn.social({ provider: "google", callbackURL: safeReturnTo(returnTo) });
+						}}
 					>
 						<IconBrandGoogle className="size-4" />
 						{m.continue_with_google()}
