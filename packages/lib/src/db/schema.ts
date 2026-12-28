@@ -4,6 +4,7 @@ import {
 	bigint,
 	boolean,
 	check,
+	date,
 	doublePrecision,
 	index,
 	integer,
@@ -341,6 +342,8 @@ export const usageEvents = pgTable(
 	},
 	(table) => ({
 		orgCreatedIdx: index("usage_events_org_created_idx").on(table.organizationId, table.createdAt),
+		// Rows arrive in time order, so BRIN bounds a recent window across every org for almost no write cost.
+		createdAtIdx: index("usage_events_created_at_idx").using("brin", table.createdAt),
 	}),
 ).enableRLS();
 
@@ -573,6 +576,38 @@ export const rollupSentimentQuotes = pgTable(
 		index("rollup_sentiment_quotes_prompt_id_bucket_idx").on(table.promptId, table.bucket),
 	],
 ).enableRLS();
+
+/** Runs per brand per UTC day, summed from `rollup_prompt_runs` so instance-wide reads never touch its buckets. */
+export const brandRunDays = pgTable(
+	"brand_run_days",
+	{
+		brandId: text("brand_id")
+			.notNull()
+			.references(() => brands.id, { onDelete: "cascade" }),
+		day: date("day", { mode: "string" }).notNull(),
+		runs: integer("runs").notNull(),
+		lastRunAt: timestamp("last_run_at", { withTimezone: true }).notNull(),
+	},
+	(table) => [
+		primaryKey({ name: "brand_run_days_pk", columns: [table.brandId, table.day] }),
+		index("brand_run_days_day_idx").on(table.day),
+	],
+).enableRLS();
+
+/** What schedule-maintenance last found for each brand it covers: enabled, with an enabled prompt. */
+export const brandRunHealth = pgTable("brand_run_health", {
+	brandId: text("brand_id")
+		.primaryKey()
+		.references(() => brands.id, { onDelete: "cascade" }),
+	/** Prompts whose plan runs at least one target. */
+	trackedPrompts: integer("tracked_prompts").notNull(),
+	latePrompts: integer("late_prompts").notNull(),
+	/** Late prompts whose last cycles all failed, as opposed to ones nothing has attempted. */
+	failingPrompts: integer("failing_prompts").notNull(),
+	/** When the brand was first found late, kept until a check finds nothing late. */
+	lateSince: timestamp("late_since", { withTimezone: true }),
+	checkedAt: timestamp("checked_at", { withTimezone: true }).notNull(),
+}).enableRLS();
 
 /**
  * Invalidation outbox. Whoever changes raw data or interpretation marks the

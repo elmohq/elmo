@@ -7,6 +7,7 @@ import type { HeapWalkPosition } from "../db/heap-walk";
 import { insertRuns } from "../db/runs";
 import * as schema from "../db/schema";
 import {
+	brandRunDays,
 	brands,
 	citations,
 	citedPages,
@@ -544,6 +545,21 @@ describe("rollups against postgres", () => {
 			.where(eq(runExtractions.runId, RUN(3)));
 		await rebuildAll(db);
 		expect((await db.select().from(rollupSentimentQuotes)).map((quote) => quote.runId)).toEqual([RUN(1)]);
+	});
+
+	it("keeps whole-day totals when only part of a day is rebuilt", async () => {
+		const days = () => db.select().from(brandRunDays).orderBy(asc(brandRunDays.day));
+		await rebuildAll(db);
+		const [day] = await days();
+		expect(day).toMatchObject({ brandId: BRAND_ID, day: "2026-01-15" });
+		await rebuildRange(db, BRAND_ID, B0, B1);
+		expect(await days()).toEqual([day]);
+
+		// What a worker that doesn't maintain the table leaves behind.
+		await db.delete(brandRunDays);
+		const nextDay = new Date(B0.getTime() + 24 * 60 * 60 * 1000);
+		await rebuildRange(db, BRAND_ID, nextDay, new Date(nextDay.getTime() + BUCKET_MS));
+		expect(await days()).toEqual([day]);
 	});
 
 	it("is idempotent", async () => {
