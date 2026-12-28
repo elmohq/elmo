@@ -4,13 +4,14 @@ import { brandLinkParams } from "@workspace/lib/app-urls";
 import { Button } from "@workspace/ui/components/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@workspace/ui/components/table";
 import { ArrowDown, ChevronRight } from "lucide-react";
-import { Fragment, useState } from "react";
+import { Fragment } from "react";
 import { BrandDetail } from "@/components/admin/brand-detail";
 import { BrandStatusBadge } from "@/components/admin/brand-status-badge";
 import { DelayOverrideDialog } from "@/components/admin/delay-override-dialog";
 import { PlanCell } from "@/components/admin/plan-cell";
 import { RunSparkline } from "@/components/admin/run-sparkline";
 import { SiteIcon } from "@/components/site-icon";
+import { usePeriodicRender } from "@/hooks/use-periodic-render";
 import { type AdminBrandSort, statusGroup } from "@/lib/admin/brand-status";
 import { formatDelayHours, formatNumber, formatRelative } from "@/lib/admin/format";
 import { m } from "@/paraglide/messages";
@@ -21,14 +22,22 @@ export function BrandsTable({
 	hasPlans,
 	sort,
 	onSort,
+	expandedId,
+	onExpand,
+	editingId,
+	onEdit,
 }: {
 	rows: AdminBrandListRow[];
 	hasPlans: boolean;
 	sort: AdminBrandSort;
 	onSort: (sort: AdminBrandSort) => void;
+	expandedId: string | null;
+	onExpand: (brandId: string | null) => void;
+	editingId: string | null;
+	onEdit: (brandId: string | null) => void;
 }) {
 	const queryClient = useQueryClient();
-	const [expandedId, setExpandedId] = useState<string | null>(null);
+	usePeriodicRender();
 	const sortHead = (key: AdminBrandSort, label: string, right = false) => (
 		<SortHead
 			label={label}
@@ -62,7 +71,9 @@ export function BrandsTable({
 						<BrandRow
 							brand={brand}
 							expanded={expandedId === brand.id}
-							onToggle={() => setExpandedId(expandedId === brand.id ? null : brand.id)}
+							onToggle={() => onExpand(expandedId === brand.id ? null : brand.id)}
+							editing={editingId === brand.id}
+							onEdit={(open) => onEdit(open ? brand.id : null)}
 							onUpdate={() => queryClient.invalidateQueries({ queryKey: ["admin"] })}
 						/>
 						{expandedId === brand.id && (
@@ -85,11 +96,15 @@ function BrandRow({
 	brand,
 	expanded,
 	onToggle,
+	editing,
+	onEdit,
 	onUpdate,
 }: {
 	brand: AdminBrandListRow;
 	expanded: boolean;
 	onToggle: () => void;
+	editing: boolean;
+	onEdit: (open: boolean) => void;
 	onUpdate: () => void;
 }) {
 	const isOwedRuns = statusGroup(brand.status) !== "inactive";
@@ -148,7 +163,7 @@ function BrandRow({
 				)}
 			</TableCell>
 			<TableCell className="text-right">
-				<DelayOverrideDialog brand={brand} onUpdate={onUpdate} />
+				<DelayOverrideDialog brand={brand} open={editing} onOpenChange={onEdit} onUpdate={onUpdate} />
 			</TableCell>
 		</TableRow>
 	);

@@ -5,6 +5,7 @@ import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import { BrandDetail } from "@/components/admin/brand-detail";
 import { SearchBox } from "@/components/admin/brand-filters";
 import { DelayOverrideDialog } from "@/components/admin/delay-override-dialog";
+import { WorkerNotice } from "@/components/admin/worker-notice";
 import { setMockAdminBrandDetail, updateDelayOverrideFn } from "./_mocks/server-admin";
 
 const meta = { title: "Pages/Admin" } satisfies Meta;
@@ -106,13 +107,20 @@ export const SearchFollowsClearedFilters: StoryObj = {
 	},
 };
 
-export const FractionalCadenceSavesWholeHours: StoryObj = {
-	render: () => (
+function DelayDialog() {
+	const [open, setOpen] = useState(false);
+	return (
 		<DelayOverrideDialog
 			brand={{ id: "brand-1", name: "Acme", delayOverrideHours: null, defaultCadenceHours: 4.8 }}
+			open={open}
+			onOpenChange={setOpen}
 			onUpdate={() => {}}
 		/>
-	),
+	);
+}
+
+export const FractionalCadenceSavesWholeHours: StoryObj = {
+	render: () => <DelayDialog />,
 	play: async ({ canvasElement }) => {
 		updateDelayOverrideFn.mockClear();
 		await userEvent.click(within(canvasElement).getByRole("button"));
@@ -120,5 +128,29 @@ export const FractionalCadenceSavesWholeHours: StoryObj = {
 		await waitFor(() =>
 			expect(updateDelayOverrideFn).toHaveBeenCalledWith({ data: { brandId: "brand-1", delayOverrideHours: 5 } }),
 		);
+	},
+};
+
+let clockOffset = 0;
+
+export const WarnsOnAnOpenPageOnceTheWorkerStops: StoryObj = {
+	beforeEach: () => {
+		clockOffset = 0;
+		const { setInterval } = window;
+		const { now } = Date;
+		window.setInterval = ((run: () => void, ms: number) =>
+			setInterval(run, ms === 30_000 ? 100 : ms)) as typeof window.setInterval;
+		Date.now = () => now() + clockOffset;
+		return () => {
+			window.setInterval = setInterval;
+			Date.now = now;
+		};
+	},
+	render: () => <WorkerNotice lastCheckAt={hoursFromNow(-0.2)} />,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.queryByRole("alert")).toBeNull();
+		clockOffset = 10 * 60_000;
+		await expect(await canvas.findByRole("alert")).toBeVisible();
 	},
 };

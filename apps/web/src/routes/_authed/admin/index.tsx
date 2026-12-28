@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Card } from "@workspace/ui/components/card";
 import { Skeleton } from "@workspace/ui/components/skeleton";
+import { useState } from "react";
 import { PlanFilter, SearchBox, StatusTabs } from "@/components/admin/brand-filters";
 import { BrandsTable } from "@/components/admin/brands-table";
 import { QueryError, RowSkeletons } from "@/components/admin/query-state";
@@ -22,6 +23,7 @@ import {
 import { pageHead } from "@/lib/route-head";
 import { m } from "@/paraglide/messages";
 import { getAdminSystemHealthFn, getAdminTrendsFn, listAdminBrandsFn } from "@/server/admin";
+import type { AdminBrandPage } from "@/server/admin-core";
 
 interface AdminSearch {
 	lookback?: string;
@@ -105,6 +107,10 @@ function Brands() {
 	const lookback = useLookbackPeriod();
 	const navigate = Route.useNavigate();
 	const hasPlans = useDeploymentFeatures()?.billing ?? false;
+	const [expandedId, setExpandedId] = useState<string | null>(null);
+	const [editingId, setEditingId] = useState<string | null>(null);
+	const isInUse = (list: AdminBrandPage | undefined) =>
+		list?.rows.some(({ id }) => id === expandedId || id === editingId) ?? false;
 
 	const update = (changes: Partial<AdminSearch>) =>
 		navigate({ search: (prev) => ({ ...prev, page: undefined, ...changes }), replace: true, resetScroll: false });
@@ -116,7 +122,9 @@ function Brands() {
 				data: { lookback, search: q ?? "", group: status ?? null, plan: plan ?? null, sort, page },
 			}),
 		placeholderData: keepPreviousData,
-		refetchInterval: 60_000,
+		// A refresh can move a row to another page, closing what is open on it.
+		refetchInterval: ({ state }) => (isInUse(state.data) ? false : 60_000),
+		refetchOnWindowFocus: ({ state }) => !isInUse(state.data),
 	});
 
 	return (
@@ -135,7 +143,16 @@ function Brands() {
 					<p className="py-12 text-center text-sm text-muted-foreground">{m.no_brands_match()}</p>
 				) : (
 					<>
-						<BrandsTable rows={data.rows} hasPlans={hasPlans} sort={sort} onSort={(order) => update({ order })} />
+						<BrandsTable
+							rows={data.rows}
+							hasPlans={hasPlans}
+							sort={sort}
+							onSort={(order) => update({ order })}
+							expandedId={expandedId}
+							onExpand={setExpandedId}
+							editingId={editingId}
+							onEdit={setEditingId}
+						/>
 						<ListPagination
 							page={data.page}
 							pageSize={data.pageSize}

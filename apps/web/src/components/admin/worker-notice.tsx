@@ -1,11 +1,13 @@
 import { Alert, AlertDescription, AlertTitle } from "@workspace/ui/components/alert";
 import { AlertTriangle } from "lucide-react";
+import { usePeriodicRender } from "@/hooks/use-periodic-render";
 import { formatRelative } from "@/lib/admin/format";
 import { m } from "@/paraglide/messages";
 
 const STALE_AFTER_MS = 15 * 60_000;
 
 export function WorkerNotice({ lastCheckAt }: { lastCheckAt: string | null }) {
+	usePeriodicRender();
 	if (lastCheckAt && Date.now() - new Date(lastCheckAt).getTime() < STALE_AFTER_MS) return null;
 	return (
 		<Alert variant="destructive">

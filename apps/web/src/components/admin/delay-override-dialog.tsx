@@ -32,13 +32,16 @@ function timeUnitsToHours(units: { weeks: number; days: number; hours: number })
 
 export function DelayOverrideDialog({
 	brand,
+	open,
+	onOpenChange,
 	onUpdate,
 }: {
 	brand: Pick<AdminBrandRow, "id" | "name" | "delayOverrideHours" | "defaultCadenceHours">;
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
 	onUpdate: () => void;
 }) {
 	const defaultDelayHours = brand.defaultCadenceHours;
-	const [open, setOpen] = useState(false);
 	const writeError = useWriteErrorMessage();
 	const [timeUnits, setTimeUnits] = useState({ weeks: 0, days: 0, hours: 0 });
 	const [isUpdating, setIsUpdating] = useState(false);
@@ -68,7 +71,7 @@ export function DelayOverrideDialog({
 		try {
 			await updateDelayOverrideFn({ data: { brandId: brand.id, delayOverrideHours: totalHours } });
 			onUpdate();
-			setOpen(false);
+			onOpenChange(false);
 		} catch (err) {
 			setError(writeError(err, m.could_not_update_delay()));
 		} finally {
@@ -82,7 +85,7 @@ export function DelayOverrideDialog({
 		try {
 			await updateDelayOverrideFn({ data: { brandId: brand.id, delayOverrideHours: null } });
 			onUpdate();
-			setOpen(false);
+			onOpenChange(false);
 		} catch (err) {
 			setError(writeError(err, m.could_not_update_delay()));
 		} finally {
@@ -91,7 +94,7 @@ export function DelayOverrideDialog({
 	};
 
 	return (
-		<Dialog open={open} onOpenChange={setOpen}>
+		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogTrigger
 				render={
 					<Button
@@ -177,7 +180,12 @@ export function DelayOverrideDialog({
 							</Button>
 						)}
 						<div className="flex gap-2 ml-auto">
-							<Button variant="outline" onClick={() => setOpen(false)} disabled={isUpdating} className="cursor-pointer">
+							<Button
+								variant="outline"
+								onClick={() => onOpenChange(false)}
+								disabled={isUpdating}
+								className="cursor-pointer"
+							>
 								{m.cancel()}
 							</Button>
 							<Button onClick={handleUpdate} disabled={isUpdating} className="cursor-pointer">
