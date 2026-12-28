@@ -3,4 +3,4 @@
 "@workspace/worker": patch
 ---
 
-Improved source links for Google AI Overview citations from DataForSEO.
+Google AI Overview citations from DataForSEO now resolve Google redirect links to the pages they point to.
