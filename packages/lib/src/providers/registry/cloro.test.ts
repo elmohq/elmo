@@ -121,6 +121,7 @@ describe("cloro provider", () => {
 			},
 		});
 		expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+			deliverWithinMinutes: 60,
 			taskType: "CHATGPT",
 			payload: {
 				prompt: "What is a well-reviewed speaker?",
@@ -156,6 +157,7 @@ describe("cloro provider", () => {
 		const result = await promise;
 
 		expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+			deliverWithinMinutes: 60,
 			taskType: "GOOGLE",
 			payload: {
 				query: "best running shoes for beginners",
@@ -247,6 +249,7 @@ describe("cloro provider", () => {
 
 		expect(fetchMock).toHaveBeenCalledTimes(4);
 		expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+			deliverWithinMinutes: 60,
 			taskType: "GEMINI",
 			payload: { prompt: "What is a well-reviewed speaker?", country: "US", include: { markdown: true } },
 		});
@@ -363,58 +366,20 @@ describe("cloro provider", () => {
 		expect(stored(await promise).textContent).toContain("Sonos Era 300");
 	});
 
-	it("bounds a running task at the ceiling", async () => {
+	it.each(["PROCESSING", "QUEUED"])("stops polling after one hour in %s", async (status) => {
 		vi.useFakeTimers();
+		const startedAt = Date.now();
 		vi.stubGlobal(
 			"fetch",
-			vi
-				.fn()
-				.mockImplementation(() =>
-					Promise.resolve(jsonResponse({ success: true, task: { id: "task-p", status: "PROCESSING" } })),
-				),
+			vi.fn(async () => jsonResponse({ task: { id: "task-stuck", status } })),
 		);
 
 		const promise = cloro.run("chatgpt", "What is a well-reviewed speaker?");
-		const settled: Promise<Error> = promise.then(
-			() => {
-				throw new Error("expected the run to reject");
-			},
-			(e: unknown) => e as Error,
-		);
+		const assertion = expect(promise).rejects.toThrow(`timed out after 3600s in status ${status}`);
 		await vi.runAllTimersAsync();
-		const error = await settled;
+		await assertion;
 
-		expect(error.message).toMatch(/in status PROCESSING/);
-		expect(Number(error.message.match(/timed out after (\d+)s/)?.[1])).toBeGreaterThanOrEqual(60 * 60);
-	});
-
-	it("bounds a task that never leaves the queue at the ceiling", async () => {
-		vi.useFakeTimers();
-		vi.stubGlobal(
-			"fetch",
-			vi
-				.fn()
-				.mockImplementation((url: string) =>
-					Promise.resolve(
-						url.includes("/task/")
-							? jsonResponse({ task: { id: "task-stuck", status: "QUEUED" } })
-							: jsonResponse({ success: true, task: { id: "task-stuck", status: "QUEUED" } }),
-					),
-				),
-		);
-
-		const promise = cloro.run("chatgpt", "What is a well-reviewed speaker?");
-		const settled: Promise<Error> = promise.then(
-			() => {
-				throw new Error("expected the run to reject");
-			},
-			(e: unknown) => e as Error,
-		);
-		await vi.runAllTimersAsync();
-		const error = await settled;
-
-		expect(error.message).toMatch(/in status QUEUED/);
-		expect(Number(error.message.match(/timed out after (\d+)s/)?.[1])).toBeGreaterThanOrEqual(60 * 60);
+		expect(Date.now() - startedAt).toBe(60 * 60 * 1000);
 	});
 
 	it("returns an answer that lands on the poll the deadline falls on", async () => {

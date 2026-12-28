@@ -44,15 +44,12 @@ const CLORO_TASKS: Record<string, CloroTaskConfig> = {
 };
 
 // Answers can take minutes, so tasks go through the async queue. It absorbs work
-// past the plan's concurrency rather than 429ing, and everything queued is billed.
+// past the plan's concurrency rather than 429ing.
 const CLORO_TASK_URL = "https://api.cloro.dev/v1/async/task";
 
-/**
- * One deadline covers queued and running time, since Cloro retries a failing
- * attempt by re-queueing it. Sized past the deepest backlog one cycle can queue,
- * so a task that never settles can't pin a worker.
- */
-const CLORO_TOTAL_TIMEOUT_MS = 60 * 60 * 1000;
+// Cloro re-queues failed attempts. Give it the same deadline as the poller
+// so it won't bill for an answer that arrives after we stop waiting.
+const CLORO_DELIVERY_MINUTES = 60;
 
 interface CloroTask {
 	id?: string;
@@ -76,7 +73,7 @@ async function submitTask(taskType: string, payload: Record<string, any>): Promi
 	const res = await fetch(CLORO_TASK_URL, {
 		method: "POST",
 		headers: requestHeaders(),
-		body: JSON.stringify({ taskType, payload }),
+		body: JSON.stringify({ taskType, payload, deliverWithinMinutes: CLORO_DELIVERY_MINUTES }),
 	});
 
 	if (!res.ok) {
@@ -118,10 +115,9 @@ async function runAsyncTask(taskType: string, payload: Record<string, any>): Pro
 		initial: { task: submitted },
 		poll: () => getTask(taskId),
 		classify: cloroTaskState,
-		// A failed task carries its error in `response`.
 		describeFailure: (latest) => failureDetails(latest.response?.error ?? latest.task?.error),
 		describeStatus: (latest) => latest?.task?.status?.toUpperCase() ?? "unknown",
-		totalTimeoutMs: CLORO_TOTAL_TIMEOUT_MS,
+		totalTimeoutMs: CLORO_DELIVERY_MINUTES * 60 * 1000,
 	});
 
 	return settled?.response ?? {};
