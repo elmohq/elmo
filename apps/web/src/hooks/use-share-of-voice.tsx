@@ -18,6 +18,18 @@ const shareOfVoiceKeys = {
 	list: (brandId: string, filters?: ShareOfVoiceFilters) => [...shareOfVoiceKeys.all, brandId, filters] as const,
 };
 
+export function shareOfVoiceRequestData(brandId: string, filters: ShareOfVoiceFilters | undefined) {
+	return {
+		brandId,
+		lookback: filters?.lookback ?? "1m",
+		model: filters?.model,
+		tags: filters?.tags?.join(","),
+		countries: filters?.countries?.join(","),
+		languages: filters?.languages?.join(","),
+		timezone: browserTimezone(),
+	};
+}
+
 export function useShareOfVoice(brandId?: string, filters?: ShareOfVoiceFilters) {
 	const resolvedBrandId = useResolvedBrandId(brandId);
 
@@ -25,15 +37,7 @@ export function useShareOfVoice(brandId?: string, filters?: ShareOfVoiceFilters)
 		queryKey: shareOfVoiceKeys.list(resolvedBrandId || "", filters),
 		queryFn: () =>
 			getShareOfVoiceFn({
-				data: {
-					brandId: resolvedBrandId!,
-					lookback: filters?.lookback ?? "1m",
-					model: filters?.model,
-					tags: filters?.tags?.join(","),
-					countries: filters?.countries?.join(","),
-					languages: filters?.languages?.join(","),
-					timezone: browserTimezone(),
-				},
+				data: shareOfVoiceRequestData(resolvedBrandId!, filters),
 			}),
 		enabled: !!resolvedBrandId,
 		staleTime: 30_000,
@@ -54,15 +58,7 @@ export function useCompetitiveLandscape(brandId?: string, filters?: ShareOfVoice
 		queryKey: [...shareOfVoiceKeys.all, "landscape", resolvedBrandId || "", filters] as const,
 		queryFn: () =>
 			getCompetitiveLandscapeFn({
-				data: {
-					brandId: resolvedBrandId!,
-					lookback: filters?.lookback ?? "1m",
-					model: filters?.model,
-					tags: filters?.tags?.join(","),
-					countries: filters?.countries?.join(","),
-					languages: filters?.languages?.join(","),
-					timezone: browserTimezone(),
-				},
+				data: shareOfVoiceRequestData(resolvedBrandId!, filters),
 			}),
 		enabled: !!resolvedBrandId,
 		staleTime: 30_000,
