@@ -1,5 +1,15 @@
 # @workspace/worker
 
+## 0.8.3
+
+### Patch Changes
+
+- 77fb37c: Sentiment and mention judging now use Jev 1.16 going forward.
+- Updated dependencies [77fb37c]
+  - @workspace/lib@0.8.3
+  - @workspace/deployment@0.8.3
+  - @workspace/config@0.8.3
+
 ## 0.8.2
 
 ### Patch Changes
