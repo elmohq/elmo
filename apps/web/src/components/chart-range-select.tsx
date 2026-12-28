@@ -44,7 +44,7 @@ export function ChartRangeSelect({
 	const startDrag = (event: MouseEvent<HTMLElement>) => {
 		dragged.current = false;
 		// The chart itself is an SVG; anything else in here is a tooltip, whose text can be selected.
-		if (!onSelect || event.button !== 0 || !(event.target as Element).closest("svg")) return;
+		if (!onSelect || event.button !== 0 || event.ctrlKey || !(event.target as Element).closest("svg")) return;
 		stopDrag.current?.();
 
 		const surface = event.currentTarget;
@@ -65,7 +65,16 @@ export function ChartRangeSelect({
 		const listeners = new AbortController();
 		const { signal } = listeners;
 		stopDrag.current = () => listeners.abort();
-		window.addEventListener("mousemove", (move) => setSelection(track(move.clientX)), { signal });
+		window.addEventListener(
+			"mousemove",
+			(move) => {
+				// A context menu or another window can swallow the release.
+				const released = (move.buttons & 1) === 0;
+				if (released) listeners.abort();
+				setSelection(released ? null : track(move.clientX));
+			},
+			{ signal },
+		);
 		window.addEventListener(
 			"mouseup",
 			(release) => {

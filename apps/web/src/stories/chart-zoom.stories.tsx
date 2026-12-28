@@ -32,8 +32,8 @@ function drag(surface: SVGSVGElement, from: number, to: number, button = 0) {
 	const at = (fraction: number) => ({ clientX: left + width * fraction, clientY: top + height / 2, button });
 	fireEvent.mouseMove(surface, at(from));
 	fireEvent.mouseDown(surface, at(from));
-	fireEvent.mouseMove(surface, at((from + to) / 2));
-	fireEvent.mouseMove(surface, at(to));
+	fireEvent.mouseMove(surface, { ...at((from + to) / 2), buttons: 1 });
+	fireEvent.mouseMove(surface, { ...at(to), buttons: 1 });
 	fireEvent.mouseUp(surface, at(to));
 	if (button === 0) fireEvent.click(surface, at(to));
 }
@@ -59,6 +59,13 @@ async function selectsWholeWeeks({ canvasElement }: { canvasElement: HTMLElement
 	fireEvent.mouseUp(document.body);
 	await expect(onSelectRange).toHaveBeenCalledTimes(2);
 	await expect(canvasElement.querySelector("[data-sticky='true']")).toBeNull();
+
+	// A release that never arrives ends the drag once the pointer moves with no button held.
+	fireEvent.mouseDown(surface, { clientX: 300, clientY: 100 });
+	fireEvent.mouseMove(surface, { clientX: 500, clientY: 100, buttons: 1 });
+	fireEvent.mouseMove(surface, { clientX: 600, clientY: 100 });
+	fireEvent.mouseUp(document.body, { clientX: 600, clientY: 100 });
+	await expect(onSelectRange).toHaveBeenCalledTimes(2);
 
 	const unsteadyClick = 4 / surface.getBoundingClientRect().width;
 	for (let from = 0.4; from < 0.6; from += 0.01) drag(surface, from, from + unsteadyClick);
