@@ -1,4 +1,5 @@
 import { Marked, type Tokens } from "marked";
+import { pad } from "./output.js";
 
 interface EvalCitation {
 	url: string;
@@ -170,10 +171,6 @@ function renderPrompt(prompt: EvalPromptResult): string {
     <summary><span class="idx">${pad(prompt.index)}</span> ${escapeHtml(prompt.prompt)} ${tags} ${sov}</summary>
     ${prompt.targets.map(renderTarget).join("\n")}
   </details>`;
-}
-
-function pad(n: number): string {
-	return String(n).padStart(3, "0");
 }
 
 const STYLE = `
