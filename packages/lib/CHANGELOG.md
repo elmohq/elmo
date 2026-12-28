@@ -1,5 +1,46 @@
 # @workspace/lib
 
+## 0.8.3
+
+### Patch Changes
+
+- 77fb37c: Sentiment and mention judging now use Jev 1.16 going forward.
+- @workspace/config@0.8.3
+
+## 0.8.2
+
+### Patch Changes
+
+- de9837b: Added a direct Gemini API provider (`GEMINI_API_KEY`), so Elmo can now track Gemini through Google's API with optional Google Search grounding.
+- 6e9eb84: The OpenAI API provider can send requests to an OpenAI-compatible endpoint set in `OPENAI_BASE_URL`.
+- d7d5c90: Elmo now tracks GLM directly through the Z.ai API (`ZAI_API_KEY`), with optional web search, and can use it for brand onboarding.
+- Updated dependencies [de9837b]
+- Updated dependencies [6e9eb84]
+- Updated dependencies [d7d5c90]
+  - @workspace/config@0.8.2
+
+## 0.8.1
+
+### Patch Changes
+
+- @workspace/config@0.8.1
+
+## 0.8.0
+
+### Patch Changes
+
+- @workspace/config@0.8.0
+
+## 0.7.13
+
+### Patch Changes
+
+- 2dc9af2: The `mentionCount` in the runs API and MCP run tools no longer counts one mention twice when an alias is part of the name, such as Santander in Banco Santander. Runs judged earlier keep their previous count. None of the charts in the dashboard were affected.
+- a6b5d1a: The passages considered for sentiment analysis now take into account quoted sentences or Spanish question starts.
+- 1f69943: Onboarding now keeps a site's headings and lists when it reads the site without Jina Reader, so brand analysis and prompt suggestions get cleaner page content.
+- b307dc1: Meta can now be tracked through Cloro with the `meta:cloro:online` scrape target, which reads the answer that signed-out visitors get at meta.ai.
+- @workspace/config@0.7.13
+
 ## 0.7.12
 
 ### Patch Changes

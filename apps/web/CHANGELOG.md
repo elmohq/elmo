@@ -1,5 +1,96 @@
 # @workspace/web
 
+## 0.8.3
+
+### Patch Changes
+
+- bed2034: The competitors page now says that competitor updates take a few minutes to show, instead of implying they only apply to future answers.
+- 53c50ff: Query fan-out keeps accented and non-Latin words whole in its term and word-change lists (`Selbstständige` no longer becomes `selbst` and `ndige`).
+- 7372f93: Onboarding keeps accented and other non-ASCII letters in suggested tags (`moderação` no longer becomes `modera-o`).
+- d8623b4: "Clear Filters" in the command palette now clears country and language filters too.
+- d3fadf2: Filtering by several tags now shows only prompts that carry all of the selected tags.
+- aec0da8: Visibility charts always scale the y-axis from 0% to 100%, instead of stopping at the highest recorded value.
+- a84e6e8: Show each group of prompt variants as one visibility card, titled with the parent prompt and counting every variant's runs.
+- Updated dependencies [77fb37c]
+- Updated dependencies [d3fadf2]
+  - @workspace/lib@0.8.3
+  - @workspace/api-spec@0.8.3
+  - @workspace/deployment@0.8.3
+  - @workspace/config@0.8.3
+  - @workspace/og@0.8.3
+  - @workspace/ui@0.8.3
+
+## 0.8.2
+
+### Patch Changes
+
+- Updated dependencies [de9837b]
+- Updated dependencies [6e9eb84]
+- Updated dependencies [d7d5c90]
+  - @workspace/lib@0.8.2
+  - @workspace/config@0.8.2
+  - @workspace/deployment@0.8.2
+  - @workspace/og@0.8.2
+  - @workspace/api-spec@0.8.2
+  - @workspace/ui@0.8.2
+
+## 0.8.1
+
+### Patch Changes
+
+- ac4d3a2: Press Cmd+K (Ctrl+K on Windows and Linux) to jump to any page, brand, or prompt.
+- @workspace/api-spec@0.8.1
+  - @workspace/config@0.8.1
+  - @workspace/deployment@0.8.1
+  - @workspace/lib@0.8.1
+  - @workspace/og@0.8.1
+  - @workspace/ui@0.8.1
+
+## 0.8.0
+
+### Minor Changes
+
+- 506eea6: Prompts can now be asked from a chosen country: set a default on the brand or choose one per prompt, translate prompts into other languages, and filter every dashboard page, the API, and MCP by country and language.
+
+### Patch Changes
+
+- 1b29482: Prompts can now have variants: other wordings of the same question, grouped under it in prompt settings and each tracked as its own prompt.
+- Updated dependencies [506eea6]
+- Updated dependencies [1b29482]
+  - @workspace/api-spec@0.8.0
+  - @workspace/config@0.8.0
+  - @workspace/deployment@0.8.0
+  - @workspace/lib@0.8.0
+  - @workspace/og@0.8.0
+  - @workspace/ui@0.8.0
+
+## 0.7.13
+
+### Patch Changes
+
+- dd73c7a: A brand or competitor can have at most 50 aliases.
+- 556b213: Set `DATABASE_POOL_MAX` to cap how many database connections the web app and worker each keep open; serverless hosts default to 5.
+- ccd92a3: Charts no longer drop or shift a day when the selected date range crosses a daylight-saving change in your timezone.
+- bba5c7d: Visibility charts now render faster, so filtering, sorting and scrolling the prompt list are smoother.
+- ff60b66: The visibility page now loads its data with the page instead of after it, so charts appear sooner.
+- db0c4d7: Saving a new brand slug or creating an organization no longer stalls for a few seconds before the page moves.
+- 3235bb9: A tab left open after its session ends now sends you to sign in again and back to the same page, instead of showing empty or broken data.
+- e87f7ed: The sign-in page now sends you straight to your destination when you're already signed in, including after signing in from another tab.
+- 61b902b: The API now returns a 400 for an out-of-range or non-numeric page, limit, kMentions, or kCitations instead of clamping it into range.
+- b307dc1: Meta can now be tracked through Cloro with the `meta:cloro:online` scrape target, which reads the answer that signed-out visitors get at meta.ai.
+- 38c4e74: Filtering by tag and searching prompts on the visibility page now apply instantly instead of waiting on the server.
+- Updated dependencies [2dc9af2]
+- Updated dependencies [a6b5d1a]
+- Updated dependencies [61b902b]
+- Updated dependencies [1f69943]
+- Updated dependencies [b307dc1]
+  - @workspace/lib@0.7.13
+  - @workspace/api-spec@0.7.13
+  - @workspace/deployment@0.7.13
+  - @workspace/config@0.7.13
+  - @workspace/og@0.7.13
+  - @workspace/ui@0.7.13
+
 ## 0.7.12
 
 ### Patch Changes

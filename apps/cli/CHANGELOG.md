@@ -1,5 +1,32 @@
 # @elmohq/cli
 
+## 0.8.3
+
+### Patch Changes
+
+- 735c0d7: The `elmo lab audit` command now excludes images from sitemaps during processing.
+
+## 0.8.2
+
+### Patch Changes
+
+- de9837b: Added a direct Gemini API provider (`GEMINI_API_KEY`), so Elmo can now track Gemini through Google's API with optional Google Search grounding.
+- d7d5c90: Elmo now tracks GLM directly through the Z.ai API (`ZAI_API_KEY`), with optional web search, and can use it for brand onboarding.
+
+## 0.8.1
+
+No changes in this release.
+
+## 0.8.0
+
+No changes in this release.
+
+## 0.7.13
+
+### Patch Changes
+
+- b307dc1: Meta can now be tracked through Cloro with the `meta:cloro:online` scrape target, which reads the answer that signed-out visitors get at meta.ai.
+
 ## 0.7.12
 
 No changes in this release.

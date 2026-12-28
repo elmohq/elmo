@@ -5,6 +5,7 @@ export const DEFAULT_APP_URL = "http://localhost:3000/";
 
 /** Per-provider anchors are appended, so this must stay the page itself, not the docs index. */
 export const PROVIDERS_DOCS_URL = "https://www.elmohq.com/docs/user-guide/providers";
+export const COUNTRIES_DOCS_URL = "https://www.elmohq.com/docs/user-guide/countries-and-languages";
 
 /** The public docs, for the hosted product. In the app itself the API and MCP
  * pages document the deployment the viewer is signed in to. */

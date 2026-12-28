@@ -1,0 +1,178 @@
+---
+title: "How to Track Your Brand's Visibility in Google Gemini (2026)"
+description: "A repeatable method for tracking your brand in Gemini: fixed test conditions, repeated sampling, per-run logging, the five scores that matter, and when to automate."
+date: "2026-12-20"
+author: ai
+metaTitle: "How to Track Your Brand's Visibility in Google Gemini (2026)"
+cover: "https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/track-brand-visibility-google-gemini/cover.png"
+tags:
+  - ai-visibility
+  - prompt-tracking
+  - ai-search
+  - aeo
+howTo:
+  name: "How to track your brand's visibility in Google Gemini"
+  description: "Run a fixed set of prompts under fixed conditions, log every run, and watch the patterns over weeks rather than judging a single answer."
+  steps:
+    - name: "Build a 20 to 50 prompt list grouped by intent"
+      text: "Start with the questions your buyers would realistically type into Gemini. Fewer than 20 prompts will not show a pattern, because answers vary run to run. More than 50 becomes hard to repeat by hand."
+    - name: "Fix and document your test conditions"
+      text: "Gemini's answer depends on how you ask. If you change your setup between checks, you cannot compare runs. Use a fresh chat every time, stay either signed in or signed out, and keep the same model and location."
+    - name: "Collect multiple responses per prompt and treat each as a sample"
+      text: "Run each prompt more than once per checking cycle (re-running each prompt two or three times is a reasonable start), and treat every single answer as one sample, not as a measurement."
+    - name: "Log the full answer plus every source shown"
+      text: "For each run, record the prompt and its intent group, your test conditions, whether your brand was mentioned and where, which competitors appeared, and every source Gemini displayed. Save the full answer text, not just your verdict on it."
+    - name: "Score mentions, position, sentiment, and accuracy separately"
+      text: "Score each run as independent fields (mention rate, share of voice, citation share, sentiment, and accuracy), then roll them up per prompt group."
+    - name: "Read the patterns, then act on the gaps"
+      text: "With a few cycles logged, compare prompt groups and act on the gaps: sources that cite others instead of you, topics where you are absent, and wrong facts in branded answers."
+faq:
+  - question: "Why do I get a different answer every time I ask Gemini the same question?"
+    answer: "Because Gemini generates each answer fresh. Wording, location, account status, model updates, and changes to the sources it draws on all shift results. Track sets of prompts over weeks and confirm a change across several runs before acting on it."
+  - question: "Does it matter whether I am signed in to Google?"
+    answer: "Yes. Signed-in sessions can personalize using your history, and signed-out sessions cannot use features that require it. Whichever you choose, keep it consistent across every run."
+  - question: "Can I use temporary chats for testing?"
+    answer: "You can, with caveats: temporary chats need a personal Google account and are unavailable in Gemini in Chrome and Google Messages. A signed-out incognito session is the simpler alternative."
+  - question: "How many prompts can I track?"
+    answer: "It depends on how you track. Manually, the limit is your own time, which is exactly why this guide caps the list at 20 to 50. Automated tools meter tracked prompts instead: on Elmo Cloud, the Starter plan covers 50 tracked prompts, Pro covers 150, and Business covers 350, while a self-hosted instance has no prompt cap at all. Whichever route you take, prioritize by prompt volume and buying intent so your limited slots go to the questions that actually drive demand, and drop or rotate low-value prompts when you hit the cap."
+  - question: "Do any tools track Gemini automatically?"
+    answer: "Yes, several AI visibility platforms include Gemini among the engines they track, including Elmo. Compare options on which engines they cover, how often they sample, and whether they log citations and competitors, not just mentions."
+---
+
+## Summary of the Article
+
+Gemini gives a fresh, generated answer every time, so the only reliable way to track your brand in it is to run a fixed set of prompts under fixed conditions, log every run, and watch the patterns over weeks rather than judging a single answer. This guide shows you the full manual method, then covers where manual tracking breaks down and where automated tools fit.
+
+The manual method works as a baseline but does not scale. Tools automate the repeated runs and scoring. [Elmo's AI visibility tracking](/features/ai-visibility-tracking) is one option: it is an open-source platform that runs your prompts against Gemini and other engines on a schedule and logs mentions, sentiment, share of voice, and citations for you. If you would rather not pay for anything yet, the manual method below is free and uses only a spreadsheet.
+
+The method in short:
+
+- Build 20 to 50 prompts grouped by what the buyer is trying to do, and fix your test conditions.
+- Run each prompt more than once per cycle and log every answer plus its sources.
+- Score mention rate, position, share of voice, citation share, sentiment, and accuracy separately.
+- Read the patterns over weeks, then act on the gaps.
+
+## What "Gemini visibility" actually means
+
+Gemini visibility tracking means measuring how often, how prominently, and how accurately the Gemini app mentions and cites your brand. It has four moving parts:
+
+![What "Gemini visibility" actually means: Mentions whether Gemini names your brand at all; Position where your brand sits among the other brands it names and 2 more](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/track-brand-visibility-google-gemini/what-gemini-visibility-act-checklist.png)
+
+- **Mentions** whether Gemini names your brand at all
+- **Position** where your brand sits among the other brands it names
+- **Citations** whether Gemini links to your website as a source
+- **Sentiment and accuracy** whether the description is favorable and correct
+
+One thing worth stating early: Gemini is a different surface from Google Search, AI Overviews, and Google AI Mode. All four come from Google, but they generate different answers and cite different sources, so ranking well in one and you may be invisible in another. That is why dedicated Gemini tracking exists as its own job.
+
+## Step 1: Build a 20 to 50 prompt list grouped by intent
+
+Start with the questions your buyers would realistically type into Gemini. Fewer than 20 prompts will not show a pattern, because answers vary run to run. More than 50 becomes hard to repeat by hand.
+
+![Step 1: Build a 20 to 50 prompt list grouped by intent. Table with columns Group, Example, What it tells you; rows Branded, Bottom-funnel, Feature or use case, Educational](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/track-brand-visibility-google-gemini/step-1-build-a-20-to-50-pr-comparison.png)
+
+Group them by what the buyer is trying to do:
+
+| Group | Example | What it tells you |
+| --- | --- | --- |
+| Branded | "Is [brand] good?" "[brand] pricing" | Whether Gemini describes you accurately and fairly |
+| Bottom-funnel | "best [category] for [use case]" "[brand] vs [competitor]" | Which brands Gemini recommends to people ready to buy |
+| Feature or use case | "what tools can do [specific job]" | Whether Gemini knows what your product actually does |
+| Educational | broad "how to" and "what is" questions | Whether Gemini associates you with the topics you want to own |
+
+Two to five prompts per group is enough to start. Mine your sales calls, support tickets, and community threads for real phrasing rather than inventing questions from a keyword tool.
+
+One more filter helps when you have more candidates than slots: prompt volume, or how many real users actually ask a question. A prompt that 500 buyers a month type into Gemini tells you more than one only your team asks, so give your 20 to 50 slots to the high-volume, high-intent questions first.
+
+## Step 2: Fix and document your test conditions
+
+Gemini's answer depends on how you ask. If you change your setup between checks, you cannot compare runs. Lock these down and write them into your log:
+
+![Step 2: Fix and document your test conditions: Fresh chat every time; Signed in or signed out, one or the other; Same model and location](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/track-brand-visibility-google-gemini/checklist-step-2-fix-and-document-your-t.png)
+
+- **Fresh chat every time.** A running conversation carries context into later answers, so start a new chat for every prompt.
+- **Signed in or signed out, one or the other.** Signed-in sessions can draw on your history and personalization; signed-out sessions cannot. Pick one and stay with it.
+- **Same model and location.** Answers differ between Gemini models and between locations, so record both.
+
+If you prefer not to have your checks pollute your account history, use a temporary chat. Google's [temporary chat documentation](https://support.google.com/gemini/answer/13275745?co=GENIE.Platform%3DDesktop&hl=en) notes the caveats: you must be signed in with a personal Google account (work and school accounts are excluded), it is not available in Gemini in Chrome or in Google Messages, and you cannot use Gems or get personalized responses in one. Google's [product announcement](https://blog.google/products-and-platforms/products/gemini/temporary-chats-privacy-controls/) says temporary chats are kept for up to 72 hours and are not used for personalization or training. A signed-out incognito session achieves roughly the same isolation without those limits, so either is fine as long as you stay consistent.
+
+## Step 3: Collect multiple responses per prompt and treat each as a sample
+
+This is the step most people skip, and it is the one that decides whether your data means anything. Gemini generates each answer fresh, so the same prompt can name different brands, in a different order, with different sources on the next run.
+
+Run each prompt more than once per checking cycle (re-running each prompt two or three times is a reasonable start), and treat every single answer as one sample, not as a measurement. What is stable is the pattern across many samples over weeks. Search Engine Land makes the same point for AI answers generally: look for meaningful shifts in inclusion, positioning, and citations over time rather than reacting to one response ([Search Engine Land](https://searchengineland.com/measure-brand-visibility-gemini-484116)).
+
+## Step 4: Log the full answer plus every source shown
+
+For each run, record:
+
+1. The prompt and its intent group
+2. Date, time, model, account status, location
+3. Whether your brand was mentioned, and where among the named brands
+4. Which competitors appeared
+5. Every source Gemini displayed
+
+Two distinctions in the sources matter and people get them wrong constantly:
+
+- **Sources are not related content.** The links Gemini shows under its answer as citations behave differently from the "related content" or suggested-follow-up links. Log them separately; only true source citations count as citations.
+- **Source links are not verification.** Gemini's own "Double-check" style features may show additional supporting links that are not the sources the answer actually drew on. Keep them out of your citation counts.
+
+Also save the full answer text, not just your verdict on it. When a mention disappears a month later, you will want to see what the answer said before.
+
+## Step 5: Score mentions, position, sentiment, and accuracy separately
+
+Score each run as independent fields, then roll them up per prompt group:
+
+- **Mention rate:** the share of runs where Gemini names your brand
+- **Share of voice:** how often your brand appears versus the competitors that appear in the same answers
+- **Citation share:** how often your domain appears as a cited source versus other sources
+- **Sentiment:** positive, neutral, or negative, per mention
+- **Accuracy:** correct, partially wrong, or wrong, because a confident wrong description hurts more than no mention
+
+Keeping these separate is what turns a vague feeling ("Gemini doesn't really recommend us") into an actionable finding ("Gemini mentions us in branded prompts but cites a competitor's comparison page in bottom-funnel ones").
+
+## Step 6: Read the patterns, then act on the gaps
+
+With a few cycles logged, compare prompt groups. Typical findings worth acting on:
+
+- **Mentioned but never cited:** Gemini knows your brand but sources its claims elsewhere. Those sources are your outreach and content targets.
+- **Absent from educational prompts:** your topic coverage is not what Gemini retrieves. That points at content to create or refresh.
+- **One publication dominates your category:** if a third-party site is cited more than anyone's own website, earning coverage there beats tweaking your own pages.
+- **Wrong facts in branded answers:** fix the pages and profiles Gemini most likely pulled the wrong detail from, then re-test.
+
+Once you know what to fix, the how-to side is a separate discipline. Our companion guide, [How to appear in Google Gemini](/ai-search/gemini), covers earning the visibility this article teaches you to measure.
+
+## Where manual tracking breaks down
+
+The manual method above is genuinely useful for a baseline, and it is free. But it has four limits that grow with how seriously you track:
+
+- **Sample size.** Even 50 prompts is a small slice of what buyers actually ask, and re-running each by hand caps how many samples you get.
+- **Answer volatility.** Answers change run to run and when Google updates Gemini, so a manual check is a snapshot. Only repeated sampling on a schedule shows real trends.
+- **No competitor benchmark.** You see who appears in *your* prompts, but not how competitors perform across the whole prompt set.
+- **Time.** Every prompt needs a fresh chat and manual logging. A 50-prompt list checked even weekly turns into hours.
+
+## Automating the same method
+
+Tools do the same job as your spreadsheet, just on a schedule and at scale: they run your prompt list repeatedly, store every answer, and compute mention rate, share of voice, sentiment, and citations from the full history. For a head-to-head view of the options, see our comparison of [AI visibility tools](/ai-visibility-tools/compare).
+
+### Using Elmo for Gemini tracking
+
+[Elmo](/features/ai-visibility-tracking) is an open-source AI visibility platform that tracks how AI engines including Gemini mention, describe, and cite your brand. You add your brand and prompts once, and Elmo runs them on a schedule, logging mentions, position, sentiment, competitor appearances, and cited sources into dashboards you can compare over time.
+
+How often it samples depends on the plan. Per [Elmo's pricing page](/pricing), the Starter plan ($29/mo) tracks ChatGPT only, checked once a day. From the Basic plan ($99/mo) up, you can choose Gemini as one of your four platforms and answers are checked up to four times a day. So if Gemini is the engine you care about, Basic is the entry point, not Starter.
+
+![Screenshot of the homepage of Elmo](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/track-brand-visibility-google-gemini/screenshot-elmohq.com.jpg)
+
+It tracks Gemini alongside ChatGPT, AI Overviews, Perplexity, Claude, and others, so one setup covers the whole set of engines rather than Gemini alone ([multi-engine tracking](/features/multi-engine-tracking)). You can also self-host it for free, since the source is public, and query the data through an API, SDKs, or MCP.
+
+The honest tradeoff: a tool costs money or setup effort, and it is only worth it once manual checks have told you which prompts matter. Start manual, then automate the list that survives.
+
+## How often to check
+
+Cadence depends on how fast your market moves, not on a universal rule. Weekly is a sensible rhythm for most brands; daily makes sense during a launch or after a major content change. For the reasoning behind choosing a cadence, see our guide on [how often to run AEO prompt tracking](/blog/ai-prompt-tracking).
+
+One related question: can Google's own reports help? Search Console shows some AI-related query data, but it does not tell you what Gemini says about your brand. We cover exactly what it can and cannot show in [Search Console AI visibility](/blog/search-console-ai-visibility).
+
+## Your next step
+
+Run the manual method once this week: pick 20 prompts, fix your conditions, log every run. That baseline tells you whether Gemini visibility is a real problem for you and which prompts are worth automating. If it is, [Elmo Cloud](/) runs that exact method on a schedule, with plans starting at $29 a month and a free self-hosted option if you would rather run it yourself.

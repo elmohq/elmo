@@ -7,6 +7,8 @@ import { useState } from "react";
 import { formatUrlForDisplay } from "@/components/citations/shared";
 import { ListPagination, usePagedList } from "@/components/list-pagination";
 import type { Subreddit } from "@/lib/subreddits";
+import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 
 const SUBREDDITS_PAGE_SIZE = 8;
 
@@ -18,18 +20,15 @@ export function RedditCard({ subreddits }: { subreddits: Subreddit[] }) {
 		<Card>
 			<CardHeader>
 				<CardTitle className="flex items-center gap-1.5">
-					Reddit
+					{m.reddit()}
 					<Tooltip>
 						<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 						<TooltipContent className="max-w-xs text-sm font-normal">
-							Reddit communities most frequently cited by AI models. Extracted from all reddit.com URLs in your citation
-							data.
+							{m.reddit_communities_most_frequently()}
 						</TooltipContent>
 					</Tooltip>
 				</CardTitle>
-				<CardDescription>
-					Top cited subreddits — which Reddit communities AI models reference when answering your prompts
-				</CardDescription>
+				<CardDescription>{m.top_cited_subreddits_which()}</CardDescription>
 			</CardHeader>
 			<Separator />
 			<CardContent>
@@ -52,16 +51,20 @@ export function RedditCard({ subreddits }: { subreddits: Subreddit[] }) {
 										</span>
 										{sub.allNew && (
 											<Badge className="text-[10px] px-1.5 py-0 h-[18px] border-0 shadow-none bg-green-100 text-green-700">
-												NEW
+												{m.new_badge()}
 											</Badge>
 										)}
 										{!sub.allNew && sub.newPages > 0 && (
-											<span className="text-[10px] text-green-600 whitespace-nowrap">+{sub.newPages} new</span>
+											<span className="text-[10px] text-green-600 whitespace-nowrap">
+												{m.new_pages_count({ newPages: sub.newPages })}
+											</span>
 										)}
-										{sub.hasDropped && <span className="text-[10px] text-red-500 whitespace-nowrap">some dropped</span>}
+										{sub.hasDropped && (
+											<span className="text-[10px] text-red-500 whitespace-nowrap">{m.some_dropped()}</span>
+										)}
 									</button>
 									<div className="flex items-center gap-2 shrink-0 ml-3">
-										<span className="text-sm font-semibold tabular-nums">{sub.count.toLocaleString()}</span>
+										<span className="text-sm font-semibold tabular-nums">{sub.count.toLocaleString(getLocale())}</span>
 										<a
 											href={`https://reddit.com/${sub.name}`}
 											target="_blank"
@@ -87,12 +90,12 @@ export function RedditCard({ subreddits }: { subreddits: Subreddit[] }) {
 													{u.title || formatUrlForDisplay(u.url)}
 													{u.isNew && (
 														<Badge className="text-[9px] px-1 py-0 h-[14px] border-0 shadow-none bg-green-100 text-green-700 shrink-0">
-															NEW
+															{m.new_badge()}
 														</Badge>
 													)}
 												</span>
 												<span className="tabular-nums text-muted-foreground shrink-0 ml-3">
-													{u.count.toLocaleString()}
+													{u.count.toLocaleString(getLocale())}
 												</span>
 											</a>
 										))}

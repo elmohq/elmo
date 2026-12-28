@@ -23,25 +23,32 @@ const customers: Customer[] = [
 		render: () => <SpeakeasyLockup />,
 	},
 	{
-		name: "TradeSites",
-		url: "https://www.tradesites.ai/?ref=elmo",
-		linkClass: "group/ts flex h-6 items-center",
-		render: () => (
-			<TradeSitesWordmark className="grayscale transition-[filter] duration-150 group-hover/ts:grayscale-0" />
-		),
-	},
-	{
-		name: "Record Ranks",
-		url: "https://recordranks.com/?ref=elmo",
-		linkClass: "group/rr flex h-6 items-center",
+		name: "Airbyte",
+		url: "https://airbyte.com/?ref=elmo",
+		linkClass: "group/ab flex h-6 items-center",
 		render: () => (
 			<img
-				src="/recordranks-logo.svg"
-				width={106}
+				src="/airbyte-logo.svg"
+				width={94}
 				height={24}
 				alt=""
 				aria-hidden="true"
-				className="block h-6 w-auto grayscale transition-[filter] duration-150 group-hover/rr:grayscale-0"
+				className="block h-6 w-auto opacity-60 grayscale transition-[filter,opacity] duration-150 group-hover/ab:opacity-100 group-hover/ab:grayscale-0"
+			/>
+		),
+	},
+	{
+		name: "Cura",
+		url: "https://cura.inc/?ref=elmo",
+		linkClass: "group/cura flex h-6 items-center",
+		render: () => (
+			<img
+				src="/cura-logo.svg"
+				width={64}
+				height={18}
+				alt=""
+				aria-hidden="true"
+				className="block h-[18px] w-auto opacity-60 transition-opacity duration-150 group-hover/cura:opacity-100"
 			/>
 		),
 	},
@@ -51,7 +58,7 @@ const customers: Customer[] = [
 		linkClass: "group/ah flex h-6 items-center",
 		render: () => (
 			<img
-				src="/askhotel-logo.png"
+				src="/askhotel-logo.webp"
 				width={95}
 				height={24}
 				alt=""
@@ -76,21 +83,51 @@ const customers: Customer[] = [
 		),
 	},
 	{
-		name: "Cura",
-		url: "https://cura.inc/?ref=elmo",
-		linkClass: "group/cura flex h-6 items-center",
+		name: "TradeSites",
+		url: "https://www.tradesites.ai/?ref=elmo",
+		linkClass: "group/ts flex h-6 items-center",
+		render: () => (
+			<TradeSitesWordmark className="grayscale transition-[filter] duration-150 group-hover/ts:grayscale-0" />
+		),
+	},
+	{
+		name: "Record Ranks",
+		url: "https://recordranks.com/?ref=elmo",
+		linkClass: "group/rr flex h-6 items-center",
 		render: () => (
 			<img
-				src="/cura-logo.svg"
-				width={64}
-				height={18}
+				src="/recordranks-logo.svg"
+				width={106}
+				height={24}
 				alt=""
 				aria-hidden="true"
-				className="block h-[18px] w-auto opacity-60 transition-opacity duration-150 group-hover/cura:opacity-100"
+				className="block h-6 w-auto grayscale transition-[filter] duration-150 group-hover/rr:grayscale-0"
 			/>
 		),
 	},
 ];
+
+export function CustomerLogos({ className = "" }: { className?: string }) {
+	return (
+		<ul
+			className={`grid grid-cols-2 items-center justify-items-center gap-x-10 gap-y-8 sm:grid-cols-4 md:gap-x-14 md:gap-y-10 ${className}`}
+		>
+			{customers.map((c) => (
+				<li key={c.name} className="flex h-6 items-center">
+					<a
+						href={c.url}
+						target="_blank"
+						rel={c.nofollow ? "nofollow noopener noreferrer" : "noopener noreferrer"}
+						className={`${c.linkClass} rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600`}
+						aria-label={c.name}
+					>
+						{c.render()}
+					</a>
+				</li>
+			))}
+		</ul>
+	);
+}
 
 export function LogoStrip() {
 	return (
@@ -101,24 +138,10 @@ export function LogoStrip() {
 						id="social-proof"
 						className="max-w-[24ch] text-2xl font-semibold tracking-[-0.025em] text-balance text-zinc-950 md:text-3xl"
 					>
-						Used by 250+ brands to optimize their AI visibility
+						Used by 300+ brands to optimize their AI visibility
 					</h2>
 				</div>
-				<ul className="mt-10 flex flex-wrap items-center justify-center gap-x-10 gap-y-6 md:gap-x-14">
-					{customers.map((c) => (
-						<li key={c.name} className="flex h-6 items-center">
-							<a
-								href={c.url}
-								target="_blank"
-								rel={c.nofollow ? "nofollow noopener noreferrer" : "noopener noreferrer"}
-								className={`${c.linkClass} rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600`}
-								aria-label={c.name}
-							>
-								{c.render()}
-							</a>
-						</li>
-					))}
-				</ul>
+				<CustomerLogos className="mx-auto mt-10 max-w-4xl" />
 			</div>
 		</section>
 	);

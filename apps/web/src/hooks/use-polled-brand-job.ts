@@ -3,8 +3,6 @@ import { useCallback, useEffect, useReducer, useRef } from "react";
 import { idlePolledJob, isPolledJobRunning, type PolledJobStatus, polledJobReducer } from "@/lib/polled-job";
 import { useWriteErrorMessage } from "@/lib/write-errors";
 
-export type { PolledJobStatus } from "@/lib/polled-job";
-
 const POLL_INTERVAL_MS = 2000;
 const TIMEOUT_MS = 6 * 60 * 1000;
 

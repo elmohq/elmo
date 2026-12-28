@@ -6,8 +6,10 @@ import { Popover, PopoverContent, PopoverTrigger } from "@workspace/ui/component
 import { Spinner } from "@workspace/ui/components/spinner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { useState } from "react";
+import { RichMessage } from "@/components/rich-message";
 import { SiteIcon } from "@/components/site-icon";
 import { useBrand } from "@/hooks/use-brands";
+import { m } from "@/paraglide/messages";
 import { addDomainToBrandFn, addDomainToCompetitorFn, createCompetitorFromDomainFn } from "@/server/brands";
 
 export function TrackDomainPopover({
@@ -40,7 +42,7 @@ export function TrackDomainPopover({
 
 	const handleError = (e: unknown) => {
 		setSaving(false);
-		setError("Something went wrong. Please try again.");
+		setError(m.something_went_wrong_please());
 		Sentry.captureException(e);
 	};
 
@@ -94,7 +96,7 @@ export function TrackDomainPopover({
 					<button
 						type="button"
 						className="shrink-0 p-1 rounded hover:bg-muted cursor-pointer text-muted-foreground hover:text-foreground transition-colors"
-						title={`Track ${domain}`}
+						title={m.track_domain({ domain })}
 					/>
 				}
 			>
@@ -103,19 +105,21 @@ export function TrackDomainPopover({
 			<PopoverContent className="w-72 p-3" align="end">
 				<div className="space-y-3">
 					<p className="text-xs font-medium">
-						Track <strong>{domain}</strong>
+						{m.track()} <strong>{domain}</strong>
 					</p>
 
 					{error && <p className="text-xs text-destructive bg-destructive/10 rounded px-2 py-1.5">{error}</p>}
 
 					<div className="space-y-1">
 						<div className="flex items-center gap-1">
-							<p className="text-[11px] text-muted-foreground">Add as brand domain</p>
+							<p className="text-[11px] text-muted-foreground">{m.add_as_brand_domain()}</p>
 							<Tooltip>
 								<TooltipTrigger render={<IconInfoCircle className="h-3 w-3 text-muted-foreground cursor-help" />} />
 								<TooltipContent className="max-w-xs text-xs font-normal">
-									Applies <strong>retroactively</strong> &mdash; all existing and future citations from this domain will
-									be classified as your brand.
+									<RichMessage
+										message={m.classify_domain_as_brand}
+										tags={{ strong: (children) => <strong>{children}</strong> }}
+									/>
 								</TooltipContent>
 							</Tooltip>
 						</div>
@@ -126,19 +130,21 @@ export function TrackDomainPopover({
 							className="flex w-full items-center gap-1.5 text-left text-xs px-2 py-1.5 rounded hover:bg-muted cursor-pointer disabled:opacity-50 transition-colors"
 						>
 							<SiteIcon domain={brand?.website} size="sm" />
-							{brandName || "My brand"}
+							{brandName || m.my_brand()}
 						</button>
 					</div>
 
 					{competitors.length > 0 && (
 						<div className="space-y-1">
 							<div className="flex items-center gap-1">
-								<p className="text-[11px] text-muted-foreground">Add to existing competitor</p>
+								<p className="text-[11px] text-muted-foreground">{m.add_to_existing_competitor()}</p>
 								<Tooltip>
 									<TooltipTrigger render={<IconInfoCircle className="h-3 w-3 text-muted-foreground cursor-help" />} />
 									<TooltipContent className="max-w-xs text-xs font-normal">
-										Applies <strong>retroactively</strong> &mdash; all existing and future citations from this domain
-										will be classified under the selected competitor.
+										<RichMessage
+											message={m.classify_domain_as_competitor}
+											tags={{ strong: (children) => <strong>{children}</strong> }}
+										/>
 									</TooltipContent>
 								</Tooltip>
 							</div>
@@ -160,12 +166,12 @@ export function TrackDomainPopover({
 					)}
 
 					<div className="space-y-1.5">
-						<p className="text-[11px] text-muted-foreground">Or create new competitor:</p>
+						<p className="text-[11px] text-muted-foreground">{m.or_create_new_competitor()}</p>
 						<div className="flex gap-1.5">
 							<Input
 								value={newName}
 								onChange={(e) => setNewName(e.target.value)}
-								placeholder="Competitor name"
+								placeholder={m.competitor_name()}
 								className="h-7 text-xs"
 								onKeyDown={(e) => {
 									if (e.key === "Enter") {
@@ -181,7 +187,7 @@ export function TrackDomainPopover({
 								disabled={saving || !newName.trim()}
 								className="h-7 px-2 text-xs cursor-pointer shrink-0"
 							>
-								Add
+								{m.add()}
 							</Button>
 						</div>
 					</div>

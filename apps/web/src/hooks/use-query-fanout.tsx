@@ -1,14 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
 import { useResolvedBrandId } from "@/hooks/use-brand-id";
 import type { LookbackPeriod } from "@/lib/lookback";
+import { browserTimezone } from "@/lib/viewer-timezone";
 import { getQueryFanoutFn } from "@/server/query-fanout";
 
 export interface QueryFanoutFilters {
 	lookback?: LookbackPeriod;
 	model?: string;
 	tags?: string[];
-	/** Scope to one prompt (prompt-details Web Queries tab) — lists come back uncapped. */
-	promptId?: string;
+	countries?: string[];
+	languages?: string[];
+	/** Scope to these prompts (prompt-details Web Queries tab) — lists come back uncapped. */
+	promptIds?: string[];
 }
 
 const queryFanoutKeys = {
@@ -28,8 +31,10 @@ export function useQueryFanout(brandId?: string, filters?: QueryFanoutFilters) {
 					lookback: filters?.lookback ?? "1m",
 					model: filters?.model,
 					tags: filters?.tags?.join(","),
-					promptId: filters?.promptId,
-					timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+					countries: filters?.countries?.join(","),
+					languages: filters?.languages?.join(","),
+					promptIds: filters?.promptIds,
+					timezone: browserTimezone(),
 				},
 			}),
 		enabled: !!resolvedBrandId,

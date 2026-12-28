@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildChannelMix, type ChannelRows } from "@/lib/citation-channels";
+import { buildChannelMix, type ChannelRows, channelLabel } from "@/lib/citation-channels";
 
 const brand = { name: "Acme", domains: ["acme.example"] };
 const competitors = [
@@ -72,7 +72,7 @@ describe("channel mix", () => {
 			{ url: "https://news.example/story", count: 4, category: "editorial" },
 			{ url: "https://forum.example/t/1", count: 2, category: "social" },
 		]);
-		expect(channels.map((c) => [c.label, c.citations])).toEqual([
+		expect(channels.map((c) => [channelLabel(c.key), c.citations])).toEqual([
 			["Editorial", 4],
 			["Forums & Communities", 2],
 		]);

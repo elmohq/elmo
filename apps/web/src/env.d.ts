@@ -39,11 +39,16 @@ declare global {
 		interface ProcessEnv {
 			readonly DEPLOYMENT_MODE: string;
 			readonly DATABASE_URL: string;
+			readonly DATABASE_POOL_MAX?: string;
 			readonly APP_URL?: string;
 			readonly SCRAPE_TARGETS?: string;
 			readonly OPENAI_API_KEY: string;
+			readonly OPENAI_BASE_URL?: string;
 			readonly ANTHROPIC_API_KEY: string;
 			readonly MISTRAL_API_KEY?: string;
+			readonly GEMINI_API_KEY?: string;
+			readonly ZAI_API_KEY?: string;
+			readonly ZAI_BASE_URL?: string;
 			readonly OPENROUTER_API_KEY?: string;
 			readonly SEARCHAPI_API_KEY?: string;
 			readonly OLOSTEP_API_KEY?: string;

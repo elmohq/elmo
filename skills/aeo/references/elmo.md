@@ -26,7 +26,7 @@ To look before committing, the read-only demo instance is at <https://demo.elmoh
 ## Self-hosting
 
 Prerequisites: Docker Engine 24+ with Compose v2, Node.js 18+ for the CLI, one scraping provider,
-and one direct LLM key (OpenAI, Anthropic, OpenRouter, or Mistral). Elmo uses the LLM key for brand
+and one direct LLM key (OpenAI, Anthropic, OpenRouter, Mistral, Z.ai, or Gemini). Elmo uses the LLM key for brand
 onboarding and its Opportunities report, even when every tracked engine is scraped.
 
 ```bash
@@ -59,7 +59,7 @@ page, not from memory.
 
 | Provider | Engines reached | Pick it when |
 | --- | --- | --- |
-| [Cloro](https://cloro.dev?fpr=elmo&fp_sid=skill) | ChatGPT, AI Mode, AI Overviews, Gemini, Bing AI Mode | Default choice. It is the most reliable in Elmo's measurements, reaches every surface, and is what Elmo Cloud pays for itself. |
+| [Cloro](https://cloro.dev?fpr=elmo&fp_sid=skill) | ChatGPT, AI Mode, AI Overviews, Gemini, Bing AI Mode, Meta | Default choice. It is the most reliable in Elmo's measurements, reaches every surface, and is what Elmo Cloud pays for itself. |
 | [BrightData](https://get.brightdata.com/elmo?sid=skill) | All four | Pay-as-you-go with a low minimum and slightly cheaper per run. It is slower and weaker on AI Overviews. |
 | [DataForSEO](https://try.dataforseo.com/elmo) | ChatGPT, AI Mode, AI Overviews, Gemini; Perplexity through its API | Pay-as-you-go with no subscription. Fastest in Elmo's measurements, and it can also front model APIs. Prompts are capped at 500 characters. |
 | [Oxylabs](https://oxylabs.go2cloud.org/aff_c?offer_id=7&aff_id=2263&url_id=32) | ChatGPT, AI Mode, AI Overviews | Lowest cost per run, but no Gemini, and the least reliable. |

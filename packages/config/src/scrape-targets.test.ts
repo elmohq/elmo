@@ -5,7 +5,7 @@ import {
 	parseScrapeTargets,
 	providersByModel,
 	retiredScrapeTargets,
-	STATUS_TARGETS,
+	SUPPORTED_TARGETS,
 } from "./scrape-targets";
 
 describe("parseScrapeTargets", () => {
@@ -137,7 +137,7 @@ describe("round-trip", () => {
 });
 
 describe("providersByModel", () => {
-	it("lists every provider STATUS_TARGETS exercises for a model, deduped and sorted", () => {
+	it("lists every supported provider for a model, deduped and sorted", () => {
 		const map = providersByModel();
 		// ChatGPT is the most widely served surface, via scrapers and APIs alike.
 		const chatgpt = map.get("chatgpt") ?? [];
@@ -146,8 +146,8 @@ describe("providersByModel", () => {
 		expect(chatgpt).toEqual([...new Set(chatgpt)].sort());
 	});
 
-	it("covers every model STATUS_TARGETS names, and nothing else", () => {
-		const fromTargets = new Set(parseScrapeTargets(STATUS_TARGETS.join(",")).map((t) => t.model));
+	it("covers every supported model, and nothing else", () => {
+		const fromTargets = new Set(parseScrapeTargets(SUPPORTED_TARGETS.join(",")).map((t) => t.model));
 		expect(new Set(providersByModel().keys())).toEqual(fromTargets);
 	});
 });

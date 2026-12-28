@@ -180,30 +180,8 @@ export function OpportunitiesPageGraphic() {
 }
 
 // ---------------------------------------------------------------------------
-// 08 — Prompts
-// ---------------------------------------------------------------------------
-
-export function PromptSearchGraphic() {
-	return (
-		<Screenshot
-			src="/screenshots/prompts.png"
-			alt="Prompt filtering with the Tags dropdown open showing Basketball and Kids selected"
-		/>
-	);
-}
-
-// ---------------------------------------------------------------------------
 // 09 — Deep Dive
 // ---------------------------------------------------------------------------
-
-export function PromptDetailGraphic() {
-	return (
-		<Screenshot
-			src="/screenshots/prompt-detail.png"
-			alt="Prompt history detail showing an individual AI response with the brands it mentioned and the sources behind it"
-		/>
-	);
-}
 
 export function PromptSettingsGraphic() {
 	return (

@@ -64,6 +64,13 @@ describe("validateScrapeTargets", () => {
 		);
 	});
 
+	it("throws when gemini-api provider has no version", () => {
+		const configs = [{ model: "gemini", provider: "gemini-api", webSearch: true }];
+		expect(() => validateScrapeTargets(configs, makeGetProvider({ "gemini-api": configuredProvider }))).toThrow(
+			"requires a version slug",
+		);
+	});
+
 	it("reports every misconfigured target at once", () => {
 		const configs = [
 			{ model: "chatgpt", provider: "nonexistent", webSearch: true },
@@ -246,7 +253,7 @@ describe("provider validateTarget", () => {
 
 	describe("cloro", () => {
 		it("accepts all supported surfaces with :online", () => {
-			for (const model of ["chatgpt", "gemini", "google-ai-mode", "google-ai-overview", "bing-ai-mode"]) {
+			for (const model of ["chatgpt", "gemini", "google-ai-mode", "google-ai-overview", "bing-ai-mode", "meta"]) {
 				expect(cloro.validateTarget!(config(model, "cloro", true))).toBeNull();
 			}
 		});

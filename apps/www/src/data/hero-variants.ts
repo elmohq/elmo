@@ -12,7 +12,7 @@ export interface HeroVariant {
  * these keys render: free text from the URL would let anyone put their own
  * words on our domain.
  */
-export const heroVariants: Record<string, HeroVariant> = {
+const heroVariants: Record<string, HeroVariant> = {
 	"ai-visibility": {
 		title: "Track Your Brand's AI Visibility",
 		lede: "See how often ChatGPT, Claude, Gemini, Perplexity, and Google AI Overviews mention your brand, how they describe it, and which competitors they recommend instead.",
