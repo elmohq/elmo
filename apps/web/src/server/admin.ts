@@ -5,7 +5,12 @@ import { assertCadenceAllowed, getBrandOrganizationId } from "@workspace/lib/ent
 import { analyzeBrand } from "@workspace/lib/onboarding";
 import { count, desc, eq, ilike, inArray, or } from "drizzle-orm";
 import { z } from "zod";
-import { ADMIN_BRAND_SORTS, ADMIN_PLAN_FILTERS, ADMIN_STATUS_GROUPS } from "@/lib/admin/brand-status";
+import {
+	ADMIN_BRAND_SORTS,
+	ADMIN_PLAN_FILTERS,
+	ADMIN_SEARCH_MAX_LENGTH,
+	ADMIN_STATUS_GROUPS,
+} from "@/lib/admin/brand-status";
 import { isAdmin, requireAuthSession } from "@/lib/auth/helpers";
 import { sendImmediatePromptJob } from "@/lib/job-scheduler";
 import { lookbackSchema } from "@/lib/lookback";
@@ -41,7 +46,7 @@ export const listAdminBrandsFn = createServerFn({ method: "GET" })
 	.validator(
 		z.object({
 			lookback: lookbackSchema,
-			search: z.string().max(200),
+			search: z.string().max(ADMIN_SEARCH_MAX_LENGTH),
 			group: z.enum(ADMIN_STATUS_GROUPS).nullable(),
 			plan: z.enum(ADMIN_PLAN_FILTERS).nullable(),
 			sort: z.enum(ADMIN_BRAND_SORTS),

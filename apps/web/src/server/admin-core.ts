@@ -113,7 +113,7 @@ async function loadBrandRows(window: DayWindow): Promise<AdminBrandRow[]> {
 			.select({
 				brandId: prompts.brandId,
 				enabled: sql<number>`(count(*) FILTER (WHERE ${prompts.enabled}))::int`,
-				added: sql<number>`(count(*) FILTER (WHERE (${prompts.createdAt} AT TIME ZONE 'UTC')::date BETWEEN ${window.from}::date AND ${window.to}::date))::int`,
+				added: sql<number>`(count(*) FILTER (WHERE ${prompts.enabled} AND (${prompts.createdAt} AT TIME ZONE 'UTC')::date BETWEEN ${window.from}::date AND ${window.to}::date))::int`,
 			})
 			.from(prompts)
 			.groupBy(prompts.brandId),
@@ -196,9 +196,7 @@ const byName = (a: AdminBrandRow, b: AdminBrandRow) => a.name.localeCompare(b.na
 
 const COMPARE: Record<AdminBrandSort, (a: AdminBrandRow, b: AdminBrandRow) => number> = {
 	status: (a, b) =>
-		ADMIN_BRAND_STATUSES.indexOf(a.status) - ADMIN_BRAND_STATUSES.indexOf(b.status) ||
-		b.latePrompts - a.latePrompts ||
-		newestFirst(a.lastRunAt, b.lastRunAt),
+		ADMIN_BRAND_STATUSES.indexOf(a.status) - ADMIN_BRAND_STATUSES.indexOf(b.status) || b.latePrompts - a.latePrompts,
 	name: byName,
 	prompts: (a, b) => b.enabledPrompts - a.enabledPrompts,
 	runs: (a, b) => b.runs - a.runs,

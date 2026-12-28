@@ -5,6 +5,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { SEARCH_DEBOUNCE_MS } from "@/hooks/use-debounced-value";
 import {
 	ADMIN_PLAN_FILTERS,
+	ADMIN_SEARCH_MAX_LENGTH,
 	ADMIN_STATUS_GROUPS,
 	type AdminPlanFilter,
 	type AdminStatusGroup,
@@ -34,7 +35,7 @@ export function StatusTabs({
 			type="button"
 			aria-pressed={selected === group}
 			onClick={() => onSelect(group)}
-			className={`cursor-pointer rounded px-3 py-1 text-sm ${
+			className={`shrink-0 cursor-pointer whitespace-nowrap rounded px-3 py-1 text-sm ${
 				selected === group ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground"
 			}`}
 		>
@@ -49,7 +50,7 @@ export function StatusTabs({
 		</button>
 	);
 	return (
-		<div className="flex rounded-md bg-muted p-1">
+		<div className="flex max-w-full overflow-x-auto rounded-md bg-muted p-1">
 			{tab(undefined, m.all(), all)}
 			{ADMIN_STATUS_GROUPS.map((group) => tab(group, GROUP_LABELS[group](), counts?.[group]))}
 		</div>
@@ -78,6 +79,7 @@ export function SearchBox({ value, onSearch }: { value: string; onSearch: (term:
 	return (
 		<Input
 			type="search"
+			maxLength={ADMIN_SEARCH_MAX_LENGTH}
 			aria-label={m.search_brands_and_organizations()}
 			placeholder={m.search_brands_and_organizations()}
 			value={text}
@@ -99,7 +101,7 @@ export function PlanFilter({
 	const labelOf = (plan: string) => {
 		const key = ADMIN_PLAN_FILTERS.find((option) => option === plan);
 		if (!key) return m.all_plans();
-		return key === "none" ? m.no_plan() : planDisplayName(key);
+		return key === "none" ? m.brand_status_no_plan() : planDisplayName(key);
 	};
 	return (
 		<Select

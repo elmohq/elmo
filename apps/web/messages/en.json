@@ -1536,6 +1536,7 @@
 	"run_health": "Run Health",
 	"queue_summary": "{waiting} waiting, {running} running, {scheduled} scheduled",
 	"percent_failed": "{percent}% failed",
+	"under_one_percent_failed": "<1% failed",
 	"provider_calls_today": [
 		{
 			"declarations": ["input provider", "input calls", "input count", "local countPlural = count: plural"],

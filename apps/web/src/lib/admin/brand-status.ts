@@ -115,6 +115,7 @@ export function describePlan(
 	return { key: entitlements.planKey ?? formerKey, state, date: date?.toISOString() ?? null };
 }
 
+export const ADMIN_SEARCH_MAX_LENGTH = 200;
 export const ADMIN_BRAND_SORTS = ["status", "name", "prompts", "runs", "lastRun"] as const;
 export type AdminBrandSort = (typeof ADMIN_BRAND_SORTS)[number];
 export const ADMIN_PLAN_FILTERS = [...PLAN_KEYS, "custom", "none"] as const;

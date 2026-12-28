@@ -28,7 +28,7 @@ const NEEDS_NOTICE = new Set<AdminPlan["state"]>(["canceling", "past_due", "paus
 export function PlanCell({ plan }: { plan: AdminPlan }) {
 	return (
 		<>
-			<div>{plan.key ? planDisplayName(plan.key) : m.no_plan()}</div>
+			<div>{plan.key ? planDisplayName(plan.key) : m.brand_status_no_plan()}</div>
 			{plan.state !== "active" && (
 				<div className={`text-xs ${NEEDS_NOTICE.has(plan.state) ? "text-amber-700" : "text-muted-foreground"}`}>
 					{planStateText(plan)}
