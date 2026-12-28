@@ -8,7 +8,7 @@ let boss: PgBoss | undefined;
 const poolOptions: PoolConfig = {
 	keepAlive: true,
 	keepAliveInitialDelayMillis: 10_000,
-	query_timeout: 30 * 60_000,
+	query_timeout: 10 * 60_000,
 };
 
 // Built on first use rather than at import so startup env validation runs first.
