@@ -22,6 +22,30 @@ export function isOpenSource(competitor: Competitor): boolean {
 	return (competitor.features.openSource ?? false) || competitor.category === "open-source";
 }
 
+export function tracksCopilot(competitor: Competitor): boolean {
+	return competitor.features.copilot === true;
+}
+
+export function getCopilotRisk(tools: Competitor[]): { heading: string; body: string } | undefined {
+	const names = tools.filter(tracksCopilot).map((t) => t.name);
+	if (names.length === 0) return undefined;
+	const subject =
+		names.length <= 3
+			? joinList(names, "and")
+			: names.length === tools.length
+				? "these tools"
+				: "several of these tools";
+	return {
+		heading: `Copilot tracking from ${subject} may break Microsoft's terms.`,
+		body: "Copilot requires users to log in, and Microsoft's terms prohibit scraping its AI services. Tools that do it anyway risk legal action and account bans, which can cut off your data without warning.",
+	};
+}
+
+function joinList(items: string[], conjunction: "and" | "or"): string {
+	if (items.length <= 2) return items.join(` ${conjunction} `);
+	return `${items.slice(0, -1).join(", ")}, ${conjunction} ${items[items.length - 1]}`;
+}
+
 const INTEGRATION_FEATURES = [
 	["sentimentAnalysis", "sentiment analysis"],
 	["dataExportApi", "API access"],
@@ -31,13 +55,9 @@ const INTEGRATION_FEATURES = [
 function integrationSummary(competitor: Competitor): string {
 	const has = INTEGRATION_FEATURES.filter(([key]) => competitor.features[key]).map(([, label]) => label);
 	const lacks = INTEGRATION_FEATURES.filter(([key]) => !competitor.features[key]).map(([, label]) => label);
-	const list = (items: string[], conjunction: string) =>
-		items.length <= 2
-			? items.join(` ${conjunction} `)
-			: `${items.slice(0, -1).join(", ")}, ${conjunction} ${items[items.length - 1]}`;
 	if (lacks.length === 0) return `${competitor.name} offers all three as well.`;
-	if (has.length === 0) return `We have not found ${competitor.name} offering ${list(lacks, "or")}.`;
-	return `${competitor.name} offers ${list(has, "and")}, but we have not found it offering ${list(lacks, "or")}.`;
+	if (has.length === 0) return `We have not found ${competitor.name} offering ${joinList(lacks, "or")}.`;
+	return `${competitor.name} offers ${joinList(has, "and")}, but we have not found it offering ${joinList(lacks, "or")}.`;
 }
 
 const GETCITO_FORK_DATE = "July 10, 2026";
@@ -52,7 +72,7 @@ const SOUNDBITE_ENGINES: FeatureKey[] = [
 	"gemini",
 	"perplexity",
 	"claude",
-	"copilot",
+	"bingAi",
 	"grok",
 ];
 
@@ -70,11 +90,6 @@ const RESTRICTIVE_LICENSES: Record<string, string> = {
 	"FSL-1.1-ALv2": "source-available under the FSL, which bars competing commercial use for two years",
 	"BUSL-1.1": "source-available under the BSL, which restricts production use",
 };
-
-function joinOr(items: string[]): string {
-	if (items.length <= 2) return items.join(" or ");
-	return `${items.slice(0, -1).join(", ")}, or ${items[items.length - 1]}`;
-}
 
 /** The soundbite for a tool that shut down, pivoted, or was bought, if it did. */
 function fateSoundbite(competitor: Competitor): string | undefined {
@@ -121,8 +136,9 @@ export function getSoundbite(competitor: Competitor): string {
 	);
 
 	const gaps: string[] = [];
-	if (missingEngines.length > 0) gaps.push(`doesn't list ${joinOr(missingEngines.slice(0, 3))} among its engines`);
-	if (missingFeatures.length > 0) gaps.push(`has no ${joinOr(missingFeatures.slice(0, 2))}`);
+	if (missingEngines.length > 0)
+		gaps.push(`doesn't list ${joinList(missingEngines.slice(0, 3), "or")} among its engines`);
+	if (missingFeatures.length > 0) gaps.push(`has no ${joinList(missingFeatures.slice(0, 2), "or")}`);
 	if (gaps.length > 0) {
 		return `${name} ${gaps.join(" and ")}. Elmo has all of that, and it's free to self-host.`;
 	}
@@ -150,7 +166,7 @@ export function getComparisonVerdict(competitor: Competitor): string {
 	}
 
 	if (isOpenSource(competitor)) {
-		return `Elmo and ${name} are both open-source AI visibility tools you can self-host and audit. Elmo's focus is transparent, independently verifiable tracking across ChatGPT, Google AI Overviews and AI Mode, Gemini, Perplexity, Copilot, and Claude — with white-label support for agencies and a documented methodology behind every number.`;
+		return `Elmo and ${name} are both open-source AI visibility tools you can self-host and audit. Elmo's focus is transparent, independently verifiable tracking across ChatGPT, Google AI Overviews and AI Mode, Gemini, Perplexity, Bing AI Mode, and Claude — with white-label support for agencies and a documented methodology behind every number.`;
 	}
 
 	const noun = CATEGORY_NOUN[competitor.category];
@@ -189,7 +205,7 @@ export function getComparisonFaqs(competitor: Competitor): FaqItem[] {
 			},
 			{
 				question: `Is Elmo a free, open-source alternative to ${name}?`,
-				answer: `Yes. Elmo is free to self-host under MIT, with unlimited prompts and every model, covering ChatGPT, Google AI Overviews and AI Mode, Gemini, Perplexity, Copilot, Claude, and more. Unlike ${name}, it has not been thrown out and rewritten twice in a year.`,
+				answer: `Yes. Elmo is free to self-host under MIT, with unlimited prompts and every model, covering ChatGPT, Google AI Overviews and AI Mode, Gemini, Perplexity, Bing AI Mode, Claude, and more. Unlike ${name}, it has not been thrown out and rewritten twice in a year.`,
 			},
 		];
 	}
@@ -203,7 +219,7 @@ export function getComparisonFaqs(competitor: Competitor): FaqItem[] {
 
 	faqs.push({
 		question: `Is Elmo a free, open-source alternative to ${name}?`,
-		answer: `Yes. Elmo is a free, open-source alternative to ${name}. You can self-host the full platform at no cost, read every line of code, and track your AI visibility across ChatGPT, Google AI Overviews and AI Mode, Gemini, Perplexity, Copilot, Claude, and more without per-seat or per-prompt fees.`,
+		answer: `Yes. Elmo is a free, open-source alternative to ${name}. You can self-host the full platform at no cost, read every line of code, and track your AI visibility across ChatGPT, Google AI Overviews and AI Mode, Gemini, Perplexity, Bing AI Mode, Claude, and more without per-seat or per-prompt fees.`,
 	});
 
 	faqs.push({
@@ -217,6 +233,13 @@ export function getComparisonFaqs(competitor: Competitor): FaqItem[] {
 		question: `How do Elmo and ${name} compare on sentiment analysis, API access, and MCP?`,
 		answer: `Elmo includes all three: a 0 to 100 sentiment score for every AI answer that mentions you, a REST API with TypeScript and Python SDKs, and an MCP server so assistants like Claude Code and Cursor can query your data. ${integrationSummary(competitor)}`,
 	});
+
+	if (tracksCopilot(competitor)) {
+		faqs.push({
+			question: `Is it safe to use ${name} for Microsoft Copilot tracking?`,
+			answer: `Treat it as a risk. Copilot only answers signed-in users, and Microsoft's Services Agreement prohibits scraping or extracting data from its AI services unless Microsoft explicitly permits it. Ask ${name} how it collects Copilot answers and whether it is authorized to. Elmo leaves Copilot out for this reason and tracks Bing AI Mode, which answers signed-out visitors.`,
+		});
+	}
 
 	faqs.push({
 		question: `Can I self-host Elmo instead of ${name}?`,

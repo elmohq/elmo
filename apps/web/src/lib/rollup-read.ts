@@ -13,7 +13,7 @@ import {
 	isoInstant,
 	localDate,
 	queryPg,
-	scopeFilter,
+	rollupScope,
 	uuidList,
 } from "@/lib/analytics-sql";
 import { type CitationOwner, containing, type OwnedDomains, ownersCte, pageOf } from "@/lib/citation-read";
@@ -130,8 +130,6 @@ export interface CitationCountByModelRow {
 	model: string;
 	count: number;
 }
-
-const rollupScope = (scope: AnalyticsScope, alias?: string) => scopeFilter(scope, { time: "bucket", alias });
 
 const runSums = sql`
 	coalesce(sum(runs), 0)::int AS runs,
@@ -340,6 +338,17 @@ export async function getCitationTotal(scope: AnalyticsScope): Promise<number> {
 		WHERE ${rollupScope(scope)}
 	`);
 	return Number(rows[0]?.total ?? 0);
+}
+
+export async function getPerPromptCitationTotals(
+	scope: AnalyticsScope,
+): Promise<{ prompt_id: string; citations: number }[]> {
+	return queryPg<{ prompt_id: string; citations: number }>(sql`
+		SELECT prompt_id, coalesce(sum(citations), 0)::int AS citations
+		FROM rollup_citation_urls
+		WHERE ${rollupScope(scope)}
+		GROUP BY prompt_id
+	`);
 }
 
 export async function getCitationUrlStats(scope: AnalyticsScope): Promise<CitationUrlStats[]> {

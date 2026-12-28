@@ -1,3 +1,4 @@
+import { type MessageText, resolveText } from "@/lib/message-text";
 import { routeSubjects } from "@/lib/route-subject";
 
 interface RouteMatchContext {
@@ -20,19 +21,22 @@ export function buildTitle(pageName: string, opts: { appName: string; subject?: 
 }
 
 interface HeadArgs {
-	match: RouteMatchContext & { staticData?: { crumb?: string } };
+	match: RouteMatchContext & { staticData?: { crumb?: MessageText } };
 	matches: Array<{ routeId: string; context?: unknown; loaderData?: unknown }>;
 }
 
-export function pageHead(page: { title?: string; description?: string }) {
+const resolveOptional = (text: MessageText | undefined) => (text === undefined ? undefined : resolveText(text));
+
+export function pageHead(page: { title?: MessageText; description?: MessageText }) {
 	return ({ match, matches }: HeadArgs) => {
 		const { organization, brand } = routeSubjects(matches);
-		const name = page.title ?? match.staticData?.crumb;
+		const name = resolveOptional(page.title ?? match.staticData?.crumb);
+		const description = resolveOptional(page.description);
 		const appName = getAppName(match);
 		return {
 			meta: [
 				{ title: name ? buildTitle(name, { appName, subject: brand?.name ?? organization?.name }) : appName },
-				...(page.description ? [{ name: "description", content: page.description }] : []),
+				...(description ? [{ name: "description", content: description }] : []),
 			],
 		};
 	};

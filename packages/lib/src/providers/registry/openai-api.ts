@@ -25,7 +25,8 @@ const DEFAULT_RESEARCH_MODEL = "gpt-6-luna";
 
 function getOpenAIResponsesModel(model: string) {
 	const apiKey = getCredential("OPENAI_API_KEY");
-	const provider = apiKey ? createOpenAI({ apiKey }) : openai;
+	const baseURL = process.env.OPENAI_BASE_URL?.trim().replace(/\/+$/, "") || undefined;
+	const provider = createOpenAI({ apiKey, baseURL });
 	return provider.responses(model);
 }
 
@@ -57,6 +58,9 @@ function rebuildRawOutput(result: { text: string; sources: readonly { sourceType
 
 async function runOpenAI(prompt: string, model: string, options?: ProviderOptions): Promise<ScrapeResult> {
 	const webSearch = options?.webSearch === true;
+	const userLocation = options?.country
+		? { userLocation: { type: "approximate" as const, country: options.country } }
+		: {};
 
 	const result = await generateText({
 		// Routed through getOpenAIResponsesModel (not the bare `openai` global,
@@ -67,7 +71,12 @@ async function runOpenAI(prompt: string, model: string, options?: ProviderOption
 		toolChoice: webSearch ? "auto" : "none",
 		...(webSearch
 			? {
-					tools: { web_search: openai.tools.webSearch({ searchContextSize: OPENAI_WEB_SEARCH_CONTEXT_SIZE }) },
+					tools: {
+						web_search: openai.tools.webSearch({
+							searchContextSize: OPENAI_WEB_SEARCH_CONTEXT_SIZE,
+							...userLocation,
+						}),
+					},
 					providerOptions: { openai: { maxToolCalls: OPENAI_WEB_SEARCH_MAX_TOOL_CALLS } },
 				}
 			: {}),
@@ -99,7 +108,9 @@ export const openaiApi: Provider = {
 
 	isConfigured: configuredWhen("OPENAI_API_KEY"),
 
-	async run(model: string, prompt: string, options?: ProviderOptions): Promise<ScrapeResult> {
+	localizes: (config) => config.webSearch,
+
+	async run(_model: string, prompt: string, options?: ProviderOptions): Promise<ScrapeResult> {
 		const version = options?.version ?? DEFAULT_RESEARCH_MODEL;
 		return runOpenAI(prompt, version, options);
 	},

@@ -25,6 +25,7 @@ export const runSummarySchema = z.object({
 	model: z.string(),
 	provider: z.string().nullable(),
 	webSearchEnabled: z.boolean(),
+	country: z.string().nullable(),
 	brandMentioned: z.boolean(),
 	competitorsMentioned: z.array(z.string()),
 	assessments: runAssessmentsSchema,
@@ -33,7 +34,7 @@ export const runSummarySchema = z.object({
 	createdAt: z.iso.datetime({ offset: true }),
 });
 
-export const runCitationSchema = z.object({
+const runCitationSchema = z.object({
 	url: z.url(),
 	domain: z.string(),
 	title: z.string().nullable(),

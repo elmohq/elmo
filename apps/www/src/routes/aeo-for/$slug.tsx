@@ -198,7 +198,22 @@ function Playbook({ vertical }: { vertical: AeoVertical }) {
 				<div className="mt-5 flex flex-col gap-6 rounded-2xl bg-gradient-to-br from-blue-600 to-blue-700 p-6 text-white md:flex-row md:items-center md:justify-between md:p-8">
 					<div className="max-w-[60ch]">
 						<p className="text-lg font-semibold tracking-[-0.015em]">Where Elmo fits</p>
-						<p className="mt-2 text-pretty text-[15px]/7 text-blue-50">{vertical.elmoFit}</p>
+						<p className="mt-2 text-pretty text-[15px]/7 text-blue-50">
+							{vertical.elmoFit}
+							{vertical.featurePage && (
+								<>
+									{" "}
+									Learn more about Elmo's{" "}
+									<a
+										href={vertical.featurePage.href}
+										className="font-medium text-white underline decoration-white/50 underline-offset-2 hover:decoration-white"
+									>
+										{vertical.featurePage.label}
+									</a>
+									.
+								</>
+							)}
+						</p>
 					</div>
 					<div className="flex shrink-0 flex-col gap-2.5 sm:flex-row md:flex-col lg:flex-row">
 						<a href={cloudUrl} className={`${BUTTON} bg-white text-blue-700 hover:bg-blue-50`}>

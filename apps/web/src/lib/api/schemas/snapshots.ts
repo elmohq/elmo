@@ -3,7 +3,7 @@ import { mentionsSummarySchema } from "./mentions";
 import { positionSchema } from "./position";
 import { sentimentSummarySchema } from "./sentiment";
 
-export const citedUrlEntrySchema = z.object({
+const citedUrlEntrySchema = z.object({
 	url: z.string(),
 	title: z.string().nullable(),
 	count: z.int(),
