@@ -216,6 +216,7 @@ export const glossaryTerms: GlossaryTerm[] = [
 		seeAlso: [
 			{ label: "How often to run prompt tracking", href: "/blog/ai-prompt-tracking" },
 			{ label: "What prompt tracking misses", href: "/blog/multi-turn-ai-search" },
+			{ label: "Elmo's prompt tracking tool", href: "/features/prompt-tracking" },
 		],
 	},
 	{
@@ -231,7 +232,10 @@ export const glossaryTerms: GlossaryTerm[] = [
 			"Good sets mix buyer-intent questions, competitor comparisons, and broad category prompts. Measuring the same things consistently is what makes a real change stand out from normal variation.",
 		],
 		related: ["prompt-volume", "ai-visibility", "share-of-voice"],
-		seeAlso: [{ label: "AI prompt tracking", href: "/blog/ai-prompt-tracking" }],
+		seeAlso: [
+			{ label: "AI prompt tracking", href: "/blog/ai-prompt-tracking" },
+			{ label: "Elmo's prompt tracking tool", href: "/features/prompt-tracking" },
+		],
 	},
 	{
 		slug: "visibility-score",
@@ -247,6 +251,7 @@ export const glossaryTerms: GlossaryTerm[] = [
 		seeAlso: [
 			{ label: "Why two tools give different scores", href: "/blog/why-ai-visibility-scores-differ" },
 			{ label: "What metrics matter for AI search", href: "/blog/iab-ai-visibility-metrics" },
+			{ label: "AI visibility tracking", href: "/features/ai-visibility-tracking" },
 		],
 	},
 	{
@@ -260,7 +265,10 @@ export const glossaryTerms: GlossaryTerm[] = [
 			"Inaccuracies creep in through stale information, hallucinations, and skew when the loudest sources are not the most accurate. The result is a description of your brand you did not write, which is worth watching and correcting.",
 		],
 		related: ["brand-mention", "hallucination"],
-		seeAlso: [{ label: "AI brand sentiment", href: "/blog/ai-brand-sentiment" }],
+		seeAlso: [
+			{ label: "AI brand sentiment", href: "/blog/ai-brand-sentiment" },
+			{ label: "Track AI brand sentiment", href: "/features/sentiment-analysis" },
+		],
 	},
 
 	// --- How engines work ----------------------------------------------------

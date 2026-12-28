@@ -1,0 +1,148 @@
+---
+title: "How to Track Brand Visibility in Microsoft Copilot (2026)"
+description: "Track your brand in Microsoft Copilot with free Bing Webmaster Tools and Clarity dashboards, a manual prompt-sampling method, and automated multi-engine tracking."
+date: "2026-12-23"
+author: ai
+metaTitle: "How to Track Brand Visibility in Microsoft Copilot (2026)"
+cover: "https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/how-to-track-brand-visibility-in-microsoft-copilot/cover.png"
+tags:
+  - ai-visibility
+  - prompt-tracking
+  - ai-citations
+howTo:
+  name: "How to track brand visibility in Microsoft Copilot"
+  description: "Start with Bing Webmaster Tools' AI Performance dashboard and Microsoft Clarity's Citations dashboard, then add a small weekly prompt-sampling routine to measure mentions and descriptions, not just citations."
+  steps:
+    - name: "Set up Bing Webmaster Tools AI Performance"
+      text: "Verify your site in Bing Webmaster Tools, open the AI Performance dashboard, review total citations, average cited pages, grounding queries, page-level citation activity, and visibility trends, and use the grounding query to page mapping."
+    - name: "Set up the Microsoft Clarity Citations dashboard"
+      text: "Verify the domain in Clarity, then open the AI visibility Citations dashboard and watch page citations, share of authority, and the branded vs non-branded split."
+    - name: "Run manual prompt sampling"
+      text: "Build a frozen prompt set, control the conditions, run each prompt several times per cycle, record sources, mentions, descriptions, and competitors per run, and compute your metrics monthly."
+    - name: "Know when to automate"
+      text: "When the routine takes more of your week than acting on the results does, automate it with a tracker that runs your prompt set on a schedule and computes mention, citation, and share-of-voice metrics for you."
+---
+
+## Summary of the Article
+
+You can track your brand's visibility in Microsoft Copilot with two free first-party tools, one manual method, and one automation option. Start with Bing Webmaster Tools' AI Performance dashboard and Microsoft Clarity's Citations dashboard, then add a small weekly prompt-sampling routine to measure mentions and descriptions, not just citations.
+
+- Free citation data: [Bing Webmaster Tools AI Performance](https://about.ads.microsoft.com/en/blog/post/march-2026/the-ai-performance-dashboard-your-view-into-where-your-brand-appears-across-the-ai-web) shows which of your pages Copilot cites and the grounding queries behind them.
+- Free share data: [Microsoft Clarity Citations dashboard](https://learn.microsoft.com/en-us/clarity/ai-visibility/citations-dashboard) shows your share of authority and splits branded from non-branded queries.
+- Manual: run a frozen prompt set through Copilot on a schedule and record mentions, descriptions, and competitors.
+- Automated: a dedicated tracker such as [Elmo](/) runs your prompts on a schedule across many AI engines and computes share of voice, sentiment, and citation data for you; cloud plans start at $29/mo, or you can self-host it for free.
+
+Copilot builds answers on OpenAI and other models grounded in Bing retrieval. That means your Copilot visibility is decided in two steps: Bing retrieves pages using its own internal queries, then Copilot cites some of those pages as sources. Track both steps and you will see far more than most brands do.
+
+![Screenshot of the homepage of Elmo](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/how-to-track-brand-visibility-in-microsoft-copilot/screenshot-elmohq.com.jpg)
+
+## How Copilot decides what to show and cite
+
+When someone asks Copilot a question, Copilot does not just rely on what it learned in training. When web search is on, it runs searches against Bing to pull in current web content. This process is called grounding.
+
+The key thing to understand: the queries Bing uses are not what the user typed. Microsoft's own documentation [explains](https://learn.microsoft.com/en-us/copilot/plan/manage-public-web-access) that Copilot parses the user's prompt, identifies the terms where web information would help, and generates a short search query of a few words that is different from the original prompt. Microsoft calls these grounding queries.
+
+So a user might ask Copilot, "Which project management tool is best for a 10-person agency?" while Bing retrieves pages with grounding queries like "project management software small teams" or "agency PM tool comparison." Your pages can be retrieved under phrases you never thought to target.
+
+This matters for tracking because you will see grounding queries in your data and might mistake them for user demand. They are not. They are the AI's own retrieval behavior.
+
+## Step 1: Set up Bing Webmaster Tools AI Performance
+
+This is Microsoft's own answer to the question "is Copilot citing me?" It is free and available to any verified site.
+
+1. Verify your site in Bing Webmaster Tools if you have not already. Most sites verify through the same DNS or file method used for Search Console.
+2. Open the AI Performance dashboard from the Bing Webmaster Tools menu.
+3. Set your date range and review the five core metrics:
+   - Total citations: how often your content appears as a source in AI answers across Copilot, Bing AI summaries, and partner integrations.
+   - Average cited pages: the daily average number of unique pages from your site cited per day.
+   - Grounding queries: the key phrases the AI used to retrieve your cited content. Microsoft describes this as a sample, not a complete log.
+   - Page-level citation activity: which URLs get cited most often.
+   - Visibility trends: how citation activity changes over time.
+4. Use the grounding query to page mapping. Click a grounding query to see which pages it cites, or click a page to see which queries drive its citations. The mapping is many-to-many, so one query can cite several pages and one page can be cited for several queries. Microsoft added this feature in March 2026 [specifically](https://searchengineland.com/bing-webmaster-tools-query-page-mapping-472320) to let publishers connect real demand to specific pages worth updating.
+
+Three honest limits. First, the dashboard shows citations only. No clicks, no rankings, no traffic, and it does not tell you how prominent your page was in the answer. Second, the report aggregates Copilot with Bing AI summaries and partner integrations, so you cannot isolate Copilot citations alone. Third, the API does not yet expose this data, so you are reading the dashboard manually.
+
+## Step 2: Set up the Microsoft Clarity Citations dashboard
+
+Bing Webmaster Tools tells you that you got cited. Clarity adds context: how much of the citation space in your topic is yours.
+
+Clarity is free, and before you can see citation data a project administrator must verify the domain with the Clarity tracking code, Google Search Console, or Bing Webmaster Tools. Then open the AI visibility Citations dashboard.
+
+The metrics that matter for Copilot tracking:
+
+![Step 2: Set up the Microsoft Clarity Citations dashboard: Page citations; Share of authority; Branded vs non-branded split; Grounding queries table](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/how-to-track-brand-visibility-in-microsoft-copilot/step-2-set-up-the-microsof-comparison.png)
+
+- Page citations: total times your pages appeared in AI answers in the period.
+- Share of authority: the percentage of total citations attributed to your domain versus all other cited domains.
+- Branded vs non-branded split: the same share of authority, broken out for queries that mention your brand and queries that do not.
+- Grounding queries table: the same style of retrieval phrases, with a Brand Classification column labeling each as branded or non-branded.
+
+The branded split is the one to watch. A high branded share means AI systems pull your content when your name comes up. A low non-branded share means you are invisible in the broader topic queries where new buyers actually start. Microsoft's own documentation [notes](https://learn.microsoft.com/en-us/clarity/ai-visibility/citations-dashboard) the calculation only counts days your domain was cited for a given query, which can push the number higher than a broader calculation would. Treat it as a trend line, not an absolute market share.
+
+## What these dashboards cannot show you
+
+Both tools measure citations. Neither one tells you the other half of Copilot visibility:
+
+![What these dashboards cannot show you: Whether Copilot mentions your brand by name in its answer text, not just in a source link and 4 more](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/how-to-track-brand-visibility-in-microsoft-copilot/what-these-dashboards-cann-checklist.png)
+
+- Whether Copilot mentions your brand by name in its answer text, not just in a source link.
+- How Copilot describes your brand, and whether that description is accurate.
+- Which competitors appear alongside you and how often.
+- Visibility you never get clicked on or cited for, where Copilot answered from training data alone.
+- Whether the answer a real user sees today matches what a dashboard reported last week.
+
+That gap is why the next step exists.
+
+## Step 3: Run manual prompt sampling
+
+This is the core Copilot tracking method. You ask Copilot the questions your buyers would ask, on a schedule, and record what comes back.
+
+![Step 3: Run manual prompt sampling, in 5 steps: Build a frozen prompt set; Control the conditions; Run each prompt several times per cycle; Record the right fields per run and 1 more](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/how-to-track-brand-visibility-in-microsoft-copilot/checklist-step-3-run-manual-prompt-sampl.png)
+
+1. **Build a frozen prompt set.** Write 15 to 30 prompts your buyers might type, mostly non-branded: category questions, comparison questions, "best X for Y" questions. Freeze the list. Add a prompt only in a new version, never silently mid-cycle, or your trend line is fiction.
+2. **Control the conditions.** Copilot answers vary by experience, language, country, and whether web content is on. Pick one experience, one language, and one country, keep the Web content setting consistent, and record those conditions with every run. Change one at a time when you must.
+3. **Run each prompt several times per cycle.** Answers vary run to run, so one run per prompt tells you little. Three to five repetitions per cycle is a reasonable working practice, though there is no official standard. Note: this is one author's judgment from doing this, not a Microsoft recommendation.
+4. **Record the right fields per run:**
+   - Sources cited: only links Copilot lists under Sources, not under All links. All links can include pages Copilot merely consulted; counting them inflates your citation rate.
+   - Mention: did Copilot name your brand in the answer text?
+   - Description: how did it describe you, in one sentence? Wrong descriptions are tracking data too.
+   - Competitors: which brands appeared, in what order of prominence.
+   - Timestamp and conditions.
+5. **Compute your metrics monthly:** mention rate (share of prompts where Copilot names you), citation rate (share of prompts where your site appears in Sources), share of voice (your mentions versus competitors across the set), and description sentiment.
+
+### Step 3.5: Catch the grounding queries inside Copilot itself
+
+In Copilot Chat, the citation section shows the exact Bing search queries derived from your prompt. These are visible only in Copilot Chat, not in the Copilot pane inside Microsoft 365 apps, and [Microsoft documents](https://learn.microsoft.com/en-us/copilot/plan/manage-public-web-access) that they stay in the chat thread for only 24 hours. That makes them a perishable data point worth grabbing. When you spot one that maps to a page you care about, record it the same day and cross-check it against the AI Performance dashboard. The two sources together give you both the retrieval phrase and the cited page.
+
+## Step 4: Know when to automate
+
+Manual sampling works at 20 prompts. It does not work at 200 prompts across five engines with monthly reporting, daily variation, and multiple countries. When the routine takes more of your week than acting on the results does, automate it.
+
+A dedicated Copilot visibility tracker runs your prompt set on a schedule, logs every answer, and computes mention, citation, and share-of-voice metrics for you. [Elmo](/) is one way to do this: it is an open-source AI visibility platform that tracks how AI search engines describe, mention, and cite your brand. On Elmo Cloud, plans run tracked prompts once a day on Starter and up to four times a day on higher plans ([pricing](/pricing)), and you can also self-host it free on your own servers. It covers ChatGPT, Google AI Overviews, Google AI Mode, Gemini, Perplexity, Claude, Bing AI Mode (in place of the Copilot app, which now requires a sign-in), and other engines, so one setup replaces per-engine manual routines. You can compare dedicated [Copilot tracking tools](/ai-visibility-tools/features/microsoft-copilot) before committing to any of them.
+
+The free dashboards remain useful even after you automate. Bing Webmaster Tools is Microsoft's own record of what its grounding system cites; a third-party tracker estimates what users see. Use the first-party data to check the tracker, not to replace it.
+
+## Which instrument answers which question
+
+| Question | Bing Webmaster Tools | Clarity | Manual sampling | Dedicated tracker |
+| --- | --- | --- | --- | --- |
+| Which pages does Copilot cite? | Yes, with grounding queries | Yes | Only for your prompt set | Only for your prompt set |
+| How much citation share do I hold? | No | Yes, share of authority | Estimate from your set | Computed automatically |
+| Does Copilot name and describe my brand? | No | No | Yes, per prompt | Yes, per prompt |
+| Which competitors appear? | No | No | Yes, per prompt | Yes, across the set |
+
+Read the table by row, not by column. The dashboards are the only sources of first-party citation data, but for the questions buyers actually care about (mentions, descriptions, competitors), manual sampling and a dedicated tracker are the two instruments that answer them. Manual sampling costs nothing but your time; a tracker costs money but keeps running while you sleep. If you only do one thing this week, start the manual sampling. It gives you real numbers before you spend anything.
+
+## Common failure modes
+
+- **Silent prompt-set edits.** Changing prompts mid-cycle breaks every trend you have computed. Version your set.
+- **Mixed Copilot experiences.** Answers differ between Copilot surfaces, countries, and settings. Track one condition set at a time.
+- **Counting All links as citations.** Only the Sources section counts. All links is a broader retrieval trail.
+- **Treating a wrong description as a win.** If Copilot names you but describes your product inaccurately, that is a content problem to fix, not a visibility win to celebrate.
+- **Reading grounding queries as search demand.** They show how the AI retrieved content, not what users asked for.
+
+## Your next step
+
+If you have not yet verified your site in Bing Webmaster Tools and Clarity, do that today: it is free and takes an hour. Then start a 15-prompt manual sampling cycle and run it for a month before deciding whether automation is worth it. When your prompt set or engine coverage outgrows a spreadsheet, [sign up for Elmo Cloud](/) to keep the same measurements running automatically across every AI engine your buyers use.
+
+To act on what you measure, read [how to appear in Microsoft Copilot](/ai-search/copilot) next, the broader [AI visibility monitoring playbook](/blog/ai-visibility-monitoring), and see how the same tracking method applies to [ChatGPT](/blog/how-to-track-brand-visibility-in-chatgpt).

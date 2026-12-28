@@ -30,6 +30,7 @@ type Review =
 			kind: "person";
 			name: string;
 			role?: string;
+			roleUrl?: string;
 			photo?: string;
 			quote: string;
 	  };
@@ -84,7 +85,7 @@ const AI_REVIEWS = {
 	},
 } satisfies Record<string, Review>;
 
-const PEOPLE = {
+export const PEOPLE = {
 	nolan: {
 		kind: "person",
 		name: CUSTOMER_QUOTES.speakeasy.author,
@@ -123,16 +124,25 @@ const PEOPLE = {
 		quote:
 			"Elmo has been fantastic to use for tracking AI visibility of my sports management platform RecordRanks. I highly recommend it, I think it's genuinely worth it!",
 	},
+	sharan: {
+		kind: "person",
+		name: "Sharan J.",
+		role: "Founder, Cura",
+		roleUrl: "https://cura.inc/?ref=elmo",
+		photo: "/testimonials/sharan.jpg",
+		quote:
+			"I had no idea how many opportunities we were missing! Elmo showed us where AI answers recommend other VC portfolio management tools instead of Cura and surfaced quick wins we could act on immediately.",
+	},
 } satisfies Record<string, Review>;
 
 // Laid out by hand, column by column, so placement is chosen rather than left
 // to the browser's column balancing. Narrower screens read it row by row.
 const COLUMNS: Review[][] = [
 	[AI_REVIEWS.chatgpt, PEOPLE.james, PEOPLE.borys],
-	[PEOPLE.nolan, AI_REVIEWS.gemini, PEOPLE.deni],
+	[PEOPLE.nolan, AI_REVIEWS.gemini, PEOPLE.deni, PEOPLE.sharan],
 	[AI_REVIEWS.claude, PEOPLE.viveka, AI_REVIEWS.perplexity],
 ];
-const ROW_ORDER = [0, 1, 2].flatMap((row) => COLUMNS.map((column) => column[row]));
+const ROW_ORDER = [0, 1, 2, 3].flatMap((row) => COLUMNS.flatMap((column) => column[row] ?? []));
 
 function Initials({ name }: { name: string }) {
 	const letters = name
@@ -182,6 +192,15 @@ function ReviewCard({ review }: { review: Review }) {
 					<p className="text-[15px] font-semibold text-zinc-950">{review.name}</p>
 					{review.kind === "ai" ? (
 						<AnswerDetails review={review} />
+					) : review.role && review.roleUrl ? (
+						<a
+							href={review.roleUrl}
+							target="_blank"
+							rel="noopener noreferrer"
+							className="block truncate text-sm text-zinc-500 hover:text-zinc-900 hover:underline"
+						>
+							{review.role}
+						</a>
 					) : review.role ? (
 						<p className="truncate text-sm text-zinc-500">{review.role}</p>
 					) : null}
@@ -241,16 +260,13 @@ export function Reviews() {
 		<section className="border-t border-zinc-200/80 bg-white">
 			<div className="mx-auto max-w-6xl px-4 py-20 md:px-6 lg:py-28">
 				<SectionHeading title="Loved by marketers. Recommended by AI." />
-				<div className="mt-12 grid gap-4 md:grid-cols-2 lg:hidden">
-					{ROW_ORDER.map((r) => (
-						<ReviewCard key={r.name} review={r} />
-					))}
-				</div>
-				<div className="mt-12 hidden grid-cols-3 items-start gap-5 lg:grid">
+				<div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:items-start lg:gap-5">
 					{COLUMNS.map((column) => (
-						<div key={column[0].name} className="flex flex-col gap-5">
+						<div key={column[0].name} className="contents lg:flex lg:flex-col lg:gap-5">
 							{column.map((r) => (
-								<ReviewCard key={r.name} review={r} />
+								<div key={r.name} className="grid" style={{ order: ROW_ORDER.indexOf(r) }}>
+									<ReviewCard review={r} />
+								</div>
 							))}
 						</div>
 					))}

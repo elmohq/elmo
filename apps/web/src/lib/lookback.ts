@@ -11,6 +11,8 @@ export type LookbackPreset = (typeof LOOKBACK_PERIODS)[number];
 export type CustomLookback = `${string}..${string}`;
 export type LookbackPeriod = LookbackPreset | CustomLookback;
 
+export const DEFAULT_LOOKBACK: LookbackPeriod = "1m";
+
 export interface DateRange {
 	from: string | null;
 	to: string | null;
@@ -58,8 +60,6 @@ export function isLookbackPeriod(value: unknown): value is LookbackPeriod {
 export const lookbackSchema = z.custom<LookbackPeriod>(isLookbackPeriod, {
 	message: "Expected a lookback preset or a YYYY-MM-DD..YYYY-MM-DD range",
 });
-
-export const calendarDateSchema = z.string().refine(isCalendarDate, "Expected a YYYY-MM-DD date");
 
 /** Inclusive number of calendar days between two dates. */
 export function daysInRange(range: { from: string; to: string }): number {

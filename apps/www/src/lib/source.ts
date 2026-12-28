@@ -1,6 +1,6 @@
-import { docs } from "collections/server";
 import { type LoaderPlugin, loader } from "fumadocs-core/source";
-import { openapiPlugin, openapiSource } from "fumadocs-openapi/server";
+import { openapiSource } from "fumadocs-openapi/server";
+import { docs } from "@/lib/collections";
 import { openapi } from "@/lib/openapi";
 
 // Default-open the tag folders (Prompts/Snapshots/Reports) under `/docs/api`
@@ -29,6 +29,6 @@ export const source = loader(
 	},
 	{
 		baseUrl: "/docs",
-		plugins: [openapiPlugin(), apiTagFoldersOpenByDefault()],
+		plugins: [openapi.loaderPlugin(), apiTagFoldersOpenByDefault()],
 	},
 );

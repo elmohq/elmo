@@ -16,6 +16,7 @@
  * The catalog must be bootstrapped first (scripts/bootstrap-stripe.ts).
  */
 
+import { setTimeout as sleep } from "node:timers/promises";
 import { resolveEntitlements } from "@workspace/config/entitlements";
 import { PLANS, PREMIUM_ADDON_LOOKUP_KEYS, stripePlanLookupKey } from "@workspace/config/plans";
 import { db } from "@workspace/lib/db/db";
@@ -45,7 +46,7 @@ async function waitForDb<T>(label: string, fn: () => Promise<T | null>): Promise
 			console.log(`✓ ${label}`);
 			return value;
 		}
-		await new Promise((resolve) => setTimeout(resolve, 2000));
+		await sleep(2000);
 	}
 	throw new Error(`Timeout: ${label} (is stripe listen forwarding to the app?)`);
 }

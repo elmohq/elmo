@@ -28,7 +28,7 @@ interface DayBucket {
 
 const round3 = (x: number): number => Math.round(x * 1000) / 1000;
 
-const clamp01 = (x: number): number => (x < 0 ? 0 : x > 1 ? 1 : x);
+const clamp01 = (x: number): number => Math.min(Math.max(x, 0), 1);
 
 function bucketByDay(daily: DailyDomainCount[]): DayBucket[] {
 	const byDate = new Map<string, Map<string, number>>();

@@ -1,0 +1,136 @@
+---
+title: "How to Generate and Track Query Fan-Out (and See Which Sub-Questions You Win)"
+description: "Learn three ways to generate query fan-out for your prompts (manual, simulators, real capture), then map which sub-questions your brand wins or loses in AI answers."
+date: "2026-12-23"
+author: ai
+metaTitle: "Query Fan-Out Generator: How to Generate and Track AI Query Fan-Out"
+cover: "https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/query-fan-out-generator-how-to-generate-and-track/cover.png"
+tags:
+  - ai-search
+  - ai-citations
+  - prompt-tracking
+howTo:
+  name: "How to generate and track query fan-out"
+  description: "Build a fan-out map for your prompts manually, with a simulator, or by capturing real queries, then cluster it and check which sub-questions mention or cite your brand."
+  steps:
+    - name: "Estimate fan-out manually"
+      text: "Use autocomplete with modifiers, People Also Ask, a question-filter regex in Search Console, and the structure of the Google AI Mode answer to build a rough list of 8 to 15 sub-questions per prompt."
+    - name: "Run a simulator"
+      text: "Use a simulator such as OtterlyAI's free fan-out tool or Qforia to predict what an engine would search, and repeat runs to see which expansions are stable."
+    - name: "Capture real fan-out queries"
+      text: "Read the search queries from the grounding metadata of a Gemini API response with the google_search tool enabled, or use a tracking platform that logs the fan-out behind each answer."
+    - name: "Normalize and cluster your list"
+      text: "Dedupe variants, group by intent, and classify each cluster as stable, weak, or cross-platform."
+    - name: "Map wins and losses per sub-question"
+      text: "For each sub-question, record whether your brand is mentioned, whether your site is cited, and which competitors appear instead."
+    - name: "Act on the map"
+      text: "Add sections that answer missing sub-questions directly, add a new page only when the sub-question is a genuinely different job, and promote your top stable sub-questions into a fixed tracked prompt set."
+---
+
+## Summary of the Article
+When someone asks Google AI Mode, AI Overviews, or ChatGPT a question, the engine quietly runs several narrower searches behind the scenes. Those searches are query fan-out, and your page competes against them, not the prompt someone typed. You cannot see Google's exact list, because no engine publishes it: every fan-out map you build is an estimate or a capture from a related API.
+
+There are three ways to build that map, in order of effort:
+
+- Free and manual: autocomplete, People Also Ask, Search Console filters, and reading the AI answer itself. Best for a quick start with zero budget.
+- Simulator tools: [OtterlyAI's free fan-out tool](https://otterly.ai/ai-query-fan-out) and [Qforia](https://github.com/iPullRank-dev/qforia) generate plausible sub-queries from a seed prompt. Good for breadth, but they produce "might" queries, not the real list.
+- Real capture: grounded API responses return the actual queries the model ran, and tracking tools log them over time. [Elmo](/features/query-fan-out) does this job as one option: it runs tracked prompts against AI engines and captures the fan-out queries behind the answers, so you can see which sub-questions mention or cite your brand.
+
+Once you have the list, cluster it, then check each sub-question: where are you mentioned, cited, or absent, and who wins there instead? That win/loss map tells you what to write next.
+
+One warning before the how-to: treat every fan-out list as evidence, not ground truth. Google has never published the sub-queries AI Mode runs, and tools that claim to show "the real" list are simulating or capturing from adjacent sources. For the concept itself, our explainer on [what query fan-out is](/blog/what-is-query-fan-out) covers the mechanics in more depth; this article is about doing it.
+
+## What You Need Before You Start
+
+Gather these before generating anything:
+
+![What You Need Before You Start: A seed prompt set; A browser in incognito mode, ideally with a VPN or location setting that matches your market and 2 more](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/query-fan-out-generator-how-to-generate-and-track/process-what-you-need-before-you-start.png)
+
+- A seed prompt set: 10 to 20 prompts your buyers actually type, phrased the way they would ask an AI assistant, not keyword-style strings.
+- A browser in incognito mode, ideally with a VPN or location setting that matches your market. AI answers and suggestions change by geography and personalization.
+- Access to Google Search Console for your site, for the regex filter in Method 1.
+- Optional: a paid Gemini API key, if you want to run the simulator route.
+
+## Method 1: Estimate Fan-Out Manually (Free)
+
+This method costs nothing and takes about 30 minutes per seed prompt.
+
+1. Type your seed prompt into Google and note the autocomplete suggestions. Then add modifiers one at a time: "for", "vs", "best", "how", "why", "under", your city or segment. Each modifier surfaces different expansions.
+2. Open People Also Ask for the same search. These questions are close cousins of real fan-out sub-queries. Pull the ones that map to your buyer's decision, not generic trivia.
+3. In Search Console, use a question-filter regex such as `^(who|what|when|where|why|which|how|is|are|can|do|does|should)` on the query report. This shows the actual question-shaped queries real users ran that touched your site, a useful sanity check on your expansions.
+4. Ask your seed prompt in Google AI Mode and read the answer's structure. The answer's subheadings, comparison tables, and follow-up suggestions are effectively a table of contents of what the engine considered. Note which sections cite sources and which do not.
+
+Expected result: a rough list of 8 to 15 sub-questions per prompt. The weakness is obvious: you are inferring, and two people doing this will produce different lists.
+
+## Method 2: Run a Simulator
+
+Simulators use an LLM to predict what an engine would search. Two worth knowing:
+
+- [OtterlyAI](https://otterly.ai/ai-query-fan-out) offers a free standalone fan-out tool (no login) and an in-app version inside its GEO Audit, covering ChatGPT, Google AI Mode, and AI Overviews. Its results label each query by type, such as comparative or implicit.
+- [Qforia](https://github.com/iPullRank-dev/qforia), built by Mike King at iPullRank, is open source and runs on a Gemini API key (the iPullRank walkthrough notes free-tier keys may not work). It runs the same prompt through several passes and reports how often each query appears, which gives you a frequency signal, plus query types and user intent.
+
+Why bother with passes? A single simulation is one guess. Repeated runs show which expansions are stable and which are noise.
+
+The hard limitation: simulators generate what a model thinks the engine might search. They are directionally useful and cheap, but they are not the engine's list.
+
+A related trap: do not ask a chatbot "what searches did you run?" and trust the answer. In one documented test, Dan Petrovic at DEJAN found that Gemini fabricated the missing search queries when asked to list them, and even denied making them up when challenged. Models reverse-engineer plausible queries from their own answers. If you want real queries, parse the API response itself, never the model's prose about it.
+
+## Method 3: Capture Real Fan-Out Queries
+
+This is the only route to actual sub-queries, with one honest boundary: you can capture the queries an API-grounded model ran, but Google AI Mode's own list stays hidden.
+
+Two ways to do it:
+
+- Direct API work: when you call the Gemini API with the `google_search` tool enabled, the response's grounding metadata includes the search queries the model executed, alongside the citations. Google's own [grounding documentation](https://aistudio.google.com/docs/google-search) shows the exact response fields. Note the boundary again: these are real queries for the API, not for the consumer AI Mode product, and even the API can omit queries the model ran without citing.
+- A tracking platform: tools that monitor AI visibility run your tracked prompts against engines repeatedly and log the fan-out behind each answer. [Elmo](/features/query-fan-out) does this as one option: it samples real engine answers (up to 4x daily on its higher cloud plans, and on your own schedule if you self-host), captures the fan-out queries engines run for your tracked prompts, and stores them so you can compare across runs, engines, and countries. The same data is available programmatically through the [GetBrandQueryFanout API endpoint](/docs/api/analytics/getBrandQueryFanout), so you can pipe it into your own analysis. It is not the only way; a hand-built Gemini grounding pipeline gets you real queries too, just without the repeated sampling and history.
+
+The advantage of tracked capture over one-off methods is the time dimension. Fan-out shifts, engines differ, and a sub-question that appears once matters less than one that appears in most runs.
+
+## Normalize and Cluster Your List
+
+Whichever method you used, clean the data before analyzing:
+
+![Normalize and Cluster Your List: Dedupe variants; Group by intent and 1 more](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/query-fan-out-generator-how-to-generate-and-track/normalize-and-cluster-your-checklist.png)
+
+1. Dedupe variants: lowercase, strip punctuation, and merge near-identical queries such as "best crm for agencies" and "top crm agency". Simulator tools like Qforia do this frequency counting for you.
+2. Group by intent: comparisons ("X vs Y"), qualifiers ("for beginners", "under $50"), follow-ups ("how much does"), and entity expansions (about specific brands). Otterly's query types are a decent starting taxonomy.
+3. Classify each cluster as stable (appears across runs and engines), weak (one-off), or cross-platform (shows up in both Google and ChatGPT fan-out). Stable cross-platform clusters deserve content first.
+
+A realistic seed prompt might yield 8 to 12 unique sub-questions, of which maybe 3 to 5 clusters are stable enough to act on.
+
+## Map Wins and Losses Per Sub-Question
+
+Now the fan-out analysis earns its keep. For each sub-question, ask the engine (or read your tracking data) and record:
+
+![Map Wins and Losses Per Sub-Question: Is your brand mentioned in the answer?; Is your site cited as a source, and for which claim?; Which competitors appear instead? and 1 more](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/query-fan-out-generator-how-to-generate-and-track/map-wins-and-losses-per-su-checklist.png)
+
+- Is your brand mentioned in the answer?
+- Is your site cited as a source, and for which claim?
+- Which competitors appear instead?
+- Is the citation unambiguous (clearly about you) or mixed in with several brands?
+
+A simple three-column table works: sub-question, your status (mentioned / cited / absent), winner if you lose. Prioritize sub-questions where you are absent but a direct competitor is cited: those are recoverable losses, not just missing coverage.
+
+If you build your own pipeline, the [GetBrandQueryFanout endpoint](/docs/api/analytics/getBrandQueryFanout) returns the captured fan-out per brand so you can run this mapping in your own scripts rather than eyeballing dashboards.
+
+## Act on the Map
+
+- Where you are absent and the sub-question deserves a full answer: check whether an existing page covers it. If yes, add a section that answers the question directly under a heading phrased as the question. If no page comes close, a new focused page may be justified.
+- Resist one page per sub-query. Ten thin pages on one topic reads as scaled content and usually loses to one thorough page that answers several sub-questions. Add a new page only when the sub-question is a genuinely different job for the reader.
+- Promote your top stable sub-questions into a fixed tracked prompt set, so you can measure whether your changes moved your visibility. Our guide to [monitoring AI visibility](/blog/ai-visibility-monitoring) covers how to build and run that set.
+
+## Cadence and Expectations
+
+Re-run manual estimates and simulators quarterly; they are cheap and catch drift in how people phrase things. Re-capture real fan-out monthly, or continuously if a platform samples daily for you. Expect the list to move: engines tune their search behavior constantly, and the same prompt can fan out differently across weeks. Track the stable core, not every one-off query.
+
+## Common Pitfalls
+
+- Treating a simulator's output as Google's real list. It is a well-informed guess.
+- Trusting a model's self-report of its searches. Parse API metadata instead; models invent plausible queries when asked to recite them.
+- One-page-per-subquery spam. Answer clusters, not individual strings.
+- Counting ambiguous citations as wins. If an answer lists five brands and yours is fourth, that is weaker than a dedicated recommendation; score it accordingly.
+- Ignoring geography. Fan-out and answers differ by country; sample where your buyers actually are.
+
+## Next Step
+
+Start free: pick three seed prompts and run Method 1 today; you will have a usable estimate within the hour. When you want the capture-and-track step running on a schedule, [Elmo's query fan-out tracking](/features/query-fan-out) shows the searches behind AI answers for your tracked prompts, and you can [sign up for Elmo Cloud](/) or self-host the open-source version to start. Check current plans on the [pricing page](/pricing).

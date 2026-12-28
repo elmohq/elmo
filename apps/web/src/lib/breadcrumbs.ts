@@ -1,9 +1,10 @@
 import { useMatches } from "@tanstack/react-router";
+import { type MessageText, resolveText } from "@/lib/message-text";
 import { BRAND_ROUTE_ID, ORG_ROUTE_ID, routeSubjects } from "@/lib/route-subject";
 
 declare module "@tanstack/react-router" {
 	interface StaticDataRouteOption {
-		crumb?: string;
+		crumb?: MessageText;
 	}
 }
 
@@ -26,6 +27,6 @@ export function useBreadcrumbs(): Crumb[] {
 			const label = subjects.brand?.name;
 			return label ? [{ label, href: match.pathname, kind: "Brand" }] : [];
 		}
-		return match.staticData.crumb ? [{ label: match.staticData.crumb, href: match.pathname }] : [];
+		return match.staticData.crumb ? [{ label: resolveText(match.staticData.crumb), href: match.pathname }] : [];
 	});
 }

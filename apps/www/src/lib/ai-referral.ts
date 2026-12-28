@@ -14,13 +14,13 @@ function read(): AiReferral | null {
 	}
 }
 
-export function saveAiReferral(referral: AiReferral): void {
+function saveAiReferral(referral: AiReferral): void {
 	try {
 		window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(referral));
 	} catch {}
 }
 
-export function loadAiReferral(): AiReferral | null {
+function loadAiReferral(): AiReferral | null {
 	const stored = read();
 	const assistant = detectAiAssistant({ referrer: document.referrer, search: window.location.search });
 	if (!assistant || assistant === stored?.assistant) return stored;

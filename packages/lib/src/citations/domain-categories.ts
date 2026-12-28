@@ -210,7 +210,7 @@ export function isGoogleSurfaceUrl(url: string): boolean {
 }
 
 export function parseGoogleProductName(url: string, title?: string | null): string | null {
-	if (title && title.trim()) return title.trim();
+	if (title?.trim()) return title.trim();
 	try {
 		const m = new URL(url).search.match(/productid(?:%3a|:)(\d+)/i);
 		return m ? `Product ${m[1]}` : null;
@@ -232,9 +232,7 @@ export function parseGoogleSearchQuery(url: string): string | null {
 }
 
 export type ProductAttribution =
-	| { kind: "brand" }
-	| { kind: "competitor"; competitorId: string; competitorName: string }
-	| { kind: "other" };
+	{ kind: "brand" } | { kind: "competitor"; competitorId: string; competitorName: string } | { kind: "other" };
 
 /**
  * Attribute a Google Shopping product (by its name) to the brand or a tracked
@@ -479,7 +477,7 @@ export function inferPageType(url: string, title?: string | null): CitationPageT
 
 	// Underscore-separated slugs ("/gear_guides/best_running_shoes") are the same
 	// shape as hyphen-separated ones; normalize so one set of rules covers both.
-	const path = parsed.pathname.toLowerCase().replace(/_/g, "-");
+	const path = parsed.pathname.toLowerCase().replaceAll("_", "-");
 	if (path === "/" || path === "") return "homepage";
 
 	const lowerTitle = (title ?? "").toLowerCase();

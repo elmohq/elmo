@@ -13,6 +13,7 @@ import { assertCompetitorCap, withQuotaLock } from "@workspace/lib/entitlements"
 import { z } from "zod";
 import { createApiHandler, withMethodGuard } from "@/lib/api/handler";
 import { offsetOf, paginationOf, paging } from "@/lib/api/query";
+import { aliasesInputSchema } from "@/lib/api/schemas/aliases";
 import { competitorSchema, competitorsListSchema } from "@/lib/api/schemas/competitors";
 import { brandScopeCondition, requireBrandInScope } from "@/lib/api/scope";
 import { listCompetitors, toCompetitorSummary } from "@/server/competitors-core";
@@ -21,7 +22,7 @@ const createCompetitorBody = z.object({
 	brandId: z.string().trim().min(1, "brandId is required"),
 	name: z.string().trim().min(1, "name must be a non-empty string"),
 	domains: z.array(z.string()).optional(),
-	aliases: z.array(z.string()).optional(),
+	aliases: aliasesInputSchema.optional(),
 });
 
 export const Route = createFileRoute("/api/v1/competitors/")({

@@ -1,18 +1,18 @@
 import { useSearch } from "@tanstack/react-router";
 import { Popover, PopoverContent, PopoverTrigger } from "@workspace/ui/components/popover";
 import { CalendarRange } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { CustomRangeFields, formatLookbackLabel } from "@/components/lookback-picker";
-import { useBrand } from "@/hooks/use-brands";
 import { coerceLookback, useFilterNavigate } from "@/hooks/use-list-filters";
-import { getDefaultLookbackPeriod } from "@/lib/chart-utils";
 import {
+	DEFAULT_LOOKBACK,
 	formatCustomLookback,
 	LOOKBACK_PERIODS,
 	type LookbackPeriod,
 	type LookbackPreset,
 	parseCustomLookback,
 } from "@/lib/lookback";
+import { m } from "@/paraglide/messages";
 
 const LOOKBACK_LABELS: Record<LookbackPreset, string> = {
 	"1w": "1w",
@@ -29,11 +29,7 @@ interface LookbackSelectorProps {
 }
 
 export function LookbackSelector({ defaultPeriod, onLookbackChange }: LookbackSelectorProps) {
-	const { data: brand } = useBrand();
-	const computedDefaultPeriod = useMemo(
-		() => defaultPeriod ?? getDefaultLookbackPeriod(brand?.earliestDataDate),
-		[defaultPeriod, brand?.earliestDataDate],
-	);
+	const computedDefaultPeriod = defaultPeriod ?? DEFAULT_LOOKBACK;
 
 	const urlLookback = useSearch({ strict: false, select: (s) => s.lookback });
 	const setFilters = useFilterNavigate();
@@ -70,7 +66,11 @@ export function LookbackSelector({ defaultPeriod, onLookbackChange }: LookbackSe
 						<button
 							type="button"
 							className={`${segmentClass(customRange !== null)} flex items-center gap-1.5`}
-							aria-label={customRange ? `Custom range: ${formatLookbackLabel(selectedLookback)}` : "Custom range"}
+							aria-label={
+								customRange
+									? m.custom_range_selected_lookback({ selectedLookback: formatLookbackLabel(selectedLookback) })
+									: m.custom_range()
+							}
 						>
 							<CalendarRange className="size-3.5" />
 							{customRange && formatLookbackLabel(selectedLookback)}
@@ -89,11 +89,7 @@ export function LookbackSelector({ defaultPeriod, onLookbackChange }: LookbackSe
 }
 
 export function useLookbackPeriod(defaultPeriod?: LookbackPeriod) {
-	const { data: brand } = useBrand();
-	const computedDefaultPeriod = useMemo(
-		() => defaultPeriod ?? getDefaultLookbackPeriod(brand?.earliestDataDate),
-		[defaultPeriod, brand?.earliestDataDate],
-	);
+	const computedDefaultPeriod = defaultPeriod ?? DEFAULT_LOOKBACK;
 
 	const urlLookback = useSearch({ strict: false, select: (s) => s.lookback });
 	return coerceLookback(urlLookback, computedDefaultPeriod);

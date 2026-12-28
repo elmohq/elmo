@@ -9,6 +9,7 @@ import {
 	type ResponseMatchRow,
 	type ResponseSearchScope,
 } from "@/lib/postgres-read";
+import { promptScopeFields, promptScopeOf } from "@/lib/prompt-scope";
 import { getMentionTotals } from "@/lib/rollup-read";
 import { responseSortSchema, sentimentFilterSchema } from "@/lib/sentiment";
 import { resolveBrandWindow } from "@/server/brand-window";
@@ -22,16 +23,14 @@ const searchScopeSchema = z.object({
 	query: z.string().max(500).optional(),
 	lookback: lookbackSchema.default("1m"),
 	model: z.string().optional(),
-	tags: z.string().optional(),
-	/** Comma-joined prompt IDs; absent means every prompt. */
-	prompts: z.string().optional(),
+	...promptScopeFields,
 	timezone: z.string().default("UTC"),
 });
 
 async function resolveSearch(data: z.infer<typeof searchScopeSchema>) {
 	await requireBrandSession(data.brandId);
 	const query = data.query?.trim() || undefined;
-	const prompts = await resolveFilteredPrompts(data.brandId, { tags: data.tags, prompts: data.prompts });
+	const prompts = await resolveFilteredPrompts(data.brandId, promptScopeOf(data));
 	const { timezone, fromDateStr, toDateStr } = await resolveBrandWindow(data.brandId, data.lookback, data.timezone);
 	const scope: ResponseSearchScope = {
 		brandId: data.brandId,

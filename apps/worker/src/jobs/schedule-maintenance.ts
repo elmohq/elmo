@@ -26,6 +26,8 @@ import type { Job } from "pg-boss";
 import { getBoss } from "../boss";
 import { requestUnjudgedRuns } from "./derive-runs";
 
+export const MAINTENANCE_CRON = "*/5 * * * *";
+
 export interface ScheduleMaintenanceData {
 	source?: string; // For logging - "scheduled" or "manual"
 }
@@ -148,7 +150,7 @@ function resolveRunPlans(args: {
 				defaultDelayHours,
 				entitlements,
 				orgPrompts: args.promptsByOrg.get(brand.organizationId) ?? [],
-				brand: { enabledModels: brand.enabledModels, delayOverrideHours: brand.delayOverrideHours },
+				brand,
 				prompts: brandPrompts,
 			});
 			for (const [promptId, plan] of plans) planByPromptId.set(promptId, plan);
