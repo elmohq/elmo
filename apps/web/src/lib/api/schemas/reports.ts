@@ -6,7 +6,7 @@ const reportStatusSchema = z.enum(["pending", "processing", "completed", "failed
 
 const ratioSchema = z.number().min(0).max(1);
 
-export const reportSummarySchema = z.object({
+const reportSummarySchema = z.object({
 	id: z.uuid(),
 	brandName: z.string(),
 	brandAliases: z.array(z.string()),
@@ -31,7 +31,7 @@ export const createdReportSchema = z.object({
 	createdAt: z.iso.datetime({ offset: true }),
 });
 
-export const reportPromptSnapshotSchema = z.object({
+const reportPromptSnapshotSchema = z.object({
 	promptValue: z.string(),
 	totalRuns: z.int(),
 	mentions: mentionsSummarySchema,
