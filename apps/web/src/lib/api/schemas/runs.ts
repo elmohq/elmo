@@ -34,7 +34,7 @@ export const runSummarySchema = z.object({
 	createdAt: z.iso.datetime({ offset: true }),
 });
 
-export const runCitationSchema = z.object({
+const runCitationSchema = z.object({
 	url: z.url(),
 	domain: z.string(),
 	title: z.string().nullable(),

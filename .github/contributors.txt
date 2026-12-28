@@ -19,7 +19,6 @@
 #   - blank lines are ignored
 #
 # ─────────────────────────────────────────────────────────────────────
-
 jrhizor
 uchiha-suraj
 prashantindurkar
@@ -101,4 +100,7 @@ yyh9527j
 torch4084
 davidcelekli
 agrolax
+kanalia7355
+pierreglerant
+mohammmedsinan
 ajay1297
