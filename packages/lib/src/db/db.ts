@@ -25,6 +25,8 @@ export function createPool(url: string) {
 		max: databasePoolMax(),
 		connectionTimeoutMillis: 15_000,
 		idleTimeoutMillis: 5_000,
+		keepAlive: true,
+		keepAliveInitialDelayMillis: 10_000,
 	});
 }
 
