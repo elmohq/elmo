@@ -24,6 +24,7 @@ import { z } from "zod";
 import { LegalConsentNotice } from "@/components/legal-consent-notice";
 import { PlanComparison } from "@/components/plan-comparison";
 import { forgetPaywall } from "@/lib/billing/queries";
+import { trackEvent, trackEventOnce } from "@/lib/posthog";
 import { pageHead } from "@/lib/route-head";
 import { m } from "@/paraglide/messages";
 import { getBillingStateFn, getPaywallStateFn, type PaywallRequired, type PaywallState } from "@/server/billing";
@@ -74,6 +75,10 @@ async function reportPurchase(organizationId: string, email: string): Promise<vo
 	const { subscription } = await getBillingStateFn({ data: { organizationId } });
 	if (!subscription?.stripeSubscriptionId || !isPlanKey(subscription.plan)) return;
 	const plan = PLANS[subscription.plan];
+	trackEventOnce("checkout_completed", subscription.stripeSubscriptionId, {
+		plan: plan.key,
+		annual: subscription.billingInterval === "year",
+	});
 	trackAdConversion("purchase", {
 		id: subscription.stripeSubscriptionId,
 		valueUsd: subscription.billingInterval === "year" ? plan.annualPriceUsd : plan.monthlyPriceUsd,
@@ -118,7 +123,7 @@ function ActivatingOrganization({ organizationId }: { organizationId?: string })
 }
 
 function PlanPicker({ paywall }: { paywall: PaywallRequired }) {
-	const { session } = Route.useRouteContext();
+	const { session, impersonating } = Route.useRouteContext();
 	const { id: userId, email } = session.user;
 	const [annual, setAnnual] = useState(false);
 	const [subscribing, setSubscribing] = useState<PlanKey | null>(null);
@@ -129,11 +134,13 @@ function PlanPicker({ paywall }: { paywall: PaywallRequired }) {
 	// password or with Google, so this is where a signup is complete.
 	useEffect(() => {
 		trackAdConversion("sign_up", { id: userId, email });
-	}, [userId, email]);
+		if (!impersonating) trackEventOnce("signup_completed", userId);
+	}, [userId, email, impersonating]);
 
 	const subscribe = async (plan: PlanKey) => {
 		setSubscribing(plan);
 		setError(null);
+		trackEvent("checkout_started", { plan, annual });
 		const origin = window.location.origin;
 		const { error: upgradeError } = await authClient.subscription.upgrade({
 			plan,
