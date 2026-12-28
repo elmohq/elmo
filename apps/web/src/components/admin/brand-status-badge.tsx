@@ -1,4 +1,4 @@
-import { Badge } from "@workspace/ui/components/badge";
+import { badgeVariants } from "@workspace/ui/components/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { AlertTriangle, CheckCircle2, CircleSlash, Clock, type LucideIcon } from "lucide-react";
 import { type AdminBrandStatus, type AdminStatusGroup, statusGroup } from "@/lib/admin/brand-status";
@@ -14,6 +14,8 @@ const STATUS_TEXT: Record<AdminBrandStatus, { label: () => string; detail: () =>
 	payment_paused: { label: m.brand_status_payment_paused, detail: m.brand_status_payment_paused_detail },
 	churned: { label: m.brand_status_churned, detail: m.brand_status_churned_detail },
 	no_plan: { label: m.brand_status_no_plan, detail: m.brand_status_no_plan_detail },
+	over_prompt_limit: { label: m.brand_status_over_prompt_limit, detail: m.brand_status_over_prompt_limit_detail },
+	no_platforms: { label: m.brand_status_no_platforms, detail: m.brand_status_no_platforms_detail },
 	brand_disabled: { label: m.brand_status_brand_disabled, detail: m.brand_status_brand_disabled_detail },
 	no_prompts: { label: m.brand_status_no_prompts, detail: m.brand_status_no_prompts_detail },
 };
@@ -25,22 +27,37 @@ const GROUP_STYLE: Record<AdminStatusGroup, { className: string; icon: LucideIco
 };
 
 export function BrandStatusBadge({ brand }: { brand: AdminBrandRow }) {
-	const { status, latePrompts, enabledPrompts, failingPrompts, lateSince } = brand;
+	const { status, trackedPrompts, latePrompts, enabledPrompts, failingPrompts, lateSince } = brand;
 	const { className, icon } = GROUP_STYLE[statusGroup(status)];
 	const Icon = status === "awaiting_check" ? Clock : icon;
 	return (
-		<Tooltip>
-			<TooltipTrigger render={<Badge variant="outline" className={className} />}>
-				<Icon />
-				{status === "late"
-					? m.late_of_tracked({ late: formatNumber(latePrompts), total: formatNumber(enabledPrompts) })
-					: STATUS_TEXT[status].label()}
-			</TooltipTrigger>
-			<TooltipContent className="max-w-xs">
-				{STATUS_TEXT[status].detail()}
-				{lateSince && <div>{m.late_since({ ago: formatRelative(lateSince) })}</div>}
-				{failingPrompts > 0 && <div>{m.failing_at_provider({ count: failingPrompts })}</div>}
-			</TooltipContent>
-		</Tooltip>
+		<>
+			<Tooltip>
+				<TooltipTrigger className={badgeVariants({ variant: "outline", className })}>
+					<Icon />
+					{status === "late"
+						? m.late_of_tracked({
+								late: formatNumber(latePrompts),
+								total: formatNumber(trackedPrompts ?? enabledPrompts),
+							})
+						: STATUS_TEXT[status].label()}
+				</TooltipTrigger>
+				<TooltipContent className="max-w-xs">
+					{STATUS_TEXT[status].detail()}
+					{lateSince && <div>{m.late_since({ ago: formatRelative(lateSince) })}</div>}
+					{failingPrompts > 0 && <div>{m.failing_at_provider({ count: failingPrompts })}</div>}
+				</TooltipContent>
+			</Tooltip>
+			{(status === "on_schedule" || status === "late") &&
+				trackedPrompts !== null &&
+				trackedPrompts < enabledPrompts && (
+					<div className="mt-1 text-xs text-amber-700">
+						{m.prompts_tracked_of_enabled({
+							tracked: formatNumber(trackedPrompts),
+							enabled: formatNumber(enabledPrompts),
+						})}
+					</div>
+				)}
+		</>
 	);
 }

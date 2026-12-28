@@ -18,8 +18,8 @@ interface Series {
 
 const compact = (value: number) => value.toLocaleString(getLocale(), { notation: "compact" });
 
-function Change({ points, series }: { points: AdminTrends["points"]; series: SeriesKey }) {
-	const change = (points.at(-1)?.[series] ?? 0) - (points[0]?.[series] ?? 0);
+function Change({ now, before }: { now: number; before: number }) {
+	const change = now - before;
 	if (change === 0) return null;
 	return (
 		<span className="text-sm text-muted-foreground">
@@ -36,6 +36,7 @@ function TrendCard({
 	title,
 	hint,
 	total,
+	before,
 	points,
 	series,
 	bars = false,
@@ -43,6 +44,7 @@ function TrendCard({
 	title: string;
 	hint?: string;
 	total?: number;
+	before?: number;
 	points: AdminTrends["points"];
 	series: Series[];
 	bars?: boolean;
@@ -59,7 +61,7 @@ function TrendCard({
 						<span className="text-3xl font-semibold tracking-tight tabular-nums">
 							{formatNumber(total ?? points.at(-1)?.[series[0].key] ?? 0)}
 						</span>
-						{!bars && <Change points={points} series={series[0].key} />}
+						{before !== undefined && <Change now={points.at(-1)?.[series[0].key] ?? 0} before={before} />}
 					</p>
 				</div>
 				<div className="flex flex-col items-end gap-1 text-xs text-muted-foreground">
@@ -138,22 +140,25 @@ function TrendCard({
 }
 
 export function TrendCharts({ trends }: { trends: AdminTrends }) {
-	const { points, stepDays, totalRuns } = trends;
+	const { points, stepDays, totalRuns, before } = trends;
 	return (
 		<div className="grid gap-4 lg:grid-cols-2">
 			<TrendCard
 				title={m.all_brands()}
+				before={before.brands}
 				points={points}
 				series={[{ key: "brands", label: m.all_brands(), color: "#3b82f6" }]}
 			/>
 			<TrendCard
 				title={m.active_brands()}
+				before={before.activeBrands}
 				hint={m.ran_in_last_30_days()}
 				points={points}
 				series={[{ key: "activeBrands", label: m.active_brands(), color: "#22c55e" }]}
 			/>
 			<TrendCard
 				title={m.enabled_prompts()}
+				before={before.enabledPrompts}
 				points={points}
 				series={[
 					{ key: "enabledPrompts", label: m.enabled(), color: "#06b6d4" },

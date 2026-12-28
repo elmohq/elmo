@@ -1,7 +1,7 @@
 import { planDisplayName } from "@workspace/config/plans";
 import { Input } from "@workspace/ui/components/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui/components/select";
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { SEARCH_DEBOUNCE_MS } from "@/hooks/use-debounced-value";
 import {
 	ADMIN_PLAN_FILTERS,
@@ -59,6 +59,7 @@ export function StatusTabs({
 export function SearchBox({ value, onSearch }: { value: string; onSearch: (term: string) => void }) {
 	const [text, setText] = useState(value);
 	const pending = useRef<ReturnType<typeof setTimeout>>(undefined);
+	useEffect(() => () => clearTimeout(pending.current), []);
 	const search = (term: string) => {
 		setText(term);
 		clearTimeout(pending.current);

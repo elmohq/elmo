@@ -39,6 +39,7 @@ import {
 } from "@/lib/admin/brand-status";
 import { adminDayWindow, condenseDays, type DayWindow, trendStepDays } from "@/lib/admin/trends";
 import type { LookbackPeriod } from "@/lib/lookback";
+import { m } from "@/paraglide/messages";
 
 async function rowsOf<T>(query: SQL): Promise<T[]> {
 	return (await db.execute(query)).rows as T[];
@@ -58,14 +59,13 @@ export interface AdminBrandRow {
 	website: string;
 	organizationName: string;
 	organizationSlug: string;
-	createdAt: string;
 	delayOverrideHours: number | null;
 	defaultCadenceHours: number;
 	cadenceHours: number;
 	status: AdminBrandStatus;
 	plan: AdminPlan | null;
 	enabledPrompts: number;
-	totalPrompts: number;
+	trackedPrompts: number | null;
 	addedPrompts: number;
 	latePrompts: number;
 	failingPrompts: number;
@@ -83,6 +83,15 @@ function cadenceOf(entitlements: Entitlements, overrideHours: number | null) {
 	return { defaultCadenceHours, cadenceHours: Math.max(overrideHours ?? 0, defaultCadenceHours) };
 }
 
+function latenessOf(status: AdminBrandStatus, health: typeof brandRunHealth.$inferSelect | null) {
+	if (status !== "late" || !health) return { latePrompts: 0, failingPrompts: 0, lateSince: null };
+	return {
+		latePrompts: health.latePrompts,
+		failingPrompts: health.failingPrompts,
+		lateSince: iso(health.lateSince),
+	};
+}
+
 async function loadBrandRows(window: DayWindow): Promise<AdminBrandRow[]> {
 	const [brandRows, promptCounts, healthRows, runRows, lastRunRows] = await Promise.all([
 		db
@@ -92,7 +101,7 @@ async function loadBrandRows(window: DayWindow): Promise<AdminBrandRow[]> {
 				name: brands.name,
 				website: brands.website,
 				enabled: brands.enabled,
-				createdAt: brands.createdAt,
+				enabledModels: brands.enabledModels,
 				delayOverrideHours: brands.delayOverrideHours,
 				organizationId: brands.organizationId,
 				organizationName: organization.name,
@@ -103,7 +112,6 @@ async function loadBrandRows(window: DayWindow): Promise<AdminBrandRow[]> {
 		db
 			.select({
 				brandId: prompts.brandId,
-				total: sql<number>`count(*)::int`,
 				enabled: sql<number>`(count(*) FILTER (WHERE ${prompts.enabled}))::int`,
 				added: sql<number>`(count(*) FILTER (WHERE (${prompts.createdAt} AT TIME ZONE 'UTC')::date BETWEEN ${window.from}::date AND ${window.to}::date))::int`,
 			})
@@ -130,18 +138,24 @@ async function loadBrandRows(window: DayWindow): Promise<AdminBrandRow[]> {
 	const runsByBrand = new Map(runRows.map((row) => [row.brandId, row.runs]));
 	const lastRunByBrand = new Map(lastRunRows.map((row) => [row.brand_id, row.last_run_at]));
 
+	const enabledByOrg = new Map<string, number>();
+	for (const { id, organizationId } of brandRows) {
+		enabledByOrg.set(organizationId, (enabledByOrg.get(organizationId) ?? 0) + (promptsByBrand.get(id)?.enabled ?? 0));
+	}
+
 	return brandRows.map((brand) => {
 		const { entitlements, subscription } = billing.get(brand.organizationId) as OrgBillingState;
-		const counts = promptsByBrand.get(brand.id);
+		const counts = promptsByBrand.get(brand.id) ?? { enabled: 0, added: 0 };
 		const health = healthByBrand.get(brand.id) ?? null;
 		const status = resolveBrandStatus({
 			brandEnabled: brand.enabled,
-			enabledPrompts: counts?.enabled ?? 0,
+			enabledPrompts: counts.enabled,
+			enabledModels: brand.enabledModels,
+			orgEnabledPrompts: enabledByOrg.get(brand.organizationId) ?? 0,
 			entitlements,
 			subscriptionStatus: subscription?.status ?? null,
 			health,
 		});
-		const late = status === "late" ? health : null;
 		return {
 			id: brand.id,
 			slug: brand.slug,
@@ -149,17 +163,14 @@ async function loadBrandRows(window: DayWindow): Promise<AdminBrandRow[]> {
 			website: brand.website,
 			organizationName: brand.organizationName,
 			organizationSlug: brand.organizationSlug,
-			createdAt: brand.createdAt.toISOString(),
 			delayOverrideHours: brand.delayOverrideHours,
 			...cadenceOf(entitlements, brand.delayOverrideHours),
 			status,
 			plan: entitlements.unlimited ? null : describePlan(entitlements, subscription),
-			enabledPrompts: counts?.enabled ?? 0,
-			totalPrompts: counts?.total ?? 0,
-			addedPrompts: counts?.added ?? 0,
-			latePrompts: late?.latePrompts ?? 0,
-			failingPrompts: late?.failingPrompts ?? 0,
-			lateSince: iso(late?.lateSince ?? null),
+			enabledPrompts: counts.enabled,
+			trackedPrompts: health?.trackedPrompts ?? null,
+			...latenessOf(status, health),
+			addedPrompts: counts.added,
 			runs: runsByBrand.get(brand.id) ?? 0,
 			lastRunAt: iso(lastRunByBrand.get(brand.id) ?? null),
 		};
@@ -189,7 +200,6 @@ const COMPARE: Record<AdminBrandSort, (a: AdminBrandRow, b: AdminBrandRow) => nu
 	prompts: (a, b) => b.enabledPrompts - a.enabledPrompts,
 	runs: (a, b) => b.runs - a.runs,
 	lastRun: (a, b) => newestFirst(a.lastRunAt, b.lastRunAt),
-	created: (a, b) => newestFirst(a.createdAt, b.createdAt),
 };
 
 function countGroups(rows: AdminBrandRow[]): Record<AdminStatusGroup, number> {
@@ -226,6 +236,7 @@ async function loadRunTrends(brandIds: string[], { from, to }: DayWindow): Promi
 export interface AdminBrandPage {
 	rows: AdminBrandListRow[];
 	total: number;
+	page: number;
 	pageSize: number;
 	groups: Record<AdminStatusGroup, number>;
 }
@@ -240,7 +251,8 @@ export async function listAdminBrands(query: AdminBrandQuery): Promise<AdminBran
 			(!query.plan || (row.plan?.key ?? "none") === query.plan),
 	);
 	const shown = query.group ? matching.filter((row) => statusGroup(row.status) === query.group) : matching;
-	const start = query.page * ADMIN_BRANDS_PAGE_SIZE;
+	const page = Math.min(query.page, Math.max(0, Math.ceil(shown.length / ADMIN_BRANDS_PAGE_SIZE) - 1));
+	const start = page * ADMIN_BRANDS_PAGE_SIZE;
 	const rows = shown
 		.sort((a, b) => COMPARE[query.sort](a, b) || byName(a, b))
 		.slice(start, start + ADMIN_BRANDS_PAGE_SIZE);
@@ -251,6 +263,7 @@ export async function listAdminBrands(query: AdminBrandQuery): Promise<AdminBran
 	return {
 		rows: rows.map((row) => ({ ...row, runTrend: trends.get(row.id) ?? [] })),
 		total: shown.length,
+		page,
 		pageSize: ADMIN_BRANDS_PAGE_SIZE,
 		groups: countGroups(matching),
 	};
@@ -267,22 +280,24 @@ export interface AdminTrends {
 		runs: number;
 	}[];
 	totalRuns: number;
+	before: { brands: number; activeBrands: number; enabledPrompts: number };
 }
 
 const ACTIVE_DAYS = 30;
 
 export async function loadAdminTrends(lookback: LookbackPeriod): Promise<AdminTrends> {
 	const { from, to } = await resolveWindow(lookback);
-	const firstShownDay = (column: SQL) => sql`greatest((${column} AT TIME ZONE 'UTC')::date, ${from}::date)`;
-	const points = await rowsOf<AdminTrends["points"][number]>(sql`
+	const start = sql`(${from}::date - 1)`;
+	const firstCountedDay = (column: SQL) => sql`greatest((${column} AT TIME ZONE 'UTC')::date, ${start})`;
+	const [before, ...points] = await rowsOf<AdminTrends["points"][number]>(sql`
 		WITH days AS (
-			SELECT generate_series(${from}::date, ${to}::date, interval '1 day')::date AS day
+			SELECT ${start} + generate_series(0, ${to}::date - ${start}) AS day
 		),
 		new_brands AS (
-			SELECT ${firstShownDay(sql`created_at`)} AS day, count(*) AS n FROM ${brands} GROUP BY 1
+			SELECT ${firstCountedDay(sql`created_at`)} AS day, count(*) AS n FROM ${brands} GROUP BY 1
 		),
 		new_prompts AS (
-			SELECT ${firstShownDay(sql`created_at`)} AS day,
+			SELECT ${firstCountedDay(sql`created_at`)} AS day,
 				count(*) FILTER (WHERE enabled) AS enabled,
 				count(*) FILTER (WHERE NOT enabled) AS disabled
 			FROM ${prompts} GROUP BY 1
@@ -290,13 +305,13 @@ export async function loadAdminTrends(lookback: LookbackPeriod): Promise<AdminTr
 		spans AS (
 			SELECT day AS start, least(day + ${ACTIVE_DAYS}::int, lead(day) OVER (PARTITION BY brand_id ORDER BY day)) AS stop
 			FROM ${brandRunDays}
-			WHERE day > ${from}::date - ${ACTIVE_DAYS}::int AND day <= ${to}::date
+			WHERE day > ${start} - ${ACTIVE_DAYS}::int AND day <= ${to}::date
 		),
 		active_changes AS (
 			SELECT day, sum(change) AS change FROM (
-				SELECT greatest(start, ${from}::date) AS day, 1 AS change FROM spans WHERE stop > ${from}::date
+				SELECT greatest(start, ${start}) AS day, 1 AS change FROM spans WHERE stop > ${start}
 				UNION ALL
-				SELECT stop, -1 FROM spans WHERE stop > ${from}::date
+				SELECT stop, -1 FROM spans WHERE stop > ${start}
 			) changes GROUP BY day
 		),
 		day_runs AS (
@@ -323,6 +338,11 @@ export async function loadAdminTrends(lookback: LookbackPeriod): Promise<AdminTr
 		stepDays,
 		points: condenseDays(points, stepDays, ["runs"]),
 		totalRuns: points.reduce((sum, point) => sum + point.runs, 0),
+		before: {
+			brands: before.brands,
+			activeBrands: before.activeBrands,
+			enabledPrompts: before.enabledPrompts,
+		},
 	};
 }
 
@@ -409,12 +429,13 @@ export interface AdminPromptStatus {
 	value: string;
 	enabled: boolean;
 	targets: Record<string, AdminTargetStatus>;
-	job: { state: "created" | "active" | "retry"; startAfter: string; failedCycles: number } | null;
+	job: { state: "created" | "active" | "retry"; startAfter: string; isDue: boolean; failedCycles: number } | null;
 }
 
 export interface AdminBrandDetail {
 	targetColumns: { key: string; label: string }[];
 	prompts: AdminPromptStatus[];
+	platformError: string | null;
 }
 
 interface PendingJob {
@@ -422,6 +443,7 @@ interface PendingJob {
 	prompt_id: string;
 	state: "created" | "active" | "retry";
 	start_after: Date | string;
+	is_due: boolean;
 	failed_cycles: number;
 }
 
@@ -429,7 +451,7 @@ async function loadPendingJobs(promptIds: string[]): Promise<Map<string, Pending
 	if (promptIds.length === 0 || !(await hasQueueTables())) return new Map();
 	const rows = await rowsOf<PendingJob>(sql`
 		SELECT DISTINCT ON (data->>'promptId')
-			id, data->>'promptId' AS prompt_id, state, start_after,
+			id, data->>'promptId' AS prompt_id, state, start_after, start_after <= now() AS is_due,
 			coalesce((data->>'consecutiveFailures')::int, 0) AS failed_cycles
 		FROM pgboss.job
 		WHERE name = ${PROCESS_PROMPT_QUEUE}
@@ -567,19 +589,29 @@ export async function loadAdminBrandDetail(brandId: string): Promise<AdminBrandD
 			.where(eq(brands.organizationId, brand.organizationId)),
 	]);
 	const brandPrompts = orgPrompts.filter((prompt) => prompt.brandId === brandId);
-	const plans = resolveBrandPromptRunPlans({
-		scrapeTargets: parseScrapeTargets(process.env.SCRAPE_TARGETS),
-		defaultDelayHours: getDefaultDelayHours(),
-		entitlements,
-		orgPrompts: orgPrompts.filter((prompt) => prompt.enabled),
-		brand,
-		prompts: brand.enabled ? brandPrompts.filter((prompt) => prompt.enabled) : [],
-	});
-	const [lastRuns, jobs] = await Promise.all([loadLastRuns(plans), loadPendingJobs([...plans.keys()])]);
+	let plans = new Map<string, PromptRunPlan>();
+	let platformError: string | null = null;
+	try {
+		plans = resolveBrandPromptRunPlans({
+			scrapeTargets: parseScrapeTargets(process.env.SCRAPE_TARGETS),
+			defaultDelayHours: getDefaultDelayHours(),
+			entitlements,
+			orgPrompts: orgPrompts.filter((prompt) => prompt.enabled),
+			brand,
+			prompts: brand.enabled ? brandPrompts.filter((prompt) => prompt.enabled) : [],
+		});
+	} catch (error) {
+		platformError = error instanceof Error ? error.message : String(error);
+	}
+	const [lastRuns, jobs] = await Promise.all([
+		loadLastRuns(plans),
+		loadPendingJobs(brandPrompts.map((prompt) => prompt.id)),
+	]);
 
 	const now = Date.now();
 	const isLate = (prompt: AdminPromptStatus) => Object.values(prompt.targets).some((target) => target.isLate);
 	return {
+		platformError,
 		targetColumns: targetColumns(plans.values()),
 		prompts: brandPrompts
 			.map((prompt): AdminPromptStatus => {
@@ -590,7 +622,12 @@ export async function loadAdminBrandDetail(brandId: string): Promise<AdminBrandD
 					enabled: prompt.enabled,
 					targets: targetStatuses(prompt, plans.get(prompt.id)?.targets ?? [], lastRuns, now),
 					job: job
-						? { state: job.state, startAfter: new Date(job.start_after).toISOString(), failedCycles: job.failed_cycles }
+						? {
+								state: job.state,
+								startAfter: new Date(job.start_after).toISOString(),
+								isDue: job.is_due,
+								failedCycles: job.failed_cycles,
+							}
 						: null,
 				};
 			})
@@ -603,16 +640,22 @@ export async function loadAdminBrandDetail(brandId: string): Promise<AdminBrandD
 	};
 }
 
-/** Reuses the queued job, since a second one would leave the prompt rescheduling itself twice. */
+/**
+ * Reuses the queued job, since a second one would leave the prompt rescheduling
+ * itself twice. False only when the prompt has none.
+ */
 export async function expeditePendingJob(promptId: string): Promise<boolean> {
-	const job = (await loadPendingJobs([promptId])).get(promptId);
-	if (!job) return false;
-	if (job.state === "active") throw new Error("This prompt is already running");
-	const updated = await db.execute(
-		sql`UPDATE pgboss.job SET start_after = now()
-			WHERE name = ${PROCESS_PROMPT_QUEUE} AND id = ${job.id}::uuid AND state IN ('created', 'retry')`,
-	);
-	return (updated.rowCount ?? 0) > 0;
+	for (let attempt = 0; attempt < 3; attempt++) {
+		const job = (await loadPendingJobs([promptId])).get(promptId);
+		if (!job) return false;
+		if (job.state === "active") break;
+		const updated = await db.execute(
+			sql`UPDATE pgboss.job SET start_after = now()
+				WHERE name = ${PROCESS_PROMPT_QUEUE} AND id = ${job.id}::uuid AND state IN ('created', 'retry')`,
+		);
+		if ((updated.rowCount ?? 0) > 0) return true;
+	}
+	throw new Error(m.prompt_already_running());
 }
 
 export async function findLastFinishedJob(promptId: string): Promise<Record<string, unknown> | null> {

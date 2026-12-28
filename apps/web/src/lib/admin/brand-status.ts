@@ -9,6 +9,8 @@ export const ADMIN_BRAND_STATUSES = [
 	"payment_paused",
 	"churned",
 	"no_plan",
+	"over_prompt_limit",
+	"no_platforms",
 	"brand_disabled",
 	"no_prompts",
 ] as const;
@@ -25,6 +27,8 @@ const GROUP_BY_STATUS: Record<AdminBrandStatus, AdminStatusGroup> = {
 	payment_paused: "inactive",
 	churned: "inactive",
 	no_plan: "inactive",
+	over_prompt_limit: "inactive",
+	no_platforms: "inactive",
 	brand_disabled: "inactive",
 	no_prompts: "inactive",
 };
@@ -48,7 +52,9 @@ const PAYMENT_FAILED = new Set(["unpaid", "paused"]);
 export function resolveBrandStatus(input: {
 	brandEnabled: boolean;
 	enabledPrompts: number;
-	entitlements: Pick<Entitlements, "standing">;
+	enabledModels: string[] | null;
+	orgEnabledPrompts: number;
+	entitlements: Pick<Entitlements, "standing" | "maxPrompts">;
 	subscriptionStatus: string | null;
 	health: { trackedPrompts: number; latePrompts: number } | null;
 }): AdminBrandStatus {
@@ -62,7 +68,10 @@ export function resolveBrandStatus(input: {
 	if (input.enabledPrompts === 0) return "no_prompts";
 	if (!input.health) return "awaiting_check";
 	if (input.health.latePrompts > 0) return "late";
-	return input.health.trackedPrompts === 0 ? "unscheduled" : "on_schedule";
+	if (input.health.trackedPrompts > 0) return "on_schedule";
+	if (input.enabledModels?.length === 0) return "no_platforms";
+	const { maxPrompts } = input.entitlements;
+	return maxPrompts !== null && input.orgEnabledPrompts > maxPrompts ? "over_prompt_limit" : "unscheduled";
 }
 
 type AdminPlanState = "active" | "trialing" | "canceling" | "past_due" | "paused" | "canceled" | "none";
@@ -77,9 +86,9 @@ function planState(entitlements: Pick<Entitlements, "standing" | "planKey">, sub
 	if (entitlements.planKey === "custom") return { state: "active", date: null } as const;
 	if (!sub) return { state: "none", date: null } as const;
 	if (entitlements.standing === "paused" || PAYMENT_FAILED.has(sub.status)) {
-		return { state: "paused", date: sub.periodEnd } as const;
+		return { state: "paused", date: null } as const;
 	}
-	if (entitlements.standing === "grace") return { state: "past_due", date: sub.periodEnd } as const;
+	if (entitlements.standing === "grace") return { state: "past_due", date: null } as const;
 	if (entitlements.standing === "none") {
 		return sub.status === "canceled"
 			? ({ state: "canceled", date: sub.endedAt ?? sub.canceledAt } as const)
@@ -100,7 +109,7 @@ export function describePlan(
 	return { key: entitlements.planKey ?? formerKey, state, date: date?.toISOString() ?? null };
 }
 
-export const ADMIN_BRAND_SORTS = ["status", "name", "prompts", "runs", "lastRun", "created"] as const;
+export const ADMIN_BRAND_SORTS = ["status", "name", "prompts", "runs", "lastRun"] as const;
 export type AdminBrandSort = (typeof ADMIN_BRAND_SORTS)[number];
 export const ADMIN_PLAN_FILTERS = [...PLAN_KEYS, "custom", "none"] as const;
 export type AdminPlanFilter = (typeof ADMIN_PLAN_FILTERS)[number];

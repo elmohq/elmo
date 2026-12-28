@@ -14,6 +14,7 @@ import { Settings } from "lucide-react";
 import { useEffect, useState } from "react";
 import { formatDelayHours } from "@/lib/admin/format";
 import { useWriteErrorMessage } from "@/lib/write-errors";
+import { m } from "@/paraglide/messages";
 import { updateDelayOverrideFn } from "@/server/admin";
 import type { AdminBrandRow } from "@/server/admin-core";
 
@@ -60,11 +61,7 @@ export function DelayOverrideDialog({
 		setError(null);
 		const totalHours = timeUnitsToHours(timeUnits);
 		if (totalHours === 0) {
-			setError("Please enter a delay value");
-			return;
-		}
-		if (totalHours < 1) {
-			setError("Delay must be at least 1 hour");
+			setError(m.enter_a_delay());
 			return;
 		}
 		setIsUpdating(true);
@@ -73,7 +70,7 @@ export function DelayOverrideDialog({
 			onUpdate();
 			setOpen(false);
 		} catch (err) {
-			setError(writeError(err, "Failed to update"));
+			setError(writeError(err, m.could_not_update_delay()));
 		} finally {
 			setIsUpdating(false);
 		}
@@ -87,7 +84,7 @@ export function DelayOverrideDialog({
 			onUpdate();
 			setOpen(false);
 		} catch (err) {
-			setError(writeError(err, "Failed to clear override"));
+			setError(writeError(err, m.could_not_update_delay()));
 		} finally {
 			setIsUpdating(false);
 		}
@@ -101,7 +98,7 @@ export function DelayOverrideDialog({
 						variant="ghost"
 						size="icon"
 						className="size-8 cursor-pointer text-muted-foreground"
-						aria-label={`Configure Job Delay for ${brand.name}`}
+						aria-label={m.configure_run_delay_for({ brandName: brand.name })}
 					/>
 				}
 			>
@@ -109,18 +106,18 @@ export function DelayOverrideDialog({
 			</DialogTrigger>
 			<DialogContent className="max-w-2xl">
 				<DialogHeader>
-					<DialogTitle>Configure Job Delay for {brand.name}</DialogTitle>
+					<DialogTitle>{m.configure_run_delay_for({ brandName: brand.name })}</DialogTitle>
 					<DialogDescription>
-						Set a custom delay for how often prompt jobs run. Default is {formatDelayHours(defaultDelayHours)}.
+						{m.run_delay_description({ delay: formatDelayHours(defaultDelayHours) })}
 					</DialogDescription>
 				</DialogHeader>
 				<div className="space-y-4 py-4">
 					<div className="space-y-3">
-						<Label>Custom Delay</Label>
+						<Label>{m.custom_delay()}</Label>
 						<div className="grid grid-cols-3 gap-4">
 							<div className="space-y-2">
 								<Label htmlFor="weeks" className="text-xs text-muted-foreground">
-									Weeks
+									{m.weeks()}
 								</Label>
 								<Input
 									id="weeks"
@@ -134,7 +131,7 @@ export function DelayOverrideDialog({
 							</div>
 							<div className="space-y-2">
 								<Label htmlFor="days" className="text-xs text-muted-foreground">
-									Days
+									{m.days()}
 								</Label>
 								<Input
 									id="days"
@@ -148,7 +145,7 @@ export function DelayOverrideDialog({
 							</div>
 							<div className="space-y-2">
 								<Label htmlFor="hours" className="text-xs text-muted-foreground">
-									Hours
+									{m.hours()}
 								</Label>
 								<Input
 									id="hours"
@@ -162,12 +159,12 @@ export function DelayOverrideDialog({
 							</div>
 						</div>
 						<p className="text-sm text-muted-foreground">
-							Current: <strong>{formatDelayHours(currentDelay)}</strong>
-							{brand.delayOverrideHours !== null && " (custom)"}
-							{brand.delayOverrideHours === null && " (default)"}
+							{brand.delayOverrideHours === null
+								? m.current_delay_default({ delay: formatDelayHours(currentDelay) })
+								: m.current_delay_custom({ delay: formatDelayHours(currentDelay) })}
 						</p>
 						<p className="text-sm text-muted-foreground">
-							Total: <strong>{formatDelayHours(timeUnitsToHours(timeUnits))}</strong>
+							{m.new_delay({ delay: formatDelayHours(timeUnitsToHours(timeUnits)) })}
 						</p>
 					</div>
 					{error && <p className="text-sm text-destructive">{error}</p>}
@@ -176,15 +173,15 @@ export function DelayOverrideDialog({
 					<div className="flex justify-between w-full">
 						{brand.delayOverrideHours !== null && (
 							<Button variant="outline" onClick={handleClearOverride} disabled={isUpdating} className="cursor-pointer">
-								Clear Override
+								{m.clear_override()}
 							</Button>
 						)}
 						<div className="flex gap-2 ml-auto">
 							<Button variant="outline" onClick={() => setOpen(false)} disabled={isUpdating} className="cursor-pointer">
-								Cancel
+								{m.cancel()}
 							</Button>
 							<Button onClick={handleUpdate} disabled={isUpdating} className="cursor-pointer">
-								{isUpdating ? "Updating..." : "Update"}
+								{isUpdating ? m.saving() : m.update()}
 							</Button>
 						</div>
 					</div>

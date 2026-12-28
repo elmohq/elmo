@@ -142,7 +142,7 @@ function Brands() {
 					<>
 						<BrandsTable rows={data.rows} hasPlans={hasPlans} sort={sort} onSort={(order) => update({ order })} />
 						<ListPagination
-							page={page}
+							page={data.page}
 							pageSize={data.pageSize}
 							totalItems={data.total}
 							onPageChange={(next) => update({ page: next || undefined })}

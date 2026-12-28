@@ -30,7 +30,13 @@ export function BrandsTable({
 	const queryClient = useQueryClient();
 	const [expandedId, setExpandedId] = useState<string | null>(null);
 	const sortHead = (key: AdminBrandSort, label: string, right = false) => (
-		<SortHead label={label} right={right} selected={sort === key} onSelect={() => onSort(key)} />
+		<SortHead
+			label={label}
+			right={right}
+			direction={key === "name" ? "ascending" : "descending"}
+			selected={sort === key}
+			onSelect={() => onSort(key)}
+		/>
 	);
 	const columnCount = hasPlans ? 8 : 7;
 
@@ -151,19 +157,20 @@ function BrandRow({
 function SortHead({
 	label,
 	right,
+	direction,
 	selected,
 	onSelect,
 }: {
 	label: string;
 	right: boolean;
+	direction: "ascending" | "descending";
 	selected: boolean;
 	onSelect: () => void;
 }) {
 	return (
-		<TableHead className={right ? "text-right" : ""}>
+		<TableHead className={right ? "text-right" : ""} aria-sort={selected ? direction : undefined}>
 			<button
 				type="button"
-				aria-pressed={selected}
 				onClick={onSelect}
 				className="inline-flex cursor-pointer items-center gap-1 hover:text-foreground"
 			>

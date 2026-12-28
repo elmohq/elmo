@@ -1,8 +1,11 @@
 import { db } from "@workspace/lib/db/db";
-import { brandRunHealth, subscription } from "@workspace/lib/db/schema";
-import { eq } from "drizzle-orm";
+import { brandRunHealth, brands, subscription } from "@workspace/lib/db/schema";
+import { PROCESS_PROMPT_QUEUE } from "@workspace/lib/queues/prompt-jobs";
+import { eq, sql } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { listAdminBrands, loadAdminBrandDetail, loadAdminTrends } from "@/server/admin-core";
+import { getBoss } from "@/lib/boss-client";
+import { expeditePendingJob, listAdminBrands, loadAdminBrandDetail, loadAdminTrends } from "@/server/admin-core";
+import { deletePrompt } from "@/server/prompts-core";
 import { createBrand, createPrompt, createRun, deleteBrand, rebuildRollups } from "@/test/integration/stats-fixtures";
 
 const NAME = `Admin Fixture ${Date.now()}`;
@@ -81,7 +84,6 @@ describe("listAdminBrands", () => {
 			runs: 2,
 			lastRunAt: "2026-03-04T23:55:00.000Z",
 			enabledPrompts: 1,
-			totalPrompts: 2,
 		});
 		const { rows } = await listAdminBrands({ ...all, lookback: "2026-03-08..2026-03-09" });
 		expect(rows.find((brand) => brand.id === late)).toMatchObject({ runs: 0, lastRunAt: "2026-03-04T23:55:00.000Z" });
@@ -97,6 +99,12 @@ describe("listAdminBrands", () => {
 			[5, 1],
 			[7, 1],
 		]);
+	});
+
+	it("shows the last page when the one asked for is gone", async () => {
+		const { rows, page } = await listAdminBrands({ ...all, page: 4 });
+		expect(page).toBe(0);
+		expect(rows).toHaveLength(2);
 	});
 
 	it("filters by status group and plan while the tabs keep their counts", async () => {
@@ -130,6 +138,8 @@ describe("loadAdminTrends", () => {
 			expect(totalRuns).toBe(3);
 
 			const later = await loadAdminTrends("2019-02-01..2019-02-10");
+			expect(later.before.activeBrands).toBe(1);
+			expect((await loadAdminTrends("2019-01-01..2019-01-07")).before.activeBrands).toBe(0);
 			expect(later.points.filter((point) => point.activeBrands === 1)).toHaveLength(8);
 		} finally {
 			await deleteBrand(brandId);
@@ -148,5 +158,67 @@ describe("loadAdminBrandDetail", () => {
 			targets: { [key]: { lastRunAt: "2026-03-04T23:55:00.000Z", isLate: true } },
 		});
 		expect(prompts[1]).toMatchObject({ enabled: false, targets: {} });
+	});
+
+	it("still lists a brand's prompts when its platforms don't resolve", async () => {
+		vi.stubEnv("SCRAPE_TARGETS", "chatgpt:brightdata:online");
+		await db
+			.update(brands)
+			.set({ enabledModels: ["not-a-model"] })
+			.where(eq(brands.id, late));
+		const { prompts, platformError } = await loadAdminBrandDetail(late);
+		await db.update(brands).set({ enabledModels: null }).where(eq(brands.id, late));
+		expect(prompts).toHaveLength(2);
+		expect(platformError).toContain("not-a-model");
+	});
+});
+
+describe("deletePrompt", () => {
+	it("takes the prompt's runs out of the brand's totals", async () => {
+		const brandId = await createBrand({ name: `${NAME} Deleted` });
+		try {
+			const [kept, deleted] = [await createPrompt(brandId), await createPrompt(brandId)];
+			await createRun(brandId, kept, { at: "2026-03-02T12:00:00Z", brandMentioned: true });
+			await createRun(brandId, deleted, { at: "2026-03-02T13:00:00Z", brandMentioned: true });
+			await createRun(brandId, deleted, { at: "2026-03-05T12:00:00Z", brandMentioned: true });
+			await rebuildRollups(brandId);
+			expect(await row(brandId)).toMatchObject({ runs: 3, lastRunAt: "2026-03-05T12:00:00.000Z" });
+
+			await deletePrompt(deleted);
+			expect(await row(brandId)).toMatchObject({ runs: 1, lastRunAt: "2026-03-02T12:00:00.000Z" });
+			await deletePrompt(kept);
+			expect(await row(brandId)).toMatchObject({ runs: 0, lastRunAt: null });
+		} finally {
+			await deleteBrand(brandId);
+		}
+	});
+});
+
+describe("expeditePendingJob", () => {
+	const jobs = () =>
+		db.execute(sql`SELECT state, start_after <= now() AS due FROM pgboss.job WHERE data->>'promptId' = ${latePrompt}`);
+
+	beforeAll(async () => {
+		const boss = await getBoss();
+		await boss.send(PROCESS_PROMPT_QUEUE, { promptId: latePrompt }, { startAfter: 3600 });
+	});
+
+	afterAll(async () => {
+		await db.execute(sql`DELETE FROM pgboss.job WHERE data->>'promptId' = ${latePrompt}`);
+	});
+
+	it("moves up the job a prompt already has, and refuses while it runs", async () => {
+		expect((await jobs()).rows).toEqual([{ state: "created", due: false }]);
+		expect(await expeditePendingJob(latePrompt)).toBe(true);
+		expect((await jobs()).rows).toEqual([{ state: "created", due: true }]);
+		expect((await loadAdminBrandDetail(late)).prompts.find(({ id }) => id === latePrompt)?.job).toMatchObject({
+			isDue: true,
+		});
+
+		await db.execute(sql`UPDATE pgboss.job SET state = 'active' WHERE data->>'promptId' = ${latePrompt}`);
+		await expect(expeditePendingJob(latePrompt)).rejects.toThrow();
+
+		await db.execute(sql`UPDATE pgboss.job SET state = 'completed' WHERE data->>'promptId' = ${latePrompt}`);
+		expect(await expeditePendingJob(latePrompt)).toBe(false);
 	});
 });

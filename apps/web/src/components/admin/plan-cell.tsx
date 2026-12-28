@@ -13,9 +13,9 @@ function planStateText({ state, date }: AdminPlan): string {
 		case "canceling":
 			return day ? m.plan_state_canceling({ date: day }) : m.plan_state_active();
 		case "past_due":
-			return day ? m.plan_state_past_due({ date: day }) : m.plan_state_unpaid();
+			return m.plan_state_past_due();
 		case "paused":
-			return day ? m.plan_state_paused({ date: day }) : m.plan_state_unpaid();
+			return m.plan_state_unpaid();
 		case "canceled":
 			return day ? m.plan_state_canceled({ date: day }) : m.plan_state_ended();
 		case "none":

@@ -24,45 +24,52 @@ export function BrandDetail({ brandId }: { brandId: string }) {
 	if (!data) return <RowSkeletons rows={3} className="h-8" />;
 
 	return (
-		<div className="max-h-[420px] overflow-auto rounded-lg border bg-background">
-			<Table>
-				<TableHeader>
-					<TableRow>
-						<TableHead>{m.prompt()}</TableHead>
-						{data.targetColumns.map((column) => (
-							<TableHead key={column.key} className="min-w-24 whitespace-normal">
-								{column.label}
-							</TableHead>
-						))}
-						<TableHead>{m.next_run()}</TableHead>
-						<TableHead>
-							<span className="sr-only">{m.actions()}</span>
-						</TableHead>
-					</TableRow>
-				</TableHeader>
-				<TableBody>
-					{data.prompts.map((prompt) => (
-						<TableRow key={prompt.id} className={prompt.enabled ? "" : "opacity-50"}>
-							<TableCell className="max-w-64 truncate" title={prompt.value}>
-								{prompt.value}
-							</TableCell>
+		<>
+			{data.platformError && (
+				<p className="pb-3 text-sm text-destructive" role="alert">
+					{m.platforms_cannot_run({ error: data.platformError })}
+				</p>
+			)}
+			<div className="max-h-[420px] overflow-auto rounded-lg border bg-background">
+				<Table>
+					<TableHeader>
+						<TableRow>
+							<TableHead>{m.prompt()}</TableHead>
 							{data.targetColumns.map((column) => (
-								<TableCell key={column.key}>
-									<TargetCell target={prompt.targets[column.key]} />
-								</TableCell>
+								<TableHead key={column.key} className="min-w-24 whitespace-normal">
+									{column.label}
+								</TableHead>
 							))}
-							<TableCell className="text-xs text-muted-foreground">{nextRunText(prompt)}</TableCell>
-							<TableCell>
-								<div className="flex items-center justify-end gap-1">
-									<LastJobDialog promptId={prompt.id} />
-									<RunNowButton prompt={prompt} brandId={brandId} />
-								</div>
-							</TableCell>
+							<TableHead>{m.next_run()}</TableHead>
+							<TableHead>
+								<span className="sr-only">{m.actions()}</span>
+							</TableHead>
 						</TableRow>
-					))}
-				</TableBody>
-			</Table>
-		</div>
+					</TableHeader>
+					<TableBody>
+						{data.prompts.map((prompt) => (
+							<TableRow key={prompt.id} className={prompt.enabled ? "" : "opacity-50"}>
+								<TableCell className="max-w-64 truncate" title={prompt.value}>
+									{prompt.value}
+								</TableCell>
+								{data.targetColumns.map((column) => (
+									<TableCell key={column.key}>
+										<TargetCell target={prompt.targets[column.key]} />
+									</TableCell>
+								))}
+								<TableCell className="text-xs text-muted-foreground">{nextRunText(prompt)}</TableCell>
+								<TableCell>
+									<div className="flex items-center justify-end gap-1">
+										<LastJobDialog promptId={prompt.id} />
+										<RunNowButton prompt={prompt} brandId={brandId} />
+									</div>
+								</TableCell>
+							</TableRow>
+						))}
+					</TableBody>
+				</Table>
+			</div>
+		</>
 	);
 }
 
@@ -78,11 +85,10 @@ function TargetCell({ target }: { target?: AdminTargetStatus }) {
 
 function nextRunText({ enabled, targets, job }: AdminPromptStatus): string {
 	if (!enabled) return m.disabled();
-	if (Object.keys(targets).length === 0) return m.not_in_plan();
+	if (Object.keys(targets).length === 0) return m.not_scheduled();
 	if (!job) return m.nothing_queued();
 	if (job.state === "active") return m.running_now();
-	const when =
-		new Date(job.startAfter).getTime() <= Date.now() ? m.waiting_in_queue() : formatRelativeShort(job.startAfter);
+	const when = job.isDue ? m.waiting_in_queue() : formatRelativeShort(job.startAfter);
 	return job.failedCycles > 0 ? `${when} · ${m.failed_cycles({ count: job.failedCycles })}` : when;
 }
 
@@ -95,6 +101,7 @@ function RunNowButton({ prompt, brandId }: { prompt: AdminPromptStatus; brandId:
 	});
 	const isLate = Object.values(prompt.targets).some((target) => target.isLate);
 	if (!isLate || prompt.job?.state === "active") return null;
+	const isQueued = prompt.job?.isDue ?? false;
 	return (
 		<>
 			{run.error && (
@@ -105,12 +112,12 @@ function RunNowButton({ prompt, brandId }: { prompt: AdminPromptStatus; brandId:
 			<Button
 				size="sm"
 				variant="outline"
-				disabled={run.isPending || run.isSuccess}
+				disabled={run.isPending || isQueued}
 				onClick={() => run.mutate()}
 				className="cursor-pointer"
 			>
 				{run.isPending ? <Spinner /> : <Play />}
-				{run.isSuccess ? m.queued() : m.run_now()}
+				{isQueued ? m.queued() : m.run_now()}
 			</Button>
 		</>
 	);
