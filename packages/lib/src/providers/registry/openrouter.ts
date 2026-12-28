@@ -1,5 +1,5 @@
 import { getCredential } from "../../secrets";
-import { extractCitationsFromOpenRouter } from "../../text-extraction";
+import { extractRun } from "../../text-extraction";
 import { API_PROVIDER_MAX_OUTPUT_TOKENS, configuredWhen, reportedWebQueries, warnIfOutputCapped } from "../config";
 import type {
 	Provider,
@@ -9,7 +9,7 @@ import type {
 	StructuredResearchResult,
 } from "../types";
 import { jsonSchemaResponseFormat, parseSchemaJson } from "./ai-sdk";
-import { failureDetails, nonEmptyStrings } from "./scrape-shared";
+import { nonEmptyStrings } from "./scrape-shared";
 
 const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
 const OPENROUTER_API_URL = `${OPENROUTER_BASE_URL}/chat/completions`;
@@ -33,8 +33,35 @@ function reasoningFor(modelSlug: string): Record<string, unknown> {
 	return modelSlug.startsWith("x-ai/") ? { reasoning: { effort: "minimal" } } : {};
 }
 
-// Runs go through the Responses endpoint because, unlike Chat Completions, it
-// returns the query behind each web search.
+type OpenRouterResponse = {
+	model?: string;
+	status: string;
+	error?: { code?: string } | null;
+	incomplete_details?: { reason?: string } | null;
+	usage?: { server_tool_use_details?: { web_search_requests?: number } };
+	output: {
+		type: string;
+		status?: string;
+		action?: { type: string; query?: unknown; queries?: unknown };
+	}[];
+};
+
+function webQueries(data: OpenRouterResponse, cited: boolean): string[] {
+	const searches = data.output.filter(
+		(item) =>
+			(item?.type === "web_search_call" || item?.type === "openrouter:web_search") &&
+			(!item.status || item.status === "completed") &&
+			(!item.action || item.action.type === "search"),
+	);
+	const queries = searches.flatMap(({ action }) =>
+		nonEmptyStrings([action?.query, ...nonEmptyStrings(action?.queries)]),
+	);
+	const billedSearches = data.usage?.server_tool_use_details?.web_search_requests ?? 0;
+	return reportedWebQueries([...new Set(queries)], {
+		searchProven: searches.length > 0 || billedSearches > 0 || cited,
+	});
+}
+
 async function runResponses(modelSlug: string, prompt: string, webSearch: boolean): Promise<ScrapeResult> {
 	const res = await fetch(OPENROUTER_RESPONSES_URL, {
 		method: "POST",
@@ -49,18 +76,17 @@ async function runResponses(modelSlug: string, prompt: string, webSearch: boolea
 		}),
 	});
 	if (!res.ok) {
-		throw new Error(`OpenRouter API error (${res.status}): ${await res.text()}`);
+		throw new Error(`OpenRouter Responses API error (${res.status}, model=${modelSlug})`);
 	}
 
-	const data: any = await res.json();
-	if (data?.error || data?.status === "failed" || !Array.isArray(data?.output)) {
-		throw new Error(`OpenRouter Responses API failed (model=${modelSlug})${failureDetails(data?.error)}`);
+	const data = (await res.json()) as OpenRouterResponse;
+	if (data?.error || (data?.status !== "completed" && data?.status !== "incomplete") || !Array.isArray(data.output)) {
+		throw new Error(
+			`OpenRouter Responses API failed (model=${modelSlug}, reason=${data?.error?.code ?? data?.status})`,
+		);
 	}
-	const answered = data.output.some(
-		(item: any) =>
-			item?.type === "message" && item.content?.some((c: any) => c?.type === "output_text" && c.text?.trim()),
-	);
-	if (!answered) {
+	const { textContent, citations } = extractRun(data, "openrouter");
+	if (!textContent) {
 		throw new Error(`OpenRouter Responses API returned no answer (model=${modelSlug}, status=${data.status})`);
 	}
 
@@ -70,16 +96,9 @@ async function runResponses(modelSlug: string, prompt: string, webSearch: boolea
 		data.incomplete_details?.reason === "max_output_tokens" ? "length" : null,
 	);
 
-	const searches = data.output.filter((item: any) => item?.action?.type === "search");
-	const queries: string[] = searches.flatMap((item: any) =>
-		nonEmptyStrings([item.action.query, ...nonEmptyStrings(item.action.queries)]),
-	);
 	return {
 		rawOutput: data,
-		webQueries: reportedWebQueries([...new Set(queries)], {
-			webSearch,
-			searchProven: searches.length > 0 || extractCitationsFromOpenRouter(data).length > 0,
-		}),
+		webQueries: webSearch ? webQueries(data, citations.length > 0) : [],
 		modelVersion: data.model ?? modelSlug,
 	};
 }

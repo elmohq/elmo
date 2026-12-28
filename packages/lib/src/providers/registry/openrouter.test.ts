@@ -7,19 +7,6 @@ import { openrouter } from "./openrouter";
 /** What a run stores: extraction reads the payload, so a provider is right only if its payload yields this. */
 const stored = (result: { rawOutput: unknown }) => extractRun(result.rawOutput, "openrouter");
 
-function stubFetch(overrides: Record<string, unknown> = {}) {
-	const fetchMock = vi.fn().mockResolvedValue({
-		ok: true,
-		json: async () => ({
-			model: "openai/gpt-5-mini-2025-08-07",
-			choices: [{ message: { content: "answer" } }],
-			...overrides,
-		}),
-	});
-	vi.stubGlobal("fetch", fetchMock);
-	return fetchMock;
-}
-
 function sentBody(fetchMock: ReturnType<typeof vi.fn>): Record<string, unknown> {
 	const [, init] = fetchMock.mock.calls[0];
 	return JSON.parse((init as RequestInit).body as string);
@@ -51,6 +38,7 @@ const answer = {
 	status: "completed",
 	output: [search("best crm 2026"), search("acme crm review"), { type: "reasoning", summary: [] }, message],
 };
+const uncited = { ...message, content: [{ ...message.content[0], annotations: [] }] };
 
 function stubResponses(response: Record<string, unknown> = answer) {
 	const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => response });
@@ -60,7 +48,7 @@ function stubResponses(response: Record<string, unknown> = answer) {
 
 describe("openrouter run", () => {
 	it("sends no search tool when webSearch is off, and reports no queries", async () => {
-		const fetchMock = stubResponses({ ...answer, output: [message] });
+		const fetchMock = stubResponses({ ...answer, output: [uncited] });
 
 		const result = await openrouter.run("chatgpt", "prompt", { webSearch: false, version: "openai/gpt-5-mini" });
 
@@ -98,16 +86,43 @@ describe("openrouter run", () => {
 	it("reports the queries the model searched and stores its answer and citations", async () => {
 		stubResponses();
 
-		const result = await openrouter.run("claude", "prompt", { webSearch: true, version: "anthropic/claude-haiku-5.5" });
+		const result = await openrouter.run("chatgpt", "prompt", { webSearch: true, version: "openai/gpt-5-mini" });
 
 		expect(result.webQueries).toEqual(["best crm 2026", "acme crm review"]);
+		expect(result.rawOutput).toEqual(answer);
 		expect(result.modelVersion).toBe("openai/gpt-5-mini-2025-08-07");
 		expect(stored(result).textContent).toBe("Acme leads.");
 		expect(stored(result).citations.map((citation) => citation.url)).toEqual(["https://example.com/review"]);
 	});
 
-	it("marks the queries unavailable when a search reports none", async () => {
-		stubResponses({ ...answer, output: [search(null), message] });
+	it("combines native and routed searches in order without counting repeated queries or failed calls", async () => {
+		stubResponses({
+			...answer,
+			output: [
+				{
+					type: "web_search_call",
+					status: "completed",
+					action: { type: "search", query: "best crm", queries: ["best crm", "  ", "crm pricing"] },
+				},
+				{ type: "web_search_call", status: "completed", action: { type: "open_page", url: "https://example.com" } },
+				{ ...search("failed query"), status: "failed" },
+				{ type: "file_search_call", action: { type: "search", query: "internal" } },
+				search("crm reviews"),
+				uncited,
+			],
+		});
+
+		const result = await openrouter.run("chatgpt", "prompt", { webSearch: true, version: "openai/gpt-5-mini" });
+
+		expect(result.webQueries).toEqual(["best crm", "crm pricing", "crm reviews"]);
+	});
+
+	it.each([
+		{ output: [search(null), uncited] },
+		{ output: [{ type: "web_search_call", status: "completed" }, uncited] },
+		{ output: [uncited], usage: { server_tool_use_details: { web_search_requests: 1 } } },
+	])("marks a search without a reported query as unavailable even without citations", async (payload) => {
+		stubResponses({ ...answer, ...payload });
 
 		const result = await openrouter.run("grok", "prompt", { webSearch: true, version: "x-ai/grok-4.7" });
 
@@ -115,7 +130,7 @@ describe("openrouter run", () => {
 	});
 
 	it("reports no queries when the model answers without searching or citing", async () => {
-		stubResponses({ ...answer, output: [{ ...message, content: [{ ...message.content[0], annotations: [] }] }] });
+		stubResponses({ ...answer, output: [uncited] });
 
 		const result = await openrouter.run("claude", "prompt", { webSearch: true, version: "anthropic/claude-haiku-5.5" });
 
@@ -150,10 +165,10 @@ describe("openrouter run", () => {
 	});
 
 	it("fails instead of storing a blank run when the response failed or holds no answer", async () => {
-		stubResponses({ status: "failed", output: [], error: { message: "upstream error" } });
+		stubResponses({ status: "failed", output: [message], error: { code: "server_error", message: "upstream error" } });
 		await expect(
 			openrouter.run("claude", "prompt", { webSearch: true, version: "anthropic/claude-haiku-5.5" }),
-		).rejects.toThrow("upstream error");
+		).rejects.toThrow("server_error");
 
 		stubResponses({ ...answer, status: "incomplete", output: [search("best crm 2026")] });
 		await expect(
@@ -162,9 +177,28 @@ describe("openrouter run", () => {
 	});
 });
 
+it("replays answers and citations saved from OpenRouter Chat Completions", () => {
+	const payload = {
+		choices: [
+			{
+				message: {
+					content: "Acme leads.",
+					annotations: [
+						{ type: "url_citation", url_citation: { url: "https://example.com/review", title: "Review" } },
+						{ type: "url_citation", url: "https://example.com/pricing", title: "Pricing" },
+					],
+				},
+			},
+		],
+	};
+	const { textContent, citations } = extractRun(payload, "openrouter");
+	expect(textContent).toBe("Acme leads.");
+	expect(citations.map((c) => c.url)).toEqual(["https://example.com/review", "https://example.com/pricing"]);
+});
+
 describe("openrouter structured research", () => {
 	it("searches with Anthropic's native web search on the one host that enforces the schema", async () => {
-		const fetchMock = stubFetch({ choices: [{ message: { content: JSON.stringify({ name: "Acme" }) } }] });
+		const fetchMock = stubResponses({ choices: [{ message: { content: JSON.stringify({ name: "Acme" }) } }] });
 
 		const result = await openrouter.runStructuredResearch!({
 			prompt: "research",
@@ -172,6 +206,7 @@ describe("openrouter structured research", () => {
 		});
 
 		expect(result.object).toEqual({ name: "Acme" });
+		expect(fetchMock.mock.calls[0][0]).toBe("https://openrouter.ai/api/v1/chat/completions");
 		const body = sentBody(fetchMock);
 		expect(body.tools).toEqual([{ type: "openrouter:web_search", parameters: { engine: "native" } }]);
 		expect(body.provider).toEqual({ only: ["anthropic"] });
@@ -179,7 +214,7 @@ describe("openrouter structured research", () => {
 	});
 
 	it("doesn't search when research doesn't need the web", async () => {
-		const fetchMock = stubFetch({ choices: [{ message: { content: JSON.stringify({ name: "Acme" }) } }] });
+		const fetchMock = stubResponses({ choices: [{ message: { content: JSON.stringify({ name: "Acme" }) } }] });
 
 		await openrouter.runStructuredResearch!({
 			prompt: "summarize",
