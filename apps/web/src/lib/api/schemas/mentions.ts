@@ -1,6 +1,6 @@
 import * as z from "zod";
 
-export const mentionEntrySchema = z.object({
+const mentionEntrySchema = z.object({
 	entity: z.string(),
 	count: z.int(),
 });
