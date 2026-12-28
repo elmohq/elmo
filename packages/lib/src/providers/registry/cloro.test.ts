@@ -142,24 +142,28 @@ describe("cloro provider", () => {
 		expect(result.modelVersion).toBe("gpt-5-3-mini");
 	});
 
-	it("reports the credits Cloro charged for the completed task", async () => {
+	it.each([7, 0, null])("reports only the final Cloro charge of %s credits", async (creditsCharged) => {
 		vi.useFakeTimers();
 		vi.stubGlobal(
 			"fetch",
 			vi
 				.fn()
 				.mockResolvedValueOnce(
-					jsonResponse({ success: true, task: { id: "task-c", status: "QUEUED", creditsToCharge: 7 } }),
+					jsonResponse({ task: { id: "task-c", status: "QUEUED" }, credits: { creditsToCharge: 9 } }),
 				)
 				.mockResolvedValueOnce(
-					jsonResponse({ task: { id: "task-c", status: "COMPLETED", creditsCharged: 7 }, response: CHATGPT_RESPONSE }),
+					jsonResponse({
+						task: { id: "task-c", status: "COMPLETED" },
+						credits: { creditsToCharge: 9, creditsCharged },
+						response: CHATGPT_RESPONSE,
+					}),
 				),
 		);
 
 		const promise = cloro.run("chatgpt", "What is a well-reviewed speaker?");
 		await vi.runAllTimersAsync();
 
-		expect((await promise).billedCredits).toBe(7);
+		expect((await promise).billedCredits).toBe(creditsCharged ?? undefined);
 	});
 
 	it("maps Google AI Overview onto the Google Search task and unwraps the overview", async () => {

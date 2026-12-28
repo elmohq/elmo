@@ -55,10 +55,10 @@ interface CloroTask {
 	id?: string;
 	status?: string;
 	error?: unknown;
-	creditsCharged?: number | null;
 }
 
 interface CloroTaskResponse {
+	credits?: { creditsCharged?: number | null };
 	task?: CloroTask;
 	response?: Record<string, any>;
 }
@@ -174,7 +174,7 @@ export const cloro: Provider = {
 			// happened but no query strings came back.
 			webQueries: reportedWebQueries(webQueries, { searchProven: citations.length > 0 }),
 			modelVersion: typeof answer.model === "string" ? answer.model : undefined,
-			billedCredits: typeof settled.task?.creditsCharged === "number" ? settled.task.creditsCharged : undefined,
+			billedCredits: settled.credits?.creditsCharged ?? undefined,
 		};
 	},
 };
