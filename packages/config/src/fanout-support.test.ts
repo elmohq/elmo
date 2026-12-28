@@ -16,8 +16,9 @@ describe("getFanoutSupport", () => {
 		expect(support("gemini:dataforseo:online").status).toBe("never");
 	});
 
-	it("covers every model on a provider that never returns queries", () => {
-		expect(support("deepseek:openrouter:deepseek/deepseek-v3.2:online").status).toBe("never");
+	it("covers every model on a provider, apart from the exceptions it lists", () => {
+		expect(support("deepseek:openrouter:deepseek/deepseek-v3.2:online").status).toBe("supported");
+		expect(support("perplexity:openrouter:perplexity/sonar:online").status).toBe("never");
 	});
 
 	it("doesn't guess for a target nobody has checked", () => {
