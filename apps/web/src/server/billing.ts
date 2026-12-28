@@ -190,12 +190,19 @@ export const setPremiumAddonQuantityFn = createServerFn({ method: "POST" })
 	});
 
 export const changePlanFn = createServerFn({ method: "POST" })
-	.validator(z.object({ organizationId: z.string(), plan: z.string().refine(isPlanKey, "Unknown plan") }))
+	.validator(
+		z.object({
+			organizationId: z.string(),
+			plan: z.string().refine(isPlanKey, "Unknown plan"),
+			/** The plan the customer was on when shown what the switch costs. */
+			reviewedPlan: z.string(),
+		}),
+	)
 	.handler(async ({ data }) => {
 		const deployment = getDeployment();
 		if (!deployment.features.billing) throw new Error("Billing is not enabled on this deployment");
 
 		const session = await requireAuthSession();
 		const org = await requireOrganization(session.user.id, data.organizationId);
-		await changeOrganizationPlan(org, data.plan);
+		await changeOrganizationPlan(org, data.plan, data.reviewedPlan);
 	});

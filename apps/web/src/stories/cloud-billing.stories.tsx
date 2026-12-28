@@ -345,6 +345,18 @@ export const DowngradeStatesPromptsAndPlatformsLost: Story = {
 	},
 };
 
+/** Limits agreed for one org outlive a switch, so they aren't listed as lost. */
+export const DowngradeKeepsAgreedLimits: Story = {
+	render: () => renderWith({ overrides: { maxPrompts: 500, standardRunsPerDay: 2, extraPlatforms: ["perplexity"] } }),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(await canvas.findByRole("button", { name: "Switch to Starter" }));
+		const dialog = within(await screen.findByRole("dialog"));
+		await expect(await dialog.findByText(/no premium pairings/)).toBeVisible();
+		await expect(dialog.queryByText(/times? a day|tracks only|tracks 50 prompts/)).toBeNull();
+	},
+};
+
 /** A switch doesn't undo a scheduled cancellation, so there is no next invoice to promise a credit on. */
 export const SwitchWhileCancelling: Story = {
 	render: () => renderWith({ cancelsAt: new Date(NOW.getTime() + 20 * DAY_MS) }),

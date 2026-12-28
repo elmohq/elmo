@@ -841,6 +841,7 @@
 	"pick_plan_to_start": "Pick a plan to start tracking how AI answer engines talk about your brand.",
 	"pick_which_ai_tracking": "Pick which AI tracking prompts to start with. Untick any you don't want, edit tags, or add your own at the bottom.",
 	"picks_used": "{selected} / {limit} picks",
+	"plan_changed_since_page_opened": "Your plan changed since you opened this page. Refresh the page and try again.",
 	"plan_costs_per_month": "{name} is ${price} a month, and the switch takes effect immediately.",
 	"plan_costs_per_year": "{name} is ${price} a year, and the switch takes effect immediately.",
 	"plan_covers_fewer_pairings": [

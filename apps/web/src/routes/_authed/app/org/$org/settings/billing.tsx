@@ -88,10 +88,13 @@ function BillingSettingsPage() {
 	};
 
 	const changePlan = async (plan: PlanKey) => {
+		if (!state.subscription) return;
 		setBusy(`plan-${plan}`);
 		setPlanError(null);
 		try {
-			await changePlanFn({ data: { organizationId: state.organization.id, plan } });
+			await changePlanFn({
+				data: { organizationId: state.organization.id, plan, reviewedPlan: state.subscription.plan },
+			});
 			setPendingPlan(null);
 			router.invalidate();
 		} catch (err) {
@@ -585,7 +588,7 @@ function premiumLosses(state: BillingState, current: PlanDefinition | null, plan
 		losses.push(m.extra_pairings_are_removed({ count: premiumAddonQuantity, name: plan.name }));
 	}
 
-	const includedNow = entitlements.premiumPool - premiumAddonQuantity;
+	const includedNow = Math.max(0, entitlements.premiumPool - premiumAddonQuantity);
 	const pool = limitAfterSwitch(includedNow, current?.premiumIncluded, plan.premiumIncluded) + addonKept;
 	const assigned = state.usage.premiumAssigned;
 	if (assigned > pool) {
@@ -615,12 +618,12 @@ function planChangeLosses(state: BillingState, plan: PlanDefinition): string[] {
 		current?.standardRunsPerDay,
 		plan.standardRunsPerDay,
 	);
-	if (runsPerDay !== null && current && runsPerDay < current.standardRunsPerDay) {
-		losses.push(
-			m.plan_runs_prompts_less_often({ name: plan.name, runsPerDay, currentRunsPerDay: current.standardRunsPerDay }),
-		);
+	const runsPerDayNow = entitlements.standardRunsPerDay;
+	if (runsPerDay !== null && runsPerDayNow !== null && runsPerDay < runsPerDayNow) {
+		losses.push(m.plan_runs_prompts_less_often({ name: plan.name, runsPerDay, currentRunsPerDay: runsPerDayNow }));
 	}
-	if (current && current.platformMenu.length > 1 && plan.platformMenu.length === 1) {
+	const hasExtraPlatforms = (entitlements.platformMenu?.length ?? 0) > (current?.platformMenu.length ?? 0);
+	if (current && !hasExtraPlatforms && current.platformMenu.length > 1 && plan.platformMenu.length === 1) {
 		losses.push(m.plan_tracks_one_platform({ name: plan.name, platform: getModelMeta(plan.platformMenu[0]).label }));
 	}
 	return [...losses, ...premiumLosses(state, current, plan)];

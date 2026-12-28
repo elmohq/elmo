@@ -10,7 +10,11 @@ import { m } from "@/paraglide/messages";
 
 const SWITCHABLE_STATUSES = new Set(["active", "trialing"]);
 
-export async function changeOrganizationPlan(org: { id: string; role: string }, plan: PlanKey): Promise<void> {
+export async function changeOrganizationPlan(
+	org: { id: string; role: string },
+	plan: PlanKey,
+	reviewedPlan: string,
+): Promise<void> {
 	if (!isOrgAdminRole(org.role)) {
 		throw new Error(m.only_admins_can_change_billing());
 	}
@@ -21,6 +25,8 @@ export async function changeOrganizationPlan(org: { id: string; role: string }, 
 		throw new Error(m.only_active_subscription_can_switch());
 	}
 	if (subscription.plan === plan) return;
+	// Whether a switch charges or credits depends on the plan it starts from.
+	if (subscription.plan !== reviewedPlan) throw new Error(m.plan_changed_since_page_opened());
 
 	await changeSubscriptionPlan({
 		stripeSubscriptionId: subscription.stripeSubscriptionId,
