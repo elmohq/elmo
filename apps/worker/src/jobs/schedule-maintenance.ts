@@ -247,6 +247,7 @@ async function runMaintenanceCheck(): Promise<void> {
 	const enabledBrands = await db.query.brands.findMany({ where: eq(brands.enabled, true) });
 	if (enabledBrands.length === 0) {
 		console.log("[schedule-maintenance] No enabled brands found");
+		await tryRecordRunHealth([], [], new Date());
 		return;
 	}
 
@@ -261,6 +262,7 @@ async function runMaintenanceCheck(): Promise<void> {
 	});
 	if (enabledPrompts.length === 0) {
 		console.log("[schedule-maintenance] No enabled prompts found");
+		await tryRecordRunHealth([], [], new Date());
 		return;
 	}
 	console.log(`[schedule-maintenance] Checking ${enabledPrompts.length} enabled prompts`);
@@ -287,10 +289,11 @@ async function runMaintenanceCheck(): Promise<void> {
 	});
 
 	const now = new Date();
-	await recordRunHealth(enabledPrompts, promptStates, now).catch((error) => {
-		console.error("[schedule-maintenance] Failed to record run health:", error);
-		Sentry.captureException(error);
+	const owedRuns = enabledPrompts.filter((prompt) => {
+		const orgId = brandById.get(prompt.brandId)?.organizationId;
+		return orgId !== undefined && entitlementsByOrg.get(orgId)?.trackingActive;
 	});
+	await tryRecordRunHealth(owedRuns, promptStates, now);
 
 	const decisions = computeMaintenanceDecisions(promptStates, now);
 	reportOverduePrompts(decisions.alertOverdueCount);
@@ -305,6 +308,13 @@ async function runMaintenanceCheck(): Promise<void> {
 
 	if (decisions.toExpedite.length > 0) await expediteJobs(decisions.toExpedite.map((d) => d.jobId));
 	if (decisions.toSchedule.length > 0) await scheduleNewJobs(decisions.toSchedule.map((d) => d.promptId));
+}
+
+async function tryRecordRunHealth(...args: Parameters<typeof recordRunHealth>): Promise<void> {
+	await recordRunHealth(...args).catch((error) => {
+		console.error("[schedule-maintenance] Failed to record run health:", error);
+		Sentry.captureException(error);
+	});
 }
 
 export async function recordRunHealth(
