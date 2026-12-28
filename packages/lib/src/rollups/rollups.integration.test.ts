@@ -28,7 +28,7 @@ import { resolveUnpagedCitations, upsertCitedPages } from "./citation-pages";
 import { BUCKET_MS, CLASSIFIER_VERSION } from "./constants";
 import { markDirty, markPromptRunsDirty, markRunsDirty, pendingMarks, refreshRange } from "./dirty";
 import { getPipelineState, setPipelineState } from "./pipeline-state";
-import { rebuildRange } from "./rebuild";
+import { rebuildEveryBrandRunDays, rebuildRange } from "./rebuild";
 import { reclassifyPages } from "./reclassify";
 
 // Truncates shared tables, so nothing else may use this database while it runs.
@@ -556,8 +556,7 @@ describe("rollups against postgres", () => {
 		expect(await days()).toEqual([day]);
 
 		await db.delete(brandRunDays);
-		const nextDay = new Date(B0.getTime() + 24 * 60 * 60 * 1000);
-		await rebuildRange(db, BRAND_ID, nextDay, new Date(nextDay.getTime() + BUCKET_MS));
+		await rebuildEveryBrandRunDays(db);
 		expect(await days()).toEqual([day]);
 	});
 

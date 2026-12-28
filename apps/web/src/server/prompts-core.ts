@@ -16,7 +16,7 @@ import { db } from "@workspace/lib/db/db";
 import type { DbConnection } from "@workspace/lib/db/db-connection";
 import { brands, citations, promptRuns, prompts } from "@workspace/lib/db/schema";
 import { assertPromptSaveAllowed, withQuotaLock } from "@workspace/lib/entitlements";
-import { lockBrandRollups, markPromptRunsDirty } from "@workspace/lib/rollups";
+import { lockBrandRollups, markPromptRunsDirty, rebuildBrandRunDays } from "@workspace/lib/rollups";
 import { computeSystemTags, sanitizeUserTags } from "@workspace/lib/tag-utils";
 import { and, arrayContains, count, desc, eq, ilike, inArray, type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
@@ -394,6 +394,7 @@ export async function deletePrompt(promptId: string): Promise<{ prompt: Prompt; 
 			.where(eq(promptRuns.promptId, promptId))
 			.returning({ id: promptRuns.id });
 		const [deletedPrompt] = await tx.delete(prompts).where(eq(prompts.id, promptId)).returning();
+		if (deletedPrompt) await rebuildBrandRunDays(tx, deletedPrompt.brandId);
 		return { deletedRuns, deletedPrompt };
 	});
 
