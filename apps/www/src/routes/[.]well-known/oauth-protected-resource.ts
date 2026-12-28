@@ -4,7 +4,7 @@ import { discoveryHeaders, protectedResourceMetadata } from "@/lib/agent-discove
 export const Route = createFileRoute("/.well-known/oauth-protected-resource")({
 	server: {
 		handlers: {
-			GET: async () => new Response(JSON.stringify(protectedResourceMetadata), { headers: discoveryHeaders }),
+			GET: async () => Response.json(protectedResourceMetadata, { headers: discoveryHeaders }),
 		},
 	},
 });

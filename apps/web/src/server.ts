@@ -3,6 +3,7 @@ import * as Sentry from "@sentry/tanstackstart-react";
 import handler, { createServerEntry } from "@tanstack/react-start/server-entry";
 import { startCredentialRefresh } from "@workspace/lib/secrets";
 import { AD_TAG_CSP } from "@workspace/ui/lib/ad-tags";
+import { paraglideMiddleware } from "@/paraglide/server";
 
 // Not awaited: the app has to serve sign-in and settings whether or not the
 // credential store is reachable.
@@ -40,7 +41,7 @@ const SECURITY_HEADERS: Record<string, string> = {
 	// same-origin-allow-popups (not same-origin) keeps OAuth/SSO popups that rely on
 	// window.opener working while still isolating us from cross-origin openers.
 	"Cross-Origin-Opener-Policy": "same-origin-allow-popups",
-	"Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()",
+	"Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
 };
 
 function addSecurityHeaders(response: Response): Response {
@@ -56,7 +57,7 @@ export default createServerEntry(
 		// each other, so without its own scope the user set on it would stick to every later one.
 		fetch: (request: Request) =>
 			Sentry.withIsolationScope(async () => {
-				const response = await handler.fetch(request);
+				const response = await paraglideMiddleware(request, () => handler.fetch(request));
 				return addSecurityHeaders(response);
 			}),
 	}),

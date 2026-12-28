@@ -17,15 +17,16 @@ import { useResponseSearch, useResponseSentimentCounts } from "@/hooks/use-respo
 import { type SentimentSearch, useSentimentSearch, validateSentimentSearch } from "@/hooks/use-sentiment-search";
 import { useSiteIcons } from "@/hooks/use-site-icons";
 import { pageHead } from "@/lib/route-head";
+import { m } from "@/paraglide/messages";
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/responses")({
-	staticData: { crumb: "Responses" },
+	staticData: { crumb: m.responses },
 	// Comma-joined IDs, like `tags`, so a filtered view stays linkable.
 	validateSearch: (search: Record<string, unknown>): ResponsesSearch => ({
 		prompts: typeof search.prompts === "string" && search.prompts ? search.prompts : undefined,
 		...validateSentimentSearch(search),
 	}),
-	head: pageHead({ description: "Read and search every AI answer to your prompts." }),
+	head: pageHead({ description: m.read_and_search_every }),
 	component: ResponsesPage,
 });
 
@@ -87,12 +88,7 @@ function ResponsesPage() {
 	});
 	const { data: sentimentFilterCounts } = useResponseSentimentCounts(brandId, search);
 
-	const infoContent = (
-		<p>
-			Every answer the AI engines gave to your prompts. Search finds responses containing the exact text you type,
-			ignoring case.
-		</p>
-	);
+	const infoContent = <p>{m.every_answer_ai_engines()}</p>;
 
 	const empty = emptyMessage(data, error, sentimentFilterCounts?.all);
 	let content: React.ReactNode;
@@ -123,7 +119,7 @@ function ResponsesPage() {
 								search={{ tab: "responses" }}
 								className="font-medium hover:underline"
 							>
-								{match.promptValue || "(untitled prompt)"}
+								{match.promptValue || m.untitled_prompt()}
 							</BrandPromptLink>
 						}
 						brandName={brand?.name}
@@ -136,13 +132,13 @@ function ResponsesPage() {
 	}
 
 	return (
-		<PageHeader title="Responses" subtitle="Every AI answer to your prompts." infoContent={infoContent}>
+		<PageHeader title={m.responses()} subtitle={m.every_ai_answer_to()} infoContent={infoContent}>
 			<FilterSection>
 				<FilterBar
 					availableTags={availableTags}
 					trackedTargets={trackedTargets}
 					showSearch
-					searchPlaceholder="Search responses..."
+					searchPlaceholder={m.search_responses()}
 					showModelSelector
 					extraControls={
 						<PromptsFilterDropdown
@@ -178,14 +174,14 @@ function emptyMessage(
 	/** Answers the search finds before the sentiment filter; with some, it's the filter that left none. */
 	searchMatches: number | undefined,
 ): string | null {
-	if (error && !data) return "Couldn't load responses right now. Reload the page to try again.";
+	if (error && !data) return m.couldnt_load_responses_right();
 	if (!data || data.totalRuns === 0) {
-		return "No responses for the selected filters yet. Responses appear once your prompts have been run.";
+		return m.no_responses_for_selected();
 	}
 	if (data.matches.length > 0) return null;
 	return data.query && !searchMatches
-		? `No responses contain "${data.query}" in this period.`
-		: "No responses match the selected filters in this period.";
+		? m.no_responses_contain_query({ query: data.query })
+		: m.no_responses_match_selected();
 }
 
 function EmptyState({ message }: { message: string }) {

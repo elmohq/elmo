@@ -1,5 +1,5 @@
 import { getModelMeta } from "@workspace/config/models";
-import { RETIRED_STATUS_TARGETS } from "@workspace/config/scrape-targets";
+import { providerLabel, RETIRED_STATUS_TARGETS } from "@workspace/config/scrape-targets";
 
 export interface StatusEntry {
 	ts: string;
@@ -37,19 +37,7 @@ export function formatModel(model: string) {
 }
 
 export function formatProvider(provider: string) {
-	const names: Record<string, string> = {
-		cloro: "Cloro",
-		brightdata: "BrightData",
-		oxylabs: "Oxylabs",
-		searchapi: "SearchApi",
-		olostep: "Olostep",
-		dataforseo: "DataForSEO",
-		"openai-api": "OpenAI API",
-		"anthropic-api": "Anthropic API",
-		"mistral-api": "Mistral API",
-		openrouter: "OpenRouter",
-	};
-	return names[provider] || provider;
+	return providerLabel(provider);
 }
 
 // Affiliate sign-up links for the third-party providers, keyed by provider id
@@ -75,9 +63,9 @@ export function providerAffiliateUrl(provider: string): string | undefined {
 // itself decides the same thing in `dataforseoAccess`.
 const DATAFORSEO_SCRAPED_MODELS = new Set(["google-ai-mode", "google-ai-overview", "chatgpt", "gemini"]);
 
-// The three first-party API providers collapse into one "Direct API" filter.
+// The first-party API providers collapse into one "Direct API" filter.
 export function providerCategory(provider: string, model: string, version?: string) {
-	if (provider === "openai-api" || provider === "anthropic-api" || provider === "mistral-api") return "direct-api";
+	if (["openai-api", "anthropic-api", "mistral-api", "zai-api", "gemini-api"].includes(provider)) return "direct-api";
 	// DataForSEO is one provider spanning two kinds of route, and the target
 	// picks between them the same way the provider does: pinning a model_name
 	// forces the LLM Responses API, otherwise it scrapes wherever it can.
@@ -191,13 +179,13 @@ export const PROVIDER_FILTER_ORDER = [
 
 export const PROVIDER_FILTER_LABELS: Record<string, string> = {
 	"direct-api": "Direct API",
-	openrouter: "OpenRouter",
+	openrouter: providerLabel("openrouter"),
 	"dataforseo-api": "DataForSEO API",
-	cloro: "Cloro",
-	brightdata: "BrightData",
-	oxylabs: "Oxylabs",
-	searchapi: "SearchApi",
-	olostep: "Olostep",
+	cloro: providerLabel("cloro"),
+	brightdata: providerLabel("brightdata"),
+	oxylabs: providerLabel("oxylabs"),
+	searchapi: providerLabel("searchapi"),
+	olostep: providerLabel("olostep"),
 	"dataforseo-scraper": "DataForSEO Scraper",
 };
 

@@ -51,7 +51,7 @@ vi.mock("@workspace/lib/db/db", () => ({
 	},
 }));
 
-const { changeSubscriptionPlan } = await import("./plan-change");
+const { changeSubscriptionPlan, PlanPaymentError } = await import("./plan-change");
 
 function item(id: string, lookupKey: string, quantity = 1) {
 	const interval = lookupKey.endsWith("annual") ? "year" : "month";
@@ -137,7 +137,7 @@ describe("changeSubscriptionPlan", () => {
 	it("leaves the plan as it was when the upgrade payment is declined", async () => {
 		fake.updateError = new Stripe.errors.StripeCardError({ type: "card_error", message: "Your card was declined." });
 
-		await expect(switchTo("business")).rejects.toThrow(/plan hasn't changed/);
+		await expect(switchTo("business")).rejects.toThrow(PlanPaymentError);
 		expect(fake.planWrites).toEqual([]);
 		expect(fake.addonWrites).toEqual([]);
 	});

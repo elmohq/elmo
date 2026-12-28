@@ -1,9 +1,10 @@
 import { PROVIDERS_DOCS_URL } from "@workspace/config/constants";
-import { DEFAULT_MARKET, type Market } from "@workspace/config/markets";
+import { DEFAULT_MARKET } from "@workspace/config/markets";
 import { anthropicApi } from "./registry/anthropic-api";
 import { brightdata } from "./registry/brightdata";
 import { cloro } from "./registry/cloro";
 import { dataforseo } from "./registry/dataforseo";
+import { geminiApi } from "./registry/gemini-api";
 import { mistralApi } from "./registry/mistral-api";
 import { olostep } from "./registry/olostep";
 import { openaiApi } from "./registry/openai-api";
@@ -11,6 +12,7 @@ import { openrouter } from "./registry/openrouter";
 import { oxylabs } from "./registry/oxylabs";
 import { searchapi } from "./registry/searchapi";
 import { stub } from "./registry/stub";
+import { zaiApi } from "./registry/zai-api";
 import type { ModelConfig, Provider, ProviderAccess } from "./types";
 
 export { validateScrapeTargets } from "./config";
@@ -35,6 +37,8 @@ const providerMap: Record<string, Provider> = {
 	"openai-api": openaiApi,
 	"anthropic-api": anthropicApi,
 	"mistral-api": mistralApi,
+	"gemini-api": geminiApi,
+	"zai-api": zaiApi,
 	dataforseo,
 	openrouter,
 	stub,

@@ -10,6 +10,7 @@ import { TagsInput } from "@workspace/ui/components/tags-input";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { useCallback, useState } from "react";
 import { CountrySelect } from "@/components/country-picker";
+import { RichMessage } from "@/components/rich-message";
 import { SlugField } from "@/components/slug-field";
 import { WriteErrorMessage } from "@/components/write-error-message";
 import { useBrand } from "@/hooks/use-brands";
@@ -19,11 +20,12 @@ import { useOrganization, useOrganizationsChanged } from "@/hooks/use-organizati
 import { useBrandParams } from "@/hooks/use-route-params";
 import { pageHead } from "@/lib/route-head";
 import { useWriteErrorMessage } from "@/lib/write-errors";
+import { m } from "@/paraglide/messages";
 import { updateBrandFn } from "@/server/brands";
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/settings/brand")({
-	staticData: { crumb: "Brand" },
-	head: pageHead({ title: "Brand Settings", description: "Manage your brand name and website." }),
+	staticData: { crumb: m.brand },
+	head: pageHead({ title: m.brand_settings, description: m.manage_brand_name_and_website }),
 	component: BrandSettingsPage,
 });
 
@@ -64,8 +66,8 @@ function BrandSettingsPage() {
 		return (
 			<div className="space-y-6">
 				<div>
-					<h1 className="text-3xl font-bold">Brand</h1>
-					<p className="text-muted-foreground">Loading...</p>
+					<h1 className="text-3xl font-bold">{m.brand()}</h1>
+					<p className="text-muted-foreground">{m.loading()}</p>
 				</div>
 			</div>
 		);
@@ -75,8 +77,8 @@ function BrandSettingsPage() {
 		return (
 			<div className="space-y-6">
 				<div>
-					<h1 className="text-3xl font-bold">Brand</h1>
-					<p className="text-destructive">Brand not found</p>
+					<h1 className="text-3xl font-bold">{m.brand()}</h1>
+					<p className="text-destructive">{m.brand_not_found()}</p>
 				</div>
 			</div>
 		);
@@ -111,7 +113,7 @@ function BrandSettingsPage() {
 			queryClient.invalidateQueries({ queryKey: citationKeys.all });
 			queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
 
-			setSuccess("Brand details updated successfully!");
+			setSuccess(m.brand_details_updated_successfully());
 			await refetchBrand();
 			await organizationsChanged(
 				slugMoved
@@ -124,7 +126,7 @@ function BrandSettingsPage() {
 					: undefined,
 			);
 		} catch (err) {
-			setError(writeError(err, "Failed to save the brand."));
+			setError(writeError(err, m.failed_to_save_brand()));
 		} finally {
 			setIsSubmitting(false);
 		}
@@ -133,29 +135,29 @@ function BrandSettingsPage() {
 	return (
 		<div className="space-y-6 max-w-2xl">
 			<div>
-				<h1 className="text-3xl font-bold">Brand</h1>
-				<p className="text-muted-foreground">Manage your brand name and website</p>
+				<h1 className="text-3xl font-bold">{m.brand()}</h1>
+				<p className="text-muted-foreground">{m.manage_brand_name_and_website()}</p>
 			</div>
 
 			<form action={handleSubmit} className="space-y-6">
 				<div className="space-y-4">
 					<div className="space-y-2">
-						<Label htmlFor="name">Brand Name</Label>
+						<Label htmlFor="name">{m.brand_name()}</Label>
 						<Input
 							id="name"
 							name="name"
 							type="text"
-							placeholder="Brand Name"
+							placeholder={m.brand_name()}
 							defaultValue={brand.name}
 							required
 							disabled={isSubmitting}
 						/>
-						<p className="text-xs text-muted-foreground">Enter your brand&apos;s name</p>
+						<p className="text-xs text-muted-foreground">{m.enter_your_brands_name()}</p>
 					</div>
 
 					<SlugField
 						id="brand-slug"
-						label="Brand Slug"
+						label={m.brand_slug()}
 						prefix={brandSlugPrefix(organization)}
 						value={slug}
 						onChange={setSlug}
@@ -163,36 +165,33 @@ function BrandSettingsPage() {
 					/>
 
 					<div className="space-y-2">
-						<Label htmlFor="website">Website</Label>
+						<Label htmlFor="website">{m.website()}</Label>
 						<Input
 							id="website"
 							name="website"
 							type="text"
-							placeholder="example.com"
+							placeholder={"example.com"}
 							defaultValue={brand.website}
 							required
 							disabled={isSubmitting}
 						/>
-						<p className="text-xs text-muted-foreground">Your brand&apos;s primary website</p>
+						<p className="text-xs text-muted-foreground">{m.your_brands_primary_website()}</p>
 					</div>
 
 					<div className="space-y-2">
 						<Label className="flex items-center gap-1.5">
-							Additional Domains
+							{m.additional_domains()}
 							<Tooltip>
 								<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
-								<TooltipContent className="max-w-xs text-xs font-normal">
-									Other domains your brand owns, like example.co.uk. Subdomains are covered automatically. Changes apply
-									to existing citations too.
-								</TooltipContent>
+								<TooltipContent className="max-w-xs text-xs font-normal">{m.other_domains_your_brand()}</TooltipContent>
 							</Tooltip>
 						</Label>
 						<TagsInput
 							value={additionalDomains}
 							onValueChange={setAdditionalDomains}
-							placeholder="Add domain..."
+							placeholder={m.add_domain()}
 							pasteSplitter={/[\n,\t]+/}
-							searchPlaceholder="Add domain..."
+							searchPlaceholder={m.add_domain()}
 							maxItems={10}
 							normalizeValue={(raw) => cleanAndValidateDomain(raw) ?? raw.trim()}
 							onValidate={validateDomain}
@@ -201,21 +200,22 @@ function BrandSettingsPage() {
 
 					<div className="space-y-2">
 						<Label className="flex items-center gap-1.5">
-							Brand Aliases
+							{m.brand_aliases()}
 							<Tooltip>
 								<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 								<TooltipContent className="max-w-xs text-xs font-normal">
-									Alternative names for your brand (sub-brands, product lines, abbreviations). Used for mention
-									detection in <strong>future</strong> prompt runs only &mdash; does not apply retroactively to past
-									results.
+									<RichMessage
+										message={m.alternative_names_for_your}
+										tags={{ future: (children) => <strong>{children}</strong> }}
+									/>
 								</TooltipContent>
 							</Tooltip>
 						</Label>
 						<TagsInput
 							value={aliases}
 							onValueChange={handleAliasesChange}
-							placeholder="Add alias..."
-							searchPlaceholder="Add alias..."
+							placeholder={m.add_alias()}
+							searchPlaceholder={m.add_alias()}
 							maxItems={10}
 						/>
 					</div>
@@ -223,14 +223,13 @@ function BrandSettingsPage() {
 					{country && (
 						<div className="space-y-2">
 							<Label htmlFor="default-country" className="flex items-center gap-1.5">
-								Default Country
+								{m.default_country()}
 								<Tooltip>
 									<TooltipTrigger
 										render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />}
 									/>
 									<TooltipContent className="max-w-xs text-xs font-normal">
-										The country your prompts are asked from by default. You can choose a different one for any prompt. A
-										model that can't be asked from a specific country answers from its usual location.
+										{m.the_country_your_prompts()}
 									</TooltipContent>
 								</Tooltip>
 							</Label>
@@ -254,7 +253,7 @@ function BrandSettingsPage() {
 
 				<div className="flex gap-2">
 					<Button type="submit" disabled={isSubmitting} className="cursor-pointer">
-						{isSubmitting ? "Saving..." : "Save Changes"}
+						{isSubmitting ? m.saving() : m.save_changes()}
 					</Button>
 				</div>
 			</form>

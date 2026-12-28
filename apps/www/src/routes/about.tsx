@@ -56,6 +56,7 @@ const ELMO_LINKS = [
 	{ label: "LinkedIn", href: "https://www.linkedin.com/company/elmohq" },
 	{ label: "GitHub", href: GITHUB_URL },
 	{ label: "Discord", href: DISCORD_URL },
+	{ label: "G2", href: "https://www.g2.com/products/blue-whale-software-llc-elmo/reviews" },
 ];
 
 const services = [
@@ -92,7 +93,7 @@ const differentiators = [
 	},
 	{
 		title: `Public, self-serve pricing from $${CLOUD_ENTRY_PRICE_USD}/mo`,
-		body: `Elmo Cloud plans are listed publicly at $${starter.monthlyPriceUsd}, $${basic.monthlyPriceUsd}, $${pro.monthlyPriceUsd}, and $${business.monthlyPriceUsd} a month, and you can sign up without a sales call. Profound's pricing page lists a free trial and an Enterprise plan quoted by sales.`,
+		body: `Elmo Cloud plans are listed publicly at $${starter.monthlyPriceUsd}, $${basic.monthlyPriceUsd}, $${pro.monthlyPriceUsd}, and $${business.monthlyPriceUsd} a month, and you can sign up without a sales call. Profound's pricing page lists only an Enterprise plan quoted by sales after a demo.`,
 	},
 	{
 		title: "Month-to-month billing",
@@ -187,7 +188,7 @@ function AboutPage() {
 		{
 			term: "Type",
 			detail:
-				"Open-source AI search visibility platform for answer engine optimization (AEO), generative engine optimization (GEO), and AI SEO",
+				"Open-source AI visibility tracker for answer engine optimization (AEO), generative engine optimization (GEO), and AI SEO",
 		},
 		{ term: "Founded", detail: "July 2025" },
 		{ term: "Founder", detail: "Jared Rhizor, previously a founding engineer at Airbyte and tech lead at LiveRamp" },
@@ -250,9 +251,9 @@ function AboutPage() {
 						<div className="max-w-3xl">
 							<h1 className="font-heading text-4xl text-balance text-zinc-950 md:text-5xl lg:text-6xl">About Elmo</h1>
 							<p className="mt-6 max-w-2xl text-lg text-pretty text-zinc-600 md:text-xl">
-								Elmo is an open-source answer engine optimization (AEO) platform that tracks how ChatGPT, Google AI
-								Overviews, Perplexity, Gemini, Claude, and other AI answer engines mention, cite, and describe brands,
-								for marketing teams, agencies, and software companies.
+								Elmo (elmohq.com) is the open-source AI visibility tracker: an answer engine optimization (AEO) platform
+								that tracks how ChatGPT, Google AI Overviews, Perplexity, Gemini, Claude, and other AI answer engines
+								mention, cite, and describe brands, for marketing teams, agencies, and software companies.
 							</p>
 							<p className="mt-4 max-w-2xl text-lg text-pretty text-zinc-600">
 								Teams use Elmo for{" "}

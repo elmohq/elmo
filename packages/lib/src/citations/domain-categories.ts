@@ -232,9 +232,7 @@ export function parseGoogleSearchQuery(url: string): string | null {
 }
 
 export type ProductAttribution =
-	| { kind: "brand" }
-	| { kind: "competitor"; competitorId: string; competitorName: string }
-	| { kind: "other" };
+	{ kind: "brand" } | { kind: "competitor"; competitorId: string; competitorName: string } | { kind: "other" };
 
 /**
  * Attribute a Google Shopping product (by its name) to the brand or a tracked

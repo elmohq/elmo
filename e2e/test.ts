@@ -77,7 +77,7 @@ export const test = base.extend<
 			const unexpected = [...new Set(log.recorded)].filter(
 				(entry) => !log.allowed.some((pattern) => matches(entry, pattern)),
 			);
-			expect(unexpected, "the browser console reported errors this test did not allow").toEqual([]);
+			expect(unexpected, "the browser console reported errors or warnings this test did not allow").toEqual([]);
 		},
 		{ auto: true },
 	],
@@ -96,7 +96,7 @@ export const test = base.extend<
 
 		const watch = (page: Page) => {
 			page.on("console", (message) => {
-				if (message.type() === "error") _consoleErrorLog.recorded.push(describeConsoleError(message));
+				if (["error", "warning"].includes(message.type())) _consoleErrorLog.recorded.push(describeConsoleError(message));
 			});
 			page.on("pageerror", (error) => {
 				_consoleErrorLog.recorded.push(`[pageerror] ${error.message}`);
@@ -115,7 +115,7 @@ function matches(entry: string, pattern: ConsoleErrorPattern): boolean {
 
 function describeConsoleError(message: ConsoleMessage): string {
 	const { url, lineNumber } = message.location();
-	return `[console.error] ${message.text()}${url ? ` (${url}:${lineNumber})` : ""}`;
+	return `[console.${message.type()}] ${message.text()}${url ? ` (${url}:${lineNumber})` : ""}`;
 }
 
 export { expect };

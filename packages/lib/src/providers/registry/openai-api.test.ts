@@ -176,6 +176,62 @@ describe("openai-api web queries", () => {
 	});
 });
 
+describe("openai-api endpoint", () => {
+	const responsesBody = {
+		id: "resp_1",
+		object: "response",
+		created_at: 1,
+		model: "gpt-5-mini",
+		output: [
+			{
+				id: "msg_1",
+				type: "message",
+				role: "assistant",
+				status: "completed",
+				content: [{ type: "output_text", text: "answer", annotations: [] }],
+			},
+		],
+		usage: { input_tokens: 1, output_tokens: 1 },
+	};
+
+	/** Lets the real SDK build and send the request, so the URL it calls is observable. */
+	async function requestedUrl(): Promise<string> {
+		const fetchMock = vi
+			.fn()
+			.mockResolvedValue(
+				new Response(JSON.stringify(responsesBody), { headers: { "Content-Type": "application/json" } }),
+			);
+		vi.stubGlobal("fetch", fetchMock);
+		const actual = await vi.importActual<typeof import("ai")>("ai");
+		aiMock.generateText.mockImplementation((args) => actual.generateText(args));
+
+		await openaiApi.run("chatgpt", "prompt", { webSearch: false, version: "gpt-5-mini" });
+
+		return String(fetchMock.mock.calls[0][0]);
+	}
+
+	beforeEach(() => {
+		vi.stubEnv("OPENAI_API_KEY", "sk-test");
+	});
+
+	afterEach(() => {
+		vi.unstubAllGlobals();
+		vi.unstubAllEnvs();
+	});
+
+	it("calls the OpenAI API when no base URL is set", async () => {
+		vi.stubEnv("OPENAI_BASE_URL", undefined);
+
+		expect(await requestedUrl()).toBe("https://api.openai.com/v1/responses");
+	});
+
+	it("sends requests to an OpenAI-compatible endpoint", async () => {
+		vi.stubEnv("OPENAI_BASE_URL", " https://gateway.example.com/v1/ ");
+
+		expect(await requestedUrl()).toBe("https://gateway.example.com/v1/responses");
+	});
+});
+
 describe("openai-api markets", () => {
 	it("tells the search tool which country the prompt is asked from", async () => {
 		await openaiApi.run("chatgpt", "prompt", {

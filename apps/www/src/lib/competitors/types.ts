@@ -1,3 +1,5 @@
+import type { FaqItem } from "@/lib/faqs";
+
 export type FeatureKey =
 	| "multiLlmTracking"
 	| "chatgpt"
@@ -41,13 +43,7 @@ export type FeatureKey =
 	| "contentGeneration";
 
 export type CompetitorCategory =
-	| "tracking"
-	| "content"
-	| "api-developer"
-	| "ecommerce"
-	| "seo-traditional"
-	| "open-source"
-	| "other";
+	"tracking" | "content" | "api-developer" | "ecommerce" | "seo-traditional" | "open-source" | "other";
 
 interface FeatureDefinition {
 	label: string;
@@ -55,6 +51,20 @@ interface FeatureDefinition {
 	searchTerm?: string;
 	/** Mid-sentence phrasing, for labels whose proper nouns must keep their case. */
 	phrase?: string;
+}
+
+export interface CompetitorPlan {
+	name: string;
+	monthlyUsd?: number;
+	prompts: string;
+	engines: string;
+	frequency: string;
+	answersPerMonth?: number;
+	projects?: string;
+	countries?: string;
+	users: string;
+	api: boolean;
+	sso: boolean;
 }
 
 export interface FeatureCategory {
@@ -94,6 +104,15 @@ export interface Competitor {
 		hasFree: boolean;
 		startingPrice?: string;
 		hasEnterprise: boolean;
+	};
+	fit?: string;
+	/** Keep it checkable against the tool's own site. */
+	drawback?: string;
+	priceSummary?: { engines: string; runs: string; api: string };
+	plans?: {
+		source: string;
+		checkedAt: string;
+		list: CompetitorPlan[];
 	};
 	highlights?: string[];
 	notes?: string;
@@ -410,7 +429,7 @@ export const ELMO_FEATURES: Record<FeatureKey, boolean> = {
 	contentGeneration: false,
 };
 
-export const ELMO_DECLINED_FEATURES: ReadonlySet<FeatureKey> = new Set(["copilot"]);
+const ELMO_DECLINED_FEATURES: ReadonlySet<FeatureKey> = new Set(["copilot"]);
 
 export function elmoDeclines(key: FeatureKey): boolean {
 	return ELMO_DECLINED_FEATURES.has(key);
@@ -439,4 +458,17 @@ export function isLowDR(competitor: Competitor): boolean {
 
 export function getScreenshotUrl(slug: string): string {
 	return `https://nynjceth7hnajxhe.public.blob.vercel-storage.com/screenshots/${slug}.jpg`;
+}
+
+export interface CompareExplainer {
+	heading: string;
+	paragraphs: string[];
+	summary: string;
+	faqNote: string;
+}
+
+/** A block is a paragraph, or a bulleted list when it is an array. */
+export interface FeatureExplainer {
+	sections: { heading: string; blocks: (string | string[])[] }[];
+	faqs: FaqItem[];
 }

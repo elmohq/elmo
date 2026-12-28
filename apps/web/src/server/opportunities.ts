@@ -102,7 +102,7 @@ export interface CitedPage {
 	domain: string;
 	url: string;
 }
-export interface ReportOpportunity extends Omit<RawReport["opportunities"][number], "relatedPrompts"> {
+interface ReportOpportunity extends Omit<RawReport["opportunities"][number], "relatedPrompts"> {
 	relatedPrompts: ReportPrompt[];
 	/** Cited pages on the brand's own domains, for the prompts this opportunity targets. */
 	yourCitations: CitedPage[];

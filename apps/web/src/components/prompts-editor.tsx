@@ -19,6 +19,7 @@ import type { MarketSupport } from "@/lib/market-support";
 import { trackEvent } from "@/lib/posthog";
 import { orderByGroup, variantGroupOf } from "@/lib/prompt-variants";
 import { useWriteErrorMessage } from "@/lib/write-errors";
+import { m } from "@/paraglide/messages";
 import { detectPromptLanguageFn, translatePromptsFn } from "@/server/prompt-translation";
 import { updatePromptsFn } from "@/server/prompts";
 
@@ -196,7 +197,7 @@ export function PromptsEditor({
 			router.invalidate();
 		} catch (err) {
 			console.error("Error saving prompts:", err);
-			setError(writeError(err, "Failed to save prompts."));
+			setError(writeError(err, m.failed_to_save_prompts()));
 		} finally {
 			setIsSaving(false);
 			saveInProgress.current = false;
@@ -217,7 +218,7 @@ export function PromptsEditor({
 					disabled={suggestions.running || filledValues.length >= MAX_PROMPTS || suggestions.remaining === 0}
 					className="flex shrink-0 items-center gap-2 cursor-pointer"
 				>
-					<Sparkles className="h-4 w-4" /> Suggest Prompts
+					<Sparkles className="h-4 w-4" /> {m.suggest_prompts()}
 				</Button>
 			</div>
 

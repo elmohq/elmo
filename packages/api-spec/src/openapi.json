@@ -2362,7 +2362,7 @@
 			"TagsFilter": {
 				"name": "tags",
 				"in": "query",
-				"description": "Comma-separated prompt tags. Only prompts carrying at least one of them are counted.",
+				"description": "Comma-separated prompt tags. Only prompts carrying all of them are counted.",
 				"schema": {
 					"type": "string"
 				}
@@ -3696,7 +3696,7 @@
 					{
 						"name": "tags",
 						"in": "query",
-						"description": "Comma-separated tags. A prompt matches if it carries any of them.",
+						"description": "Comma-separated tags. A prompt matches only if it carries all of them.",
 						"schema": {
 							"type": "string"
 						}

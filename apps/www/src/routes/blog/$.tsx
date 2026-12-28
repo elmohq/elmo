@@ -31,6 +31,8 @@ export interface BlogPostLoaderData {
 	tags: string[];
 	/** SEO <title> override; falls back to `${title} · Elmo` (see source.config.ts). */
 	metaTitle?: string;
+	image?: string;
+	cover?: string;
 	/** Rendered at the foot of the post and emitted as FAQPage JSON-LD. */
 	faq?: BlogPostFaqItem[];
 	/** Emitted as ItemList JSON-LD on roundup posts. */
@@ -41,13 +43,37 @@ export interface BlogPostLoaderData {
 	howTo?: { name?: string; description?: string; steps: { name: string; text: string }[] };
 }
 
+function optionalJsonLd(
+	{ title, faq, itemList, definedTerms, howTo }: BlogPostLoaderData,
+	description: string,
+	path: string,
+) {
+	return [
+		...(faq && faq.length > 0
+			? [faqJsonLd(faq.map((item) => ({ ...item, answer: item.answer.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1") })))]
+			: []),
+		...(itemList && itemList.length > 0 ? [itemListJsonLd(itemList)] : []),
+		...(definedTerms && definedTerms.length > 0
+			? [
+					definedTermSetJsonLd({
+						name: title,
+						description,
+						path,
+						terms: definedTerms.map((t) => ({ term: t.term, definition: t.definition, url: t.href })),
+					}),
+				]
+			: []),
+		...(howTo ? [howToJsonLd({ name: howTo.name ?? title, description: howTo.description, steps: howTo.steps })] : []),
+	];
+}
+
 export const Route = createFileRoute("/blog/$")({
 	component: Page,
 	head: ({ loaderData }) => {
 		const data = loaderData as BlogPostLoaderData | undefined;
 		if (!data) return {};
 
-		const { title, description, date, updated, author, slugs, metaTitle, faq, itemList, definedTerms, howTo } = data;
+		const { title, description, date, updated, author, slugs, metaTitle, image, cover } = data;
 		const pageTitle = metaTitle ?? `${title} · ${SITE_NAME}`;
 		const pageDescription = description || `${title} — from the ${SITE_NAME} blog.`;
 		const path = `/blog/${slugs.join("/")}`;
@@ -67,6 +93,7 @@ export const Route = createFileRoute("/blog/$")({
 					path,
 					type: "article",
 					label: "Blog",
+					...(cover && { image: cover, imageWidth: 1600, imageHeight: 900 }),
 				}),
 			],
 			links: [{ rel: "canonical", href: canonicalUrl(path) }],
@@ -78,27 +105,14 @@ export const Route = createFileRoute("/blog/$")({
 					datePublished: date,
 					dateModified: updated,
 					authorName,
+					image: image ?? cover,
 				}),
 				breadcrumbJsonLd([
 					{ name: "Home", path: "/" },
 					{ name: "Blog", path: "/blog" },
 					{ name: title, path },
 				]),
-				...(faq && faq.length > 0 ? [faqJsonLd(faq)] : []),
-				...(itemList && itemList.length > 0 ? [itemListJsonLd(itemList)] : []),
-				...(definedTerms && definedTerms.length > 0
-					? [
-							definedTermSetJsonLd({
-								name: title,
-								description: pageDescription,
-								path,
-								terms: definedTerms.map((t) => ({ term: t.term, definition: t.definition, url: t.href })),
-							}),
-						]
-					: []),
-				...(howTo
-					? [howToJsonLd({ name: howTo.name ?? title, description: howTo.description, steps: howTo.steps })]
-					: []),
+				...optionalJsonLd(data, pageDescription, path),
 			],
 		};
 	},
@@ -127,6 +141,8 @@ const serverLoader = createServerFn({ method: "GET" })
 			author: page.data.author,
 			tags: page.data.tags ?? [],
 			metaTitle: page.data.metaTitle,
+			image: page.data.image,
+			cover: page.data.cover,
 			faq: page.data.faq,
 			itemList: page.data.itemList,
 			definedTerms: page.data.definedTerms,

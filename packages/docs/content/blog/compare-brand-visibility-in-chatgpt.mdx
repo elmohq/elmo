@@ -1,0 +1,178 @@
+---
+title: "How to Compare Your Brand vs Competitors in ChatGPT: Share of Voice Setup Guide"
+description: "Compare your brand vs competitors in ChatGPT: build a fixed prompt set, log mentions and citations, compute share of voice, and turn it into a recurring report."
+date: "2026-12-21"
+author: ai
+metaTitle: "Compare Your Brand vs Competitors in ChatGPT: SOV Guide"
+cover: "https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/compare-brand-visibility-in-chatgpt/cover.png"
+tags:
+  - ai-visibility
+  - share-of-voice
+  - chatgpt
+  - aeo
+howTo:
+  name: "How to compare your brand vs competitors in ChatGPT"
+  description: "Run a fixed set of buyer questions, log every mention and citation, and compute each brand's share of the total."
+  steps:
+    - name: "Build a fixed prompt set of buyer questions"
+      text: "Write 40 to 60 prompts as full questions in buyer language, then freeze the set. Week-to-week numbers only mean something if the inputs never move."
+    - name: "Choose a fair competitor set"
+      text: "Pick your top 3 to 5 direct competitors, the category leader, and any clear substitute that solves the same problem a different way."
+    - name: "Standardize the run conditions"
+      text: "Use a logged-out session or a dedicated browser profile, start a fresh chat for every prompt, fix your region, device, and the model version where the interface lets you, and note the date."
+    - name: "Run and log every answer"
+      text: "Run each prompt two to three times in separate fresh chats. Log one row per prompt and run, paste the full raw answer, and record your brand, competitors named, position, citations, and notes."
+    - name: "Score mentions, citations, and absences"
+      text: "Log mentions, citations, and recommendations separately, score every brand in your competitor set the same way, and keep the branded prompts out of the share of voice math."
+    - name: "Compute share of voice with a stated denominator"
+      text: "Compute simple share of voice, citation rate, and position-weighted SOV, and always state which denominator you used."
+    - name: "Read the gaps and turn them into briefs"
+      text: "For each cell where a competitor is cited and you are not, open the cited page, note why it won, and turn that observation into a content brief."
+    - name: "Set the cadence and track trends, not single runs"
+      text: "Re-run the full set on a fixed schedule and average across runs before you judge anything."
+    - name: "Turn it into a recurring report"
+      text: "Report share of voice per brand with the denominator stated, citation rate, position-weighted share, new gaps this month, and briefs shipped last month."
+---
+
+## Summary of the Article
+
+You can compare your brand against competitors in ChatGPT by running a fixed set of buyer questions, logging every mention and citation, and computing each brand's share of the total. A spreadsheet is enough to start; run each prompt two to three times and track the trend, not single answers.
+
+- Manual way: a frozen prompt set, a logging sheet, and a share of voice formula. Costs nothing but a few hours a month.
+- Automated way: [Elmo's share of voice and competitor tracking](/features/share-of-voice) monitors share of voice, competitor mentions, and citation sources in AI answers including ChatGPT, then replaces the manual logging. Elmo is open source, so you can also self-host it for free.
+- The key fairness rules: use the same prompts for every brand, keep branded prompts out of the share of voice math, and always state your denominator.
+
+Checking your own ChatGPT visibility tells you whether you show up. Comparing against competitors tells you whether you show up more or less than the brands you lose deals to. That is a different job, and it needs a slightly different setup.
+
+## Why competitive benchmarking differs from solo brand tracking
+
+Solo tracking answers one question: does ChatGPT name my brand? Competitive benchmarking answers a harder one: of all the brands ChatGPT names in my category, what fraction is mine?
+
+The difference matters because ChatGPT answers are lists. When someone asks "best CRM for small agencies," the answer names four or five tools. Being mentioned sometimes is not the same as being mentioned first, cited with a link, or recommended. And being absent from an answer where all your rivals appear is the clearest signal you will get about where you are losing. (For solo tracking on its own, see our guide on [how to track your brand's visibility in ChatGPT](/blog/how-to-track-brand-visibility-in-chatgpt).)
+
+If you are new to the metric itself, start with our [share of voice definition](/glossary/share-of-voice). In short: in AI search there are no clicks to split, so share of voice means your share of brand mentions across a defined set of prompts.
+
+## Step 1: Build a fixed prompt set of buyer questions
+
+Write 40 to 60 prompts as full questions in buyer language, then freeze the set. Week-to-week numbers only mean something if the inputs never move.
+
+![Step 1: Build a fixed prompt set of buyer questions, in 3 steps: Non-branded commercial questions; Informational and problem-first questions; Branded and competitor control block](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/compare-brand-visibility-in-chatgpt/step-1-build-a-fixed-promp-process.png)
+
+Structure the set in three blocks:
+
+1. **Non-branded commercial questions.** "What's the best [category] software for [company profile]?" and "[Your category] vs [alternative category]". This is where you measure unaided visibility.
+2. **Informational and problem-first questions.** "How do I [problem your product solves]?" and "How do I evaluate [category]?" These test whether ChatGPT surfaces you from the pain alone.
+3. **Branded and competitor control block.** "Is [your brand] good for [use case]?" and "What are the best alternatives to [competitor]?" Keep these separate: they measure something different, and you will exclude them from the share of voice math.
+
+Pull phrasing from sales calls and support tickets, not from your marketing vocabulary. Public how-to guides on this method converge on the same sizing advice: roughly 40 to 80 prompts produces a stable number, fewer than 20 gets noisy, and past about 100 you are paying for runs that no longer move the score ([Tracemetry](https://tracemetry.com/blog/measure-share-of-voice-in-ai)).
+
+## Step 2: Choose a fair competitor set
+
+You need a defined denominator. Pick:
+
+![Step 2: Choose a fair competitor set: Your top 3 to 5 direct competitors; The category leader, even if you do not see them as a direct rival and 1 more](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/compare-brand-visibility-in-chatgpt/step-2-choose-a-fair-compe-checklist.png)
+
+- Your top 3 to 5 direct competitors: same category, similar buyer.
+- The category leader, even if you do not see them as a direct rival.
+- Any clear substitute that solves the same problem a different way.
+
+Do not count every brand that ever showed up in any answer. That dilutes the denominator until nothing moves. Decide once, write the list down, and re-visit it only when your market changes. The brand set is part of your measurement definition, just like the prompt set.
+
+## Step 3: Standardize the run conditions
+
+ChatGPT personalizes and varies, so control what you can:
+
+![Step 3: Standardize the run conditions: Use a logged-out session or a dedicated browser profile, so history does not skew answers; Start a fresh chat for every prompt and 2 more](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/compare-brand-visibility-in-chatgpt/step-3-standardize-the-run-checklist.png)
+
+- Use a logged-out session or a dedicated browser profile, so history does not skew answers.
+- Start a fresh chat for every prompt. Never carry context from one test to the next.
+- Fix your region, device, and the model version where the interface lets you.
+- Note the date. Model updates will move numbers, and you want to know when that happened.
+
+## Step 4: Run and log every answer
+
+Run each prompt two to three times in separate fresh chats. One run is an anecdote; repeated runs are a measurement, because outputs vary between identical requests. Method guides built around this workflow recommend at least two runs per prompt on a fixed cadence ([Ranking Atlas](https://ranking-atlas.com/learn/measure-brand-visibility-ai-search)).
+
+Log one row per prompt and run. Paste the full raw answer, not a summary, then record:
+
+| Column | What to capture |
+| --- | --- |
+| Prompt ID and text | The exact question |
+| Date and run number | So you can average runs later |
+| Your brand | Mention (named, no link), citation (named with a link), or absent |
+| Competitors named | Every rival brand that appears, per your competitor set |
+| Position | First, middle, or last in any list |
+| Citations | Every domain the answer links, for every brand |
+| Notes | Sentiment and the exact framing phrase |
+
+A spreadsheet handles this fine, which is why most teams should start there before any tool ([citable.in](https://citable.in/learn/track-brand-mentions-ai-search)).
+
+## Step 5: Score mentions, citations, and absences
+
+Not every appearance is equal. Log three outcomes separately:
+
+- **Mention:** your brand is named in the text with no link.
+- **Citation:** your site is linked as a source. This can drive a click and signals the model trusts your content enough to draw from it ([Citable](https://citable.in/engine)).
+- **Recommendation:** the answer actively suggests you as a top pick. The strongest and hardest signal.
+
+A brand mentioned often but never cited has a very different problem from one that is recommended but absent from citation lists. Score every brand in your competitor set the same way, so the comparison holds.
+
+One scoring rule matters more than the rest: **keep the branded prompts out of the share of voice math.** "Is [your brand] good?" will name your brand every time by construction. If those runs count in the denominator, your share is inflated and so is everyone else's. Use the branded block to test framing and sentiment; use the non-branded block for competitive share.
+
+## Step 6: Compute share of voice with a stated denominator
+
+With your logged grid, three formulas cover most needs. Always state which denominator you used, because two teams can compute very different numbers from the same data ([Cituna](https://cituna.com/learn/ai-share-of-voice)):
+
+| Metric | Formula | What it answers |
+| --- | --- | --- |
+| Simple share of voice | Your mentions ÷ total mentions of all brands in your set, over the prompt set and window | Of all brand appearances, what fraction is mine? |
+| Citation rate | Prompts where you are cited ÷ prompts in the set | How often does ChatGPT link to me as a source? |
+| Position-weighted SOV | Sum of (1 ÷ your position) across answers ÷ same sum for all brands | Does my share skew toward top spots or tail positions? |
+
+One housekeeping rule before the math: only count answers the engine actually returned. A run that errored measured nothing and should leave both the numerator and the denominator.
+
+Worked example: you run 40 non-branded prompts, two runs each, so 80 logged answers. Across those 80 answers, your brand appears 24 times, Competitor A 32 times, Competitor B 20, and Competitor C 12. Your simple SOV is 24 ÷ 88 = 27%. The four brand shares in this example sum to 100% by construction, because every mention counted went to a brand in your set. But that does not mean you were present in every answer: 88 mentions spread over 80 answers tells you some answers named several brands at once and some named none of them. If you divided your mentions by the number of answers instead, you would get a different, higher number, which is exactly why every report should state which denominator it used.
+
+Count each brand once per answer even if it is named twice, and compute the share per engine if you extend this beyond ChatGPT. Engines differ: some cite more sources per answer than others, so your share can look very different from one platform to the next.
+
+## Step 7: Read the gaps and turn them into briefs
+
+The value of the comparison is in the cells where a competitor is cited and you are not. For each such gap:
+
+1. Open the exact page the engine cited for the competitor.
+2. Note why it won: a clearer direct answer, a stronger third-party source, fresher data, or a page ChatGPT simply found first.
+3. Turn that observation into a content brief: the question, the winning format, and the source you would need.
+
+This is how a competitive log becomes a work queue instead of a scorecard.
+
+## Step 8: Set the cadence and track trends, not single runs
+
+Re-run the full set on a fixed schedule and average across runs before you judge anything. Answers drift from run to run, so a one-off scan cannot tell a real move from noise; comparing averages over several scans is what separates the two ([Cituna](https://cituna.com/learn/ai-share-of-voice)). Daily is too noisy and monthly is too slow; weekly runs with a rolling report is what most teams land on. Re-run the benchmark monthly for fast-moving categories, quarterly for slower ones. For the reasoning behind run frequency, see our guide on [how often to run AEO prompt tracking](/blog/ai-prompt-tracking).
+
+Judge only trends. A single bad week is variance; four weeks of decline is a pattern that needs action, not a different tracker.
+
+## Step 9: Turn it into a recurring report
+
+Your monthly report needs about five numbers and five gaps:
+
+- Share of voice per brand, with the denominator stated (prompt count, run count, window).
+- Citation rate for you and each competitor.
+- Position-weighted share, so you know whether your mentions are top-of-list.
+- New gaps this month: competitor cited, you absent.
+- Briefs shipped last month and what changed in the numbers.
+
+The manual version of this is a spreadsheet with a pivot table. It works well up to a point: roughly 40 prompts, two runs each, one engine, one or two people maintaining it. Past that, the logging itself becomes the job.
+
+## When manual tracking stops scaling
+
+The manual method breaks down in three places: you add engines beyond ChatGPT, you add regions and languages, or you want daily sampling instead of weekly. Re-running 40 prompts by hand across five engines every day is not analysis anymore; it is data entry.
+
+This is where automated tracking takes over the logging while the method stays the same. [Elmo](/features/share-of-voice) tracks how ChatGPT, Google AI Overviews, Gemini, Perplexity, Claude, and other AI engines mention and describe your brand, and reports share of voice, competitor mentions, sentiment, and citation sources from the same prompt-set logic you set up above. It samples up to 4 times daily, covers 55 countries, and every plan includes an API plus an MCP server, so you can pull the numbers straight into your report. Elmo is open source: you can self-host it for free with your own API keys, or start on [Elmo Cloud](/pricing) from $29/mo with no sales call.
+
+Automating the sampling does not remove the judgment. You still own the prompt set, the competitor list, and the decision about what to build next.
+
+## Your next step
+
+Start manual, even if you plan to automate. Build the prompt set, pick your competitor list, and log two weeks of runs. Once you trust the numbers, decide whether a spreadsheet can keep up with your cadence. If it cannot, [set up share of voice tracking in Elmo](/features/share-of-voice) and let it run the same panel for you.
+
+If you are evaluating tools to do this job, our [AI share of voice tools comparison](/ai-visibility-tools/features/competitor-benchmarking) covers 123 options side by side.

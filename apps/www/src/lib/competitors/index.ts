@@ -1,3 +1,4 @@
+export { type AlternativesGuide, getAlternativesGuide } from "./alternatives-guides";
 export {
 	getComparisonFaqs,
 	getComparisonVerdict,
@@ -5,15 +6,14 @@ export {
 	getSoundbite,
 	tracksCopilot,
 } from "./content";
-
 export {
 	competitors,
 	getComparisonSlug,
 	getCompetitorBySlug,
 	getPopularityGrade,
-	sortedCompetitors,
 } from "./data";
 export {
+	alternativesPath,
 	CATEGORY_HEADINGS,
 	CATEGORY_SLUGS,
 	comparePairSlug,
@@ -21,6 +21,8 @@ export {
 	compareSetSlug,
 	compareSets,
 	competitorsWithOwnPages,
+	directoryCompetitors,
+	elmoComparisonPath,
 	FEATURE_SLUGS,
 	featurePhrase,
 	formatFateDate,
@@ -33,19 +35,22 @@ export {
 	getCategoryFaqs,
 	getCategoryVerdict,
 	getCompareEntry,
+	getCompareExplainer,
 	getCompareFaqs,
+	getCompareMeta,
 	getCompareVerdict,
+	getFeatureExplainer,
 	getFeatureFaqs,
 	getFeatureKeyBySlug,
 	getFeatureVerdict,
 	graveyardFate,
 	graveyardTools,
 	hasComparisonPage,
+	hasOnwardLinks,
 	hasOwnPages,
 	indexableCategories,
 	indexableFeatureKeys,
 	indexedCompetitors,
-	isIndexed,
 	isMostReplaced,
 	lastChecked,
 	MIN_TOOLS_FOR_FEATURE_PAGE,
@@ -54,18 +59,38 @@ export {
 	toolsWithFeature,
 } from "./directory";
 export {
+	type ElmoFeatureCard,
+	getElmoFeatureCard,
+	getFeatureListHeading,
+	getTopPicks,
+	type TopPick,
+} from "./list-pages";
+export {
+	costPerAnswerRows,
+	ELMO_PRICE_FACTS,
+	type ElmoVsRow,
+	getElmoVsRows,
+	getPricingPage,
+	getRankedAlternatives,
+	hasPricingPage,
+	type PricingPage,
+	type PricingTable,
+	pricingPagePath,
+	pricingPageSlugs,
+	type RankedAlternatives,
+	startingPriceLabel,
+} from "./pricing";
+export {
 	CATEGORY_LABELS,
+	type CompareExplainer,
 	type Competitor,
 	type CompetitorCategory,
-	ELMO_DECLINED_FEATURES,
 	ELMO_FEATURES,
 	elmoDeclines,
 	FEATURE_CATEGORIES,
+	type FeatureExplainer,
 	type FeatureKey,
 	getFeatureLabel,
-	getFeaturePhrase,
-	getFeatureSearchTerm,
 	getScreenshotUrl,
 	isLowDR,
-	isRetired,
 } from "./types";

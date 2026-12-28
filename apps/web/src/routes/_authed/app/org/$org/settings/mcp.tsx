@@ -13,15 +13,17 @@ import type { ReactNode } from "react";
 import { CodeBlock, InlineCode } from "@/components/code-block";
 import { CopyField } from "@/components/copy-button";
 import { DemoModeAlert } from "@/components/demo-mode-alert";
+import { RichMessage } from "@/components/rich-message";
 import { useAppOrigin } from "@/hooks/use-app-origin";
 import { useBranding } from "@/hooks/use-deployment-features";
 import { pageHead } from "@/lib/route-head";
+import { m } from "@/paraglide/messages";
 import { listMcpToolsFn, type McpPageData } from "@/server/mcp";
 
 export const Route = createFileRoute("/_authed/app/org/$org/settings/mcp")({
 	loader: (): Promise<McpPageData> => listMcpToolsFn(),
-	staticData: { crumb: "MCP" },
-	head: pageHead({ description: "Connect an AI client to this deployment over MCP." }),
+	staticData: { crumb: m.mcp },
+	head: pageHead({ description: m.connect_ai_client_to }),
 	component: McpSettingsPage,
 });
 
@@ -70,7 +72,7 @@ function clientDocs(id: string, endpoint: string): ClientDocs[] {
 			label: "Codex",
 			signIn: { code: `codex mcp add ${id} --url ${endpoint}\ncodex mcp login ${id}` },
 			apiKey: {
-				note: "Codex reads the key from the environment rather than the config file.",
+				note: m.codex_reads_key_from(),
 				code: `codex mcp add ${id} --url ${endpoint} \\\n  --bearer-token-env-var ${keyEnvVar}`,
 			},
 		},
@@ -79,10 +81,11 @@ function clientDocs(id: string, endpoint: string): ClientDocs[] {
 			label: "Cursor",
 			signIn: {
 				note: (
-					<>
-						In <InlineCode>~/.cursor/mcp.json</InlineCode>. Cursor shows the server as needing login; sign in from
-						there. Older Cursor releases send a callback this deployment can't accept, so use a key if signing in fails.
-					</>
+					<RichMessage
+						message={m.cursor_sign_in_note}
+						inputs={{ file: "~/.cursor/mcp.json" }}
+						tags={{ code: (children) => <InlineCode>{children}</InlineCode> }}
+					/>
 				),
 				code: json({ mcpServers: { [id]: { url: endpoint } } }),
 			},
@@ -93,18 +96,21 @@ function clientDocs(id: string, endpoint: string): ClientDocs[] {
 			label: "VS Code",
 			signIn: {
 				note: (
-					<>
-						Or put it under <InlineCode>servers</InlineCode> in <InlineCode>mcp.json</InlineCode>. VS Code asks you to
-						sign in the first time it starts the server.
-					</>
+					<RichMessage
+						message={m.or_put_it_under}
+						inputs={{ key: "servers", file: "mcp.json" }}
+						tags={{ code: (children) => <InlineCode>{children}</InlineCode> }}
+					/>
 				),
 				code: `code --add-mcp '${JSON.stringify({ name: id, type: "http", url: endpoint })}'`,
 			},
 			apiKey: {
 				note: (
-					<>
-						In <InlineCode>mcp.json</InlineCode>.
-					</>
+					<RichMessage
+						message={m.in_file}
+						inputs={{ file: "mcp.json" }}
+						tags={{ code: (children) => <InlineCode>{children}</InlineCode> }}
+					/>
 				),
 				code: json({ servers: { [id]: { type: "http", url: endpoint, headers: bearer } } }),
 			},
@@ -114,9 +120,11 @@ function clientDocs(id: string, endpoint: string): ClientDocs[] {
 			label: "OpenCode",
 			signIn: {
 				note: (
-					<>
-						In <InlineCode>opencode.json</InlineCode>, then <InlineCode>opencode mcp auth {id}</InlineCode>.
-					</>
+					<RichMessage
+						message={m.in_file_then_command}
+						inputs={{ file: "opencode.json", command: `opencode mcp auth ${id}` }}
+						tags={{ code: (children) => <InlineCode>{children}</InlineCode> }}
+					/>
 				),
 				code: json({
 					$schema: "https://opencode.ai/config.json",
@@ -125,9 +133,11 @@ function clientDocs(id: string, endpoint: string): ClientDocs[] {
 			},
 			apiKey: {
 				note: (
-					<>
-						In <InlineCode>opencode.json</InlineCode>.
-					</>
+					<RichMessage
+						message={m.in_file}
+						inputs={{ file: "opencode.json" }}
+						tags={{ code: (children) => <InlineCode>{children}</InlineCode> }}
+					/>
 				),
 				code: json({
 					$schema: "https://opencode.ai/config.json",
@@ -162,18 +172,18 @@ function McpSettingsPage() {
 		<div className="max-w-4xl space-y-8">
 			<header className="space-y-1">
 				<h1 className="text-3xl font-bold">MCP</h1>
-				<p className="max-w-2xl text-muted-foreground">Connect any chat bot to {appName}.</p>
+				<p className="max-w-2xl text-muted-foreground">{m.connect_any_chat_bot({ appName })}</p>
 			</header>
 
-			<DemoModeAlert>MCP access is disabled in demo mode.</DemoModeAlert>
+			<DemoModeAlert>{m.mcp_access_is_disabled()}</DemoModeAlert>
 
 			<section className="space-y-3">
-				<h2 className="text-lg font-semibold">Endpoint</h2>
-				<CopyField value={endpoint} label="Endpoint" className="max-w-xl" />
+				<h2 className="text-lg font-semibold">{m.endpoint()}</h2>
+				<CopyField value={endpoint} label={m.endpoint()} className="max-w-xl" />
 			</section>
 
 			<section className="space-y-3">
-				<h2 className="text-lg font-semibold">Connect</h2>
+				<h2 className="text-lg font-semibold">{m.connect()}</h2>
 				<Tabs defaultValue={clients[0].value}>
 					<TabsList>
 						{clients.map((client) => (
@@ -184,8 +194,8 @@ function McpSettingsPage() {
 					</TabsList>
 					{clients.map((client) => (
 						<TabsContent key={client.value} value={client.value} className="space-y-6 pt-4">
-							<Snippet heading="Sign in with OAuth" snippet={client.signIn} />
-							<Snippet heading="Sign in with API Key" snippet={client.apiKey} />
+							<Snippet heading={m.sign_in_with_oauth()} snippet={client.signIn} />
+							<Snippet heading={m.sign_in_with_api()} snippet={client.apiKey} />
 						</TabsContent>
 					))}
 				</Tabs>
@@ -193,20 +203,16 @@ function McpSettingsPage() {
 
 			<section className="space-y-3">
 				<div className="space-y-1">
-					<h2 className="text-lg font-semibold">Tools</h2>
-					{readOnlyDeployment && (
-						<p className="text-sm text-muted-foreground">
-							This deployment is read-only, so the tools that write are withheld from every key.
-						</p>
-					)}
+					<h2 className="text-lg font-semibold">{m.tools()}</h2>
+					{readOnlyDeployment && <p className="text-sm text-muted-foreground">{m.this_deployment_is_read()}</p>}
 				</div>
 				<Card className="gap-0 overflow-hidden py-0">
 					<Table className="[&_td]:px-4 [&_th]:px-4">
 						<TableHeader>
 							<TableRow className="hover:bg-transparent">
-								<TableHead className="w-[22%]">Tool</TableHead>
-								<TableHead>What It Does</TableHead>
-								<TableHead className="w-[24%]">Scope</TableHead>
+								<TableHead className="w-[22%]">{m.tool()}</TableHead>
+								<TableHead>{m.what_it_does()}</TableHead>
+								<TableHead className="w-[24%]">{m.scope()}</TableHead>
 							</TableRow>
 						</TableHeader>
 						<TableBody>

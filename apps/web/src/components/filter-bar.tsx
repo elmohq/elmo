@@ -1,5 +1,5 @@
 import { useSearch } from "@tanstack/react-router";
-import { countryName, languageName, parseCountryFilter, parseLanguageFilter } from "@workspace/config/markets";
+import { parseCountryFilter, parseLanguageFilter } from "@workspace/config/markets";
 import { CountryFlag } from "@workspace/ui/brand/country-flag";
 import { ModelIcon } from "@workspace/ui/brand/model-icon";
 import { Button } from "@workspace/ui/components/button";
@@ -23,6 +23,7 @@ import { formatLookbackLabel, LookbackPicker } from "@/components/lookback-picke
 import { SEARCH_DEBOUNCE_MS } from "@/hooks/use-debounced-value";
 import { DEFAULT_LOOKBACK, type LookbackPeriod, parseCustomLookback } from "@/lib/lookback";
 import { BRAND_ROUTE_ID } from "@/lib/route-subject";
+import { m } from "@/paraglide/messages";
 
 export { ALL_MODELS_VALUE } from "@workspace/config/model-filter";
 
@@ -31,7 +32,9 @@ import { ALL_MODELS_VALUE, iconIdForModelFilter, labelForModelFilter } from "@wo
 // key so one filter's click doesn't re-render the others.
 import { useBrand } from "@/hooks/use-brands";
 import { coerceLookback, joinTags, splitTags, useFilterNavigate } from "@/hooks/use-list-filters";
+import { countryName, languageName } from "@/lib/market-names";
 import { getAvailableModels, groupTrackedTargets, type TrackedTarget } from "@/lib/model-filter";
+import { getLocale } from "@/paraglide/runtime";
 
 function iconForModel(model: string, className = "size-3.5") {
 	if (model === ALL_MODELS_VALUE) return <MdSelectAll className={className} />;
@@ -173,7 +176,7 @@ function TagsDropdown({ availableTags }: { availableTags: readonly string[] }) {
 				render={
 					<FilterTriggerButton
 						icon={<TagIcon className="size-3.5" />}
-						label="Tags"
+						label={m.tags()}
 						active={selected.length > 0}
 						badgeCount={selected.length > 0 ? selected.length : undefined}
 					/>
@@ -181,19 +184,19 @@ function TagsDropdown({ availableTags }: { availableTags: readonly string[] }) {
 			/>
 			<PopoverContent align="start" className="w-64 p-0" initialFocus={false}>
 				<div className="flex items-center justify-between px-3 h-10 border-b">
-					<span className="font-medium text-sm">Tags</span>
+					<span className="font-medium text-sm">{m.tags()}</span>
 					{selected.length > 0 && (
 						<button
 							type="button"
 							onClick={() => commit([])}
 							className="text-xs text-muted-foreground hover:text-foreground cursor-pointer"
 						>
-							Clear
+							{m.clear()}
 						</button>
 					)}
 				</div>
 				{availableTags.length === 0 ? (
-					<p className="text-sm text-muted-foreground py-6 text-center">No tags available</p>
+					<p className="text-sm text-muted-foreground py-6 text-center">{m.no_tags_available()}</p>
 				) : (
 					<div className="py-1 max-h-64 overflow-y-auto">
 						{availableTags.map((tag) => {
@@ -228,13 +231,13 @@ type LocaleKind = "countries" | "languages";
 
 const LOCALE_FILTERS = {
 	countries: {
-		label: "Countries",
+		label: () => m.countries(),
 		icon: <Globe className="size-3.5" />,
 		parse: parseCountryFilter,
 		name: countryName,
 	},
 	languages: {
-		label: "Languages",
+		label: () => m.languages(),
 		icon: <Languages className="size-3.5" />,
 		parse: parseLanguageFilter,
 		name: languageName,
@@ -242,7 +245,8 @@ const LOCALE_FILTERS = {
 };
 
 function LocaleDropdown({ kind }: { kind: LocaleKind }) {
-	const { label, icon, parse, name } = LOCALE_FILTERS[kind];
+	const { icon, parse, name } = LOCALE_FILTERS[kind];
+	const label = LOCALE_FILTERS[kind].label();
 	const { data: brand } = useBrand();
 	const urlValue = useSearch({ from: BRAND_ROUTE_ID, select: (s) => s[kind] });
 	const setFilters = useFilterNavigate();
@@ -253,7 +257,7 @@ function LocaleDropdown({ kind }: { kind: LocaleKind }) {
 	if (inUse.length <= 1 && selected.length === 0) return null;
 	const unused = selected.filter((code) => !inUse.some((entry) => entry.code === code));
 	const available = [...inUse, ...unused.map((code) => ({ code, prompts: 0 }))].sort((a, b) =>
-		name(a.code).localeCompare(name(b.code)),
+		name(a.code).localeCompare(name(b.code), getLocale()),
 	);
 
 	const commit = (next: string[]) => setFilters({ [kind]: joinTags(next) });
@@ -281,7 +285,7 @@ function LocaleDropdown({ kind }: { kind: LocaleKind }) {
 							onClick={() => commit([])}
 							className="text-xs text-muted-foreground hover:text-foreground cursor-pointer"
 						>
-							Clear
+							{m.clear()}
 						</button>
 					)}
 				</div>
@@ -305,7 +309,7 @@ function LocaleDropdown({ kind }: { kind: LocaleKind }) {
 								{kind === "countries" && <CountryFlag country={code} />}
 								<span className="flex-1">{name(code)}</span>
 								<span className="text-xs text-muted-foreground tabular-nums">
-									{prompts} {prompts === 1 ? "prompt" : "prompts"}
+									{m.count_prompts({ count: prompts })}
 								</span>
 							</button>
 						);
@@ -317,7 +321,7 @@ function LocaleDropdown({ kind }: { kind: LocaleKind }) {
 }
 
 function SearchInput({
-	placeholder = "Search prompts...",
+	placeholder = m.search_prompts(),
 	searching = false,
 	debounceMs = SEARCH_DEBOUNCE_MS,
 }: {
@@ -378,11 +382,11 @@ function SearchInput({
 				className="h-8 text-sm"
 			/>
 			<InputGroupAddon className="pl-2.5">
-				{searching ? <Spinner className="size-3.5" aria-label="Searching" /> : <Search className="size-3.5" />}
+				{searching ? <Spinner className="size-3.5" aria-label={m.searching()} /> : <Search className="size-3.5" />}
 			</InputGroupAddon>
 			{local && (
 				<InputGroupAddon align="inline-end" className="pr-1.5">
-					<InputGroupButton size="icon-xs" onClick={clear} className="cursor-pointer" aria-label="Clear search">
+					<InputGroupButton size="icon-xs" onClick={clear} className="cursor-pointer" aria-label={m.clear_search()}>
 						<X className="size-3.5" />
 					</InputGroupButton>
 				</InputGroupAddon>
@@ -402,8 +406,12 @@ function ResultCount({ count, total }: { count: number | undefined; total?: numb
 	const showTotal = total !== undefined && total !== count;
 	return (
 		<span className="text-xs text-muted-foreground tabular-nums ml-1">
-			{count.toLocaleString()}
-			{showTotal && ` of ${total.toLocaleString()}`} {count === 1 && !showTotal ? "result" : "results"}
+			{showTotal
+				? m.count_of_total_results({
+						count: count.toLocaleString(getLocale()),
+						total: total.toLocaleString(getLocale()),
+					})
+				: m.results_count({ count })}
 		</span>
 	);
 }

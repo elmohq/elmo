@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
 import { EngineIcon } from "./engines";
 import { MarketCoverage } from "./markets";
-import { SectionHeading } from "./ui";
+import { FeatureLink, SectionHeading } from "./ui";
 
 export const TRACKED_ENGINES = [
 	{ name: "ChatGPT", iconId: "openai" },
@@ -39,6 +39,7 @@ export function ModelCoverage() {
 							title="Every answer engine your buyers use."
 							lede="Elmo both scrapes what real users see in popular AI search tools and captures all other models with direct API calls and OpenRouter."
 						/>
+						<FeatureLink slug="multi-engine-tracking" className="mt-5" />
 					</div>
 					<div className="lg:col-span-7">
 						<ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3" aria-label="AI engines Elmo tracks">

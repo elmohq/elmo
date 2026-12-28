@@ -74,6 +74,9 @@ async function releasePluginSchedule(stripe: Stripe, subscription: Stripe.Subscr
 	return true;
 }
 
+/** The upgrade was not paid, so Stripe left the subscription on its old plan. */
+export class PlanPaymentError extends Error {}
+
 export async function changeSubscriptionPlan(input: {
 	stripeSubscriptionId: string;
 	organizationId: string;
@@ -99,9 +102,7 @@ export async function changeSubscriptionPlan(input: {
 		.update(current.id, { items: edits, ...planChangeBilling(items, price.unit_amount) })
 		.catch((error: unknown) => {
 			if (error instanceof Stripe.errors.StripeCardError) {
-				throw new Error(
-					"The payment for the new plan didn't go through, so your plan hasn't changed. Update your payment method and try again.",
-				);
+				throw new PlanPaymentError("The payment for the new plan was declined", { cause: error });
 			}
 			throw error;
 		});

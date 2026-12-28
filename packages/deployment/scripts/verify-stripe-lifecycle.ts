@@ -1,6 +1,6 @@
 /**
  * Drives a real Stripe test-mode account with test clocks through subscribe →
- * upgrade → add-on change → payment failure → recovery → cancel, asserting after
+ * upgrade → add-on change → plan switch → payment failure → recovery → cancel, asserting after
  * each webhook that the database converged. It reads state through the app's own
  * getOrgBillingState, so it checks the logic the app actually uses.
  *
@@ -24,6 +24,7 @@ import { organizationSettings } from "@workspace/lib/db/schema";
 import { getOrgBillingState } from "@workspace/lib/entitlements";
 import { eq, sql } from "drizzle-orm";
 import Stripe from "stripe";
+import { changeSubscriptionPlan } from "../src/billing/plan-change";
 
 const orgId = process.argv[2];
 if (!orgId || !process.env.STRIPE_SECRET_KEY || !process.env.DATABASE_URL) {
@@ -120,6 +121,18 @@ await waitForDb("add-on: organization_settings.premium_addon_quantity = 7", asyn
 		.limit(1);
 	return row?.premiumAddonQuantity === 7 ? row : null;
 });
+
+const businessPrice = await priceByLookupKey(stripePlanLookupKey("business", "monthly"));
+await changeSubscriptionPlan({ stripeSubscriptionId: subscription.id, organizationId: orgId, plan: "business" });
+const switched = await stripe.subscriptions.retrieve(subscription.id, { expand: ["latest_invoice"] });
+const switchedItems = switched.items.data.map((item) => `${item.price.id}×${item.quantity}`).sort();
+if (switchedItems.join() !== [`${businessPrice}×1`, `${addonPrice}×7`].sort().join()) {
+	throw new Error(`plan switch: unexpected subscription items (got ${switchedItems.join(", ")})`);
+}
+if (typeof switched.latest_invoice !== "object" || switched.latest_invoice?.status !== "paid") {
+	throw new Error("plan switch: the upgrade was not invoiced and paid");
+}
+await expectPlanAndStatus("plan switch: moved with the add-on attached", "business", "active");
 
 await stripe.customers.update(customer.id, {
 	invoice_settings: { default_payment_method: undefined },

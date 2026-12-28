@@ -43,7 +43,7 @@ import { normalizeBrandUpdate } from "@/lib/brand-settings";
 import { validateWebsiteUrl } from "@/lib/brand-website";
 import type { TrackedTarget } from "@/lib/model-filter";
 import { type LocaleUse, localesInUse } from "@/lib/prompt-scope";
-import { INVALID_SLUG, TAKEN_SLUG } from "@/lib/slug-errors";
+import { m } from "@/paraglide/messages";
 
 /**
  * Targets rather than model ids: a model can appear twice, since scraped and
@@ -319,7 +319,7 @@ export const updateBrandFn = createServerFn({ method: "POST" })
 		const session = await requireAuthSession();
 		const org = await requireBrandOrganization(session.user.id, data.brandId);
 
-		if (data.slug !== undefined && !isValidSlug(data.slug)) throw new Error(INVALID_SLUG);
+		if (data.slug !== undefined && !isValidSlug(data.slug)) throw new Error(m.use_lowercase_letters_numbers());
 
 		const normalized = normalizeBrandUpdate({
 			name: data.name,
@@ -339,7 +339,7 @@ export const updateBrandFn = createServerFn({ method: "POST" })
 						data.slug !== undefined &&
 						!(await isBrandSlugAvailable(org.id, data.slug, { excludeBrandId: data.brandId, conn: tx }))
 					) {
-						throw new Error(TAKEN_SLUG);
+						throw new Error(m.that_url_slug_is());
 					}
 					return tx
 						.update(brands)
@@ -353,7 +353,7 @@ export const updateBrandFn = createServerFn({ method: "POST" })
 						.where(eq(brands.id, data.brandId))
 						.returning();
 				}),
-			TAKEN_SLUG,
+			m.that_url_slug_is(),
 		);
 
 		if (!result[0]) {

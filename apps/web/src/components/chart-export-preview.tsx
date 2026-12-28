@@ -4,6 +4,7 @@ import { Badge } from "@workspace/ui/components/badge";
 import type { ChartDataPoint, ChartSubject } from "@/lib/chart-utils";
 import { visibilityBadgeProps } from "@/lib/chart-utils";
 import type { LookbackPeriod } from "@/lib/lookback";
+import { m } from "@/paraglide/messages";
 import { BaseChart } from "./base-chart";
 
 interface ChartExportBranding {
@@ -66,7 +67,7 @@ export function ChartExportPreview({
 						className={`${visibilityBadgeProps(visibility).className} shrink-0`}
 						style={{ fontSize: 16, padding: "4px 14px" }}
 					>
-						{visibility}% Visibility
+						{m.visibility_percent({ visibility })}
 					</Badge>
 				)}
 			</div>
@@ -93,7 +94,7 @@ export function ChartExportPreview({
 					{isWhitelabel && hasCustomIcon && (
 						<img
 							src={branding.icon}
-							alt={`${name} logo`}
+							alt={m.name_logo({ name })}
 							style={{ width: 28, height: 28 }}
 							className="object-contain"
 							crossOrigin="anonymous"
@@ -105,7 +106,7 @@ export function ChartExportPreview({
 						</span>
 					) : (
 						<span className="font-titan-one font-normal lowercase text-blue-600" style={{ fontSize: 24 }}>
-							elmo
+							{"elmo"}
 						</span>
 					)}
 				</div>

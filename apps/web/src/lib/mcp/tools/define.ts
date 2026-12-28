@@ -67,7 +67,7 @@ export const windowArgs = {
 			"End of the window, an ISO 8601 timestamp with an offset. Exclusive, and aligned down to the quarter hour.",
 		),
 	model: modelArg,
-	tags: z.string().optional().describe("Comma-separated prompt tags; only prompts carrying one are counted."),
+	tags: z.string().optional().describe("Comma-separated prompt tags; only prompts carrying all of them are counted."),
 	countries: countryFilterSchema
 		.optional()
 		.describe("Comma-separated ISO country codes, e.g. `US,DE`; only prompts asked from one are counted."),

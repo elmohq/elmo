@@ -332,6 +332,30 @@ export const DowngradeStatesWhatIsLost: Story = {
 	},
 };
 
+/** Prompts and platforms beyond the new plan stop running too, so they are named alongside the pairings. */
+export const DowngradeStatesPromptsAndPlatformsLost: Story = {
+	render: () => renderWith(),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(await canvas.findByRole("button", { name: "Switch to Starter" }));
+		const dialog = within(await screen.findByRole("dialog"));
+		await expect(await dialog.findByText(/tracks 50 prompts, so your newest 34 stop running/)).toBeVisible();
+		await expect(await dialog.findByText(/tracks only ChatGPT/)).toBeVisible();
+	},
+};
+
+/** A switch doesn't undo a scheduled cancellation, so there is no next invoice to promise a credit on. */
+export const SwitchWhileCancelling: Story = {
+	render: () => renderWith({ cancelAtPeriodEnd: true }),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(await canvas.findByRole("button", { name: "Switch to Basic" }));
+		const dialog = within(await screen.findByRole("dialog"));
+		await expect(await dialog.findByText(/still set to cancel on .* isn't refunded/)).toBeVisible();
+		await expect(dialog.queryByText(/next invoice/)).toBeNull();
+	},
+};
+
 /** A declined upgrade payment leaves the plan as it was and says so where the customer is looking. */
 export const UpgradePaymentDeclined: Story = {
 	render: () => {

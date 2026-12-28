@@ -26,6 +26,7 @@ import { CATEGORY_META, PAGE_TYPE_META } from "@/components/citations/shared";
 import { CitationStatsCards } from "@/components/citations/stats-cards";
 import { TrendAreaChart } from "@/components/citations/trend-area-chart";
 import type { CitationData } from "@/components/citations/types";
+import { m } from "@/paraglide/messages";
 
 export type { CitationData } from "@/components/citations/types";
 
@@ -74,14 +75,14 @@ function useCitationSections(citationData: CitationData) {
 
 	const urlSourceTabs = useMemo<{ key: string; label: string }[]>(
 		() => [
-			{ key: "all", label: "All Sources" },
+			{ key: "all", label: m.all_sources() },
 			...chartSourceCategories.map((c) => ({ key: c as string, label: CATEGORY_CONFIG[c].label })),
 		],
 		[chartSourceCategories],
 	);
 	const urlPageTypeTabs = useMemo<{ key: string; label: string }[]>(
 		() => [
-			{ key: "all", label: "All Page Types" },
+			{ key: "all", label: m.all_page_types() },
 			...chartPageTypes.map((p) => ({ key: p as string, label: PAGE_TYPE_CONFIG[p].label })),
 		],
 		[chartPageTypes],
@@ -122,8 +123,8 @@ function CitationTrendCharts({
 		<>
 			{sourceSeries.length > 0 && (
 				<TrendAreaChart
-					title="Citation Categories"
-					tooltip="Share of citations by source category over time, as a percentage of all citations each day. Smoothed to account for staggered prompt schedules; Google AI Mode search/shopping are excluded (see the Google Shopping section)."
+					title={m.citation_categories()}
+					tooltip={m.share_of_citations_by_source()}
 					data={sourceSeries as unknown as Array<Record<string, number | string>>}
 					keys={chartSourceCategories}
 					meta={CATEGORY_META}
@@ -132,8 +133,8 @@ function CitationTrendCharts({
 
 			{pageTypeSeries.length > 0 && (
 				<TrendAreaChart
-					title="Citation Page Types"
-					tooltip="Share of citations by page type over time — what kind of page each citation points to, inferred from the URL and title."
+					title={m.citation_page_types()}
+					tooltip={m.share_of_citations_by_page()}
 					data={pageTypeSeries as unknown as Array<Record<string, number | string>>}
 					keys={chartPageTypes}
 					meta={PAGE_TYPE_META}

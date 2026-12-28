@@ -1,13 +1,20 @@
 import { Badge } from "@workspace/ui/components/badge";
 import { ExternalLink } from "lucide-react";
 import {
+	alternativesPath,
 	CATEGORY_LABELS,
+	type CompareExplainer,
 	type Competitor,
 	ELMO_FEATURES,
+	elmoComparisonPath,
 	elmoDeclines,
 	FEATURE_CATEGORIES,
 	type FeatureKey,
+	hasOnwardLinks,
+	hasPricingPage,
+	pricingPagePath,
 } from "@/lib/competitors";
+import { CompareExplainerSection, LinkedText } from "./directory-shell";
 import { FeatureMark } from "./feature-mark";
 
 function Cell({ on, declined, highlight }: { on: boolean; declined?: boolean; highlight?: boolean }) {
@@ -25,6 +32,7 @@ function ToolSummary({
 	pricing,
 	url,
 	domain,
+	onwardLink,
 }: {
 	name: string;
 	category: string;
@@ -32,6 +40,7 @@ function ToolSummary({
 	pricing?: Competitor["pricing"];
 	url?: string;
 	domain?: string;
+	onwardLink?: string;
 }) {
 	return (
 		<div>
@@ -53,11 +62,22 @@ function ToolSummary({
 					<ExternalLink className="h-3 w-3" />
 				</a>
 			)}
+			{onwardLink && (
+				<p className="mt-3 text-sm text-zinc-600">
+					<LinkedText text={onwardLink} />
+				</p>
+			)}
 		</div>
 	);
 }
 
-export function PairComparison({ a, b }: { a: Competitor; b: Competitor }) {
+function alternativesLink(c: Competitor): string {
+	const pricing = hasPricingPage(c) ? ` Or check [${c.name} pricing](${pricingPagePath(c)}).` : "";
+	return `[See all ${c.name} alternatives](${alternativesPath(c)}) if you have already ruled ${c.name} out.${pricing}`;
+}
+
+export function PairComparison({ a, b, explainer }: { a: Competitor; b: Competitor; explainer?: CompareExplainer }) {
+	const onward = hasOnwardLinks(a, b);
 	return (
 		<>
 			{/* Quick summary: A, B, Elmo */}
@@ -70,6 +90,7 @@ export function PairComparison({ a, b }: { a: Competitor; b: Competitor }) {
 						pricing={a.pricing}
 						url={a.url}
 						domain={a.domain}
+						onwardLink={onward ? alternativesLink(a) : undefined}
 					/>
 					<ToolSummary
 						name={b.name}
@@ -78,6 +99,7 @@ export function PairComparison({ a, b }: { a: Competitor; b: Competitor }) {
 						pricing={b.pricing}
 						url={b.url}
 						domain={b.domain}
+						onwardLink={onward ? alternativesLink(b) : undefined}
 					/>
 					<div>
 						<h2 className="mb-1 text-lg font-semibold text-zinc-950">Elmo</h2>
@@ -90,9 +112,18 @@ export function PairComparison({ a, b }: { a: Competitor; b: Competitor }) {
 							Open-source AEO platform. Self-host for free and track AI visibility across every major answer engine with
 							full transparency.
 						</p>
+						{onward && (
+							<p className="mt-3 text-sm text-zinc-600">
+								<LinkedText
+									text={`Want the one-on-one breakdowns? Read [Elmo vs ${a.name}](${elmoComparisonPath(a)}) and [Elmo vs ${b.name}](${elmoComparisonPath(b)}).`}
+								/>
+							</p>
+						)}
 					</div>
 				</div>
 			</section>
+
+			{explainer ? <CompareExplainerSection explainer={explainer} /> : null}
 
 			{/* 3-way feature table */}
 			<section className="border-b border-zinc-200 bg-white py-12">

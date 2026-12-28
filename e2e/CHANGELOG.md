@@ -1,5 +1,21 @@
 # e2e
 
+## 0.8.3
+
+### Patch Changes
+
+- Updated dependencies [77fb37c]
+  - @workspace/lib@0.8.3
+
+## 0.8.2
+
+### Patch Changes
+
+- Updated dependencies [de9837b]
+- Updated dependencies [6e9eb84]
+- Updated dependencies [d7d5c90]
+  - @workspace/lib@0.8.2
+
 ## 0.8.1
 
 ### Patch Changes

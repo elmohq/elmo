@@ -22,8 +22,10 @@ import { usePromptsSummary } from "@/hooks/use-prompts-summary";
 import { useBrandParams } from "@/hooks/use-route-params";
 import { type ChartSubject, generateDateRange, visibilityOverWindow } from "@/lib/chart-utils";
 import type { LookbackPeriod } from "@/lib/lookback";
+import { foldVariantGroups } from "@/lib/prompt-groups";
 import { coercePromptOrder, orderPrompts } from "@/lib/prompt-order";
 import { skeletonRows } from "@/lib/skeleton-rows";
+import { m } from "@/paraglide/messages";
 
 interface PromptsDisplayProps {
 	pageTitle: string;
@@ -94,7 +96,10 @@ function PromptsContent({ brandId }: { brandId: string | undefined }) {
 				(!needle || prompt.value.toLowerCase().includes(needle)),
 		);
 	}, [promptsSummary, tags, countries, languages, search]);
-	const sortedPrompts = useMemo(() => orderPrompts(matchingPrompts, order), [matchingPrompts, order]);
+	const sortedPrompts = useMemo(
+		() => orderPrompts(foldVariantGroups(matchingPrompts), order),
+		[matchingPrompts, order],
+	);
 
 	const visibility = useMemo(() => {
 		if (!batchChartData) return undefined;
@@ -129,27 +134,27 @@ function PromptsContent({ brandId }: { brandId: string | undefined }) {
 			errorState={
 				<Card className="p-6">
 					<div className="text-center text-muted-foreground">
-						<p className="mb-2">Failed to load prompts data</p>
-						<p className="text-sm">Try refreshing the page</p>
+						<p className="mb-2">{m.failed_to_load_prompts()}</p>
+						<p className="text-sm">{m.try_refreshing_page()}</p>
 					</div>
 				</Card>
 			}
 			totalCount={promptsSummary?.prompts?.length}
-			filteredCount={sortedPrompts.length}
-			noMatchesTitle="No prompts match your filters."
-			noMatchesDescription="Try adjusting your search, tag, country, or language filters."
+			filteredCount={matchingPrompts.length}
+			noMatchesTitle={m.no_prompts_match_your_filters()}
+			noMatchesDescription={m.try_adjusting_your_search_tag()}
 			emptyState={
 				<div className="border-2 border-dashed border-muted rounded-lg min-h-48 flex items-center justify-center">
 					<div className="text-center py-8 text-muted-foreground">
 						<Inbox className="h-12 w-12 mx-auto mb-4 opacity-50" />
-						<p className="mb-4">No prompts yet.</p>
+						<p className="mb-4">{m.no_prompts_yet()}</p>
 						<Link
 							to="/app/org/$org/brand/$brand/settings/prompts"
 							params={brandParams}
 							className={cn(buttonVariants({ size: "sm" }), "h-7 flex cursor-pointer")}
 						>
 							<IconEditCircle />
-							<span>Edit</span>
+							<span>{m.edit()}</span>
 						</Link>
 					</div>
 				</div>
@@ -194,6 +199,7 @@ function ChartSection({
 		value: string;
 		firstEvaluatedAt?: Date | string | null;
 		variants?: PromptCardVariant[];
+		memberIds: string[];
 	}[];
 	availableIndividualModels: string[];
 }) {
@@ -223,9 +229,18 @@ function ChartSection({
 			updatedAt: new Date(),
 		})) || [];
 
+	const batchData = useMemo(() => {
+		if (!batchChartData) return null;
+		const cardOf = new Map(sortedPrompts.flatMap((card) => card.memberIds.map((id) => [id, card.id] as const)));
+		return batchChartData.chartData.flatMap((point) => {
+			const card = cardOf.get(point.prompt_id);
+			return card ? [{ ...point, prompt_id: card }] : [];
+		});
+	}, [batchChartData, sortedPrompts]);
+
 	return (
 		<ChartDataProvider
-			batchData={batchChartData?.chartData || null}
+			batchData={batchData}
 			brand={brandForProvider}
 			competitors={competitorsForProvider}
 			startDate={startDate}

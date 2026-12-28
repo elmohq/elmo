@@ -29,7 +29,7 @@ export const listPromptsTool = defineTool({
 	input: {
 		brandId: brandIdArg.optional().describe("Restrict to one brand. Omit for every brand in reach."),
 		enabled: z.boolean().optional().describe("Restrict to prompts that are or aren't being sampled."),
-		tags: z.string().optional().describe("Comma-separated tags; a prompt carrying any of them matches."),
+		tags: z.string().optional().describe("Comma-separated tags; a prompt matches only if it carries all of them."),
 		parentId: z.uuid().optional().describe("Restrict to the variants of this prompt."),
 		countries: countryFilterSchema
 			.optional()

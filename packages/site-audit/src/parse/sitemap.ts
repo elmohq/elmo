@@ -22,12 +22,12 @@ function decode(value: string): string {
 // The sitemaps protocol caps a file at 50,000 entries.
 const MAX_ENTRIES = 50_000;
 
-function localName(tag: string): string {
-	const name = tag.replace(/^\//, "").split(/[\s/]/, 1)[0] ?? "";
-	return name.slice(name.indexOf(":") + 1);
+function qualifiedName(tag: string): string {
+	return tag.replace(/^\//, "").split(/[\s/]/, 1)[0] ?? "";
 }
 
 interface Tag {
+	prefix: string;
 	name: string;
 	closing: boolean;
 	end: number;
@@ -39,7 +39,14 @@ function nextTag(lower: string, from: number): Tag | undefined {
 	if (close === -1) return undefined;
 	const raw = lower.slice(open + 1, close).trim();
 	const markup = raw.startsWith("?") || raw.startsWith("!");
-	return { name: markup ? "" : localName(raw), closing: raw.startsWith("/"), end: close + 1 };
+	const name = markup ? "" : qualifiedName(raw);
+	const nameStart = name.indexOf(":") + 1;
+	return {
+		prefix: name.slice(0, nameStart),
+		name: name.slice(nameStart),
+		closing: raw.startsWith("/"),
+		end: close + 1,
+	};
 }
 
 function rootKind(tag: Tag): ParsedSitemap["kind"] {
@@ -52,6 +59,7 @@ class EntryReader {
 	kind: ParsedSitemap["kind"] = "invalid";
 	readonly entries: SitemapEntry[] = [];
 	private current: Partial<SitemapEntry> | undefined;
+	private entryPrefix = "";
 
 	/** Where scanning resumes, or undefined to stop. */
 	accept(tag: Tag, xml: string, lower: string): number | undefined {
@@ -62,10 +70,12 @@ class EntryReader {
 		if (tag.name === (this.kind === "index" ? "sitemap" : "url")) {
 			if (tag.closing && this.current?.loc) this.entries.push({ loc: this.current.loc, lastmod: this.current.lastmod });
 			this.current = tag.closing ? undefined : {};
+			this.entryPrefix = tag.prefix;
 			return tag.end;
 		}
 		const field = tag.name === "loc" || tag.name === "lastmod" ? tag.name : undefined;
-		if (!field || tag.closing || !this.current) return tag.end;
+		// Extensions reuse these names, as in <image:loc>, so a field must share its entry's prefix.
+		if (!field || tag.closing || !this.current || tag.prefix !== this.entryPrefix) return tag.end;
 		const end = lower.indexOf("</", tag.end);
 		if (end === -1) return undefined;
 		this.current[field] = decode(xml.slice(tag.end, end));
