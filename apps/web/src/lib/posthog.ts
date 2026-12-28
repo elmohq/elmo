@@ -11,19 +11,21 @@ let loading: Promise<void> | null = null;
 // The visitor's current answer. The import can resolve after they've changed
 // their mind, so what happens then is decided by this, not by the call that
 // started the load.
-let allowed = false;
+let allowed: boolean | null = null;
 
 // Callers don't wait for that import, so anything they send in the meantime
 // would be dropped. Identity is latched until analytics actually starts — a
-// visitor who accepts after signing in still gets attributed. Events are only
-// held while a load is in flight, since an action taken before consent should
-// not be recorded once it arrives.
+// visitor who accepts after signing in still gets attributed. Events are
+// held until the consent check has run, because a page's own effects fire before
+// the root's, and then only while a load is in flight: an action taken before
+// consent should not be recorded once it arrives.
 let identity: ((posthog: PostHog) => void) | null = null;
 const queuedEvents: ((posthog: PostHog) => void)[] = [];
 
 function send(call: (posthog: PostHog) => void): void {
+	if (allowed === false) return;
 	if (instance) call(instance);
-	else if (loading && allowed) queuedEvents.push(call);
+	else queuedEvents.push(call);
 }
 
 function load(apiKey: string): Promise<void> {
@@ -49,8 +51,8 @@ function start(posthog: PostHog): void {
 	// A returning visitor who opted out earlier is still opted out in PostHog's
 	// own storage; anything replayed before this would be dropped.
 	if (posthog.has_opted_out_capturing()) posthog.opt_in_capturing({ captureEventName: false });
-	posthog.register({ app_version: __APP_VERSION__ });
 	identity?.(posthog);
+	posthog.register({ app_version: __APP_VERSION__ });
 	for (const call of queuedEvents.splice(0)) call(posthog);
 }
 
@@ -88,11 +90,40 @@ export function identifyUser(userId: string, properties?: Record<string, string 
 	if (instance && allowed) identity(instance);
 }
 
+/**
+ * For an account every visitor shares: identifying it would merge them all into
+ * one person. Also releases browsers that were identified as it.
+ */
+export function stayAnonymous(sharedUserId: string): void {
+	identity = (posthog) => {
+		if (posthog.get_distinct_id() === sharedUserId) posthog.reset();
+	};
+	if (instance && allowed) identity(instance);
+}
+
 export function trackEvent(
 	eventName: string,
 	properties?: Record<string, string | number | boolean | undefined>,
 ): void {
 	send((posthog) => posthog.capture(eventName, properties));
+}
+
+/** Records a milestone once per `id` on this browser, however often its page is reloaded. */
+export function trackEventOnce(
+	eventName: string,
+	id: string,
+	properties?: Record<string, string | number | boolean | undefined>,
+): void {
+	const key = `elmo.event-sent.${eventName}.${id}`;
+	send((posthog) => {
+		try {
+			if (window.localStorage.getItem(key)) return;
+			window.localStorage.setItem(key, "1");
+		} catch {
+			// Without storage a reload can count it again.
+		}
+		posthog.capture(eventName, properties);
+	});
 }
 
 export function setPersonProperties(properties: Record<string, string | number | boolean | undefined>): void {
