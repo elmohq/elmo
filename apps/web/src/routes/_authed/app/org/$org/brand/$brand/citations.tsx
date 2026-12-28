@@ -1,4 +1,4 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { extractDomain } from "@workspace/lib/citations/domain-categories";
 import { Card, CardContent, CardHeader } from "@workspace/ui/components/card";
@@ -14,7 +14,7 @@ import { brandKeys, useBrand } from "@/hooks/use-brands";
 import { citationKeys, useCitations } from "@/hooks/use-citations";
 import { dashboardKeys } from "@/hooks/use-dashboard-summary";
 import { useListFilters } from "@/hooks/use-list-filters";
-import { usePromptsSummary } from "@/hooks/use-prompts-summary";
+import { promptNamesQuery } from "@/hooks/use-prompts-summary";
 import { useBrandParams } from "@/hooks/use-route-params";
 import { pageHead } from "@/lib/route-head";
 import { m } from "@/paraglide/messages";
@@ -36,7 +36,7 @@ function CitationsPage() {
 	const trackedTargets = brand?.trackedTargets ?? [];
 
 	const modelParam = filters.model === ALL_MODELS_VALUE ? undefined : filters.model;
-	const { data: promptsSummary } = usePromptsSummary(brandId, { lookback: filters.lookback, model: modelParam });
+	const { data: promptOptions = [] } = useQuery(promptNamesQuery(brandId));
 	const citationFilters = {
 		lookback: filters.lookback,
 		tags: filters.tags.length > 0 ? filters.tags : undefined,
@@ -103,7 +103,7 @@ function CitationsPage() {
 			<FilteredListShell
 				filters={filters}
 				availableTags={citationData?.availableTags || []}
-				promptOptions={promptsSummary?.prompts ?? []}
+				promptOptions={promptOptions}
 				trackedTargets={trackedTargets}
 				showModelSelector
 				isLoading={showFullSkeleton}
