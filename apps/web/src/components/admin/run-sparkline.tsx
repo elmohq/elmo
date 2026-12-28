@@ -2,7 +2,6 @@ const HEIGHT = 24;
 const STEP = 4;
 const BAR = 3;
 
-/** Decorative: the run count beside it says the same thing in words. */
 export function RunSparkline({ runs }: { runs: number[] }) {
 	const peak = Math.max(...runs, 1);
 	return (

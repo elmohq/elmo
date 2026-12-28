@@ -3,7 +3,6 @@ import { AlertTriangle } from "lucide-react";
 import { formatRelative } from "@/lib/admin/format";
 import { m } from "@/paraglide/messages";
 
-/** Three missed checks, so one slow pass doesn't raise it. */
 const STALE_AFTER_MS = 15 * 60_000;
 
 export function WorkerNotice({ lastCheckAt }: { lastCheckAt: string | null }) {

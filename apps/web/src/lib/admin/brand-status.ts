@@ -45,10 +45,6 @@ interface SubscriptionFacts {
 
 const PAYMENT_FAILED = new Set(["unpaid", "paused"]);
 
-/**
- * Whether a brand should be running decides before whether it has: an account
- * that isn't owed runs is never late, however long ago its last one was.
- */
 export function resolveBrandStatus(input: {
 	brandEnabled: boolean;
 	enabledPrompts: number;
@@ -74,7 +70,6 @@ type AdminPlanState = "active" | "trialing" | "canceling" | "past_due" | "paused
 export interface AdminPlan {
 	key: PlanKey | "custom" | null;
 	state: AdminPlanState;
-	/** When the state changes, or changed: the cancellation's date, or the end of the unpaid period. */
 	date: string | null;
 }
 
@@ -96,7 +91,6 @@ function planState(entitlements: Pick<Entitlements, "standing" | "planKey">, sub
 	return { state: sub.status === "trialing" ? "trialing" : "active", date: null } as const;
 }
 
-/** A canceled account keeps the name of the plan it left. */
 export function describePlan(
 	entitlements: Pick<Entitlements, "standing" | "planKey">,
 	subscription: SubscriptionFacts | null,

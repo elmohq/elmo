@@ -307,7 +307,6 @@ async function runMaintenanceCheck(): Promise<void> {
 	if (decisions.toSchedule.length > 0) await scheduleNewJobs(decisions.toSchedule.map((d) => d.promptId));
 }
 
-/** What the admin pages show, so they read one row per brand instead of repeating this check. */
 export async function recordRunHealth(
 	enabledPrompts: { id: string; brandId: string }[],
 	promptStates: MaintenancePromptState[],

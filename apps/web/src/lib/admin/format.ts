@@ -7,7 +7,6 @@ const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
 	["minute", 60_000],
 ];
 
-/** "3 hours ago" or "in 20 minutes", in the largest whole unit; "now" within a minute. */
 export function formatRelative(at: string, style: Intl.RelativeTimeFormatStyle = "long"): string {
 	const elapsed = new Date(at).getTime() - Date.now();
 	const formatter = new Intl.RelativeTimeFormat(getLocale(), { numeric: "auto", style });

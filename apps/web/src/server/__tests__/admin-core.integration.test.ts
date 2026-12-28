@@ -107,7 +107,6 @@ describe("listAdminBrands", () => {
 
 describe("loadAdminTrends", () => {
 	it("keeps a brand active for 30 days after its latest run, counting it once", async () => {
-		// Years before any other fixture, since trends cover every brand in the database.
 		const brandId = await createBrand();
 		try {
 			const promptId = await createPrompt(brandId);

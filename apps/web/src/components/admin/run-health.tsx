@@ -3,7 +3,6 @@ import { formatNumber, formatRelative } from "@/lib/admin/format";
 import { m } from "@/paraglide/messages";
 import type { AdminProviderHealth, AdminSystemHealth } from "@/server/admin-core";
 
-/** Above this share of failed calls a provider is likely what's making prompts late. */
 const FAILURE_ALARM = 0.1;
 
 export function RunHealth({ health: { queue, providers, lastCheckAt } }: { health: AdminSystemHealth }) {

@@ -577,7 +577,6 @@ export const rollupSentimentQuotes = pgTable(
 	],
 ).enableRLS();
 
-/** Runs per brand per UTC day, summed from `rollup_prompt_runs` so instance-wide reads never touch its buckets. */
 export const brandRunDays = pgTable(
 	"brand_run_days",
 	{
@@ -594,17 +593,13 @@ export const brandRunDays = pgTable(
 	],
 ).enableRLS();
 
-/** What schedule-maintenance last found for each brand it covers: enabled, with an enabled prompt. */
 export const brandRunHealth = pgTable("brand_run_health", {
 	brandId: text("brand_id")
 		.primaryKey()
 		.references(() => brands.id, { onDelete: "cascade" }),
-	/** Prompts whose plan runs at least one target. */
 	trackedPrompts: integer("tracked_prompts").notNull(),
 	latePrompts: integer("late_prompts").notNull(),
-	/** Late prompts whose last cycles all failed, as opposed to ones nothing has attempted. */
 	failingPrompts: integer("failing_prompts").notNull(),
-	/** When the brand was first found late, kept until a check finds nothing late. */
 	lateSince: timestamp("late_since", { withTimezone: true }),
 	checkedAt: timestamp("checked_at", { withTimezone: true }).notNull(),
 }).enableRLS();

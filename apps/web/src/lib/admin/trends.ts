@@ -16,7 +16,6 @@ export interface DayWindow {
 
 const isoDay = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
-/** Inclusive UTC days. Open-ended lookbacks start at `earliest`, the instance's first day. */
 export function adminDayWindow(lookback: LookbackPeriod, now: Date, earliest: string | null): DayWindow {
 	const today = isoDay(now.getTime());
 	const custom = parseCustomLookback(lookback);
@@ -36,10 +35,6 @@ export function trendStepDays(days: number): number {
 	return days <= MAX_DAILY_POINTS ? 1 : days <= MAX_DAILY_POINTS * 7 ? 7 : 28;
 }
 
-/**
- * Steps end on the last day, so the newest is a full one and only the oldest can
- * be short. Each keeps its last day's date and values, with `summed` keys totaled.
- */
 export function condenseDays<T extends { date: string }>(rows: T[], step: number, summed: (keyof T)[] = []): T[] {
 	if (step <= 1) return rows;
 	const condensed: T[] = [];

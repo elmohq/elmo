@@ -78,7 +78,6 @@ export interface BrandRunHealthSummary {
 	failingPrompts: number;
 }
 
-/** Late by the same measure that pages, so the admin pages and the alert never disagree. */
 export function summarizeRunHealth(promptStates: MaintenancePromptState[], now: Date): BrandRunHealthSummary {
 	const tracked = promptStates.filter((state) => state.plan.targets.length > 0);
 	const late = tracked.filter((state) => isPromptOverdue(state, now.getTime(), OVERDUE_ALERT_GRACE_MS));

@@ -60,11 +60,9 @@ export interface AdminBrandRow {
 	organizationSlug: string;
 	createdAt: string;
 	delayOverrideHours: number | null;
-	/** The cadence with no override, and the one in force. */
 	defaultCadenceHours: number;
 	cadenceHours: number;
 	status: AdminBrandStatus;
-	/** Null where the deployment has no billing. */
 	plan: AdminPlan | null;
 	enabledPrompts: number;
 	totalPrompts: number;
@@ -76,7 +74,6 @@ export interface AdminBrandRow {
 	lastRunAt: string | null;
 }
 
-/** An override only ever slows a plan down, as the run policy has it. */
 function cadenceOf(entitlements: Entitlements, overrideHours: number | null) {
 	if (entitlements.unlimited) {
 		const defaultCadenceHours = getDefaultDelayHours();
@@ -86,7 +83,6 @@ function cadenceOf(entitlements: Entitlements, overrideHours: number | null) {
 	return { defaultCadenceHours, cadenceHours: Math.max(overrideHours ?? 0, defaultCadenceHours) };
 }
 
-/** Every brand on the instance, from a handful of set-wide reads that never touch per-run or per-bucket rows. */
 async function loadBrandRows(window: DayWindow): Promise<AdminBrandRow[]> {
 	const [brandRows, promptCounts, healthRows, runRows, lastRunRows] = await Promise.all([
 		db
@@ -135,7 +131,6 @@ async function loadBrandRows(window: DayWindow): Promise<AdminBrandRow[]> {
 	const lastRunByBrand = new Map(lastRunRows.map((row) => [row.brand_id, row.last_run_at]));
 
 	return brandRows.map((brand) => {
-		// Populated for every requested org.
 		const { entitlements, subscription } = billing.get(brand.organizationId) as OrgBillingState;
 		const counts = promptsByBrand.get(brand.id);
 		const health = healthByBrand.get(brand.id) ?? null;
@@ -204,7 +199,6 @@ function countGroups(rows: AdminBrandRow[]): Record<AdminStatusGroup, number> {
 }
 
 export interface AdminBrandListRow extends AdminBrandRow {
-	/** Runs across the window, oldest first, in equal steps of whole days. */
 	runTrend: number[];
 }
 
@@ -216,7 +210,6 @@ async function loadRunTrends(brandIds: string[], { from, to }: DayWindow): Promi
 	const steps = Math.ceil(days / stepDays);
 	const trends = new Map(brandIds.map((id) => [id, Array<number>(steps).fill(0)]));
 	if (brandIds.length === 0) return trends;
-	// Steps end on the last day, so only the oldest can be short.
 	const stepsAgo = sql<number>`((${to}::date - ${brandRunDays.day}) / ${sql.raw(String(stepDays))})::int`;
 	const rows = await db
 		.select({ brandId: brandRunDays.brandId, stepsAgo, runs: sql<number>`sum(${brandRunDays.runs})::int` })
@@ -234,7 +227,6 @@ export interface AdminBrandPage {
 	rows: AdminBrandListRow[];
 	total: number;
 	pageSize: number;
-	/** Within the search and plan filter, so each tab says what choosing it would show. */
 	groups: Record<AdminStatusGroup, number>;
 }
 
@@ -265,7 +257,6 @@ export async function listAdminBrands(query: AdminBrandQuery): Promise<AdminBran
 }
 
 export interface AdminTrends {
-	/** Days each point covers. */
 	stepDays: number;
 	points: {
 		date: string;
@@ -282,7 +273,6 @@ const ACTIVE_DAYS = 30;
 
 export async function loadAdminTrends(lookback: LookbackPeriod): Promise<AdminTrends> {
 	const { from, to } = await resolveWindow(lookback);
-	// Everything from before the window lands on its first day, so running totals start from it.
 	const firstShownDay = (column: SQL) => sql`greatest((${column} AT TIME ZONE 'UTC')::date, ${from}::date)`;
 	const points = await rowsOf<AdminTrends["points"][number]>(sql`
 		WITH days AS (
@@ -297,7 +287,6 @@ export async function loadAdminTrends(lookback: LookbackPeriod): Promise<AdminTr
 				count(*) FILTER (WHERE NOT enabled) AS disabled
 			FROM ${prompts} GROUP BY 1
 		),
-		-- A run keeps its brand active for the next ${sql.raw(String(ACTIVE_DAYS))} days or until its next run, which takes over.
 		spans AS (
 			SELECT day AS start, least(day + ${ACTIVE_DAYS}::int, lead(day) OVER (PARTITION BY brand_id ORDER BY day)) AS stop
 			FROM ${brandRunDays}
@@ -347,9 +336,7 @@ export interface AdminProviderHealth {
 }
 
 export interface AdminSystemHealth {
-	/** Null when no check has finished within the queue's retention. */
 	lastCheckAt: string | null;
-	/** Null before the worker has ever created its queues. */
 	queue: { waiting: number; running: number; scheduled: number } | null;
 	providers: AdminProviderHealth[];
 }
@@ -421,7 +408,6 @@ export interface AdminPromptStatus {
 	id: string;
 	value: string;
 	enabled: boolean;
-	/** Keyed like `targetColumns`; empty when the plan runs nothing for this prompt. */
 	targets: Record<string, AdminTargetStatus>;
 	job: { state: "created" | "active" | "retry"; startAfter: string; failedCycles: number } | null;
 }
@@ -439,7 +425,6 @@ interface PendingJob {
 	failed_cycles: number;
 }
 
-/** One job per prompt, the most active one. */
 async function loadPendingJobs(promptIds: string[]): Promise<Map<string, PendingJob>> {
 	if (promptIds.length === 0 || !(await hasQueueTables())) return new Map();
 	const rows = await rowsOf<PendingJob>(sql`
@@ -529,7 +514,6 @@ async function loadLastRuns(plans: Map<string, PromptRunPlan>): Promise<Map<stri
 	return new Map([...lastRuns, ...recent]);
 }
 
-/** The union across prompts, since premium targets are assigned per prompt. */
 function targetColumns(plans: Iterable<PromptRunPlan>): AdminBrandDetail["targetColumns"] {
 	const columns = new Map<string, string>();
 	for (const plan of plans) {
@@ -619,10 +603,7 @@ export async function loadAdminBrandDetail(brandId: string): Promise<AdminBrandD
 	};
 }
 
-/**
- * Pulls the prompt's queued job forward, so it doesn't end up with two chains.
- * False when it has none waiting; throws when it is already running.
- */
+/** Reuses the queued job, since a second one would leave the prompt rescheduling itself twice. */
 export async function expeditePendingJob(promptId: string): Promise<boolean> {
 	const job = (await loadPendingJobs([promptId])).get(promptId);
 	if (!job) return false;

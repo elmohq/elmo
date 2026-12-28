@@ -14,7 +14,6 @@ import type { AdminPromptStatus, AdminTargetStatus } from "@/server/admin-core";
 
 const REFRESH_MS = 30_000;
 
-/** Read live, unlike the table's own statuses, so a prompt just run shows it here first. */
 export function BrandDetail({ brandId }: { brandId: string }) {
 	const { data, error } = useQuery({
 		queryKey: ["admin", "brand", brandId],
