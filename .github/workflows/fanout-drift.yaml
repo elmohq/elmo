@@ -1,0 +1,31 @@
+name: Fan-Out Drift
+
+# Separate from Test Providers, which fails whenever any one vendor has a bad run.
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check Fan-Out Support
+    # Private copies of this repo inherit the schedule; it only needs to run here.
+    if: github.repository == 'elmohq/elmo'
+    runs-on: blacksmith-2vcpu-ubuntu-2404-arm
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Compare the support table with recorded provider tests
+        env:
+          UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
+          UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
+        run: pnpm tsx apps/worker/scripts/fanout-support-report.ts
