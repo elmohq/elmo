@@ -59,11 +59,7 @@ export interface AnalyticsScope {
 	timezone: string;
 	/** Undefined for every prompt; an empty list matches nothing. */
 	promptIds?: string[];
-	/**
-	 * The brand's other prompts, set only when `promptIds` is all of the rest. Filtering
-	 * them out keeps the planner's row estimate honest: a long `IN` list reads as a small
-	 * slice of the brand and gets nested-loop plans.
-	 */
+	/** Set only when `promptIds` is every other prompt: Postgres underestimates the rows a long `IN` list matches. */
 	excludedPromptIds?: string[];
 	model?: string;
 	webSearchEnabled?: boolean;
