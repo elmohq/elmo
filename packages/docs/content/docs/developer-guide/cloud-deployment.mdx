@@ -227,9 +227,11 @@ Three layers, all resolving through `getOrgEntitlements(orgId)`:
 3. **Downgrades** — nothing is deleted. Resources beyond the new limits simply stop running,
    oldest-first wins, and the billing page shows the overage.
 
-Every provider call is recorded in `usage_events` with the org, brand, prompt, target, and a rough
-cost estimate (tune the per-provider numbers in `packages/lib/src/usage/cost.ts` against real
-invoices).
+The worker records each prompt attempt in `usage_events` with its org, brand, prompt, target, and
+estimated cost in US dollars. It uses OpenRouter’s reported cost and converts Cloro’s billed credits
+at `CLORO_USD_PER_CREDIT` when configured. Confirmed unbilled requests cost zero. When the charge
+is unknown, the worker falls back to the provider estimate. The daily safety ceiling counts attempts
+regardless of cost.
 
 ## Custom plans
 
