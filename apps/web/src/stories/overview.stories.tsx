@@ -1,15 +1,17 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { TooltipProvider } from "@workspace/ui/components/tooltip";
-import type { ComponentType, ReactNode } from "react";
+import { type ComponentType, type ReactNode, useState } from "react";
+import { expect, userEvent, within } from "storybook/test";
 import { Route } from "@/routes/_authed/app/org/$org/brand/$brand/index";
 
 // The route file exports only `Route` (route files must, for code-splitting).
 // Render its component via the route options — the mock exposes `options`.
 const DashboardPage = (Route as unknown as { options: { component: ComponentType } }).options.component;
 
+import type { DashboardSummaryResponse } from "@/server/dashboard";
 import { setMockLandscape, setMockShareOfVoice } from "./_mocks/server-analysis";
 import { setMockDashboardSummary } from "./_mocks/server-dashboard";
-import { setMockRouteContext } from "./_mocks/tanstack-router";
+import { setMockRouteContext, setMockSearch } from "./_mocks/tanstack-router";
 import { setMockBrand } from "./_mocks/use-brands";
 import { mockDashboardSummary, mockLandscape, mockShareOfVoice } from "./analytics-fixtures";
 
@@ -44,6 +46,7 @@ const meta = {
 	parameters: { layout: "fullscreen" },
 	decorators: [
 		(Story) => {
+			setMockSearch({});
 			setMockBrand(onboardedBrand);
 			setMockRouteContext({ clientConfig: { defaultDelayHours: 24 } });
 			setMockDashboardSummary(mockDashboardSummary);
@@ -97,4 +100,88 @@ export const ManyCompetitors: Story = {
 			return <Story />;
 		},
 	],
+};
+
+const emptySummary: DashboardSummaryResponse = {
+	...mockDashboardSummary,
+	totalRuns: 0,
+	hasHistory: false,
+	lastUpdatedAt: null,
+};
+
+function overviewStory(args: { summary: Partial<DashboardSummaryResponse>; play: Story["play"] }): Story {
+	return {
+		decorators: [
+			(Story) => {
+				setMockDashboardSummary({ ...emptySummary, ...args.summary });
+				setMockBrand({ ...onboardedBrand, promptCount: 1, trackingState: "tracked" });
+
+				return <Story />;
+			},
+		],
+		play: args.play,
+	};
+}
+
+export const FirstRunPending: Story = overviewStory({
+	summary: {},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByRole("heading", { name: "Waiting for First Evaluation" })).toBeVisible();
+		await expect(canvas.getByRole("button", { name: "Last 30 days" })).toBeVisible();
+		await expect(canvas.queryByRole("alert")).toBeNull();
+	},
+});
+
+/** Earlier results stay on screen under the warning. */
+export const DelayedWithHistory: Story = overviewStory({
+	summary: { ...mockDashboardSummary, runsDelayed: true },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByRole("alert")).toHaveTextContent("Evaluations Delayed");
+		await expect(canvas.queryByRole("heading", { name: "No Data Yet" })).toBeNull();
+	},
+});
+
+export const EmptyDateRange: Story = overviewStory({
+	summary: { hasHistory: true },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByRole("heading", { name: "No Evaluations in This Date Range" })).toBeVisible();
+		await userEvent.click(canvas.getByRole("button", { name: "View All Time" }));
+		await expect(canvas.queryByRole("heading", { name: "No Evaluations in This Date Range" })).toBeNull();
+	},
+});
+
+function BrandSwitcher() {
+	const [, rerender] = useState(0);
+	return (
+		<>
+			<button
+				type="button"
+				onClick={() => {
+					setMockBrand({ ...onboardedBrand, id: "brand-2", trackingState: "tracked" });
+					setMockDashboardSummary(new Promise(() => {}) as unknown as DashboardSummaryResponse);
+					rerender((n) => n + 1);
+				}}
+			>
+				Switch Brand
+			</button>
+			<DashboardPage />
+		</>
+	);
+}
+
+/** One brand's warning never stands in for the next brand while that one loads. */
+export const SwitchingFromDelayedBrand: Story = {
+	...overviewStory({
+		summary: { ...mockDashboardSummary, runsDelayed: true },
+		play: async ({ canvasElement }) => {
+			const canvas = within(canvasElement);
+			await expect(await canvas.findByRole("alert")).toBeVisible();
+			await userEvent.click(canvas.getByRole("button", { name: "Switch Brand" }));
+			await expect(canvas.queryByRole("alert")).toBeNull();
+		},
+	}),
+	render: () => <BrandSwitcher />,
 };

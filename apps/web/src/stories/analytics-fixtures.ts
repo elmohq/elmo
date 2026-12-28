@@ -131,6 +131,8 @@ const headline = (metric: (typeof METRICS)[number]) => {
 export const mockDashboardSummary = {
 	totalPrompts: 42,
 	totalRuns: 3120,
+	hasHistory: true,
+	runsDelayed: false,
 	lastUpdatedAt: "2026-06-04T09:12:00.000Z",
 	cards: {
 		visibility: headline("visibility"),
