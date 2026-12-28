@@ -50,7 +50,7 @@ function Provider({ row }: { row: AdminProviderHealth }) {
 				<div className="bg-red-500" style={{ width: `${failed * 100}%` }} />
 			</div>
 			<p className="truncate text-xs text-muted-foreground">
-				{m.provider_calls_today({ provider: row.provider, formatted: formatNumber(row.attempts) })}
+				{m.provider_calls_today({ provider: row.provider, count: row.attempts, calls: formatNumber(row.attempts) })}
 				{row.webSearch && ` · ${m.web_search()}`}
 			</p>
 		</li>

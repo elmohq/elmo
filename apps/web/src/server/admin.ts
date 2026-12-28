@@ -64,7 +64,7 @@ export const updateDelayOverrideFn = createServerFn({ method: "POST" })
 	.validator(
 		z.object({
 			brandId: z.string(),
-			delayOverrideHours: z.number().nullable(),
+			delayOverrideHours: z.number().int().min(1).nullable(),
 		}),
 	)
 	.handler(async ({ data }) => {
@@ -75,7 +75,7 @@ export const updateDelayOverrideFn = createServerFn({ method: "POST" })
 			.set({ delayOverrideHours: data.delayOverrideHours, updatedAt: new Date() })
 			.where(eq(brands.id, data.brandId))
 			.returning();
-		if (!result[0]) throw new Error("Brand not found");
+		if (!result[0]) throw new Error(m.brand_not_found());
 		return result[0];
 	});
 

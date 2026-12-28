@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import { BrandDetail } from "@/components/admin/brand-detail";
 import { SearchBox } from "@/components/admin/brand-filters";
-import { setMockAdminBrandDetail } from "./_mocks/server-admin";
+import { DelayOverrideDialog } from "@/components/admin/delay-override-dialog";
+import { setMockAdminBrandDetail, updateDelayOverrideFn } from "./_mocks/server-admin";
 
 const meta = { title: "Pages/Admin" } satisfies Meta;
 
@@ -77,5 +78,47 @@ export const LeavingDropsAPendingSearch: StoryObj = {
 		await userEvent.click(canvas.getByRole("button", { name: "Leave" }));
 		await new Promise((resolve) => setTimeout(resolve, 600));
 		await expect(onSearch).not.toHaveBeenCalled();
+	},
+};
+
+function ClearableSearch() {
+	const [term, setTerm] = useState("");
+	return (
+		<div className="p-8">
+			<SearchBox value={term} onSearch={setTerm} />
+			<p>Searching: {term}</p>
+			<button type="button" onClick={() => setTerm("")}>
+				Clear Filters
+			</button>
+		</div>
+	);
+}
+
+export const SearchFollowsClearedFilters: StoryObj = {
+	render: () => <ClearableSearch />,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.type(canvas.getByRole("searchbox"), "acme");
+		await canvas.findByText("Searching: acme");
+		await expect(canvas.getByRole("searchbox")).toHaveValue("acme");
+		await userEvent.click(canvas.getByRole("button", { name: "Clear Filters" }));
+		await expect(canvas.getByRole("searchbox")).toHaveValue("");
+	},
+};
+
+export const FractionalCadenceSavesWholeHours: StoryObj = {
+	render: () => (
+		<DelayOverrideDialog
+			brand={{ id: "brand-1", name: "Acme", delayOverrideHours: null, defaultCadenceHours: 4.8 }}
+			onUpdate={() => {}}
+		/>
+	),
+	play: async ({ canvasElement }) => {
+		updateDelayOverrideFn.mockClear();
+		await userEvent.click(within(canvasElement).getByRole("button"));
+		await userEvent.click(await screen.findByRole("button", { name: "Update" }));
+		await waitFor(() =>
+			expect(updateDelayOverrideFn).toHaveBeenCalledWith({ data: { brandId: "brand-1", delayOverrideHours: 5 } }),
+		);
 	},
 };

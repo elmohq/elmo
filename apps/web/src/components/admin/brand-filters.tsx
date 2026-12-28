@@ -59,11 +59,21 @@ export function StatusTabs({
 export function SearchBox({ value, onSearch }: { value: string; onSearch: (term: string) => void }) {
 	const [text, setText] = useState(value);
 	const pending = useRef<ReturnType<typeof setTimeout>>(undefined);
+	const sent = useRef(value);
 	useEffect(() => () => clearTimeout(pending.current), []);
+	useEffect(() => {
+		if (value === sent.current) return;
+		clearTimeout(pending.current);
+		sent.current = value;
+		setText(value);
+	}, [value]);
 	const search = (term: string) => {
 		setText(term);
 		clearTimeout(pending.current);
-		pending.current = setTimeout(() => onSearch(term), SEARCH_DEBOUNCE_MS);
+		pending.current = setTimeout(() => {
+			sent.current = term;
+			onSearch(term);
+		}, SEARCH_DEBOUNCE_MS);
 	};
 	return (
 		<Input

@@ -20,11 +20,11 @@ export function BrandDetail({ brandId }: { brandId: string }) {
 		queryFn: () => getAdminBrandDetailFn({ data: { brandId } }),
 		refetchInterval: REFRESH_MS,
 	});
-	if (error) return <QueryError error={error} />;
-	if (!data) return <RowSkeletons rows={3} className="h-8" />;
+	if (!data) return error ? <QueryError error={error} /> : <RowSkeletons rows={3} className="h-8" />;
 
 	return (
 		<>
+			{error && <QueryError error={error} />}
 			{data.platformError && (
 				<p className="pb-3 text-sm text-destructive" role="alert">
 					{m.platforms_cannot_run({ error: data.platformError })}

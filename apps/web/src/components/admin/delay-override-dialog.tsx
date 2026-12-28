@@ -47,7 +47,7 @@ export function DelayOverrideDialog({
 
 	useEffect(() => {
 		if (open) {
-			setTimeUnits(hoursToTimeUnits(currentDelay));
+			setTimeUnits(hoursToTimeUnits(Math.ceil(currentDelay)));
 			setError(null);
 		}
 	}, [open, currentDelay]);

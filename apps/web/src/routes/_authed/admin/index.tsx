@@ -68,13 +68,8 @@ function AdminDashboard() {
 
 			{health.data && <WorkerNotice lastCheckAt={health.data.lastCheckAt} />}
 			<Trends />
-			{health.data ? (
-				<RunHealth health={health.data} />
-			) : health.error ? (
-				<QueryError error={health.error} />
-			) : (
-				<Skeleton className="h-36 rounded-xl" />
-			)}
+			{health.error && <QueryError error={health.error} />}
+			{health.data ? <RunHealth health={health.data} /> : !health.error && <Skeleton className="h-36 rounded-xl" />}
 			<Brands />
 		</div>
 	);
@@ -87,8 +82,8 @@ function Trends() {
 		queryFn: () => getAdminTrendsFn({ data: { lookback } }),
 		placeholderData: keepPreviousData,
 	});
-	if (error) return <QueryError error={error} />;
 	if (!data) {
+		if (error) return <QueryError error={error} />;
 		return (
 			<div className="grid gap-4 lg:grid-cols-2">
 				{[0, 1, 2, 3].map((n) => (
@@ -99,6 +94,7 @@ function Trends() {
 	}
 	return (
 		<div className={isPlaceholderData ? "opacity-60 transition-opacity" : "transition-opacity"}>
+			{error && <QueryError error={error} />}
 			<TrendCharts trends={data} />
 		</div>
 	);
@@ -132,10 +128,9 @@ function Brands() {
 				{hasPlans && <PlanFilter value={plan} onChange={(key) => update({ plan: key })} />}
 			</div>
 			<div className={`px-4 transition-opacity ${isPlaceholderData ? "opacity-60" : ""}`}>
-				{error ? (
-					<QueryError error={error} />
-				) : !data ? (
-					<RowSkeletons rows={8} />
+				{error && <QueryError error={error} />}
+				{!data ? (
+					!error && <RowSkeletons rows={8} />
 				) : data.total === 0 ? (
 					<p className="py-12 text-center text-sm text-muted-foreground">{m.no_brands_match()}</p>
 				) : (

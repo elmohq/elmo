@@ -1529,14 +1529,23 @@
 	"last_job_for_prompt": "Last Job for This Prompt",
 	"no_finished_job": "No finished job is still on record for this prompt.",
 	"could_not_run_prompt": "Couldn't run this prompt",
-	"not_scheduled": "Not scheduled",
+	"not_scheduled": "Not Scheduled",
 	"ran_in_last_30_days": "Ran in the last 30 days",
 	"runs_per_day": "Runs per day",
 	"each_bar_covers_days": "Each bar covers {days} days",
 	"run_health": "Run Health",
 	"queue_summary": "{waiting} waiting, {running} running, {scheduled} scheduled",
 	"percent_failed": "{percent}% failed",
-	"provider_calls_today": "{provider} · {formatted} calls in 24h",
+	"provider_calls_today": [
+		{
+			"declarations": ["input provider", "input calls", "input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{provider} · {calls} call in 24h",
+				"countPlural=other": "{provider} · {calls} calls in 24h"
+			}
+		}
+	],
 	"active_brands": "Active Brands",
 	"enabled_prompts": "Enabled Prompts",
 	"web_search": "Web Search",
