@@ -25,7 +25,7 @@ interface StateSpec {
 	addonQuantity?: number;
 	overrides?: EntitlementOverrides;
 	role?: string;
-	cancelAtPeriodEnd?: boolean;
+	cancelsAt?: Date;
 	billingInterval?: string;
 	usage?: BillingState["usage"];
 	hasBillingAccount?: boolean;
@@ -56,7 +56,7 @@ function billingState(spec: StateSpec = {}): BillingState {
 					plan,
 					status,
 					periodEnd: periodEnd?.toISOString() ?? null,
-					cancelAtPeriodEnd: spec.cancelAtPeriodEnd ?? false,
+					cancelsAt: spec.cancelsAt?.toISOString() ?? null,
 					billingInterval: spec.billingInterval ?? "month",
 					seats: null,
 				}
@@ -167,7 +167,7 @@ export const TrackingPaused: Story = {
 export const CancellationScheduled: Story = {
 	render: () =>
 		renderWith({
-			cancelAtPeriodEnd: true,
+			cancelsAt: new Date(NOW.getTime() + 9 * DAY_MS),
 			billingInterval: "year",
 			periodEnd: new Date(NOW.getTime() + 9 * DAY_MS),
 		}),
@@ -341,12 +341,13 @@ export const DowngradeStatesPromptsAndPlatformsLost: Story = {
 		const dialog = within(await screen.findByRole("dialog"));
 		await expect(await dialog.findByText(/tracks 50 prompts, so your newest 34 stop running/)).toBeVisible();
 		await expect(await dialog.findByText(/tracks only ChatGPT/)).toBeVisible();
+		await expect(await dialog.findByText(/1 time a day instead of 4/)).toBeVisible();
 	},
 };
 
 /** A switch doesn't undo a scheduled cancellation, so there is no next invoice to promise a credit on. */
 export const SwitchWhileCancelling: Story = {
-	render: () => renderWith({ cancelAtPeriodEnd: true }),
+	render: () => renderWith({ cancelsAt: new Date(NOW.getTime() + 20 * DAY_MS) }),
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(await canvas.findByRole("button", { name: "Switch to Basic" }));

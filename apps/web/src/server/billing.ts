@@ -35,7 +35,8 @@ export type BillingState = {
 		plan: string;
 		status: string;
 		periodEnd: string | null;
-		cancelAtPeriodEnd: boolean;
+		/** When a scheduled cancellation takes effect; null when none is scheduled. */
+		cancelsAt: string | null;
 		billingInterval: string | null;
 		seats: number | null;
 	} | null;
@@ -59,6 +60,15 @@ const LIVE_SUBSCRIPTION_STATUSES = new Set(["active", "trialing", "past_due"]);
 
 function liveSubscription<T extends { status: string | null }>(row: T | null): T | null {
 	return row && LIVE_SUBSCRIPTION_STATUSES.has(row.status ?? "") ? row : null;
+}
+
+/** Stripe's portal schedules a cancellation with either field, depending on the subscription's billing mode. */
+function scheduledCancellation(row: {
+	cancelAt: Date | null;
+	cancelAtPeriodEnd: boolean | null;
+	periodEnd: Date | null;
+}): Date | null {
+	return row.cancelAt ?? (row.cancelAtPeriodEnd ? row.periodEnd : null);
 }
 
 export const getBillingStateFn = createServerFn({ method: "GET" })
@@ -96,7 +106,7 @@ export const getBillingStateFn = createServerFn({ method: "GET" })
 						plan: subscription.plan,
 						status: subscription.status ?? "incomplete",
 						periodEnd: subscription.periodEnd?.toISOString() ?? null,
-						cancelAtPeriodEnd: subscription.cancelAtPeriodEnd ?? false,
+						cancelsAt: scheduledCancellation(subscription)?.toISOString() ?? null,
 						billingInterval: subscription.billingInterval ?? null,
 						seats: subscription.seats ?? null,
 					}

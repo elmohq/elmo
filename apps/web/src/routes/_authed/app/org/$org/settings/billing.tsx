@@ -138,7 +138,7 @@ function BillingSettingsPage() {
 			{showPlans && (
 				<PlanPicker
 					annual={state.subscription?.billingInterval === "year"}
-					activePlan={entitlements.planKey}
+					activePlan={state.subscription?.plan ?? null}
 					busy={busy}
 					onSwitch={reviewPlanChange}
 				/>
@@ -160,7 +160,7 @@ function BillingSettingsPage() {
 
 function StandingAlerts({ state, error }: { state: BillingState; error: string | null }) {
 	const { entitlements, subscription } = state;
-	const cancelling = subscription?.cancelAtPeriodEnd && entitlements.standing === "active";
+	const cancelling = subscription?.cancelsAt && entitlements.standing === "active";
 	if (entitlements.standing === "active" && !cancelling && !error) return null;
 
 	return (
@@ -186,7 +186,7 @@ function StandingAlerts({ state, error }: { state: BillingState; error: string |
 			{cancelling && (
 				<Alert>
 					<AlertDescription>
-						{m.your_subscription_is_set({ periodEnd: formatDate(subscription.periodEnd) })}
+						{m.your_subscription_is_set({ periodEnd: formatDate(subscription.cancelsAt) })}
 					</AlertDescription>
 				</Alert>
 			)}
@@ -456,7 +456,7 @@ function PlanPicker({
 	onSwitch,
 }: {
 	annual: boolean;
-	activePlan: Entitlements["planKey"];
+	activePlan: string | null;
 	busy: string | null;
 	onSwitch: (plan: PlanKey) => void;
 }) {
@@ -557,7 +557,7 @@ function PlanCard({
 
 function planChangeBillingNote(state: BillingState, plan: PlanDefinition, annual: boolean): string {
 	const { subscription } = state;
-	const periodEnd = subscription?.cancelAtPeriodEnd ? formatDate(subscription.periodEnd) : null;
+	const periodEnd = subscription?.cancelsAt ? formatDate(subscription.cancelsAt) : null;
 	if (subscription?.status === "trialing") {
 		return periodEnd ? m.subscription_still_set_to_cancel({ periodEnd }) : m.trial_continues_until_new_price();
 	}
@@ -608,6 +608,16 @@ function planChangeLosses(state: BillingState, plan: PlanDefinition): string[] {
 	if (maxPrompts !== null && usage.enabledPrompts > maxPrompts) {
 		losses.push(
 			m.plan_tracks_fewer_prompts({ name: plan.name, maxPrompts, excess: usage.enabledPrompts - maxPrompts }),
+		);
+	}
+	const runsPerDay = limitAfterSwitch(
+		entitlements.standardRunsPerDay,
+		current?.standardRunsPerDay,
+		plan.standardRunsPerDay,
+	);
+	if (runsPerDay !== null && current && runsPerDay < current.standardRunsPerDay) {
+		losses.push(
+			m.plan_runs_prompts_less_often({ name: plan.name, runsPerDay, currentRunsPerDay: current.standardRunsPerDay }),
 		);
 	}
 	if (current && current.platformMenu.length > 1 && plan.platformMenu.length === 1) {

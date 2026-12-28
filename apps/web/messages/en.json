@@ -443,7 +443,7 @@
 	"detailed_analysis_of_tracked": "Detailed analysis of a tracked prompt's performance.",
 	"develop_content_strategies_that": "Develop content strategies that increase your brand's share of voice in AI responses",
 	"developer_sites": "Developer Sites",
-	"difference_is_charged_now": "Your payment method on file is charged now for the difference, prorated for the rest of this billing period.",
+	"difference_is_charged_now": "Your payment method on file is charged now for the difference, prorated for the rest of this billing period, plus any charges not yet invoiced.",
 	"difference_is_prorated": "The difference for the rest of this billing period is prorated.",
 	"direct_apis": "Direct APIs",
 	"disable": "Disable",
@@ -895,7 +895,7 @@
 		}
 	],
 	"plan_name": "{planKey} plan",
-	"plan_payment_did_not_go_through": "The payment for the new plan didn't go through, so your plan hasn't changed. Update your payment method and try again.",
+	"plan_payment_did_not_go_through": "The payment for the new plan didn't go through, so your plan hasn't changed. Update your payment method and try again. If your bank asks you to approve the payment, try a different card.",
 	"plan_platform_limit_any_combination": [
 		{
 			"declarations": ["input limit", "local limitPlural = limit: plural"],
@@ -916,6 +916,21 @@
 			}
 		}
 	],
+	"plan_runs_prompts_less_often": [
+		{
+			"declarations": [
+				"input name",
+				"input runsPerDay",
+				"input currentRunsPerDay",
+				"local runsPerDayPlural = runsPerDay: plural"
+			],
+			"selectors": ["runsPerDayPlural"],
+			"match": {
+				"runsPerDayPlural=one": "{name} runs each prompt {runsPerDay} time a day instead of {currentRunsPerDay}.",
+				"runsPerDayPlural=other": "{name} runs each prompt {runsPerDay} times a day instead of {currentRunsPerDay}."
+			}
+		}
+	],
 	"plan_tracks_fewer_prompts": [
 		{
 			"declarations": ["input name", "input maxPrompts", "input excess", "local excessPlural = excess: plural"],
@@ -926,7 +941,7 @@
 			}
 		}
 	],
-	"plan_tracks_one_platform": "{name} tracks only {platform}, so any other platforms you picked stop running.",
+	"plan_tracks_one_platform": "{name} tracks only {platform}. Other platforms stop running, and a brand without {platform} selected stops until you select it.",
 	"plans": "Plans",
 	"plans_start_at_cloud": "Plans start at ${price}/mo. Cancel any time.",
 	"platform": "Platform",
