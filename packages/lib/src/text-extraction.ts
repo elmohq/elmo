@@ -436,6 +436,11 @@ export function storableText(text: unknown): string | null {
 }
 
 export function tryExtractTextContent(rawOutput: unknown, providerOrEngine: string): string | null {
+	// The Responses reader returns null for missing text, so a literal model
+	// answer like "No content." can't be confused with a display placeholder.
+	if (providerOrEngine === "openrouter" && rawOutput && typeof rawOutput === "object" && "output" in rawOutput) {
+		return textOrNull(openRouterAnswer(rawOutput)?.replaceAll("\u0000", ""));
+	}
 	return storableText(extractTextContent(rawOutput, providerOrEngine));
 }
 

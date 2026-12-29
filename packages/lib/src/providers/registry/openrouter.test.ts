@@ -98,6 +98,16 @@ describe("openrouter run", () => {
 		expect(stored(result).citations.map((citation) => citation.url)).toEqual(["https://example.com/review"]);
 	});
 
+	it("stores a literal answer that matches an extraction placeholder", async () => {
+		const literal = { ...message, content: [{ ...message.content[0], text: "No content." }] };
+		stubResponses({ ...answer, output: [search("crm"), literal] });
+
+		const result = await openrouter.run("chatgpt", "prompt", { webSearch: true, version: "openai/gpt-5-mini" });
+
+		expect(stored(result).textContent).toBe("No content.");
+		expect(stored(result).citations.map((c) => c.url)).toEqual(["https://example.com/review"]);
+	});
+
 	it("combines native and routed searches in order without counting repeated queries or failed calls", async () => {
 		stubResponses({
 			...answer,
