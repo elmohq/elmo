@@ -119,7 +119,6 @@ interface BrandHealth {
 	isPastPromptLimit: boolean;
 }
 
-/** Judged by the worker's own rules and grace, over the prompts it schedules: those of enabled brands. */
 async function loadBrandHealth(
 	brandRows: BrandRecord[],
 	enabledPrompts: PromptRecord[],
@@ -585,7 +584,7 @@ function byTarget(
 	);
 }
 
-/** The raw runs the worker goes by, since rollups wait for the mention judge, read back as far as it looks. */
+/** Raw runs, since rollups wait for the mention judge. */
 async function loadRecentRuns(plans: Map<string, PromptRunPlan>, promptIds?: string[]): Promise<Map<string, Date>> {
 	const intervals = [...plans.values()]
 		.filter((plan) => plan.targets.length > 0)
@@ -612,7 +611,6 @@ async function loadRecentRuns(plans: Map<string, PromptRunPlan>, promptIds?: str
 	);
 }
 
-/** A target with no recent run takes its older last run from the rollups. */
 async function loadLastRuns(plans: Map<string, PromptRunPlan>): Promise<Map<string, Date>> {
 	const planned = [...plans].filter(([, plan]) => plan.targets.length > 0);
 	if (planned.length === 0) return new Map();
@@ -748,9 +746,8 @@ export async function loadAdminBrandDetail(brandId: string): Promise<AdminBrandD
 }
 
 /**
- * Reuses the queued job, since a second one would leave the prompt rescheduling
- * itself twice. False only when the prompt has none. The job gives up its
- * singleton slot, which would otherwise swallow the next run it schedules.
+ * A second job would leave the prompt rescheduling itself twice. Keeping
+ * `singleton_on` would make pg-boss drop the run queued after this one.
  */
 export async function expeditePendingJob(promptId: string): Promise<boolean> {
 	for (let attempt = 0; attempt < 3; attempt++) {
