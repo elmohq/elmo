@@ -3,7 +3,7 @@ import { cloudAppUrl } from "@workspace/config/referrals";
 import { buttonVariants } from "@workspace/ui/components/button";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
-import type { CompareExplainer, ElmoFeatureCard, FeatureExplainer } from "@/lib/competitors";
+import type { CompareExplainer, ElmoFeatureCard, ExplainerBlock, FeatureExplainer } from "@/lib/competitors";
 import { SELF_HOST_LINK } from "@/lib/self-host-link";
 
 const CLOUD_URL = cloudAppUrl("marketing-directory-card");
@@ -27,11 +27,22 @@ export function DirectoryBackLink({ label = "AI Visibility Tool Directory" }: { 
  * Page hero with an H1 and a lead "answer block" written to be
  * lifted verbatim into an AI answer. Mirrors the comparison page hero.
  */
-export function DirectoryHero({ title, lead, children }: { title: string; lead: ReactNode; children?: ReactNode }) {
+export function DirectoryHero({
+	title,
+	summary,
+	lead,
+	children,
+}: {
+	title: string;
+	summary?: ReactNode;
+	lead: ReactNode;
+	children?: ReactNode;
+}) {
 	return (
 		<section className="border-b border-zinc-200 bg-white py-12 lg:py-20">
 			<div className="mx-auto max-w-6xl px-4 md:px-6">
 				<h1 className="font-heading text-4xl text-balance text-zinc-950 md:text-5xl">{title}</h1>
+				{summary ? <div className="mt-8 max-w-3xl">{summary}</div> : null}
 				<p className="mt-4 max-w-3xl text-lg text-balance text-zinc-600">{lead}</p>
 				{children ? <div className="mt-8">{children}</div> : null}
 			</div>
@@ -99,7 +110,7 @@ export function ElmoFeatureCardBanner({ card }: { card: ElmoFeatureCard }) {
 			<h2 className="font-heading text-xl text-zinc-950">{card.heading}</h2>
 			<p className="mt-2 max-w-3xl text-sm leading-relaxed text-zinc-600">{card.pitch}</p>
 			<p className="mt-2 text-sm font-medium text-zinc-950">
-				Elmo Cloud from ${card.monthlyPriceUsd}/mo, or free to self-host.
+				Elmo Cloud from ${card.monthlyPriceUsd}/mo, or free to self-host.{card.priceNote ? ` ${card.priceNote}` : null}
 			</p>
 			<div className="mt-4 flex flex-wrap items-center gap-4">
 				<a href={CLOUD_URL} className={buttonVariants({ size: "sm" })}>
@@ -154,9 +165,9 @@ export function ElmoCta({ cloudSignUp = false }: { cloudSignUp?: boolean }) {
 	);
 }
 
-export function DirectorySection({ title, children }: { title?: string; children: ReactNode }) {
+export function DirectorySection({ title, id, children }: { title?: string; id?: string; children: ReactNode }) {
 	return (
-		<section className="border-b border-zinc-200 bg-white py-12">
+		<section id={id} className="scroll-mt-16 border-b border-zinc-200 bg-white py-12">
 			<div className="mx-auto max-w-6xl px-4 md:px-6">
 				{title ? <h2 className="font-heading mb-8 text-2xl text-zinc-950">{title}</h2> : null}
 				{children}
@@ -174,7 +185,7 @@ export function LinkedText({ text }: { text: string }) {
 				if (bold) {
 					return (
 						<strong key={part} className="font-semibold text-zinc-950">
-							{bold[1]}
+							<LinkedText text={bold[1]} />
 						</strong>
 					);
 				}
@@ -216,6 +227,24 @@ export function CompareExplainerSection({
 	);
 }
 
+export function ExplainerBlocks({ blocks }: { blocks: ExplainerBlock[] }) {
+	return blocks.map((block) =>
+		typeof block === "string" ? (
+			<p key={block} className="mt-4 leading-relaxed text-zinc-600">
+				<LinkedText text={block} />
+			</p>
+		) : (
+			<ul key={block.join()} className="mt-4 list-disc space-y-2 pl-5 leading-relaxed text-zinc-600">
+				{block.map((item) => (
+					<li key={item}>
+						<LinkedText text={item} />
+					</li>
+				))}
+			</ul>
+		),
+	);
+}
+
 export function FeatureExplainerSections({ explainer }: { explainer: FeatureExplainer }) {
 	return (
 		<section className="border-b border-zinc-200 bg-white py-12">
@@ -223,21 +252,7 @@ export function FeatureExplainerSections({ explainer }: { explainer: FeatureExpl
 				{explainer.sections.map((section) => (
 					<div key={section.heading}>
 						<h2 className="font-heading text-2xl text-zinc-950">{section.heading}</h2>
-						{section.blocks.map((block) =>
-							typeof block === "string" ? (
-								<p key={block} className="mt-4 leading-relaxed text-zinc-600">
-									<LinkedText text={block} />
-								</p>
-							) : (
-								<ul key={block.join()} className="mt-4 list-disc space-y-2 pl-5 leading-relaxed text-zinc-600">
-									{block.map((item) => (
-										<li key={item}>
-											<LinkedText text={item} />
-										</li>
-									))}
-								</ul>
-							),
-						)}
+						<ExplainerBlocks blocks={section.blocks} />
 					</div>
 				))}
 			</div>

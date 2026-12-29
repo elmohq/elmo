@@ -468,7 +468,12 @@ export interface CompareExplainer {
 }
 
 /** A block is a paragraph, or a bulleted list when it is an array. */
+export type ExplainerBlock = string | string[];
+
 export interface FeatureExplainer {
-	sections: { heading: string; blocks: (string | string[])[] }[];
+	sections: { heading: string; blocks: ExplainerBlock[] }[];
 	faqs: FaqItem[];
+	definitionLink?: string;
+	/** FAQs shown right after the one that defines the feature, rather than at the end. */
+	definitionFaqs?: FaqItem[];
 }

@@ -1,8 +1,9 @@
 import { PLAN_KEYS, PLANS, type PlanDefinition, PREMIUM_MODELS, sellsPremium } from "@workspace/config/plans";
-import { featurePhrase } from "./directory";
+import { featurePhrase, formatList } from "./directory";
 import {
 	type Competitor,
 	ELMO_FEATURES,
+	type ExplainerBlock,
 	elmoDeclines,
 	type FeatureKey,
 	getFeatureLabel,
@@ -161,6 +162,7 @@ export interface ElmoFeatureCard {
 	heading: string;
 	pitch: string;
 	monthlyPriceUsd: number;
+	priceNote?: string;
 	link: { href: string; text: string };
 }
 
@@ -169,7 +171,11 @@ export function getElmoFeatureCard(key: FeatureKey): ElmoFeatureCard {
 	const link = { href: page.href, text: page.linkText };
 	const monthlyPriceUsd = elmoStartingPlan(key).monthlyPriceUsd;
 	if (ELMO_FEATURES[key]) {
-		return { heading: "Elmo Does This Too", pitch: page.pitch, monthlyPriceUsd, link };
+		const priceNote =
+			key === "googleAiOverviews"
+				? "Because it is open source, you can read the code to see exactly how it works."
+				: undefined;
+		return { heading: "Elmo Does This Too", pitch: page.pitch, monthlyPriceUsd, priceNote, link };
 	}
 	const pitch = elmoDeclines(key)
 		? `Elmo leaves ${getFeatureLabel(key)} out on purpose, since its terms don't permit collecting answers, and tracks ChatGPT, Google AI Overviews, Gemini, Claude, and more instead.`
@@ -218,4 +224,58 @@ export function getTopPicks(key: FeatureKey, tools: Competitor[]): TopPick[] {
 		competitor: c,
 	}));
 	return [...elmo, ...rest];
+}
+
+export function headingId(heading: string): string {
+	return heading
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, "-")
+		.replace(/^-|-$/g, "");
+}
+
+export interface FeaturePageCopy {
+	heading: string;
+	metaTitle?: string;
+	metaDescription?: string;
+	summary?: { heading: string; blocks: ExplainerBlock[] };
+	topPicksHeading: string;
+	toolListHeading: string;
+}
+
+function aiOverviewsPageCopy(tools: Competitor[]): FeaturePageCopy {
+	const key: FeatureKey = "googleAiOverviews";
+	const count = tools.length;
+	const elmoPrice = elmoStartingPlan(key).monthlyPriceUsd;
+	const picks = getTopPicks(key, tools).length;
+	const topPicksHeading = `Best Google AI Overviews Tracking Tools (Top ${picks})`;
+	const toolListHeading = `All ${count} Tools with AI Overviews Tracking`;
+	return {
+		heading: `Google AI Overviews Tracking Tools Compared: ${count} Software Picks (2026)`,
+		metaTitle: `AI Overviews Tracking Software: ${count} Tools Compared (2026)`,
+		metaDescription: `${count} AI Overviews tracking software tools compared on price, AI Mode support, and competitor tracking, plus Elmo, the open-source option you can self-host free.`,
+		summary: {
+			heading: "Summary of the Article",
+			blocks: [
+				`If you're looking for AI Overviews tracking software, ${count} of the AI visibility tools we track can monitor the AI Overviews shown above Google search results, including ${formatList(tools.map((t) => t.name))}. Pick on five things: engine coverage, whether the tool also tracks Google AI Mode, competitor benchmarking, price, and self-hosting. Prices run from $9/mo to over $1,500/mo, and Elmo is the open-source option: free to self-host, or Elmo Cloud from $${elmoPrice}/mo.`,
+				[
+					`Best for self-hosting: [Elmo](/features/ai-overview-tracker) - open source, tracks AI Overviews and AI Mode mentions and citations, free to self-host or $${elmoPrice}/mo on Elmo Cloud.`,
+					"Best for enterprise AI marketing suites: [Profound](/ai-visibility-tools/elmo-vs-profound) - custom pricing, with prompt volumes and agents.",
+					"Best mid-range tracker: [Peec AI](/ai-visibility-tools/elmo-vs-peec-ai) - from $95/mo, with actions and a Data Studio connector.",
+					"Best budget option: [OtterlyAI](/ai-visibility-tools/elmo-vs-otterly-ai) - from $29/mo on engines you pick from 12.",
+				],
+				`If you want the AI Overviews tracking software comparison right away, jump to the [top ${picks} picks](#${headingId(topPicksHeading)}) or the full list of [all ${count} tools with AI Overviews tracking](#${headingId(toolListHeading)}).`,
+			],
+		},
+		topPicksHeading,
+		toolListHeading,
+	};
+}
+
+export function getFeaturePageCopy(key: FeatureKey, tools: Competitor[]): FeaturePageCopy {
+	if (key === "googleAiOverviews") return aiOverviewsPageCopy(tools);
+	return {
+		heading: getFeatureListHeading(key, tools.length),
+		topPicksHeading: `Top ${getTopPicks(key, tools).length} Picks`,
+		toolListHeading: "Tools That Offer This Feature",
+	};
 }
