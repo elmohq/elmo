@@ -157,7 +157,7 @@ export function extractTextFromGemini(rawOutput: any): string {
 }
 
 function openRouterAnswerParts(output: unknown): any[] {
-	const message = asArray(output).findLast((item) => item?.type === "message");
+	const message = byType(asArray(output), "message").at(-1);
 	if (message?.phase === "commentary" || message?.status === "in_progress") return [];
 	return byType(asArray(message?.content), "output_text");
 }
