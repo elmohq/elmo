@@ -4,7 +4,6 @@
  * position and sentiment, and the passage it rests on, marked when it's clicked.
  */
 import type { Meta, StoryObj } from "@storybook/react";
-import { WEB_QUERIES_UNAVAILABLE } from "@workspace/lib/constants";
 import type { MentionAssessment } from "@workspace/lib/mentions";
 import { expect, userEvent, within } from "storybook/test";
 import { ResponseCard, type ResponseCardRun } from "@/components/response-card";
@@ -103,15 +102,6 @@ const withCompetitors = {
 /** Each company's badge carries its position and the answer's sentiment toward it; nothing is marked until one is clicked. */
 export const PositiveBrand: Story = {
 	args: { run: { ...baseRun, mentionAssessments: withCompetitors } },
-};
-
-export const HiddenSearchQueries: Story = {
-	args: { run: { ...baseRun, webQueries: [WEB_QUERIES_UNAVAILABLE] } },
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(canvas.getByText(/didn't share the queries/)).toBeVisible();
-		await expect(canvas.queryByText(WEB_QUERIES_UNAVAILABLE)).not.toBeInTheDocument();
-	},
 };
 
 /** Clicking a badge marks the passage its assessment rests on, in that sentiment's colour; clicking again clears it. */

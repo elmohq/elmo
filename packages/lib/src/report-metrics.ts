@@ -1,5 +1,4 @@
 import { getModelMeta } from "@workspace/config/models";
-import { WEB_QUERIES_UNAVAILABLE } from "./constants";
 
 export interface ReportPromptRun {
 	promptId: string;
@@ -262,7 +261,7 @@ export function analyzeWebQueries(runs: FullPromptRun[], maxResults: number = 10
 		if (!run.webQueries) continue;
 		for (const query of run.webQueries) {
 			const normalized = query.toLowerCase().trim();
-			if (normalized.length < 3 || normalized === WEB_QUERIES_UNAVAILABLE) continue;
+			if (!normalized || normalized.length < 3) continue;
 			if (!queryStats.has(normalized)) {
 				queryStats.set(normalized, { count: 0, brandMentions: 0 });
 			}

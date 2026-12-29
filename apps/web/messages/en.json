@@ -1379,7 +1379,6 @@
 	"we_sent_verification_link": "We sent a verification link to {email}",
 	"we_will_analyze_your": "We will analyze your website and find the best generative AI prompts to track. This process may take a couple of minutes.",
 	"web_queries": "Web Queries",
-	"web_queries_not_shared": "The provider reported a web search but didn't share the queries.",
 	"website": "Website",
 	"website_url": "Website URL",
 	"website_url_is_required": "Website URL is required",
