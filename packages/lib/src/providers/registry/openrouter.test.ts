@@ -40,8 +40,8 @@ const answer = {
 };
 const uncited = { ...message, content: [{ ...message.content[0], annotations: [] }] };
 
-function stubResponses(response: Record<string, unknown> = answer) {
-	const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => response });
+function stubResponses(response: Record<string, unknown> = answer, status = 200) {
+	const fetchMock = vi.fn().mockResolvedValue(Response.json(response, { status }));
 	vi.stubGlobal("fetch", fetchMock);
 	return fetchMock;
 }
@@ -59,15 +59,18 @@ describe("openrouter run", () => {
 		expect(stored(result).textContent).toBe("Acme leads.");
 	});
 
-	it("gives Perplexity, which searches on every request, no search tool, and marks its queries unavailable", async () => {
-		const fetchMock = stubResponses({ ...answer, output: [message] });
+	it.each([true, false])(
+		"keeps Perplexity search evidence with webSearch=%s and sends no search tool",
+		async (webSearch) => {
+			const fetchMock = stubResponses({ ...answer, output: [message] });
 
-		const result = await openrouter.run("perplexity", "prompt", { webSearch: true, version: "perplexity/sonar" });
+			const result = await openrouter.run("perplexity", "prompt", { webSearch, version: "perplexity/sonar" });
 
-		expect(sentBody(fetchMock).tools).toBeUndefined();
-		expect(stored(result).citations.map((citation) => citation.url)).toEqual(["https://example.com/review"]);
-		expect(result.webQueries).toEqual(["unavailable"]);
-	});
+			expect(sentBody(fetchMock).tools).toBeUndefined();
+			expect(stored(result).citations.map((citation) => citation.url)).toEqual(["https://example.com/review"]);
+			expect(result.webQueries).toEqual(["unavailable"]);
+		},
+	);
 
 	it("asks the Responses endpoint with OpenRouter's web search tool, dropping a deprecated :online suffix", async () => {
 		const fetchMock = stubResponses();
@@ -117,6 +120,42 @@ describe("openrouter run", () => {
 		expect(result.webQueries).toEqual(["best crm", "crm pricing", "crm reviews"]);
 	});
 
+	it("judges only the final answer and keeps text split across citation spans together", async () => {
+		const commentary = { ...message, phase: "commentary" };
+		const final = {
+			...message,
+			phase: "final_answer",
+			content: [
+				{ type: "output_text", text: "Try " },
+				{
+					type: "output_text",
+					text: "Example.",
+					annotations: [{ type: "url_citation", url: "https://example.com/final" }],
+				},
+			],
+		};
+		stubResponses({ ...answer, output: [commentary, search("example reviews"), final] });
+
+		const result = await openrouter.run("chatgpt", "prompt", { webSearch: true, version: "openai/gpt-5-mini" });
+
+		expect(stored(result).textContent).toBe("Try Example.");
+		expect(stored(result).citations.map((c) => c.url)).toEqual(["https://example.com/final"]);
+		expect(result.webQueries).toEqual(["example reviews"]);
+	});
+
+	it("recognizes a search without counting a page explicitly marked uncited", async () => {
+		const annotation = { ...message.content[0].annotations[0], uncited: true };
+		stubResponses({
+			...answer,
+			output: [{ ...message, content: [{ ...message.content[0], annotations: [annotation] }] }],
+		});
+
+		const result = await openrouter.run("chatgpt", "prompt", { webSearch: true, version: "openai/gpt-5-mini" });
+
+		expect(stored(result).citations).toEqual([]);
+		expect(result.webQueries).toEqual(["unavailable"]);
+	});
+
 	it.each([
 		{ output: [search(null), uncited] },
 		{ output: [{ type: "web_search_call", status: "completed" }, uncited] },
@@ -164,13 +203,42 @@ describe("openrouter run", () => {
 		expect(stored(result).textContent).toBe("Acme leads.");
 	});
 
+	it.each(["content_filter", "reasoning_deadline_exceeded"])(
+		"rejects a partial response stopped by %s",
+		async (reason) => {
+			stubResponses({ ...answer, status: "incomplete", incomplete_details: { reason } });
+
+			await expect(openrouter.run("chatgpt", "prompt", { version: "openai/gpt-5-mini" })).rejects.toThrow(reason);
+		},
+	);
+
+	it("rejects a response cut off after commentary", async () => {
+		stubResponses({
+			status: "incomplete",
+			incomplete_details: { reason: "max_output_tokens" },
+			output: [{ ...message, phase: "commentary" }],
+		});
+
+		await expect(openrouter.run("chatgpt", "prompt", { version: "openai/gpt-5-mini" })).rejects.toThrow(
+			"returned no answer",
+		);
+	});
+
+	it("surfaces the HTTP status and typed provider error without the raw response", async () => {
+		stubResponses({ error_type: "permission_denied", error: { code: 403, message: "private request details" } }, 403);
+
+		const result = openrouter.run("chatgpt", "prompt", { version: "openai/gpt-5-mini" });
+		await expect(result).rejects.toThrow(/403.*permission_denied/);
+		await expect(result).rejects.not.toThrow("private request details");
+	});
+
 	it("fails instead of storing a blank run when the response failed or holds no answer", async () => {
 		stubResponses({ status: "failed", output: [message], error: { code: "server_error", message: "upstream error" } });
 		await expect(
 			openrouter.run("claude", "prompt", { webSearch: true, version: "anthropic/claude-haiku-5.5" }),
 		).rejects.toThrow("server_error");
 
-		stubResponses({ ...answer, status: "incomplete", output: [search("best crm 2026")] });
+		stubResponses({ ...answer, output: [search("best crm 2026")] });
 		await expect(
 			openrouter.run("claude", "prompt", { webSearch: true, version: "anthropic/claude-haiku-5.5" }),
 		).rejects.toThrow("returned no answer");

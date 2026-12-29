@@ -1,5 +1,6 @@
+import { isOpenRouterPerplexity } from "@workspace/config/scrape-targets";
 import { getCredential } from "../../secrets";
-import { extractRun } from "../../text-extraction";
+import { openRouterSources, tryExtractTextContent } from "../../text-extraction";
 import { API_PROVIDER_MAX_OUTPUT_TOKENS, configuredWhen, reportedWebQueries, warnIfOutputCapped } from "../config";
 import type {
 	Provider,
@@ -36,7 +37,8 @@ function reasoningFor(modelSlug: string): Record<string, unknown> {
 type OpenRouterResponse = {
 	model?: string;
 	status: string;
-	error?: { code?: string } | null;
+	error_type?: string;
+	error?: { code?: string | number } | null;
 	incomplete_details?: { reason?: string } | null;
 	usage?: { server_tool_use_details?: { web_search_requests?: number } };
 	output: {
@@ -46,7 +48,7 @@ type OpenRouterResponse = {
 	}[];
 };
 
-function webQueries(data: OpenRouterResponse, cited: boolean): string[] {
+function webQueries(data: OpenRouterResponse): string[] {
 	const searches = data.output.filter(
 		(item) =>
 			(item?.type === "web_search_call" || item?.type === "openrouter:web_search") &&
@@ -58,7 +60,7 @@ function webQueries(data: OpenRouterResponse, cited: boolean): string[] {
 	);
 	const billedSearches = data.usage?.server_tool_use_details?.web_search_requests ?? 0;
 	return reportedWebQueries([...new Set(queries)], {
-		searchProven: searches.length > 0 || billedSearches > 0 || cited,
+		searchProven: searches.length > 0 || billedSearches > 0 || openRouterSources(data.output).length > 0,
 	});
 }
 
@@ -70,35 +72,26 @@ async function runResponses(modelSlug: string, prompt: string, webSearch: boolea
 			model: modelSlug,
 			input: prompt,
 			max_output_tokens: API_PROVIDER_MAX_OUTPUT_TOKENS.openrouter,
-			// Perplexity always searches and has no tool-use endpoint.
-			...(webSearch && !modelSlug.startsWith("perplexity/") && { tools: [{ type: "openrouter:web_search" }] }),
+			...(webSearch && !isOpenRouterPerplexity(modelSlug) && { tools: [{ type: "openrouter:web_search" }] }),
 			...reasoningFor(modelSlug),
 		}),
 	});
-	if (!res.ok) {
-		throw new Error(`OpenRouter Responses API error (${res.status}, model=${modelSlug})`);
+	const data: OpenRouterResponse | null = await res.json().catch(() => null);
+	const capped = data?.status === "incomplete" && data.incomplete_details?.reason === "max_output_tokens";
+	if (!res.ok || data?.error || (data?.status !== "completed" && !capped) || !Array.isArray(data?.output)) {
+		const reason = data?.error_type ?? data?.error?.code ?? data?.incomplete_details?.reason ?? data?.status;
+		const code = /^[a-z0-9_]{1,64}$/i.test(String(reason ?? "")) ? reason : "unknown";
+		throw new Error(`OpenRouter Responses API failed (HTTP ${res.status}, model=${modelSlug}, reason=${code})`);
 	}
-
-	const data = (await res.json()) as OpenRouterResponse;
-	if (data?.error || (data?.status !== "completed" && data?.status !== "incomplete") || !Array.isArray(data.output)) {
-		throw new Error(
-			`OpenRouter Responses API failed (model=${modelSlug}, reason=${data?.error?.code ?? data?.status})`,
-		);
-	}
-	const { textContent, citations } = extractRun(data, "openrouter");
-	if (!textContent) {
+	if (!tryExtractTextContent(data, "openrouter")) {
 		throw new Error(`OpenRouter Responses API returned no answer (model=${modelSlug}, status=${data.status})`);
 	}
 
-	warnIfOutputCapped(
-		"openrouter",
-		modelSlug,
-		data.incomplete_details?.reason === "max_output_tokens" ? "length" : null,
-	);
+	if (capped) warnIfOutputCapped("openrouter", modelSlug, "length");
 
 	return {
 		rawOutput: data,
-		webQueries: webSearch ? webQueries(data, citations.length > 0) : [],
+		webQueries: webQueries(data),
 		modelVersion: data.model ?? modelSlug,
 	};
 }

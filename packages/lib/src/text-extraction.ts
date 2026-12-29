@@ -156,10 +156,21 @@ export function extractTextFromGemini(rawOutput: any): string {
 	]);
 }
 
+function openRouterAnswerParts(output: unknown): any[] {
+	const message = asArray(output).findLast((item) => item?.type === "message");
+	if (message?.phase === "commentary" || message?.status === "in_progress") return [];
+	return byType(asArray(message?.content), "output_text");
+}
+
 export function extractTextFromOpenRouter(rawOutput: any): string {
 	return firstText("No text content found in OpenRouter output.", [
 		() => textOrNull(rawOutput?.choices?.[0]?.message?.content),
-		() => openAiOutputText(rawOutput?.output),
+		() =>
+			textOrNull(
+				openRouterAnswerParts(rawOutput?.output)
+					.map((part) => (typeof part.text === "string" ? part.text : ""))
+					.join(""),
+			),
 	]);
 }
 
@@ -463,15 +474,14 @@ function collectCitations(traverse: (add: AddCitation) => void): Citation[] {
 	return citations;
 }
 
-function addOutputTextCitations(output: unknown, add: AddCitation): void {
-	const texts = pluck(byType(asArray(output), "message"), "content").filter((c: any) => c?.type === "output_text");
-	for (const annotation of pluck(texts, "annotations")) {
-		if (annotation?.type === "url_citation") add(annotation.url, annotation.title);
-	}
-}
-
 export function extractCitationsFromOpenAI(rawOutput: any): Citation[] {
-	return collectCitations((add) => addOutputTextCitations(rawOutput?.output, add));
+	return collectCitations((add) => {
+		const messages = asArray(rawOutput?.output).filter((message: any) => message?.type === "message");
+		const texts = pluck(messages, "content").filter((content: any) => content?.type === "output_text");
+		for (const annotation of pluck(texts, "annotations")) {
+			if (annotation?.type === "url_citation") add(annotation.url, annotation.title);
+		}
+	});
 }
 
 export function extractCitationsFromGoogle(rawOutput: any): Citation[] {
@@ -513,6 +523,10 @@ export function extractCitationsFromGemini(rawOutput: any): Citation[] {
 	});
 }
 
+export function openRouterSources(output: unknown): { url: string; title?: string; uncited?: boolean }[] {
+	return byType(pluck(openRouterAnswerParts(output), "annotations"), "url_citation");
+}
+
 export function extractCitationsFromOpenRouter(rawOutput: any): Citation[] {
 	return collectCitations((add) => {
 		for (const annotation of asArray(rawOutput?.choices?.[0]?.message?.annotations)) {
@@ -520,7 +534,9 @@ export function extractCitationsFromOpenRouter(rawOutput: any): Citation[] {
 			const cite = annotation.url_citation ?? annotation;
 			add(cite?.url, cite?.title);
 		}
-		addOutputTextCitations(rawOutput?.output, add);
+		for (const source of openRouterSources(rawOutput?.output)) {
+			if (!source.uncited) add(source.url, source.title);
+		}
 	});
 }
 
