@@ -156,6 +156,16 @@ describe("openrouter run", () => {
 		expect(result.webQueries).toEqual(["unavailable"]);
 	});
 
+	it("keeps every answer message and its citations when the model omits phases", async () => {
+		const second = { ...message, content: [{ type: "output_text", text: "Pricing varies." }] };
+		stubResponses({ ...answer, output: [search("crm pricing"), message, second] });
+
+		const result = await openrouter.run("claude", "prompt", { webSearch: true, version: "anthropic/claude-haiku-5.5" });
+
+		expect(stored(result).textContent).toBe("Acme leads.\nPricing varies.");
+		expect(stored(result).citations.map((c) => c.url)).toEqual(["https://example.com/review"]);
+	});
+
 	it.each([
 		{ output: [search(null), uncited] },
 		{ output: [{ type: "web_search_call", status: "completed" }, uncited] },
@@ -211,6 +221,19 @@ describe("openrouter run", () => {
 			await expect(openrouter.run("chatgpt", "prompt", { version: "openai/gpt-5-mini" })).rejects.toThrow(reason);
 		},
 	);
+
+	it("keeps an explicit model refusal without judging the filtered partial answer", async () => {
+		const refusal = { ...message, content: [{ type: "refusal", refusal: "I cannot help with that." }] };
+		stubResponses({
+			status: "incomplete",
+			incomplete_details: { reason: "content_filter" },
+			output: [message, refusal],
+		});
+
+		const result = await openrouter.run("claude", "prompt", { version: "anthropic/claude-haiku-5.5" });
+
+		expect(stored(result)).toEqual({ textContent: "I cannot help with that.", citations: [] });
+	});
 
 	it("rejects a response cut off after commentary", async () => {
 		stubResponses({

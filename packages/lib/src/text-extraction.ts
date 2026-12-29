@@ -156,21 +156,33 @@ export function extractTextFromGemini(rawOutput: any): string {
 	]);
 }
 
-function openRouterAnswerParts(output: unknown): any[] {
-	const message = byType(asArray(output), "message").at(-1);
-	if (message?.phase === "commentary" || message?.status === "in_progress") return [];
-	return byType(asArray(message?.content), "output_text");
+function openRouterAnswerMessages(output: unknown): any[] {
+	const messages = byType(asArray(output), "message").filter(
+		(message) => message.phase !== "commentary" && message.status !== "in_progress",
+	);
+	const final = messages.filter((message) => message.phase === "final_answer");
+	return final.length ? final : messages;
+}
+
+function openRouterAnswer(rawOutput: any): string | null {
+	const messages = openRouterAnswerMessages(rawOutput?.output);
+	const refusals = byType(pluck(messages, "content"), "refusal");
+	if (refusals.length || rawOutput?.incomplete_details?.reason === "content_filter") {
+		return joinText(refusals.map((part) => part.refusal));
+	}
+	return joinText(
+		messages.map((message) =>
+			byType(asArray(message.content), "output_text")
+				.map((part) => (typeof part.text === "string" ? part.text : ""))
+				.join(""),
+		),
+	);
 }
 
 export function extractTextFromOpenRouter(rawOutput: any): string {
 	return firstText("No text content found in OpenRouter output.", [
 		() => textOrNull(rawOutput?.choices?.[0]?.message?.content),
-		() =>
-			textOrNull(
-				openRouterAnswerParts(rawOutput?.output)
-					.map((part) => (typeof part.text === "string" ? part.text : ""))
-					.join(""),
-			),
+		() => openRouterAnswer(rawOutput),
 	]);
 }
 
@@ -524,7 +536,8 @@ export function extractCitationsFromGemini(rawOutput: any): Citation[] {
 }
 
 export function openRouterSources(output: unknown): { url: string; title?: string; uncited?: boolean }[] {
-	return byType(pluck(openRouterAnswerParts(output), "annotations"), "url_citation");
+	const parts = byType(pluck(openRouterAnswerMessages(output), "content"), "output_text");
+	return byType(pluck(parts, "annotations"), "url_citation");
 }
 
 export function extractCitationsFromOpenRouter(rawOutput: any): Citation[] {
@@ -534,6 +547,7 @@ export function extractCitationsFromOpenRouter(rawOutput: any): Citation[] {
 			const cite = annotation.url_citation ?? annotation;
 			add(cite?.url, cite?.title);
 		}
+		if (rawOutput?.incomplete_details?.reason === "content_filter") return;
 		for (const source of openRouterSources(rawOutput?.output)) {
 			if (!source.uncited) add(source.url, source.title);
 		}

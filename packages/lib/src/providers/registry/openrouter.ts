@@ -77,17 +77,20 @@ async function runResponses(modelSlug: string, prompt: string, webSearch: boolea
 		}),
 	});
 	const data: OpenRouterResponse | null = await res.json().catch(() => null);
-	const capped = data?.status === "incomplete" && data.incomplete_details?.reason === "max_output_tokens";
-	if (!res.ok || data?.error || (data?.status !== "completed" && !capped) || !Array.isArray(data?.output)) {
+	const stopped = data?.status === "incomplete" ? data.incomplete_details?.reason : undefined;
+	const finished = data?.status === "completed" || stopped === "max_output_tokens" || stopped === "content_filter";
+	if (!res.ok || data?.error || !finished || !Array.isArray(data?.output)) {
 		const reason = data?.error_type ?? data?.error?.code ?? data?.incomplete_details?.reason ?? data?.status;
 		const code = /^[a-z0-9_]{1,64}$/i.test(String(reason ?? "")) ? reason : "unknown";
 		throw new Error(`OpenRouter Responses API failed (HTTP ${res.status}, model=${modelSlug}, reason=${code})`);
 	}
 	if (!tryExtractTextContent(data, "openrouter")) {
-		throw new Error(`OpenRouter Responses API returned no answer (model=${modelSlug}, status=${data.status})`);
+		throw new Error(
+			`OpenRouter Responses API returned no answer (model=${modelSlug}, status=${stopped ?? data.status})`,
+		);
 	}
 
-	if (capped) warnIfOutputCapped("openrouter", modelSlug, "length");
+	if (stopped === "max_output_tokens") warnIfOutputCapped("openrouter", modelSlug, "length");
 
 	return {
 		rawOutput: data,
