@@ -15,7 +15,7 @@ const OLOSTEP_AFFILIATE = "https://olostep.com/?ref=elmo";
 const DATAFORSEO_AFFILIATE = "https://try.dataforseo.com/elmo";
 
 export type RecommendedScraper = "cloro" | "brightdata" | "oxylabs" | "searchapi" | "olostep" | "dataforseo";
-export type DirectApiProvider = "openrouter" | "anthropic" | "openai" | "mistral" | "zai" | "gemini";
+export type DirectApiProvider = "openrouter" | "anthropic" | "openai" | "mistral" | "zai" | "gemini" | "greenpt";
 
 const BRIGHTDATA_MODELS = ["chatgpt", "google-ai-mode", "google-ai-overview", "gemini"] as const;
 
@@ -44,6 +44,7 @@ const DEFAULT_OPENROUTER_MODEL = "anthropic/claude-haiku-5.5";
 const DEFAULT_MISTRAL_MODEL = "mistral-medium-latest";
 const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
 const DEFAULT_ZAI_MODEL = "glm-5.2";
+const DEFAULT_GREENPT_MODEL = "deepseek-v4.1-flash-1214";
 
 type Credential = {
 	envKey: string;
@@ -159,6 +160,17 @@ export const PROVIDER_PROMPTS: ProviderSpec[] = [
 		model: { message: "GLM model", default: DEFAULT_ZAI_MODEL },
 		webSearch: true,
 		target: { model: "glm", provider: "zai-api" },
+	},
+	{
+		id: "greenpt",
+		kind: "direct",
+		label: providerLabel("greenpt"),
+		costHint: "DeepSeek and other open models hosted in the EU, with web search",
+		confirmDefault: false,
+		credentials: [{ envKey: "GREENPT_API_KEY", message: "GreenPT API key", secret: true, validate: required }],
+		model: { message: "DeepSeek model", default: DEFAULT_GREENPT_MODEL },
+		webSearch: true,
+		target: { model: "deepseek", provider: "greenpt" },
 	},
 	{
 		id: "cloro",
@@ -315,6 +327,7 @@ export function hasDirectApiConfigured(env: EnvMap): boolean {
 			env.MISTRAL_API_KEY ||
 			env.ZAI_API_KEY ||
 			env.GEMINI_API_KEY ||
+			env.GREENPT_API_KEY ||
 			env.OPENROUTER_API_KEY,
 	);
 }

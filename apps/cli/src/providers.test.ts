@@ -72,6 +72,17 @@ describe("collectProvider", () => {
 		expect(targets).toEqual(["glm:zai-api:glm-5.2:online"]);
 	});
 
+	it("tracks DeepSeek through GreenPT with the default model and web search", async () => {
+		answers.push(true, "gp-123", "", true);
+		const env: Record<string, string> = {};
+		const targets: string[] = [];
+
+		await collectProvider(providerSpec("greenpt"), env, targets);
+
+		expect(env).toEqual({ GREENPT_API_KEY: "gp-123" });
+		expect(targets).toEqual(["deepseek:greenpt:deepseek-v4.1-flash-1214:online"]);
+	});
+
 	it("collects both scraper credentials and the picked surfaces", async () => {
 		answers.push(true, "user@example.com", "hunter2", ["chatgpt:oxylabs:online", "google-ai-mode:oxylabs:online"]);
 		const env: Record<string, string> = {};

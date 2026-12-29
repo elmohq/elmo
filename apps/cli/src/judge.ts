@@ -67,7 +67,7 @@ async function askKey(message: string): Promise<string> {
 
 /**
  * Onboarding and the Opportunities report pick the first configured direct API, and OpenRouter
- * outranks Anthropic, Mistral, and Gemini, so a key added only for Jev would quietly take them over.
+ * outranks Anthropic, Mistral, Gemini, and GreenPT, so a key added only for Jev would quietly take them over.
  */
 function keepOnboardingProvider(env: EnvMap): void {
 	if (env.ONBOARDING_LLM_TARGET?.trim() || env.OPENAI_API_KEY?.trim()) return;
@@ -77,7 +77,9 @@ function keepOnboardingProvider(env: EnvMap): void {
 			? "mistral"
 			: env.GEMINI_API_KEY?.trim()
 				? "gemini"
-				: undefined;
+				: env.GREENPT_API_KEY?.trim()
+					? "greenpt"
+					: undefined;
 	const target = current && providerSpec(current).target;
 	if (target) env.ONBOARDING_LLM_TARGET = formatScrapeTarget({ ...target, webSearch: false });
 }

@@ -166,6 +166,7 @@ async function main(): Promise<void> {
 	await confirm("Configure Mistral API?", false, { defaultAnswer: false });
 	await confirm("Configure Gemini API?", false, { defaultAnswer: false });
 	await confirm("Configure Z.ai API?", false, { defaultAnswer: false });
+	await confirm("Configure GreenPT?", false, { defaultAnswer: false });
 
 	await confirm("Configure Cloro?", false, { defaultAnswer: true });
 	await confirm("Configure BrightData?", false, { defaultAnswer: false });
