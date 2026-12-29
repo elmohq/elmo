@@ -24,6 +24,22 @@ function joinText(chunks: unknown[]): string | null {
 	return textOrNull(chunks.filter((chunk) => typeof chunk === "string" && chunk).join("\n"));
 }
 
+/** Pieces split at citations carry their own spacing; a blank line marks a real break, such as a tool call. */
+function joinPieces(runs: string[][]): string | null {
+	return textOrNull(
+		runs
+			.map((run) => run.join(""))
+			.filter((text) => text.trim())
+			.join("\n\n"),
+	);
+}
+
+function texts(chunks: any[]): string[] {
+	return byType(chunks, "text")
+		.map((chunk: any) => chunk?.text)
+		.filter((text): text is string => typeof text === "string");
+}
+
 /** OpenAI-shaped `output`: message items whose content holds output_text chunks. */
 function openAiOutputText(output: unknown): string | null {
 	return joinText(
@@ -43,7 +59,14 @@ export function extractTextFromOpenAI(rawOutput: any): string {
 
 export function extractTextFromAnthropic(rawOutput: any): string {
 	return firstText("No text content found in Anthropic output.", [
-		() => joinText(byType(asArray(rawOutput?.content), "text").map((block: any) => block?.text)),
+		() => {
+			const runs: string[][] = [[]];
+			for (const block of asArray(rawOutput?.content)) {
+				if (block?.type === "text") runs[runs.length - 1].push(...texts([block]));
+				else runs.push([]);
+			}
+			return joinPieces(runs);
+		},
 	]);
 }
 
@@ -137,7 +160,7 @@ export function extractCitationsFromDataforseoScraper(rawOutput: any): Citation[
 export function extractTextFromMistral(rawOutput: any): string {
 	return firstText("No text content found in Mistral output.", [
 		// Conversations API (web search enabled): outputs[].content[].text chunks.
-		() => joinText(byType(pluck(asArray(rawOutput?.outputs), "content"), "text").map((chunk: any) => chunk?.text)),
+		() => joinPieces(asArray(rawOutput?.outputs).map((entry: any) => texts(asArray(entry?.content)))),
 		// Chat Completions API (no web search): OpenAI-shaped.
 		() => textOrNull(rawOutput?.choices?.[0]?.message?.content),
 	]);

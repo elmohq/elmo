@@ -15,6 +15,7 @@ import {
 	extractTextFromDataforseoLlm,
 	extractTextFromDataforseoScraper,
 	extractTextFromGoogle,
+	extractTextFromMistral,
 	extractTextFromOpenAI,
 	extractTextFromOxylabs,
 	normalizeCitationTitle,
@@ -129,15 +130,67 @@ describe("text-extraction", () => {
 			expect(extractTextFromAnthropic(rawOutput)).toBe("Anthropic response");
 		});
 
-		it("should join multiple text blocks", () => {
+		it("joins the text blocks a citation splits a sentence into without adding anything", () => {
 			const rawOutput = {
 				content: [
-					{ type: "text", text: "First block" },
-					{ type: "text", text: "Second block" },
+					{ type: "text", text: "Based on the search results, " },
+					{
+						type: "text",
+						text: "Claude Shannon was born on April 30, 1916, in Petoskey, Michigan",
+						citations: [{ type: "web_search_result_location", url: "https://example.com/shannon", title: "Shannon" }],
+					},
+					{ type: "text", text: "." },
 				],
 			};
 
-			expect(extractTextFromAnthropic(rawOutput)).toBe("First block\nSecond block");
+			expect(extractTextFromAnthropic(rawOutput)).toBe(
+				"Based on the search results, Claude Shannon was born on April 30, 1916, in Petoskey, Michigan.",
+			);
+		});
+
+		it("keeps a markdown table row with a citation in it on one line", () => {
+			const rawOutput = {
+				content: [
+					{ type: "text", text: "| Tool | Notes |\n|---|---|\n| **Acme** | " },
+					{ type: "text", text: "Fast and cheap", citations: [] },
+					{ type: "text", text: " |\n" },
+				],
+			};
+
+			expect(extractTextFromAnthropic(rawOutput)).toBe("| Tool | Notes |\n|---|---|\n| **Acme** | Fast and cheap |\n");
+		});
+
+		it("separates the text on either side of a tool call with a blank line", () => {
+			const rawOutput = {
+				content: [
+					{ type: "text", text: "I'll search for when Claude Shannon was born." },
+					{
+						type: "server_tool_use",
+						id: "srvtoolu_1",
+						name: "web_search",
+						input: { query: "claude shannon birth date" },
+					},
+					{ type: "web_search_tool_result", tool_use_id: "srvtoolu_1", content: [] },
+					{ type: "text", text: "Based on the search results, " },
+					{ type: "text", text: "he was born in 1916." },
+				],
+			};
+
+			expect(extractTextFromAnthropic(rawOutput)).toBe(
+				"I'll search for when Claude Shannon was born.\n\nBased on the search results, he was born in 1916.",
+			);
+		});
+
+		it("separates the text on either side of a thinking block with a blank line", () => {
+			const rawOutput = {
+				content: [
+					{ type: "text", text: "First part." },
+					{ type: "thinking", thinking: "hmm" },
+					{ type: "text", text: "Second part." },
+				],
+			};
+
+			expect(extractTextFromAnthropic(rawOutput)).toBe("First part.\n\nSecond part.");
 		});
 
 		it("should filter non-text content types", () => {
@@ -155,6 +208,69 @@ describe("text-extraction", () => {
 			expect(extractTextFromAnthropic({})).toBe("No text content found in Anthropic output.");
 			expect(extractTextFromAnthropic(null)).toBe("No text content found in Anthropic output.");
 			expect(extractTextFromAnthropic({ content: "not an array" })).toBe("No text content found in Anthropic output.");
+			expect(extractTextFromAnthropic({ content: [{ type: "server_tool_use", name: "web_search" }] })).toBe(
+				"No text content found in Anthropic output.",
+			);
+		});
+	});
+
+	describe("extractTextFromMistral", () => {
+		const reference = (url: string) => ({ type: "tool_reference", tool: "web_search", title: "Source", url });
+
+		it("joins the text chunks of one output entry without adding anything, across tool references", () => {
+			const rawOutput = {
+				outputs: [
+					{
+						type: "message.output",
+						content: [
+							{ type: "text", text: "Spain won the 2023 Women's World Cup by defeating England 2-1 in the final" },
+							reference("https://example.com/a"),
+							reference("https://example.com/b"),
+							{ type: "text", text: "." },
+						],
+					},
+				],
+			};
+
+			expect(extractTextFromMistral(rawOutput)).toBe(
+				"Spain won the 2023 Women's World Cup by defeating England 2-1 in the final.",
+			);
+		});
+
+		it("keeps a markdown table row with a citation in it on one line", () => {
+			const rawOutput = {
+				outputs: [
+					{
+						type: "message.output",
+						content: [
+							{ type: "text", text: "| Tool | Notes |\n|---|---|\n| **Acme** | Fast" },
+							reference("https://example.com/acme"),
+							{ type: "text", text: " and cheap |" },
+						],
+					},
+				],
+			};
+
+			expect(extractTextFromMistral(rawOutput)).toBe("| Tool | Notes |\n|---|---|\n| **Acme** | Fast and cheap |");
+		});
+
+		it("keeps separate output entries apart", () => {
+			const rawOutput = {
+				outputs: [
+					{ type: "message.output", content: [{ type: "text", text: "First entry." }] },
+					{ type: "tool.execution", name: "web_search" },
+					{ type: "message.output", content: [{ type: "text", text: "Second entry." }] },
+				],
+			};
+
+			expect(extractTextFromMistral(rawOutput)).toBe("First entry.\n\nSecond entry.");
+		});
+
+		it("returns the placeholder when there is no text", () => {
+			expect(
+				extractTextFromMistral({ outputs: [{ type: "message.output", content: [reference("https://example.com")] }] }),
+			).toBe("No text content found in Mistral output.");
+			expect(extractTextFromMistral({})).toBe("No text content found in Mistral output.");
 		});
 	});
 
