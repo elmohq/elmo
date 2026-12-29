@@ -25,16 +25,18 @@ export function observeFanout(history: ProviderTestEntry[], now: Date): Observed
 }
 
 /**
- * "never" and "discontinued" are both consistent with silence: test history is
- * trimmed, so the last run that returned queries eventually drops out of it.
+ * Silence with no `lastSeen` fits both "never" and "discontinued": test history
+ * is trimmed, so the last run that returned queries eventually drops out of it.
  */
 export function hasFanoutDrifted(declared: FanoutSupport, observed: ObservedFanout): boolean {
-	switch (observed.status) {
-		case "returning":
-			return declared.status !== "supported";
-		case "silent":
-			return declared.status === "supported" || declared.status === "unknown";
-		case "unknown":
-			return false;
+	if (observed.status === "unknown") return false;
+	if (observed.status === "returning") return declared.status !== "supported";
+	switch (declared.status) {
+		case "never":
+			return observed.lastSeen !== null;
+		case "discontinued":
+			return observed.lastSeen !== null && observed.lastSeen.slice(0, 10) > declared.since;
+		default:
+			return true;
 	}
 }

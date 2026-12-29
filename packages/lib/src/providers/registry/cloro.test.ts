@@ -205,6 +205,25 @@ describe("cloro provider", () => {
 		expect(stored(result).citations.map((c) => c.domain)).toEqual(["cnet.com", "google.com"]);
 	});
 
+	it("does not report Meta's search step labels as queries", async () => {
+		vi.useFakeTimers();
+		const response = {
+			text: "HubSpot is cheaper to start with.",
+			sources: [{ position: 1, url: "https://example.com/pricing", label: "Pricing" }],
+			searchSteps: ["Comparing HubSpot Salesforce pricing"],
+		};
+		const fetchMock = vi
+			.fn()
+			.mockResolvedValueOnce(jsonResponse({ success: true, task: { id: "task-meta", status: "QUEUED" } }))
+			.mockResolvedValueOnce(jsonResponse({ task: { id: "task-meta", status: "COMPLETED" }, response }));
+		vi.stubGlobal("fetch", fetchMock);
+
+		const promise = cloro.run("meta", "Compare HubSpot vs Salesforce pricing");
+		await vi.runAllTimersAsync();
+
+		expect((await promise).webQueries).toEqual(["unavailable"]);
+	});
+
 	// Markdown is opt-in per task, and a surface left out of the request silently
 	// downgrades to `text` — the same answer with its citations stripped.
 	it.each([
