@@ -129,6 +129,7 @@ function runGoogleAiOverview(prompt: string, locale: DfsLocale): Promise<ScrapeR
 		// AI Overviews are generated on demand; without this DataForSEO only
 		// returns whatever it had cached, so most runs would come back empty.
 		load_async_ai_overview: true,
+		resolve_goto_urls: true,
 	});
 
 	// Async AI Overview loads intermittently fail with "Internal SE Server Error";

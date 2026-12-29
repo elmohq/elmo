@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { TooltipProvider } from "@workspace/ui/components/tooltip";
 import type { ComponentType, ReactNode } from "react";
+import { expect, within } from "storybook/test";
 import { Route } from "@/routes/_authed/app/org/$org/brand/$brand/share-of-voice";
 
 // The route file exports only `Route` (route files must, for code-splitting).
@@ -58,3 +59,57 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+const unmentionedShareOfVoice = {
+	...mockShareOfVoice,
+	brandShare: null,
+	totalRuns: 24,
+	entries: [{ name: "Acme", mentions: 0, share: 0, isBrand: true, prompts: 0 }],
+};
+
+const unmentionedLandscape = {
+	...mockLandscape,
+	companies: mockLandscape.companies.map((company) => ({
+		...company,
+		totals: { visibility: 0, share: null, sentiment: null, position: null },
+		sentiments: { positive: 0, neutral: 0, negative: 0 },
+		byModel: {},
+		series: {
+			visibility: mockLandscape.dates.map(() => 0),
+			share: mockLandscape.dates.map(() => null),
+			sentiment: mockLandscape.dates.map(() => null),
+			position: mockLandscape.dates.map(() => null),
+		},
+	})),
+};
+
+export const NoMentions: Story = {
+	decorators: [
+		(Story) => {
+			setMockShareOfVoice(unmentionedShareOfVoice);
+			setMockLandscape(unmentionedLandscape);
+			return <Story />;
+		},
+	],
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByText(/none of the latest answers .* mention you or a competitor/i)).toBeVisible();
+		await expect(await canvas.findByText(/no answers in this time range mention you or a competitor/i)).toBeVisible();
+	},
+};
+
+export const MentionsOnlyInEarlierAnswers: Story = {
+	decorators: [
+		(Story) => {
+			setMockShareOfVoice(unmentionedShareOfVoice);
+			setMockLandscape(mockLandscape);
+			return <Story />;
+		},
+	],
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByText(/none of the latest answers .* mention you or a competitor/i)).toBeVisible();
+		await expect(await canvas.findByText("HubSpot")).toBeVisible();
+		await expect(canvas.queryByText(/no answers in this time range/i)).toBeNull();
+	},
+};
