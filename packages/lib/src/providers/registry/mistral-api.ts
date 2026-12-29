@@ -15,6 +15,9 @@ const DEFAULT_MODEL = "mistral-medium-latest";
 // The `-latest` alias rolls forward as new Large generations ship.
 const DEFAULT_RESEARCH_MODEL = "mistral-large-latest";
 
+// Mistral keeps conversations by default, and nothing here continues one.
+const STORE_CONVERSATIONS = false;
+
 async function mistralPost(path: string, body: object): Promise<any> {
 	const res = await fetch(`${MISTRAL_BASE_URL}${path}`, {
 		method: "POST",
@@ -67,6 +70,7 @@ export const mistralApi: Provider = {
 			const data = await mistralPost("/v1/conversations", {
 				model: version,
 				inputs: prompt,
+				store: STORE_CONVERSATIONS,
 				tools: [{ type: "web_search" }],
 				completion_args: { max_tokens: API_PROVIDER_MAX_OUTPUT_TOKENS["mistral-api"] },
 			});
@@ -108,6 +112,7 @@ export const mistralApi: Provider = {
 		const data = await mistralPost("/v1/conversations", {
 			model: DEFAULT_RESEARCH_MODEL,
 			inputs: prompt,
+			store: STORE_CONVERSATIONS,
 			tools: [{ type: "web_search" }],
 			completion_args: { response_format: responseFormat },
 		});
