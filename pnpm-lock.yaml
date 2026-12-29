@@ -1081,9 +1081,6 @@ importers:
       pg:
         specifier: 'catalog:'
         version: 8.23.1
-      pg-boss:
-        specifier: 'catalog:'
-        version: 12.43.0(@opentelemetry/api@1.9.1)
       request-filtering-agent:
         specifier: ^3.3.1
         version: 3.3.1

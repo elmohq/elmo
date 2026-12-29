@@ -1,7 +1,12 @@
 import { getDefaultDelayHours } from "@workspace/lib/constants";
 import { db } from "@workspace/lib/db/db";
 import { brands, prompts } from "@workspace/lib/db/schema";
-import { PROCESS_PROMPT_QUEUE, schedulePromptJob } from "@workspace/lib/queues/prompt-jobs";
+import {
+	PROCESS_PROMPT_QUEUE,
+	PROMPT_JOB_OPTIONS,
+	PROMPT_SINGLETON_SECONDS,
+	promptSingletonKey,
+} from "@workspace/lib/queues/prompt-jobs";
 import { GENERATE_REPORT_QUEUE, REPORT_JOB_OPTIONS } from "@workspace/lib/queues/report-jobs";
 import { eq } from "drizzle-orm";
 import { getBoss } from "@/lib/boss-client";
@@ -48,8 +53,21 @@ export async function createPromptJobScheduler(promptId: string, options: Schedu
 	try {
 		const boss = await getBoss();
 		const sendImmediate = options.sendImmediate ?? true;
-		const delayHours = sendImmediate ? 0 : await getPromptCadenceHours(promptId);
-		return await schedulePromptJob(boss, promptId, { kind: "request", delayHours });
+		const startAfterSeconds = sendImmediate ? 0 : (await getPromptCadenceHours(promptId)) * 60 * 60;
+
+		await boss.send(
+			PROCESS_PROMPT_QUEUE,
+			{ promptId },
+			{
+				singletonKey: promptSingletonKey(promptId),
+				singletonSeconds: startAfterSeconds || PROMPT_SINGLETON_SECONDS,
+				...(startAfterSeconds ? { startAfter: startAfterSeconds } : {}),
+				...PROMPT_JOB_OPTIONS,
+			},
+		);
+
+		console.log(`Created job for prompt ${promptId}${sendImmediate ? "" : ` in ${startAfterSeconds / 3600}h`}`);
+		return true;
 	} catch (error) {
 		console.error(`Failed to create job for prompt ${promptId}:`, error);
 		return false;
@@ -82,8 +100,20 @@ export async function createMultiplePromptJobSchedulers(
 	return results.map((result) => (result.status === "fulfilled" ? result.value : false));
 }
 
+/**
+ * Sends an immediate job to process a prompt (outside of the schedule).
+ * Useful for manual retries from the admin UI. Skips the singleton key so it runs even mid-cadence.
+ */
 export async function sendImmediatePromptJob(promptId: string): Promise<boolean> {
-	return createPromptJobScheduler(promptId);
+	try {
+		const boss = await getBoss();
+		await boss.send(PROCESS_PROMPT_QUEUE, { promptId }, PROMPT_JOB_OPTIONS);
+		console.log(`Sent immediate job for prompt ${promptId}`);
+		return true;
+	} catch (error) {
+		console.error(`Failed to send immediate job for prompt ${promptId}:`, error);
+		return false;
+	}
 }
 
 export async function sendReportJob(data: {

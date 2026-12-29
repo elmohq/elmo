@@ -8,7 +8,7 @@ import type { Job, PgBoss } from "pg-boss";
 import { type AnalyzeBrandData, analyzeBrandJob } from "./jobs/analyze-brand";
 import { DERIVE_RUNS_QUEUE, type DeriveRunsData, deriveRunsJob } from "./jobs/derive-runs";
 import { type GenerateReportData, generateReportJob } from "./jobs/generate-report";
-import { PROMPT_WORK_OPTIONS, type ProcessPromptData, processPromptJob } from "./jobs/process-prompt";
+import { type ProcessPromptData, processPromptJob } from "./jobs/process-prompt";
 import { type RefreshRollupsData, refreshRollupsJob } from "./jobs/refresh-rollups";
 import {
 	REPROCESS_QUEUE,
@@ -87,7 +87,7 @@ const MAINTENANCE_MONITOR = {
 export async function registerHandlers(boss: PgBoss): Promise<void> {
 	await boss.work<ProcessPromptData>(
 		PROCESS_PROMPT_QUEUE,
-		PROMPT_WORK_OPTIONS,
+		{ localConcurrency: 10 },
 		withSentry(PROCESS_PROMPT_QUEUE, processPromptJob),
 	);
 	console.log(`Registered handler: ${PROCESS_PROMPT_QUEUE}`);

@@ -4,7 +4,12 @@ import { getDefaultDelayHours } from "@workspace/lib/constants";
 import { db } from "@workspace/lib/db/db";
 import { brands, promptRuns, prompts, reports } from "@workspace/lib/db/schema";
 import { getOrgEntitlementsMap } from "@workspace/lib/entitlements";
-import { PROCESS_PROMPT_QUEUE, schedulePromptJob } from "@workspace/lib/queues/prompt-jobs";
+import {
+	PROCESS_PROMPT_QUEUE,
+	PROMPT_JOB_OPTIONS,
+	PROMPT_SINGLETON_SECONDS,
+	promptSingletonKey,
+} from "@workspace/lib/queues/prompt-jobs";
 import { abandonedReports, REPORT_STALE_AFTER_MS } from "@workspace/lib/reports/lifecycle";
 import {
 	computeMaintenanceDecisions,
@@ -194,12 +199,8 @@ async function expediteJobs(jobIds: string[]): Promise<void> {
 			jobIds.map((id) => sql`${id}::uuid`),
 			sql`, `,
 		);
-		const result = await db.execute(sql`
-			UPDATE pgboss.job SET start_after = now()
-			WHERE id IN (${inList}) AND state = 'created'
-			  AND COALESCE((data->>'consecutiveFailures')::int, 0) = 0
-		`);
-		console.log(`[schedule-maintenance] Expedited ${result.rowCount} future jobs to run now`);
+		await db.execute(sql`UPDATE pgboss.job SET start_after = now() WHERE id IN (${inList}) AND state = 'created'`);
+		console.log(`[schedule-maintenance] Expedited ${jobIds.length} future jobs to run now`);
 	} catch (error) {
 		console.error(`[schedule-maintenance] Failed to expedite jobs:`, error);
 	}
@@ -213,14 +214,21 @@ async function scheduleNewJobs(promptIds: string[]): Promise<void> {
 
 	for (let i = 0; i < promptIds.length; i += SCHEDULE_BATCH_SIZE) {
 		const results = await Promise.allSettled(
-			promptIds
-				.slice(i, i + SCHEDULE_BATCH_SIZE)
-				.map((promptId) => schedulePromptJob(getBoss(), promptId, { kind: "maintenance" })),
+			promptIds.slice(i, i + SCHEDULE_BATCH_SIZE).map((promptId) =>
+				getBoss().send(
+					PROCESS_PROMPT_QUEUE,
+					{ promptId },
+					{
+						singletonKey: promptSingletonKey(promptId),
+						singletonSeconds: PROMPT_SINGLETON_SECONDS,
+						...PROMPT_JOB_OPTIONS,
+					},
+				),
+			),
 		);
 		for (const result of results) {
-			if (result.status === "fulfilled") {
-				if (result.value) successCount++;
-			} else {
+			if (result.status === "fulfilled") successCount++;
+			else {
 				failCount++;
 				console.error("[schedule-maintenance] Failed to schedule job:", result.reason);
 			}
@@ -327,8 +335,7 @@ async function getPendingJobMap(): Promise<Map<string, PendingJobInfo>> {
 				WHEN 'active' THEN 1
 				WHEN 'retry' THEN 2
 				WHEN 'created' THEN 3
-			END,
-			consecutive_failures DESC, start_after
+			END
 	`);
 
 	const map = new Map<string, PendingJobInfo>();

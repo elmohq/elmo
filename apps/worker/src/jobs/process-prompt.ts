@@ -7,7 +7,7 @@ import { db } from "@workspace/lib/db/db";
 import { type Brand, brands, promptRuns, prompts, usageEvents } from "@workspace/lib/db/schema";
 import { getOrgEntitlements } from "@workspace/lib/entitlements";
 import { countryToSend, getProvider, type ModelConfig, type Provider, sentCountry } from "@workspace/lib/providers";
-import { PROCESS_PROMPT_QUEUE, schedulePromptJob } from "@workspace/lib/queues/prompt-jobs";
+import { PROCESS_PROMPT_QUEUE, PROMPT_JOB_OPTIONS, promptSingletonKey } from "@workspace/lib/queues/prompt-jobs";
 import {
 	afterPromptCycle,
 	dailyRunCeiling,
@@ -23,12 +23,10 @@ import {
 } from "@workspace/lib/run-policy";
 import { estimateRunCostUsd } from "@workspace/lib/usage";
 import { and, eq, gt, sql } from "drizzle-orm";
-import type { Job } from "pg-boss";
+import { fromDrizzle, type Job } from "pg-boss";
 import { getBoss } from "../boss";
 import { trackWorkerEvent } from "../telemetry";
 import { DERIVE_PRIORITY, sendDeriveRuns } from "./derive-runs";
-
-export const PROMPT_WORK_OPTIONS = { localConcurrency: 10, groupConcurrency: 1 } as const;
 
 export interface ProcessPromptData {
 	promptId: string;
@@ -48,8 +46,44 @@ export async function scheduleNextRun(
 	delayHours: number,
 	consecutiveFailures: number,
 ): Promise<void> {
+	const startAfter = Math.round(delayHours * 3600);
+	const data = { promptId, consecutiveFailures };
+	const options = { singletonKey: promptSingletonKey(promptId), startAfter, ...PROMPT_JOB_OPTIONS };
+
 	try {
-		await schedulePromptJob(getBoss(), promptId, { kind: "follow-up", delayHours, consecutiveFailures });
+		const boss = getBoss();
+		const jobId = await boss.send(PROCESS_PROMPT_QUEUE, data, { ...options, singletonSeconds: startAfter });
+		if (jobId) {
+			const reason = consecutiveFailures > 0 ? ` (backing off after ${consecutiveFailures} failed cycle(s))` : "";
+			console.log(`Scheduled next run for prompt ${promptId} in ${delayHours}h${reason}`);
+			return;
+		}
+
+		// pg-boss assigns slots at send time. An active or completed job can hold the slot
+		// its successor needs, so serialize only the fallback that sends without a slot.
+		await db.transaction(async (tx) => {
+			await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('elmo-prompt-follow-up'), hashtext(${promptId}))`);
+			const connection = fromDrizzle(tx, sql);
+			// Manual retries have no singleton key. Lock the row so a worker can't claim it mid-update.
+			const {
+				rows: [waiting],
+			} = await tx.execute<{ id: string; later: boolean }>(sql`
+				SELECT id, start_after > now() + ${startAfter} * interval '1 second' AS later
+				FROM pgboss.job
+				WHERE name = ${PROCESS_PROMPT_QUEUE} AND state < 'active' AND data->>'promptId' = ${promptId}
+				ORDER BY start_after, id LIMIT 1 FOR UPDATE
+			`);
+			if (waiting) {
+				await boss.update(PROCESS_PROMPT_QUEUE, data, {
+					db: connection,
+					id: waiting.id,
+					...(waiting.later ? { startAfter } : {}),
+				});
+				return;
+			}
+			const id = await boss.send(PROCESS_PROMPT_QUEUE, data, { ...options, db: connection });
+			if (!id) throw new Error("pg-boss rejected the follow-up");
+		});
 	} catch (error) {
 		console.error(`Failed to schedule next run for prompt ${promptId}:`, error);
 		// The cycle's runs are already saved; a failed reschedule shouldn't fail the job.
