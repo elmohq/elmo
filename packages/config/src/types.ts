@@ -24,10 +24,16 @@ export interface FeaturesConfig {
 	platformPicksEditable: boolean;
 }
 
+export interface PosthogConfig {
+	key: string;
+	/** Set on deployments we don't operate, whose events are keyed to the install and never to a user. */
+	selfHosted?: { deploymentId: string; deploymentMode: DeploymentMode };
+}
+
 export interface AnalyticsConfig {
 	plausibleDomain?: string;
 	clarityProjectId?: string;
-	posthogKey?: string;
+	posthog?: PosthogConfig;
 	/** Only set on deployments we operate (cloud and demo). */
 	crispWebsiteId?: string;
 }

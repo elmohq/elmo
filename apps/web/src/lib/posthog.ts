@@ -1,3 +1,4 @@
+import type { PosthogConfig } from "@workspace/config/types";
 import { onAnalyticsConsent } from "@workspace/ui/lib/cookie-consent";
 import type { PostHog } from "posthog-js";
 
@@ -20,6 +21,31 @@ let allowed = false;
 // not be recorded once it arrives.
 let identity: ((posthog: PostHog) => void) | null = null;
 const queuedEvents: ((posthog: PostHog) => void)[] = [];
+
+type EventProperties = Record<string, string | number | boolean | undefined>;
+
+// Self-hosted installs never load posthog-js: it attaches the page URL, hostname
+// and title to every event and stores an identifier in the browser, none of
+// which self-hosted telemetry may collect.
+let captureSelfHosted: ((eventName: string, properties?: EventProperties) => void) | null = null;
+
+function selfHostedCapture(key: string, { deploymentId, deploymentMode }: NonNullable<PosthogConfig["selfHosted"]>) {
+	return (eventName: string, properties?: EventProperties): void => {
+		void fetch(`${POSTHOG_HOST}/i/v0/e/`, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			credentials: "omit",
+			referrerPolicy: "no-referrer",
+			keepalive: true,
+			body: JSON.stringify({
+				api_key: key,
+				event: eventName,
+				distinct_id: deploymentId,
+				properties: { ...properties, app_version: __APP_VERSION__, deployment_mode: deploymentMode },
+			}),
+		}).catch(() => {});
+	};
+}
 
 function send(call: (posthog: PostHog) => void): void {
 	if (instance) call(instance);
@@ -71,11 +97,17 @@ function sync(): void {
  * Start analytics if the visitor's consent allows it, and keep following that
  * answer for the rest of the session. Returns an unsubscribe.
  */
-export function initAnalytics(apiKey: string, consentRequired: boolean): () => void {
+export function initAnalytics({ key, selfHosted }: PosthogConfig, consentRequired: boolean): () => void {
+	if (selfHosted) {
+		captureSelfHosted = selfHostedCapture(key, selfHosted);
+		return () => {
+			captureSelfHosted = null;
+		};
+	}
 	return onAnalyticsConsent(consentRequired, (answer) => {
 		allowed = answer;
 		if (answer) {
-			void load(apiKey).then(sync);
+			void load(key).then(sync);
 		} else {
 			queuedEvents.length = 0;
 			sync();
@@ -83,19 +115,17 @@ export function initAnalytics(apiKey: string, consentRequired: boolean): () => v
 	});
 }
 
-export function identifyUser(userId: string, properties?: Record<string, string | number | boolean | undefined>): void {
+export function identifyUser(userId: string, properties?: EventProperties): void {
 	identity = (posthog) => posthog.identify(userId, properties);
 	if (instance && allowed) identity(instance);
 }
 
-export function trackEvent(
-	eventName: string,
-	properties?: Record<string, string | number | boolean | undefined>,
-): void {
-	send((posthog) => posthog.capture(eventName, properties));
+export function trackEvent(eventName: string, properties?: EventProperties): void {
+	if (captureSelfHosted) captureSelfHosted(eventName, properties);
+	else send((posthog) => posthog.capture(eventName, properties));
 }
 
-export function setPersonProperties(properties: Record<string, string | number | boolean | undefined>): void {
+export function setPersonProperties(properties: EventProperties): void {
 	send((posthog) => posthog.people.set(properties));
 }
 
