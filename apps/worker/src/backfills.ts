@@ -8,11 +8,7 @@ import {
 } from "@workspace/lib/db/background-migrations";
 import { db } from "@workspace/lib/db/db";
 import type { HeapWalkOptions, HeapWalkPosition } from "@workspace/lib/db/heap-walk";
-import {
-	ROLLUP_CATCH_UP_DELAY_SECONDS,
-	rebuildEveryBrandRunDays,
-	resolveUnpagedCitations,
-} from "@workspace/lib/rollups";
+import { resolveUnpagedCitations } from "@workspace/lib/rollups";
 import { fillLegacyText } from "./jobs/fill-legacy-text";
 
 const FIRST_RETRY_MS = 60_000;
@@ -26,8 +22,6 @@ function briefly(error: unknown): string {
 
 interface Backfill {
 	name: string;
-	/** Waits out the rollout, to cover what workers on the previous release still write. */
-	afterRollout?: boolean;
 	run: (walk: HeapWalkOptions) => Promise<number>;
 }
 
@@ -36,7 +30,6 @@ const BACKFILLS: Backfill[] = [
 	// Renamed when runs recorded as `direct` became readable, so databases that finished it run it again.
 	{ name: "legacy-run-text-by-engine", run: (walk) => fillLegacyText(db, walk) },
 	{ name: "legacy-citation-pages", run: (walk) => resolveUnpagedCitations(db, walk) },
-	{ name: "brand-run-days", afterRollout: true, run: () => rebuildEveryBrandRunDays(db) },
 ];
 
 /**
@@ -49,9 +42,6 @@ async function runUntilDone(backfill: Backfill): Promise<void> {
 	for (let retryMs = FIRST_RETRY_MS; ; retryMs = Math.min(retryMs * 2, MAX_RETRY_MS)) {
 		try {
 			const row = await beginBackgroundMigration(db, backfill.name);
-			if (backfill.afterRollout) {
-				await sleep(Math.max(0, row.startedAt.getTime() + ROLLUP_CATCH_UP_DELAY_SECONDS * 1000 - Date.now()));
-			}
 			const total = await backfill.run({
 				from: row.progress as HeapWalkPosition | null,
 				onStep: (position, changed) => recordBackgroundProgress(db, backfill.name, position, changed),

@@ -4,7 +4,6 @@ import {
 	bigint,
 	boolean,
 	check,
-	date,
 	doublePrecision,
 	index,
 	integer,
@@ -342,8 +341,6 @@ export const usageEvents = pgTable(
 	},
 	(table) => ({
 		orgCreatedIdx: index("usage_events_org_created_idx").on(table.organizationId, table.createdAt),
-		// Rows arrive in time order, so BRIN bounds a recent window across every org for almost no write cost.
-		createdAtIdx: index("usage_events_created_at_idx").using("brin", table.createdAt),
 	}),
 ).enableRLS();
 
@@ -576,33 +573,6 @@ export const rollupSentimentQuotes = pgTable(
 		index("rollup_sentiment_quotes_prompt_id_bucket_idx").on(table.promptId, table.bucket),
 	],
 ).enableRLS();
-
-export const brandRunDays = pgTable(
-	"brand_run_days",
-	{
-		brandId: text("brand_id")
-			.notNull()
-			.references(() => brands.id, { onDelete: "cascade" }),
-		day: date("day", { mode: "string" }).notNull(),
-		runs: integer("runs").notNull(),
-		lastRunAt: timestamp("last_run_at", { withTimezone: true }).notNull(),
-	},
-	(table) => [
-		primaryKey({ name: "brand_run_days_pk", columns: [table.brandId, table.day] }),
-		index("brand_run_days_day_idx").on(table.day),
-	],
-).enableRLS();
-
-export const brandRunHealth = pgTable("brand_run_health", {
-	brandId: text("brand_id")
-		.primaryKey()
-		.references(() => brands.id, { onDelete: "cascade" }),
-	trackedPrompts: integer("tracked_prompts").notNull(),
-	latePrompts: integer("late_prompts").notNull(),
-	failingPrompts: integer("failing_prompts").notNull(),
-	lateSince: timestamp("late_since", { withTimezone: true }),
-	checkedAt: timestamp("checked_at", { withTimezone: true }).notNull(),
-}).enableRLS();
 
 /**
  * Invalidation outbox. Whoever changes raw data or interpretation marks the

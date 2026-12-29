@@ -7,7 +7,6 @@ import type { HeapWalkPosition } from "../db/heap-walk";
 import { insertRuns } from "../db/runs";
 import * as schema from "../db/schema";
 import {
-	brandRunDays,
 	brands,
 	citations,
 	citedPages,
@@ -28,7 +27,7 @@ import { resolveUnpagedCitations, upsertCitedPages } from "./citation-pages";
 import { BUCKET_MS, CLASSIFIER_VERSION } from "./constants";
 import { markDirty, markPromptRunsDirty, markRunsDirty, pendingMarks, refreshRange } from "./dirty";
 import { getPipelineState, setPipelineState } from "./pipeline-state";
-import { rebuildEveryBrandRunDays, rebuildRange } from "./rebuild";
+import { rebuildRange } from "./rebuild";
 import { reclassifyPages } from "./reclassify";
 
 // Truncates shared tables, so nothing else may use this database while it runs.
@@ -545,19 +544,6 @@ describe("rollups against postgres", () => {
 			.where(eq(runExtractions.runId, RUN(3)));
 		await rebuildAll(db);
 		expect((await db.select().from(rollupSentimentQuotes)).map((quote) => quote.runId)).toEqual([RUN(1)]);
-	});
-
-	it("keeps whole-day totals when only part of a day is rebuilt", async () => {
-		const days = () => db.select().from(brandRunDays).orderBy(asc(brandRunDays.day));
-		await rebuildAll(db);
-		const [day] = await days();
-		expect(day).toMatchObject({ brandId: BRAND_ID, day: "2026-01-15" });
-		await rebuildRange(db, BRAND_ID, B0, B1);
-		expect(await days()).toEqual([day]);
-
-		await db.delete(brandRunDays);
-		await rebuildEveryBrandRunDays(db);
-		expect(await days()).toEqual([day]);
 	});
 
 	it("is idempotent", async () => {

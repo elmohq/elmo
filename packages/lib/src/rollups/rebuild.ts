@@ -1,8 +1,6 @@
 import { type SQL, sql } from "drizzle-orm";
 import type { DbConnection } from "../db/db-connection";
 import {
-	brandRunDays,
-	brands,
 	citations,
 	citedPages,
 	promptRuns,
@@ -62,7 +60,6 @@ export async function rebuildRange(
 		await lockBrandRollups(tx, brandId);
 		await clearRange(tx, brandId, from, toExclusive);
 		const runs = await insertPromptRunRollup(tx, brandId, from, toExclusive);
-		await rebuildRunDays(tx, brandId, { from, toExclusive });
 		const competitorRows = await insertCompetitorRollup(tx, brandId, from, toExclusive);
 		const webQueryRows = await insertWebQueryRollup(tx, brandId, from, toExclusive);
 		const urlRows = await insertCitationRollup(tx, brandId, from, toExclusive);
@@ -152,45 +149,6 @@ async function insertPromptRunRollup(
 		GROUP BY ${keyColumns}
 	`);
 	return result.rowCount ?? 0;
-}
-
-async function rebuildRunDays(
-	tx: DbConnection,
-	brandId: string,
-	range?: { from: Date; toExclusive: Date },
-): Promise<void> {
-	const day = sql`(bucket AT TIME ZONE 'UTC')::date`;
-	const first = range && sql`(${range.from}::timestamptz AT TIME ZONE 'UTC')::date`;
-	const last = range && sql`((${range.toExclusive}::timestamptz - interval '1 microsecond') AT TIME ZONE 'UTC')::date`;
-	await tx.execute(sql`
-		DELETE FROM ${brandRunDays}
-		WHERE brand_id = ${brandId} ${range ? sql`AND day BETWEEN ${first} AND ${last}` : sql``}
-	`);
-	await tx.execute(sql`
-		INSERT INTO ${brandRunDays} (brand_id, day, runs, last_run_at)
-		SELECT brand_id, ${day}, sum(runs)::int, max(last_run_at)
-		FROM ${rollupPromptRuns}
-		WHERE brand_id = ${brandId} ${
-			range
-				? sql`AND bucket >= (${first}::timestamp AT TIME ZONE 'UTC')
-					AND bucket < ((${last} + 1)::timestamp AT TIME ZONE 'UTC')`
-				: sql``
-		}
-		GROUP BY 1, 2
-	`);
-}
-
-export async function rebuildBrandRunDays(conn: DbConnection, brandId: string): Promise<void> {
-	await conn.transaction(async (tx) => {
-		await lockBrandRollups(tx, brandId);
-		await rebuildRunDays(tx, brandId);
-	});
-}
-
-export async function rebuildEveryBrandRunDays(conn: DbConnection): Promise<number> {
-	const rows = await conn.select({ id: brands.id }).from(brands);
-	for (const { id } of rows) await rebuildBrandRunDays(conn, id);
-	return rows.length;
 }
 
 async function insertCompetitorRollup(

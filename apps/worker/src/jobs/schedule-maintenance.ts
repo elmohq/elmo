@@ -2,8 +2,7 @@ import * as Sentry from "@sentry/node";
 import { parseScrapeTargets } from "@workspace/config/scrape-targets";
 import { getDefaultDelayHours } from "@workspace/lib/constants";
 import { db } from "@workspace/lib/db/db";
-import type { DbConnection } from "@workspace/lib/db/db-connection";
-import { brandRunHealth, brands, promptRuns, prompts, reports } from "@workspace/lib/db/schema";
+import { brands, promptRuns, prompts, reports } from "@workspace/lib/db/schema";
 import { getOrgEntitlementsMap } from "@workspace/lib/entitlements";
 import {
 	PROCESS_PROMPT_QUEUE,
@@ -12,7 +11,6 @@ import {
 	promptSingletonKey,
 } from "@workspace/lib/queues/prompt-jobs";
 import { abandonedReports, REPORT_STALE_AFTER_MS } from "@workspace/lib/reports/lifecycle";
-import { chunked } from "@workspace/lib/rollups";
 import {
 	computeMaintenanceDecisions,
 	type LastRunRow,
@@ -22,7 +20,6 @@ import {
 	type PromptRunPlan,
 	resolveBrandPromptRunPlans,
 	slowestIntervalHours,
-	summarizeRunHealth,
 } from "@workspace/lib/run-policy";
 import { and, eq, gt, inArray, lt, sql } from "drizzle-orm";
 import type { Job } from "pg-boss";
@@ -247,7 +244,6 @@ async function runMaintenanceCheck(): Promise<void> {
 	const enabledBrands = await db.query.brands.findMany({ where: eq(brands.enabled, true) });
 	if (enabledBrands.length === 0) {
 		console.log("[schedule-maintenance] No enabled brands found");
-		await tryRecordRunHealth([], [], new Date());
 		return;
 	}
 
@@ -262,7 +258,6 @@ async function runMaintenanceCheck(): Promise<void> {
 	});
 	if (enabledPrompts.length === 0) {
 		console.log("[schedule-maintenance] No enabled prompts found");
-		await tryRecordRunHealth([], [], new Date());
 		return;
 	}
 	console.log(`[schedule-maintenance] Checking ${enabledPrompts.length} enabled prompts`);
@@ -288,14 +283,7 @@ async function runMaintenanceCheck(): Promise<void> {
 		];
 	});
 
-	const now = new Date();
-	const owedRuns = enabledPrompts.filter((prompt) => {
-		const orgId = brandById.get(prompt.brandId)?.organizationId;
-		return orgId !== undefined && entitlementsByOrg.get(orgId)?.trackingActive;
-	});
-	await tryRecordRunHealth(owedRuns, promptStates, now);
-
-	const decisions = computeMaintenanceDecisions(promptStates, now);
+	const decisions = computeMaintenanceDecisions(promptStates, new Date());
 	reportOverduePrompts(decisions.alertOverdueCount);
 
 	if (decisions.toSchedule.length === 0 && decisions.toExpedite.length === 0) {
@@ -308,52 +296,6 @@ async function runMaintenanceCheck(): Promise<void> {
 
 	if (decisions.toExpedite.length > 0) await expediteJobs(decisions.toExpedite.map((d) => d.jobId));
 	if (decisions.toSchedule.length > 0) await scheduleNewJobs(decisions.toSchedule.map((d) => d.promptId));
-}
-
-async function tryRecordRunHealth(...args: Parameters<typeof recordRunHealth>): Promise<void> {
-	await recordRunHealth(...args).catch((error) => {
-		console.error("[schedule-maintenance] Failed to record run health:", error);
-		Sentry.captureException(error);
-	});
-}
-
-export async function recordRunHealth(
-	enabledPrompts: { id: string; brandId: string }[],
-	promptStates: MaintenancePromptState[],
-	checkedAt: Date,
-	conn: DbConnection = db,
-): Promise<void> {
-	const stateByPrompt = new Map(promptStates.map((state) => [state.promptId, state]));
-	const statesByBrand = new Map<string, MaintenancePromptState[]>();
-	for (const prompt of enabledPrompts) {
-		const states = statesByBrand.get(prompt.brandId) ?? [];
-		const state = stateByPrompt.get(prompt.id);
-		if (state) states.push(state);
-		statesByBrand.set(prompt.brandId, states);
-	}
-
-	const rows = [...statesByBrand].map(([brandId, states]) => {
-		const health = summarizeRunHealth(states, checkedAt);
-		return { brandId, ...health, lateSince: health.latePrompts > 0 ? checkedAt : null, checkedAt };
-	});
-	await conn.transaction(async (tx) => {
-		for (const chunk of chunked(rows)) {
-			await tx
-				.insert(brandRunHealth)
-				.values(chunk)
-				.onConflictDoUpdate({
-					target: brandRunHealth.brandId,
-					set: {
-						trackedPrompts: sql`excluded.tracked_prompts`,
-						latePrompts: sql`excluded.late_prompts`,
-						failingPrompts: sql`excluded.failing_prompts`,
-						lateSince: sql`CASE WHEN excluded.late_prompts > 0 THEN coalesce(${brandRunHealth.lateSince}, excluded.late_since) END`,
-						checkedAt: sql`excluded.checked_at`,
-					},
-				});
-		}
-		await tx.delete(brandRunHealth).where(lt(brandRunHealth.checkedAt, checkedAt));
-	});
 }
 
 /** An error so it pages. Parked chains never count: a canceled customer is not an outage. */

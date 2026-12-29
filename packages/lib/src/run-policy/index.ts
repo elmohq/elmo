@@ -10,7 +10,6 @@ export {
 	type RescheduleReason,
 } from "./cycle";
 export {
-	type BrandRunHealthSummary,
 	computeMaintenanceDecisions,
 	computePoolPositions,
 	EXPEDITE_MIN_INTERVAL_MS,
@@ -18,7 +17,6 @@ export {
 	type MaintenanceDecisions,
 	type MaintenancePromptState,
 	OVERDUE_ALERT_GRACE_MS,
-	summarizeRunHealth,
 } from "./maintenance";
 export {
 	dailyRunCeiling,
