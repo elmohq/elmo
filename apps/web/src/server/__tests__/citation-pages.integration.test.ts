@@ -231,4 +231,27 @@ describe("citation channel rows", () => {
 			"review.example": ["Rival", 1],
 		});
 	});
+
+	it("counts a citation once per domain and once for each company its answer mentions", async () => {
+		const id = await createBrand({ name: "Acme", website: "https://acme.example" });
+		const prompt = await createPrompt(id, { value: "best crm" });
+		const page = "https://video.example/a";
+		for (const [at, brandMentioned, competitors] of [
+			["2026-03-09T10:00:00Z", true, ["Rival", "Other"]],
+			["2026-03-10T10:00:00Z", false, ["Other"]],
+			["2026-03-11T10:00:00Z", true, []],
+		] as const) {
+			const run = await createRun(id, prompt, { at, brandMentioned, competitors: [...competitors] });
+			await createCitation(run, page);
+		}
+		await rebuildRollups(id);
+
+		const rows = await getCitationChannelRows({ ...scope, brandId: id, promptIds: [prompt] });
+		await deleteBrand(id);
+		expect(rows.domains.map((row) => [row.domain, row.count, row.brand_count])).toEqual([["video.example", 3, 2]]);
+		expect(Object.fromEntries(rows.competitors.map((row) => [row.competitor_name, row.count]))).toEqual({
+			Rival: 1,
+			Other: 2,
+		});
+	});
 });
