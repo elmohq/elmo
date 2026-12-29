@@ -160,36 +160,23 @@ export function isOpenRouterWebSearch(type: unknown): boolean {
 	return type === "web_search_call" || type === "openrouter:web_search";
 }
 
-function openRouterAnswerMessages(rawOutput: any): any[] {
-	const output = asArray(rawOutput?.output);
-	const messages = byType(output, "message").filter(
-		(item) => item.phase !== "commentary" && item.status !== "in_progress",
-	);
-	if (rawOutput?.incomplete_details?.reason === "content_filter") return messages;
-	const final = messages.filter((item) => item.phase === "final_answer");
-	if (final.length) return final;
-
-	// Tool records can follow the answer. If the response was cut off, only an
-	// unfinished message distinguishes a partial answer from a search preamble.
-	const unphased: any[] = [];
-	let trailingSearch = false;
-	for (let i = output.length - 1; i >= 0; i--) {
-		const item = output[i];
-		if (isOpenRouterWebSearch(item?.type)) {
-			if (unphased.length) break;
-			trailingSearch = true;
-		}
-		if (item?.type === "message" && !item.phase && item.status !== "in_progress") unphased.push(item);
+function openRouterAnswerMessages(output: unknown): any[] {
+	// Some models send an unlabeled preamble before searching. Keep the last group of answer messages.
+	const items = asArray(output);
+	const messages: any[] = [];
+	for (let i = items.length - 1; i >= 0; i--) {
+		const item = items[i];
+		if (messages.length && isOpenRouterWebSearch(item?.type)) break;
+		if (item?.type === "message" && item.phase !== "commentary" && item.status !== "in_progress") messages.push(item);
 	}
-	if (trailingSearch && rawOutput.status === "incomplete" && unphased[0]?.status !== "incomplete") return [];
-	return unphased.reverse();
+	const final = messages.filter((item) => item.phase === "final_answer");
+	return (final.length ? final : messages).reverse();
 }
 
-function openRouterAnswer(rawOutput: any): string | null {
-	const messages = openRouterAnswerMessages(rawOutput);
-	const refusals = byType(pluck(messages, "content"), "refusal");
-	if (refusals.length || rawOutput?.incomplete_details?.reason === "content_filter") {
-		return joinText(refusals.map((part) => part.refusal));
+export function openRouterResponseText(rawOutput: any): string | null {
+	const messages = openRouterAnswerMessages(rawOutput?.output);
+	if (rawOutput?.incomplete_details?.reason === "content_filter") {
+		return joinText(byType(pluck(messages, "content"), "refusal").map((part) => part.refusal));
 	}
 	return joinText(
 		messages.map((message) =>
@@ -203,7 +190,7 @@ function openRouterAnswer(rawOutput: any): string | null {
 export function extractTextFromOpenRouter(rawOutput: any): string {
 	return firstText("No text content found in OpenRouter output.", [
 		() => textOrNull(rawOutput?.choices?.[0]?.message?.content),
-		() => openRouterAnswer(rawOutput),
+		() => openRouterResponseText(rawOutput),
 	]);
 }
 
@@ -436,11 +423,6 @@ export function storableText(text: unknown): string | null {
 }
 
 export function tryExtractTextContent(rawOutput: unknown, providerOrEngine: string): string | null {
-	// The Responses reader returns null for missing text, so a literal model
-	// answer like "No content." can't be confused with a display placeholder.
-	if (providerOrEngine === "openrouter" && rawOutput && typeof rawOutput === "object" && "output" in rawOutput) {
-		return textOrNull(openRouterAnswer(rawOutput)?.replaceAll("\u0000", ""));
-	}
 	return storableText(extractTextContent(rawOutput, providerOrEngine));
 }
 
@@ -570,7 +552,7 @@ export function extractCitationsFromOpenRouter(rawOutput: any): Citation[] {
 		}
 		if (rawOutput?.incomplete_details?.reason === "content_filter") return;
 		// OpenRouter can mark every annotation uncited, even URLs linked in the answer.
-		const parts = byType(pluck(openRouterAnswerMessages(rawOutput), "content"), "output_text");
+		const parts = byType(pluck(openRouterAnswerMessages(rawOutput?.output), "content"), "output_text");
 		for (const source of byType(pluck(parts, "annotations"), "url_citation")) add(source.url, source.title);
 	});
 }

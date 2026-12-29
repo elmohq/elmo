@@ -1,6 +1,6 @@
 import { isOpenRouterPerplexity } from "@workspace/config/scrape-targets";
 import { getCredential } from "../../secrets";
-import { extractCitationsFromOpenRouter, isOpenRouterWebSearch, tryExtractTextContent } from "../../text-extraction";
+import { extractCitationsFromOpenRouter, isOpenRouterWebSearch, openRouterResponseText } from "../../text-extraction";
 import { API_PROVIDER_MAX_OUTPUT_TOKENS, configuredWhen, reportedWebQueries, warnIfOutputCapped } from "../config";
 import type {
 	Provider,
@@ -84,7 +84,7 @@ async function runResponses(modelSlug: string, prompt: string, webSearch: boolea
 		const code = /^[a-z0-9_]{1,64}$/i.test(String(reason ?? "")) ? reason : "unknown";
 		throw new Error(`OpenRouter Responses API failed (HTTP ${res.status}, model=${modelSlug}, reason=${code})`);
 	}
-	if (!tryExtractTextContent(data, "openrouter")) {
+	if (!openRouterResponseText(data)) {
 		throw new Error(
 			`OpenRouter Responses API returned no answer (model=${modelSlug}, status=${stopped ?? data.status})`,
 		);

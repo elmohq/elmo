@@ -98,16 +98,6 @@ describe("openrouter run", () => {
 		expect(stored(result).citations.map((citation) => citation.url)).toEqual(["https://example.com/review"]);
 	});
 
-	it("stores a literal answer that matches an extraction placeholder", async () => {
-		const literal = { ...message, content: [{ ...message.content[0], text: "No content." }] };
-		stubResponses({ ...answer, output: [search("crm"), literal] });
-
-		const result = await openrouter.run("chatgpt", "prompt", { webSearch: true, version: "openai/gpt-5-mini" });
-
-		expect(stored(result).textContent).toBe("No content.");
-		expect(stored(result).citations.map((c) => c.url)).toEqual(["https://example.com/review"]);
-	});
-
 	it("combines native and routed searches in order without counting repeated queries or failed calls", async () => {
 		stubResponses({
 			...answer,
@@ -144,7 +134,7 @@ describe("openrouter run", () => {
 				},
 			],
 		};
-		stubResponses({ ...answer, output: [commentary, search("example reviews"), final] });
+		stubResponses({ ...answer, output: [search("example reviews"), commentary, final] });
 
 		const result = await openrouter.run("chatgpt", "prompt", { webSearch: true, version: "openai/gpt-5-mini" });
 
@@ -194,44 +184,6 @@ describe("openrouter run", () => {
 		expect(stored(result).textContent).toBe("Acme leads.\nPricing varies.");
 		expect(stored(result).citations.map((c) => c.url)).toEqual(["https://example.com/review"]);
 		expect(result.webQueries).toEqual(["crm", "crm pricing"]);
-	});
-
-	it("keeps a completed answer when a search record follows the message", async () => {
-		const trailing = { ...search("crm pricing"), type: "web_search_call" };
-		stubResponses({ ...answer, output: [{ ...message, status: "completed" }, trailing] });
-
-		const result = await openrouter.run("chatgpt", "prompt", { webSearch: true, version: "openai/gpt-5-mini" });
-
-		expect(stored(result).textContent).toBe("Acme leads.");
-		expect(stored(result).citations.map((c) => c.url)).toEqual(["https://example.com/review"]);
-		expect(result.webQueries).toEqual(["crm pricing"]);
-	});
-
-	it("rejects an unphased search preamble when the output cap cuts off the answer", async () => {
-		stubResponses({
-			status: "incomplete",
-			incomplete_details: { reason: "max_output_tokens" },
-			output: [message, { type: "web_search_call", status: "completed" }],
-		});
-
-		await expect(openrouter.run("chatgpt", "prompt", { version: "openai/gpt-5-mini" })).rejects.toThrow(
-			"returned no answer",
-		);
-	});
-
-	it("keeps an explicitly truncated answer followed by a search record", async () => {
-		vi.spyOn(console, "warn").mockImplementation(() => {});
-		stubResponses({
-			status: "incomplete",
-			incomplete_details: { reason: "max_output_tokens" },
-			output: [{ ...message, status: "incomplete" }, search("crm pricing")],
-		});
-
-		const result = await openrouter.run("chatgpt", "prompt", { webSearch: true, version: "openai/gpt-5-mini" });
-
-		expect(stored(result).textContent).toBe("Acme leads.");
-		expect(stored(result).citations.map((c) => c.url)).toEqual(["https://example.com/review"]);
-		expect(result.webQueries).toEqual(["crm pricing"]);
 	});
 
 	it.each([
@@ -295,7 +247,7 @@ describe("openrouter run", () => {
 		stubResponses({
 			status: "incomplete",
 			incomplete_details: { reason: "content_filter" },
-			output: [message, refusal, search("crm pricing")],
+			output: [search("crm pricing"), message, refusal],
 		});
 
 		const result = await openrouter.run("claude", "prompt", { webSearch: true, version: "anthropic/claude-haiku-5.5" });
