@@ -4,7 +4,6 @@ import { isPlanKey, PLAN_KEYS, type PlanKey } from "@workspace/config/plans";
 export const ADMIN_BRAND_STATUSES = [
 	"late",
 	"unscheduled",
-	"awaiting_check",
 	"on_schedule",
 	"payment_paused",
 	"churned",
@@ -22,7 +21,6 @@ export type AdminStatusGroup = (typeof ADMIN_STATUS_GROUPS)[number];
 const GROUP_BY_STATUS: Record<AdminBrandStatus, AdminStatusGroup> = {
 	late: "attention",
 	unscheduled: "attention",
-	awaiting_check: "running",
 	on_schedule: "running",
 	payment_paused: "inactive",
 	churned: "inactive",
@@ -53,10 +51,11 @@ interface BrandFacts {
 	brandEnabled: boolean;
 	enabledPrompts: number;
 	enabledModels: string[] | null;
-	firstPoolPosition: number | null;
-	entitlements: Pick<Entitlements, "standing" | "maxPrompts">;
+	isPastPromptLimit: boolean;
+	entitlements: Pick<Entitlements, "standing">;
 	subscriptionStatus: string | null;
-	health: { trackedPrompts: number; latePrompts: number } | null;
+	trackedPrompts: number;
+	latePrompts: number;
 }
 
 export function resolveBrandStatus(input: BrandFacts): AdminBrandStatus {
@@ -68,16 +67,10 @@ export function resolveBrandStatus(input: BrandFacts): AdminBrandStatus {
 	}
 	if (!input.brandEnabled) return "brand_disabled";
 	if (input.enabledPrompts === 0) return "no_prompts";
-	if (!input.health) return "awaiting_check";
-	if (input.health.latePrompts > 0) return "late";
-	if (input.health.trackedPrompts > 0) return "on_schedule";
-	return whyNothingRuns(input);
-}
-
-function whyNothingRuns({ enabledModels, firstPoolPosition, entitlements: { maxPrompts } }: BrandFacts) {
-	if (enabledModels?.length === 0) return "no_platforms";
-	const isPastLimit = maxPrompts !== null && firstPoolPosition !== null && firstPoolPosition > maxPrompts;
-	return isPastLimit ? "over_prompt_limit" : "unscheduled";
+	if (input.latePrompts > 0) return "late";
+	if (input.trackedPrompts > 0) return "on_schedule";
+	if (input.enabledModels?.length === 0) return "no_platforms";
+	return input.isPastPromptLimit ? "over_prompt_limit" : "unscheduled";
 }
 
 type AdminPlanState = "active" | "trialing" | "canceling" | "past_due" | "paused" | "canceled" | "none";

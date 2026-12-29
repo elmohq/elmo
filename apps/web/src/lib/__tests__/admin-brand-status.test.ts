@@ -5,33 +5,33 @@ const paying = {
 	brandEnabled: true,
 	enabledPrompts: 5,
 	enabledModels: null,
-	firstPoolPosition: 1,
-	entitlements: { standing: "active" as const, maxPrompts: 50 },
+	isPastPromptLimit: false,
+	entitlements: { standing: "active" as const },
 	subscriptionStatus: "active",
-	health: { trackedPrompts: 5, latePrompts: 0 },
+	trackedPrompts: 5,
+	latePrompts: 0,
 };
-const lateHealth = { trackedPrompts: 5, latePrompts: 3 };
 
 describe("resolveBrandStatus", () => {
 	it("reads late prompts as late only for an account that is owed runs", () => {
-		expect(resolveBrandStatus({ ...paying, health: lateHealth })).toBe("late");
-		const none = { ...paying, health: lateHealth, entitlements: { standing: "none" as const, maxPrompts: 0 } };
+		expect(resolveBrandStatus({ ...paying, latePrompts: 3 })).toBe("late");
+		const none = { ...paying, latePrompts: 3, entitlements: { standing: "none" as const } };
 		expect(resolveBrandStatus({ ...none, subscriptionStatus: "canceled" })).toBe("churned");
 		expect(resolveBrandStatus({ ...none, subscriptionStatus: "unpaid" })).toBe("payment_paused");
 		expect(resolveBrandStatus({ ...none, subscriptionStatus: "incomplete" })).toBe("no_plan");
 		expect(resolveBrandStatus({ ...none, subscriptionStatus: null })).toBe("no_plan");
-		expect(
-			resolveBrandStatus({ ...paying, health: lateHealth, entitlements: { standing: "paused", maxPrompts: 0 } }),
-		).toBe("payment_paused");
+		expect(resolveBrandStatus({ ...paying, latePrompts: 3, entitlements: { standing: "paused" } })).toBe(
+			"payment_paused",
+		);
 	});
 
 	it("still expects runs through the past-due grace period", () => {
 		const grace = {
 			...paying,
-			entitlements: { standing: "grace" as const, maxPrompts: 50 },
+			entitlements: { standing: "grace" as const },
 			subscriptionStatus: "past_due",
 		};
-		expect(resolveBrandStatus({ ...grace, health: lateHealth })).toBe("late");
+		expect(resolveBrandStatus({ ...grace, latePrompts: 3 })).toBe("late");
 	});
 
 	it("judges a self-hosted brand on its runs alone", () => {
@@ -39,27 +39,20 @@ describe("resolveBrandStatus", () => {
 	});
 
 	it("explains brands that are idle on purpose", () => {
-		expect(resolveBrandStatus({ ...paying, brandEnabled: false, health: lateHealth })).toBe("brand_disabled");
-		expect(resolveBrandStatus({ ...paying, enabledPrompts: 0, health: null })).toBe("no_prompts");
+		expect(resolveBrandStatus({ ...paying, brandEnabled: false, latePrompts: 3 })).toBe("brand_disabled");
+		expect(resolveBrandStatus({ ...paying, enabledPrompts: 0, trackedPrompts: 0 })).toBe("no_prompts");
 	});
 
 	it("flags a brand that should run but has nothing to run", () => {
-		const status = resolveBrandStatus({ ...paying, health: { trackedPrompts: 0, latePrompts: 0 } });
+		const status = resolveBrandStatus({ ...paying, trackedPrompts: 0 });
 		expect(status).toBe("unscheduled");
 		expect(statusGroup(status)).toBe("attention");
 	});
 
 	it("doesn't flag a brand that has nothing to run by its own setup", () => {
-		const idle = { ...paying, health: { trackedPrompts: 0, latePrompts: 0 } };
+		const idle = { ...paying, trackedPrompts: 0 };
 		expect(resolveBrandStatus({ ...idle, enabledModels: [] })).toBe("no_platforms");
-		expect(resolveBrandStatus({ ...idle, firstPoolPosition: 51 })).toBe("over_prompt_limit");
-		expect(resolveBrandStatus({ ...idle, firstPoolPosition: 50 })).toBe("unscheduled");
-		const unlimited = { standing: "active" as const, maxPrompts: null };
-		expect(resolveBrandStatus({ ...idle, firstPoolPosition: 51, entitlements: unlimited })).toBe("unscheduled");
-	});
-
-	it("doesn't call an unchecked brand healthy or late", () => {
-		expect(resolveBrandStatus({ ...paying, health: null })).toBe("awaiting_check");
+		expect(resolveBrandStatus({ ...idle, isPastPromptLimit: true })).toBe("over_prompt_limit");
 	});
 });
 

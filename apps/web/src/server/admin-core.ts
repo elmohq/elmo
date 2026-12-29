@@ -3,19 +3,11 @@ import { getModelMeta } from "@workspace/config/models";
 import { parseScrapeTargets } from "@workspace/config/scrape-targets";
 import { getDefaultDelayHours } from "@workspace/lib/constants";
 import { db } from "@workspace/lib/db/db";
-import {
-	brandRunDays,
-	brandRunHealth,
-	brands,
-	organization,
-	promptRuns,
-	prompts,
-	rollupPromptRuns,
-	usageEvents,
-} from "@workspace/lib/db/schema";
+import { brands, organization, promptRuns, prompts, rollupPromptRuns, usageEvents } from "@workspace/lib/db/schema";
 import { getOrgBillingStates, getOrgEntitlements, type OrgBillingState } from "@workspace/lib/entitlements";
 import { PROCESS_PROMPT_QUEUE } from "@workspace/lib/queues/prompt-jobs";
 import {
+	computePoolPositions,
 	lastRunQueryWindowMs,
 	OVERDUE_ALERT_GRACE_MS,
 	type PromptRunPlan,
@@ -52,6 +44,12 @@ async function resolveWindow(lookback: LookbackPeriod): Promise<DayWindow> {
 	return adminDayWindow(lookback, new Date(), iso(row?.at ?? null)?.slice(0, 10) ?? null);
 }
 
+const inWindow = ({ from, to }: DayWindow) => sql`
+	${rollupPromptRuns.bucket} >= ${from}::timestamp AT TIME ZONE 'UTC'
+	AND ${rollupPromptRuns.bucket} < (${to}::date + 1)::timestamp AT TIME ZONE 'UTC'
+`;
+const runDay = sql`(${rollupPromptRuns.bucket} AT TIME ZONE 'UTC')::date`;
+
 export interface AdminBrandRow {
 	id: string;
 	slug: string | null;
@@ -65,11 +63,10 @@ export interface AdminBrandRow {
 	status: AdminBrandStatus;
 	plan: AdminPlan | null;
 	enabledPrompts: number;
-	trackedPrompts: number | null;
+	trackedPrompts: number;
 	addedPrompts: number;
 	latePrompts: number;
 	failingPrompts: number;
-	lateSince: string | null;
 	runs: number;
 	lastRunAt: string | null;
 }
@@ -83,17 +80,104 @@ function cadenceOf(entitlements: Entitlements, overrideHours: number | null) {
 	return { defaultCadenceHours, cadenceHours: Math.max(overrideHours ?? 0, defaultCadenceHours) };
 }
 
-function latenessOf(status: AdminBrandStatus, health: typeof brandRunHealth.$inferSelect | null) {
-	if (status !== "late" || !health) return { latePrompts: 0, failingPrompts: 0, lateSince: null };
-	return {
-		latePrompts: health.latePrompts,
-		failingPrompts: health.failingPrompts,
-		lateSince: iso(health.lateSince),
-	};
+type BrandRecord = Pick<
+	typeof brands.$inferSelect,
+	"id" | "enabled" | "enabledModels" | "delayOverrideHours" | "organizationId"
+>;
+type PromptRecord = Pick<typeof prompts.$inferSelect, "id" | "brandId" | "createdAt" | "premiumModels">;
+
+function resolvePlans(
+	brand: BrandRecord,
+	entitlements: Entitlements,
+	orgPrompts: PromptRecord[],
+	ownPrompts: PromptRecord[],
+): Map<string, PromptRunPlan> {
+	return resolveBrandPromptRunPlans({
+		scrapeTargets: parseScrapeTargets(process.env.SCRAPE_TARGETS),
+		defaultDelayHours: getDefaultDelayHours(),
+		entitlements,
+		orgPrompts,
+		brand,
+		prompts: brand.enabled ? ownPrompts : [],
+	});
 }
 
-async function loadBrandRows(window: DayWindow): Promise<AdminBrandRow[]> {
-	const [brandRows, promptCounts, poolRows, healthRows, runRows, lastRunRows] = await Promise.all([
+function groupBy<T>(rows: T[], keyOf: (row: T) => string): Map<string, T[]> {
+	const groups = new Map<string, T[]>();
+	for (const row of rows) {
+		const group = groups.get(keyOf(row));
+		if (group) group.push(row);
+		else groups.set(keyOf(row), [row]);
+	}
+	return groups;
+}
+
+interface BrandHealth {
+	trackedPrompts: number;
+	latePrompts: number;
+	failingPrompts: number;
+	isPastPromptLimit: boolean;
+}
+
+/** Judged by the worker's own rules and grace, over the prompts it schedules: those of enabled brands. */
+async function loadBrandHealth(
+	brandRows: BrandRecord[],
+	enabledPrompts: PromptRecord[],
+	billing: Map<string, OrgBillingState>,
+): Promise<Map<string, BrandHealth>> {
+	const running = brandRows.filter(
+		(brand) => brand.enabled && billing.get(brand.organizationId)?.entitlements.trackingActive,
+	);
+	const orgByBrand = new Map(running.map((brand) => [brand.id, brand.organizationId]));
+	const scheduled = enabledPrompts.filter((prompt) => orgByBrand.has(prompt.brandId));
+	const promptsByBrand = groupBy(scheduled, (prompt) => prompt.brandId);
+	const promptsByOrg = groupBy(scheduled, (prompt) => orgByBrand.get(prompt.brandId) ?? "");
+	const withinLimit = new Set<string>();
+	const plans = new Map<string, PromptRunPlan>();
+	for (const [orgId, orgPrompts] of promptsByOrg) {
+		const { maxPrompts, premiumPool } = (billing.get(orgId) as OrgBillingState).entitlements;
+		for (const id of computePoolPositions(orgPrompts, { maxPrompts, premiumPool }).withinPromptPool) {
+			withinLimit.add(id);
+		}
+	}
+	for (const brand of running) {
+		const { entitlements } = billing.get(brand.organizationId) as OrgBillingState;
+		try {
+			const orgPrompts = promptsByOrg.get(brand.organizationId) ?? [];
+			for (const [id, plan] of resolvePlans(brand, entitlements, orgPrompts, promptsByBrand.get(brand.id) ?? []))
+				plans.set(id, plan);
+		} catch {
+			// The brand's detail shows why its platforms don't resolve.
+		}
+	}
+
+	const [lastRuns, failing] = await Promise.all([loadRecentRuns(plans), loadFailingPrompts()]);
+	const now = Date.now();
+	return new Map(
+		running.map(({ id }) => {
+			const own = promptsByBrand.get(id) ?? [];
+			const tracked = own.filter((prompt) => (plans.get(prompt.id)?.targets.length ?? 0) > 0);
+			const late = tracked.filter((prompt) => {
+				const statuses = targetStatuses(prompt, plans.get(prompt.id)?.targets ?? [], lastRuns, now);
+				return Object.values(statuses).some((target) => target.isLate);
+			});
+			return [
+				id,
+				{
+					trackedPrompts: tracked.length,
+					latePrompts: late.length,
+					failingPrompts: late.filter((prompt) => failing.has(prompt.id)).length,
+					isPastPromptLimit: own.length > 0 && !own.some((prompt) => withinLimit.has(prompt.id)),
+				},
+			];
+		}),
+	);
+}
+
+const NOT_RUNNING: BrandHealth = { trackedPrompts: 0, latePrompts: 0, failingPrompts: 0, isPastPromptLimit: false };
+
+async function loadBrands() {
+	const [brandRows, enabledPrompts] = await Promise.all([
 		db
 			.select({
 				id: brands.id,
@@ -111,53 +195,61 @@ async function loadBrandRows(window: DayWindow): Promise<AdminBrandRow[]> {
 			.innerJoin(organization, eq(organization.id, brands.organizationId)),
 		db
 			.select({
+				id: prompts.id,
 				brandId: prompts.brandId,
-				enabled: sql<number>`(count(*) FILTER (WHERE ${prompts.enabled}))::int`,
-				added: sql<number>`(count(*) FILTER (WHERE ${prompts.enabled} AND (${prompts.createdAt} AT TIME ZONE 'UTC')::date BETWEEN ${window.from}::date AND ${window.to}::date))::int`,
+				createdAt: prompts.createdAt,
+				premiumModels: prompts.premiumModels,
 			})
 			.from(prompts)
-			.groupBy(prompts.brandId),
-		rowsOf<{ brand_id: string; first: number }>(sql`
-			SELECT brand_id, min(position)::int AS first FROM (
-				SELECT p.brand_id, row_number() OVER (PARTITION BY b.organization_id ORDER BY p.created_at, p.id) AS position
-				FROM ${prompts} p JOIN ${brands} b ON b.id = p.brand_id
-				WHERE p.enabled AND b.enabled
-			) pool GROUP BY brand_id
-		`),
-		db.select().from(brandRunHealth),
-		db
-			.select({ brandId: brandRunDays.brandId, runs: sql<number>`sum(${brandRunDays.runs})::int` })
-			.from(brandRunDays)
-			.where(sql`${brandRunDays.day} BETWEEN ${window.from}::date AND ${window.to}::date`)
-			.groupBy(brandRunDays.brandId),
-		rowsOf<{ brand_id: string; last_run_at: Date | string }>(sql`
-			SELECT b.id AS brand_id, latest.last_run_at
-			FROM ${brands} b
-			CROSS JOIN LATERAL (
-				SELECT last_run_at FROM ${brandRunDays} WHERE brand_id = b.id ORDER BY day DESC LIMIT 1
-			) latest
-		`),
+			.where(eq(prompts.enabled, true)),
 	]);
 	const billing = await getOrgBillingStates([...new Set(brandRows.map((brand) => brand.organizationId))]);
+	return {
+		brandRows,
+		enabledPrompts,
+		billing,
+		healthByBrand: await loadBrandHealth(brandRows, enabledPrompts, billing),
+	};
+}
 
-	const promptsByBrand = new Map(promptCounts.map((row) => [row.brandId, row]));
-	const firstPoolPositions = new Map(poolRows.map((row) => [row.brand_id, row.first]));
-	const healthByBrand = new Map(healthRows.map((row) => [row.brandId, row]));
+async function loadBrandRows(window: DayWindow): Promise<AdminBrandRow[]> {
+	const [{ brandRows, enabledPrompts, billing, healthByBrand }, runRows, lastRunRows] = await Promise.all([
+		loadBrands(),
+		db
+			.select({ brandId: rollupPromptRuns.brandId, runs: sql<number>`sum(${rollupPromptRuns.runs})::int` })
+			.from(rollupPromptRuns)
+			.where(inWindow(window))
+			.groupBy(rollupPromptRuns.brandId),
+		rowsOf<{ brand_id: string; last_run_at: Date | string }>(sql`
+			SELECT b.id AS brand_id, max(r.last_run_at) AS last_run_at
+			FROM ${brands} b
+			CROSS JOIN LATERAL (
+				SELECT bucket FROM ${rollupPromptRuns} WHERE brand_id = b.id ORDER BY bucket DESC LIMIT 1
+			) latest
+			JOIN ${rollupPromptRuns} r ON r.brand_id = b.id AND r.bucket = latest.bucket
+			GROUP BY b.id
+		`),
+	]);
+	const promptsByBrand = groupBy(enabledPrompts, (prompt) => prompt.brandId);
 	const runsByBrand = new Map(runRows.map((row) => [row.brandId, row.runs]));
 	const lastRunByBrand = new Map(lastRunRows.map((row) => [row.brand_id, row.last_run_at]));
+	const isAdded = ({ createdAt }: PromptRecord) => {
+		const day = createdAt.toISOString().slice(0, 10);
+		return day >= window.from && day <= window.to;
+	};
 
 	return brandRows.map((brand) => {
 		const { entitlements, subscription } = billing.get(brand.organizationId) as OrgBillingState;
-		const counts = promptsByBrand.get(brand.id) ?? { enabled: 0, added: 0 };
-		const health = healthByBrand.get(brand.id) ?? null;
+		const ownPrompts = promptsByBrand.get(brand.id) ?? [];
+		const { isPastPromptLimit, ...health } = healthByBrand.get(brand.id) ?? NOT_RUNNING;
 		const status = resolveBrandStatus({
 			brandEnabled: brand.enabled,
-			enabledPrompts: counts.enabled,
+			enabledPrompts: ownPrompts.length,
 			enabledModels: brand.enabledModels,
-			firstPoolPosition: firstPoolPositions.get(brand.id) ?? null,
+			isPastPromptLimit,
 			entitlements,
 			subscriptionStatus: subscription?.status ?? null,
-			health,
+			...health,
 		});
 		return {
 			id: brand.id,
@@ -170,10 +262,9 @@ async function loadBrandRows(window: DayWindow): Promise<AdminBrandRow[]> {
 			...cadenceOf(entitlements, brand.delayOverrideHours),
 			status,
 			plan: entitlements.unlimited ? null : describePlan(entitlements, subscription),
-			enabledPrompts: counts.enabled,
-			trackedPrompts: health?.trackedPrompts ?? null,
-			...latenessOf(status, health),
-			addedPrompts: counts.added,
+			enabledPrompts: ownPrompts.length,
+			addedPrompts: ownPrompts.filter(isAdded).length,
+			...health,
 			runs: runsByBrand.get(brand.id) ?? 0,
 			lastRunAt: iso(lastRunByBrand.get(brand.id) ?? null),
 		};
@@ -221,12 +312,12 @@ async function loadRunTrends(brandIds: string[], { from, to }: DayWindow): Promi
 	const steps = Math.ceil(days / stepDays);
 	const trends = new Map(brandIds.map((id) => [id, Array<number>(steps).fill(0)]));
 	if (brandIds.length === 0) return trends;
-	const stepsAgo = sql<number>`((${to}::date - ${brandRunDays.day}) / ${sql.raw(String(stepDays))})::int`;
+	const stepsAgo = sql<number>`((${to}::date - ${runDay}) / ${sql.raw(String(stepDays))})::int`;
 	const rows = await db
-		.select({ brandId: brandRunDays.brandId, stepsAgo, runs: sql<number>`sum(${brandRunDays.runs})::int` })
-		.from(brandRunDays)
-		.where(and(inArray(brandRunDays.brandId, brandIds), sql`${brandRunDays.day} BETWEEN ${from}::date AND ${to}::date`))
-		.groupBy(brandRunDays.brandId, sql`2`);
+		.select({ brandId: rollupPromptRuns.brandId, stepsAgo, runs: sql<number>`sum(${rollupPromptRuns.runs})::int` })
+		.from(rollupPromptRuns)
+		.where(and(inArray(rollupPromptRuns.brandId, brandIds), inWindow({ from, to })))
+		.groupBy(rollupPromptRuns.brandId, sql`2`);
 	for (const row of rows) {
 		const trend = trends.get(row.brandId);
 		if (trend) trend[steps - 1 - row.stepsAgo] = row.runs;
@@ -303,10 +394,16 @@ export async function loadAdminTrends(lookback: LookbackPeriod): Promise<AdminTr
 				count(*) FILTER (WHERE NOT enabled) AS disabled
 			FROM ${prompts} GROUP BY 1
 		),
+		brand_days AS MATERIALIZED (
+			SELECT brand_id, (bucket AT TIME ZONE 'UTC')::date AS day, sum(runs) AS runs
+			FROM ${rollupPromptRuns}
+			WHERE bucket >= (${start} - ${ACTIVE_DAYS}::int + 1)::timestamp AT TIME ZONE 'UTC'
+				AND bucket < (${to}::date + 1)::timestamp AT TIME ZONE 'UTC'
+			GROUP BY 1, 2
+		),
 		spans AS (
 			SELECT day AS start, least(day + ${ACTIVE_DAYS}::int, lead(day) OVER (PARTITION BY brand_id ORDER BY day)) AS stop
-			FROM ${brandRunDays}
-			WHERE day > ${start} - ${ACTIVE_DAYS}::int AND day <= ${to}::date
+			FROM brand_days
 		),
 		active_changes AS (
 			SELECT day, sum(change) AS change FROM (
@@ -316,8 +413,7 @@ export async function loadAdminTrends(lookback: LookbackPeriod): Promise<AdminTr
 			) changes GROUP BY day
 		),
 		day_runs AS (
-			SELECT day, sum(runs) AS runs FROM ${brandRunDays}
-			WHERE day BETWEEN ${from}::date AND ${to}::date GROUP BY day
+			SELECT day, sum(runs) AS runs FROM brand_days WHERE day >= ${from}::date GROUP BY day
 		)
 		SELECT
 			days.day::text AS date,
@@ -466,30 +562,37 @@ async function loadPendingJobs(promptIds: string[]): Promise<Map<string, Pending
 	return new Map(rows.map((row) => [row.prompt_id, row]));
 }
 
+async function loadFailingPrompts(): Promise<Set<string>> {
+	if (!(await hasQueueTables())) return new Set();
+	const rows = await rowsOf<{ id: string }>(sql`
+		SELECT data->>'promptId' AS id FROM pgboss.job
+		WHERE name = ${PROCESS_PROMPT_QUEUE}
+			AND state IN ('created', 'retry', 'active')
+			AND (data->>'consecutiveFailures')::int > 0
+	`);
+	return new Set(rows.map((row) => row.id));
+}
+
 const lastRunKey = (promptId: string, target: string) => `${promptId}|${target}`;
 
-/**
- * Judged on the raw runs the worker goes by, since rollups wait for the mention
- * judge. Those are only read back as far as the worker looks; a target with
- * nothing there takes its older last run from the rollups.
- */
-async function loadLastRuns(plans: Map<string, PromptRunPlan>): Promise<Map<string, Date>> {
-	const planned = [...plans].filter(([, plan]) => plan.targets.length > 0);
-	const lastRuns = new Map<string, Date>();
-	if (planned.length === 0) return lastRuns;
+function byTarget(
+	rows: { promptId: string; model: string; provider: string | null; web: boolean; at: Date | null }[],
+): Map<string, Date> {
+	return new Map(
+		rows.flatMap(({ promptId, model, provider, web, at }) =>
+			provider && at ? [[lastRunKey(promptId, targetKey({ model, provider, webSearch: web })), at] as const] : [],
+		),
+	);
+}
 
-	const record = (
-		rows: { promptId: string; model: string; provider: string | null; web: boolean; at: Date | null }[],
-	) => {
-		for (const row of rows) {
-			if (!row.provider || !row.at) continue;
-			const target = targetKey({ model: row.model, provider: row.provider, webSearch: row.web });
-			lastRuns.set(lastRunKey(row.promptId, target), row.at);
-		}
-	};
-
-	const slowest = Math.max(...planned.map(([, plan]) => slowestIntervalHours(plan.targets)));
-	record(
+/** The raw runs the worker goes by, since rollups wait for the mention judge, read back as far as it looks. */
+async function loadRecentRuns(plans: Map<string, PromptRunPlan>, promptIds?: string[]): Promise<Map<string, Date>> {
+	const intervals = [...plans.values()]
+		.filter((plan) => plan.targets.length > 0)
+		.map((plan) => slowestIntervalHours(plan.targets));
+	if (intervals.length === 0) return new Map();
+	const slowest = intervals.reduce((a, b) => Math.max(a, b));
+	return byTarget(
 		await db
 			.select({
 				promptId: promptRuns.promptId,
@@ -501,22 +604,27 @@ async function loadLastRuns(plans: Map<string, PromptRunPlan>): Promise<Map<stri
 			.from(promptRuns)
 			.where(
 				and(
-					inArray(
-						promptRuns.promptId,
-						planned.map(([id]) => id),
-					),
+					promptIds && inArray(promptRuns.promptId, promptIds),
 					gt(promptRuns.createdAt, new Date(Date.now() - lastRunQueryWindowMs(slowest))),
 				),
 			)
 			.groupBy(promptRuns.promptId, promptRuns.model, promptRuns.provider, promptRuns.webSearchEnabled),
 	);
+}
 
+/** A target with no recent run takes its older last run from the rollups. */
+async function loadLastRuns(plans: Map<string, PromptRunPlan>): Promise<Map<string, Date>> {
+	const planned = [...plans].filter(([, plan]) => plan.targets.length > 0);
+	if (planned.length === 0) return new Map();
+	const recent = await loadRecentRuns(
+		plans,
+		planned.map(([id]) => id),
+	);
 	const unseen = planned
-		.filter(([id, plan]) => plan.targets.some((target) => !lastRuns.has(lastRunKey(id, targetKey(target.config)))))
+		.filter(([id, plan]) => plan.targets.some((target) => !recent.has(lastRunKey(id, targetKey(target.config)))))
 		.map(([id]) => id);
-	if (unseen.length === 0) return lastRuns;
-	const recent = new Map(lastRuns);
-	record(
+	if (unseen.length === 0) return recent;
+	const older = byTarget(
 		await db
 			.select({
 				promptId: rollupPromptRuns.promptId,
@@ -534,7 +642,7 @@ async function loadLastRuns(plans: Map<string, PromptRunPlan>): Promise<Map<stri
 				rollupPromptRuns.webSearchEnabled,
 			),
 	);
-	return new Map([...lastRuns, ...recent]);
+	return new Map([...older, ...recent]);
 }
 
 function targetColumns(plans: Iterable<PromptRunPlan>): AdminBrandDetail["targetColumns"] {
@@ -593,14 +701,12 @@ export async function loadAdminBrandDetail(brandId: string): Promise<AdminBrandD
 	let plans = new Map<string, PromptRunPlan>();
 	let platformError: string | null = null;
 	try {
-		plans = resolveBrandPromptRunPlans({
-			scrapeTargets: parseScrapeTargets(process.env.SCRAPE_TARGETS),
-			defaultDelayHours: getDefaultDelayHours(),
-			entitlements,
-			orgPrompts: orgPrompts.filter((prompt) => prompt.enabled),
+		plans = resolvePlans(
 			brand,
-			prompts: brand.enabled ? brandPrompts.filter((prompt) => prompt.enabled) : [],
-		});
+			entitlements,
+			orgPrompts.filter((prompt) => prompt.enabled),
+			brandPrompts.filter((prompt) => prompt.enabled),
+		);
 	} catch (error) {
 		platformError = error instanceof Error ? error.message : String(error);
 	}

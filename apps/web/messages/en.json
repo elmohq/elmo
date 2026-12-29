@@ -1453,7 +1453,7 @@
 	"admin_dashboard_subtitle": "Growth, run health, and every brand on this instance.",
 	"worker_never_checked": "The worker hasn't checked in",
 	"worker_check_stale": "The worker last checked schedules {ago}",
-	"worker_check_stale_detail": "It normally checks every 5 minutes. Until it does again, late runs aren't restarted and the statuses here may be out of date.",
+	"worker_check_stale_detail": "It normally checks every 5 minutes. Until it does again, late runs aren't restarted.",
 	"needs_attention": "Needs Attention",
 	"not_running": "Not Running",
 	"on_track": "On Track",
@@ -1463,7 +1463,6 @@
 	"runs": "Runs",
 	"brand_status_late": "Late",
 	"brand_status_unscheduled": "Nothing Scheduled",
-	"brand_status_awaiting_check": "Awaiting First Check",
 	"brand_status_on_schedule": "On Schedule",
 	"brand_status_payment_paused": "Paused for Payment",
 	"brand_status_churned": "Churned",
@@ -1472,7 +1471,6 @@
 	"brand_status_no_prompts": "No Prompts",
 	"brand_status_late_detail": "Runs are owed and at least 30 minutes overdue.",
 	"brand_status_unscheduled_detail": "The brand should be running, but its platform settings give it nothing to run on this deployment.",
-	"brand_status_awaiting_check_detail": "The worker hasn't checked this brand yet. It checks every 5 minutes.",
 	"brand_status_on_schedule_detail": "Every scheduled prompt has run on time.",
 	"brand_status_payment_paused_detail": "Payment failed and the grace period is over, so runs are stopped until it is paid.",
 	"brand_status_churned_detail": "The subscription was canceled, so no runs are owed.",
@@ -1480,7 +1478,6 @@
 	"brand_status_brand_disabled_detail": "The brand is turned off, so no runs are owed.",
 	"brand_status_no_prompts_detail": "The brand has no enabled prompts to run.",
 	"late_of_tracked": "{late} of {total} Late",
-	"late_since": "Started {ago}.",
 	"failing_at_provider": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],

@@ -1,7 +1,7 @@
 import { db } from "@workspace/lib/db/db";
-import { brandRunHealth, brands, prompts, subscription } from "@workspace/lib/db/schema";
+import { brands, prompts, subscription } from "@workspace/lib/db/schema";
 import { PROCESS_PROMPT_QUEUE, promptSingletonKey } from "@workspace/lib/queues/prompt-jobs";
-import { eq, like, sql } from "drizzle-orm";
+import { eq, inArray, like, sql } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { getBoss } from "@/lib/boss-client";
 import { expeditePendingJob, listAdminBrands, loadAdminBrandDetail, loadAdminTrends } from "@/server/admin-core";
@@ -30,11 +30,10 @@ beforeAll(async () => {
 	await createRun(churned, churnedPrompt, { at: "2026-03-02T12:00:00Z", brandMentioned: false });
 	await rebuildRollups(late);
 	await rebuildRollups(churned);
-	const checked = { trackedPrompts: 1, latePrompts: 1, checkedAt: new Date() };
-	await db.insert(brandRunHealth).values([
-		{ brandId: late, ...checked, failingPrompts: 1, lateSince: new Date("2026-03-05T00:00:00Z") },
-		{ brandId: churned, ...checked, failingPrompts: 0, lateSince: new Date("2026-03-05T00:00:00Z") },
-	]);
+	await db
+		.update(prompts)
+		.set({ createdAt: new Date("2026-02-01T00:00:00Z") })
+		.where(inArray(prompts.brandId, [late, churned]));
 	await db.insert(subscription).values([
 		{ id: `sub-${late}`, plan: "pro", referenceId: late, status: "active" },
 		{ id: `sub-${churned}`, plan: "basic", referenceId: churned, status: "canceled", endedAt: new Date("2026-03-03") },
@@ -43,6 +42,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
 	vi.stubEnv("DEPLOYMENT_MODE", "local");
+	vi.stubEnv("SCRAPE_TARGETS", "chatgpt:brightdata:online");
 });
 
 afterEach(() => vi.unstubAllEnvs());
@@ -60,15 +60,14 @@ describe("listAdminBrands", () => {
 		expect(await row(late)).toMatchObject({
 			status: "late",
 			plan: { key: "pro", state: "active" },
+			trackedPrompts: 1,
 			latePrompts: 1,
-			failingPrompts: 1,
-			lateSince: "2026-03-05T00:00:00.000Z",
+			failingPrompts: 0,
 		});
 		expect(await row(churned)).toMatchObject({
 			status: "churned",
 			plan: { key: "basic", state: "canceled" },
 			latePrompts: 0,
-			lateSince: null,
 		});
 		const { groups } = await listAdminBrands(all);
 		expect(groups).toEqual({ attention: 1, running: 0, inactive: 1 });
@@ -117,22 +116,47 @@ describe("listAdminBrands", () => {
 				Array.from({ length: 500 }, (_, n) => ({
 					brandId: late,
 					value: `limit filler ${n}`,
-					createdAt: new Date("2026-01-01T00:00:00Z"),
+					createdAt: new Date("2026-03-01T00:00:00Z"),
 				})),
 			);
-			const idle = { trackedPrompts: 0, latePrompts: 0, failingPrompts: 0, lateSince: null, checkedAt: new Date() };
-			await db.insert(brandRunHealth).values({ brandId: newer, ...idle });
-			await db.update(brandRunHealth).set(idle).where(eq(brandRunHealth.brandId, late));
+			await db
+				.update(brands)
+				.set({ enabledModels: ["not-a-model"] })
+				.where(eq(brands.id, late));
 			expect((await row(newer))?.status).toBe("over_prompt_limit");
 			expect((await row(late))?.status).toBe("unscheduled");
 		} finally {
 			await db.delete(prompts).where(like(prompts.value, "limit filler %"));
-			await db
-				.update(brandRunHealth)
-				.set({ trackedPrompts: 1, latePrompts: 1, failingPrompts: 1, lateSince: new Date("2026-03-05T00:00:00Z") })
-				.where(eq(brandRunHealth.brandId, late));
+			await db.update(brands).set({ enabledModels: null }).where(eq(brands.id, late));
 			await db.update(brands).set({ organizationId: newer }).where(eq(brands.id, newer));
 			await deleteBrand(newer);
+		}
+	});
+
+	it("calls a brand on schedule while its prompts have run recently, and late again once they lapse", async () => {
+		const brandId = await createBrand({ name: `${NAME} Current` });
+		try {
+			const promptId = await createPrompt(brandId);
+			expect(await row(brandId)).toMatchObject({ status: "on_schedule", trackedPrompts: 1, latePrompts: 0 });
+			await db
+				.update(prompts)
+				.set({ createdAt: new Date("2026-02-01") })
+				.where(eq(prompts.id, promptId));
+			expect(await row(brandId)).toMatchObject({ status: "late", latePrompts: 1 });
+			await createRun(brandId, promptId, { at: new Date(Date.now() - 3_600_000).toISOString(), brandMentioned: true });
+			expect(await row(brandId)).toMatchObject({ status: "on_schedule", latePrompts: 0 });
+		} finally {
+			await deleteBrand(brandId);
+		}
+	});
+
+	it("counts late prompts whose last cycle failed at the provider", async () => {
+		const boss = await getBoss();
+		await boss.send(PROCESS_PROMPT_QUEUE, { promptId: latePrompt, consecutiveFailures: 2 }, { startAfter: 3600 });
+		try {
+			expect(await row(late)).toMatchObject({ latePrompts: 1, failingPrompts: 1 });
+		} finally {
+			await db.execute(sql`DELETE FROM pgboss.job WHERE data->>'promptId' = ${latePrompt}`);
 		}
 	});
 
@@ -179,7 +203,6 @@ describe("loadAdminTrends", () => {
 describe("loadAdminBrandDetail", () => {
 	it("reports each target's last run, however old, and leaves disabled prompts without any", async () => {
 		vi.stubEnv("DEPLOYMENT_MODE", "local");
-		vi.stubEnv("SCRAPE_TARGETS", "chatgpt:brightdata:online");
 		const { prompts, targetColumns } = await loadAdminBrandDetail(late);
 		const [{ key }] = targetColumns;
 		expect(prompts[0]).toMatchObject({
@@ -190,7 +213,6 @@ describe("loadAdminBrandDetail", () => {
 	});
 
 	it("still lists a brand's prompts when its platforms don't resolve", async () => {
-		vi.stubEnv("SCRAPE_TARGETS", "chatgpt:brightdata:online");
 		await db
 			.update(brands)
 			.set({ enabledModels: ["not-a-model"] })
