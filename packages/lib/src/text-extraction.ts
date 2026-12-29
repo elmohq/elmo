@@ -159,8 +159,13 @@ export function extractCitationsFromDataforseoScraper(rawOutput: any): Citation[
 
 export function extractTextFromMistral(rawOutput: any): string {
 	return firstText("No text content found in Mistral output.", [
-		// Conversations API (web search enabled): outputs[].content[].text chunks.
-		() => joinPieces(asArray(rawOutput?.outputs).map((entry: any) => texts(asArray(entry?.content)))),
+		// Conversations API (web search enabled): content is a plain string, or typed chunks when tools cite sources.
+		() =>
+			joinPieces(
+				asArray(rawOutput?.outputs).map((entry: any) =>
+					typeof entry?.content === "string" ? [entry.content] : texts(asArray(entry?.content)),
+				),
+			),
 		// Chat Completions API (no web search): OpenAI-shaped.
 		() => textOrNull(rawOutput?.choices?.[0]?.message?.content),
 	]);

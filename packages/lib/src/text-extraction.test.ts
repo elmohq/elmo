@@ -266,6 +266,12 @@ describe("text-extraction", () => {
 			expect(extractTextFromMistral(rawOutput)).toBe("First entry.\n\nSecond entry.");
 		});
 
+		it("reads an output entry whose content is a plain string", () => {
+			const rawOutput = { outputs: [{ type: "message.output", content: "Spain won the final." }] };
+
+			expect(extractTextFromMistral(rawOutput)).toBe("Spain won the final.");
+		});
+
 		it("returns the placeholder when there is no text", () => {
 			expect(
 				extractTextFromMistral({ outputs: [{ type: "message.output", content: [reference("https://example.com")] }] }),
