@@ -26,6 +26,8 @@ const PROVIDER_COST_ESTIMATES_USD: Record<string, number> = {
 const ANTHROPIC_WEB_SEARCH_SURCHARGE_USD = 0.01;
 /** Z.ai bills its web_search tool per use on top of tokens. */
 const ZAI_WEB_SEARCH_SURCHARGE_USD = 0.01;
+/** Mistral bills its web_search connector per call on top of tokens, with no per-run cap; this assumes one call per run. */
+const MISTRAL_WEB_SEARCH_SURCHARGE_USD = 0.03;
 
 /**
  * Gemini bills Google Search grounding per search query it issues (plus tokens),
@@ -42,6 +44,9 @@ export function estimateRunCostUsd(provider: string | null, webSearchEnabled: bo
 	}
 	if (provider === "gemini-api" && webSearchEnabled) {
 		return base + GEMINI_GROUNDING_SURCHARGE_USD;
+	}
+	if (provider === "mistral-api" && webSearchEnabled) {
+		return base + MISTRAL_WEB_SEARCH_SURCHARGE_USD;
 	}
 	if (provider === "zai-api" && webSearchEnabled) {
 		return base + ZAI_WEB_SEARCH_SURCHARGE_USD;
