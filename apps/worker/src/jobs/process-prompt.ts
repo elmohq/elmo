@@ -59,12 +59,10 @@ export async function scheduleNextRun(
 			return;
 		}
 
-		// pg-boss assigns slots at send time. An active or completed job can hold the slot
-		// its successor needs, so serialize only the fallback that sends without a slot.
+		// pg-boss reserves slots at send time, so even a completed job can block its successor.
 		await db.transaction(async (tx) => {
 			await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('elmo-prompt-follow-up'), hashtext(${promptId}))`);
 			const connection = fromDrizzle(tx, sql);
-			// Manual retries have no singleton key. Lock the row so a worker can't claim it mid-update.
 			const {
 				rows: [waiting],
 			} = await tx.execute<{ id: string; later: boolean }>(sql`

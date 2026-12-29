@@ -68,7 +68,6 @@ describe("scheduleNextRun", () => {
 
 	it("queues a single follow-up when several sends hit the running job's slot", async () => {
 		await runningJob();
-		// Open both pools' connections up front so connection setup doesn't serialize the race.
 		const attempts = Array.from({ length: 5 });
 		await Promise.all(attempts.flatMap(() => [db.execute(sql`SELECT 1`), queuedJobs()]));
 
