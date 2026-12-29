@@ -156,12 +156,21 @@ export function extractTextFromGemini(rawOutput: any): string {
 	]);
 }
 
+export function isOpenRouterWebSearch(type: unknown): boolean {
+	return type === "web_search_call" || type === "openrouter:web_search";
+}
+
 function openRouterAnswerMessages(output: unknown): any[] {
-	const messages = byType(asArray(output), "message").filter(
-		(message) => message.phase !== "commentary" && message.status !== "in_progress",
-	);
-	const final = messages.filter((message) => message.phase === "final_answer");
-	return final.length ? final : messages;
+	const final: any[] = [];
+	const unphased: any[] = [];
+	for (const item of asArray(output)) {
+		// Some models omit phase markers on commentary before a search.
+		if (isOpenRouterWebSearch(item?.type)) unphased.length = 0;
+		if (item?.type !== "message" || item.status === "in_progress") continue;
+		if (item.phase === "final_answer") final.push(item);
+		else if (!item.phase) unphased.push(item);
+	}
+	return final.length ? final : unphased;
 }
 
 function openRouterAnswer(rawOutput: any): string | null {

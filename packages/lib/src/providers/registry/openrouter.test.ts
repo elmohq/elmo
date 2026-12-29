@@ -156,14 +156,37 @@ describe("openrouter run", () => {
 		expect(result.webQueries).toEqual(["unavailable"]);
 	});
 
-	it("keeps every answer message and its citations when the model omits phases", async () => {
+	it("keeps all answer messages after the last search when the model omits phases", async () => {
+		const preamble = {
+			...message,
+			content: [
+				{
+					type: "output_text",
+					text: "I'll check Example.",
+					annotations: [{ type: "url_citation", url: "https://example.com/preview" }],
+				},
+			],
+		};
 		const second = { ...message, content: [{ type: "output_text", text: "Pricing varies." }] };
-		stubResponses({ ...answer, output: [search("crm pricing"), message, second] });
+		stubResponses({ ...answer, output: [search("crm"), preamble, search("crm pricing"), message, second] });
 
 		const result = await openrouter.run("claude", "prompt", { webSearch: true, version: "anthropic/claude-haiku-5.5" });
 
 		expect(stored(result).textContent).toBe("Acme leads.\nPricing varies.");
 		expect(stored(result).citations.map((c) => c.url)).toEqual(["https://example.com/review"]);
+		expect(result.webQueries).toEqual(["crm", "crm pricing"]);
+	});
+
+	it("rejects an unphased search preamble when the output cap cuts off the answer", async () => {
+		stubResponses({
+			status: "incomplete",
+			incomplete_details: { reason: "max_output_tokens" },
+			output: [message, { type: "web_search_call", status: "completed" }],
+		});
+
+		await expect(openrouter.run("chatgpt", "prompt", { version: "openai/gpt-5-mini" })).rejects.toThrow(
+			"returned no answer",
+		);
 	});
 
 	it.each([

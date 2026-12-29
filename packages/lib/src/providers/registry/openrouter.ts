@@ -1,6 +1,6 @@
 import { isOpenRouterPerplexity } from "@workspace/config/scrape-targets";
 import { getCredential } from "../../secrets";
-import { openRouterSources, tryExtractTextContent } from "../../text-extraction";
+import { isOpenRouterWebSearch, openRouterSources, tryExtractTextContent } from "../../text-extraction";
 import { API_PROVIDER_MAX_OUTPUT_TOKENS, configuredWhen, reportedWebQueries, warnIfOutputCapped } from "../config";
 import type {
 	Provider,
@@ -51,7 +51,7 @@ type OpenRouterResponse = {
 function webQueries(data: OpenRouterResponse): string[] {
 	const searches = data.output.filter(
 		(item) =>
-			(item?.type === "web_search_call" || item?.type === "openrouter:web_search") &&
+			isOpenRouterWebSearch(item?.type) &&
 			(!item.status || item.status === "completed") &&
 			(!item.action || item.action.type === "search"),
 	);
