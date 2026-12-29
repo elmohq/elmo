@@ -1,7 +1,5 @@
-import type { PosthogConfig } from "@workspace/config/types";
 import { onAnalyticsConsent } from "@workspace/ui/lib/cookie-consent";
-import type { PostHog } from "posthog-js";
-import { createSelfHostedScrubber } from "@/lib/self-hosted-telemetry";
+import type { CaptureResult, PostHog, PostHogConfig } from "posthog-js";
 
 const POSTHOG_HOST = "https://var.elmohq.com";
 
@@ -14,7 +12,6 @@ let loading: Promise<void> | null = null;
 // their mind, so what happens then is decided by this, not by the call that
 // started the load.
 let allowed = false;
-let selfHosted: PosthogConfig["selfHosted"];
 
 // Callers don't wait for that import, so anything they send in the meantime
 // would be dropped. Identity is latched until analytics actually starts — a
@@ -29,7 +26,37 @@ function send(call: (posthog: PostHog) => void): void {
 	else if (loading && allowed) queuedEvents.push(call);
 }
 
-function load(apiKey: string, toRoutePattern: (pathname: string) => string): Promise<void> {
+/** Removes the hostname, query string, and organization and brand slugs from every URL in an event. */
+export function redactUrls(event: CaptureResult | null): CaptureResult | null {
+	if (!event) return null;
+	const properties = JSON.stringify(event.properties)
+		.replace(/\?[^"\\]*/g, "")
+		.replace(/\/org\/[^/"\\]+/g, () => "/org/$org")
+		.replace(/\/brand\/[^/"\\]+/g, () => "/brand/$brand")
+		.replaceAll(`//${window.location.host}`, "//self-hosted");
+	return { ...event, properties: JSON.parse(properties), $set_once: undefined };
+}
+
+const SELF_HOSTED_OPTIONS: Partial<PostHogConfig> = {
+	mask_all_text: true,
+	mask_all_element_attributes: true,
+	capture_exceptions: false,
+	// Flag requests bypass before_send.
+	advanced_disable_feature_flags: true,
+	property_denylist: [
+		"title",
+		"$host",
+		"$referrer",
+		"$referring_domain",
+		"$session_entry_host",
+		"$session_entry_referrer",
+		"$session_entry_referring_domain",
+		"$external_click_url",
+	],
+	before_send: redactUrls,
+};
+
+function load(apiKey: string, selfHosted: boolean): Promise<void> {
 	loading ??= import("posthog-js").then(({ default: posthog }) => {
 		posthog.init(apiKey, {
 			api_host: POSTHOG_HOST,
@@ -42,32 +69,19 @@ function load(apiKey: string, toRoutePattern: (pathname: string) => string): Pro
 			// Opting out then also deletes PostHog's cookie and localStorage
 			// entries, rather than leaving the identifier behind.
 			opt_out_persistence_by_default: true,
-			...(selfHosted && {
-				before_send: createSelfHostedScrubber(window.location.host, toRoutePattern),
-				mask_all_text: true,
-				capture_exceptions: false,
-				// Flag requests carry person properties and bypass before_send.
-				advanced_disable_feature_flags: true,
-			}),
+			...(selfHosted && SELF_HOSTED_OPTIONS),
 		});
 		instance = posthog;
 	});
 	return loading;
 }
 
-function identifyDeployment(posthog: PostHog, deploymentId: string | undefined): void {
-	// A browser can still hold a signed-in user's identity from an older version.
-	if ((posthog.get_property("$user_id") ?? undefined) !== deploymentId) posthog.reset(true);
-	if (deploymentId) posthog.identify(deploymentId);
-}
-
 function start(posthog: PostHog): void {
 	// A returning visitor who opted out earlier is still opted out in PostHog's
 	// own storage; anything replayed before this would be dropped.
 	if (posthog.has_opted_out_capturing()) posthog.opt_in_capturing({ captureEventName: false });
-	if (selfHosted) identifyDeployment(posthog, selfHosted.deploymentId);
 	posthog.register({ app_version: __APP_VERSION__ });
-	if (!selfHosted) identity?.(posthog);
+	identity?.(posthog);
 	for (const call of queuedEvents.splice(0)) call(posthog);
 }
 
@@ -88,16 +102,11 @@ function sync(): void {
  * Start analytics if the visitor's consent allows it, and keep following that
  * answer for the rest of the session. Returns an unsubscribe.
  */
-export function initAnalytics(
-	config: PosthogConfig,
-	consentRequired: boolean,
-	toRoutePattern: (pathname: string) => string,
-): () => void {
-	selfHosted = config.selfHosted;
+export function initAnalytics(apiKey: string, consentRequired: boolean, selfHosted: boolean): () => void {
 	return onAnalyticsConsent(consentRequired, (answer) => {
 		allowed = answer;
 		if (answer) {
-			void load(config.key, toRoutePattern).then(sync);
+			void load(apiKey, selfHosted).then(sync);
 		} else {
 			queuedEvents.length = 0;
 			sync();
@@ -107,7 +116,7 @@ export function initAnalytics(
 
 export function identifyUser(userId: string, properties?: Record<string, string | number | boolean | undefined>): void {
 	identity = (posthog) => posthog.identify(userId, properties);
-	if (instance && allowed && !selfHosted) identity(instance);
+	if (instance && allowed) identity(instance);
 }
 
 export function trackEvent(
@@ -125,5 +134,5 @@ export function resetPostHog(): void {
 	identity = null;
 	// reset() also clears a stored opt-out, which would restart capturing for a
 	// visitor who declined.
-	if (instance && allowed && !selfHosted) instance.reset();
+	if (instance && allowed) instance.reset();
 }
