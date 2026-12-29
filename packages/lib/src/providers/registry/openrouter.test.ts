@@ -276,12 +276,13 @@ describe("openrouter run", () => {
 		stubResponses({
 			status: "incomplete",
 			incomplete_details: { reason: "content_filter" },
-			output: [message, refusal],
+			output: [message, refusal, search("crm pricing")],
 		});
 
-		const result = await openrouter.run("claude", "prompt", { version: "anthropic/claude-haiku-5.5" });
+		const result = await openrouter.run("claude", "prompt", { webSearch: true, version: "anthropic/claude-haiku-5.5" });
 
 		expect(stored(result)).toEqual({ textContent: "I cannot help with that.", citations: [] });
+		expect(result.webQueries).toEqual(["crm pricing"]);
 	});
 
 	it("rejects a response cut off after commentary", async () => {

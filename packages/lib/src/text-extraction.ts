@@ -162,9 +162,11 @@ export function isOpenRouterWebSearch(type: unknown): boolean {
 
 function openRouterAnswerMessages(rawOutput: any): any[] {
 	const output = asArray(rawOutput?.output);
-	const final = byType(output, "message").filter(
-		(item) => item.phase === "final_answer" && item.status !== "in_progress",
+	const messages = byType(output, "message").filter(
+		(item) => item.phase !== "commentary" && item.status !== "in_progress",
 	);
+	if (rawOutput?.incomplete_details?.reason === "content_filter") return messages;
+	const final = messages.filter((item) => item.phase === "final_answer");
 	if (final.length) return final;
 
 	// Tool records can follow the answer. If the response was cut off, only an
