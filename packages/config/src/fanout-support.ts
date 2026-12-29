@@ -1,4 +1,4 @@
-import type { ModelConfig } from "./scrape-targets";
+import { isOpenRouterPerplexity, type ModelConfig } from "./scrape-targets";
 
 export type FanoutSupport =
 	{ status: "supported" } | { status: "discontinued"; since: string } | { status: "never" } | { status: "unknown" };
@@ -48,7 +48,6 @@ const FANOUT_SUPPORT: Record<string, FanoutSupport> = {
 	"google-ai-overview:searchapi": NEVER,
 
 	"perplexity:dataforseo": NEVER,
-	"perplexity:openrouter": NEVER,
 
 	"mistral:mistral-api": SUPPORTED,
 
@@ -61,6 +60,7 @@ const FANOUT_SUPPORT: Record<string, FanoutSupport> = {
 
 export function getFanoutSupport(target: ModelConfig): FanoutSupport {
 	const { model, provider, version } = target;
+	if (provider === "openrouter" && version && isOpenRouterPerplexity(version)) return NEVER;
 	return (
 		(version ? FANOUT_SUPPORT[`${model}:${provider}:pinned`] : undefined) ??
 		FANOUT_SUPPORT[`${model}:${provider}`] ??

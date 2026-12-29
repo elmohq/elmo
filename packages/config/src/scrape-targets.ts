@@ -15,6 +15,11 @@ export interface ModelConfig {
 	webSearch: boolean;
 }
 
+// Perplexity searches on its own. The OpenRouter slug can differ from the tracking label.
+export function isOpenRouterPerplexity(version: string): boolean {
+	return version.startsWith("perplexity/");
+}
+
 export interface RetiredScrapeTarget {
 	target: string;
 	reason: string;
