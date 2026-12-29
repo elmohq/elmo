@@ -1,4 +1,5 @@
 import { getCredential } from "../../secrets";
+import { extractTextFromMistral } from "../../text-extraction";
 import { API_PROVIDER_MAX_OUTPUT_TOKENS, configuredWhen, warnIfOutputCapped } from "../config";
 import type {
 	Provider,
@@ -47,25 +48,6 @@ function conversationWebQueries(data: any): string[] {
 		}
 	}
 	return queries;
-}
-
-/** Content is a plain string for single-shot replies and typed chunks when tools cite sources. */
-function conversationText(data: any): string {
-	const texts: string[] = [];
-	for (const entry of asList(data?.outputs)) {
-		if (typeof entry?.content === "string") {
-			texts.push(entry.content);
-			continue;
-		}
-		for (const chunk of asList(entry?.content)) {
-			if (chunk?.type === "text" && typeof chunk.text === "string") texts.push(chunk.text);
-		}
-	}
-	return texts.join("\n");
-}
-
-function parseConversationsResponse(data: any): { textContent: string; webQueries: string[] } {
-	return { textContent: conversationText(data), webQueries: conversationWebQueries(data) };
 }
 
 export const mistralApi: Provider = {
@@ -130,7 +112,7 @@ export const mistralApi: Provider = {
 			completion_args: { response_format: responseFormat },
 		});
 		return {
-			object: parseSchemaJson(schema, parseConversationsResponse(data).textContent),
+			object: parseSchemaJson(schema, extractTextFromMistral(data)),
 			modelVersion: data?.model ?? DEFAULT_RESEARCH_MODEL,
 		};
 	},
