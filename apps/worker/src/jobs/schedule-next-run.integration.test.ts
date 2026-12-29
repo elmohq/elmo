@@ -42,6 +42,14 @@ async function runningJob(): Promise<string> {
 }
 
 describe("scheduleNextRun", () => {
+	it("leaves a blocked follow-up to maintenance when there is no failure streak", async () => {
+		await runningJob();
+
+		await scheduleNextRun(promptId, 2, 0);
+
+		expect(await queuedJobs()).toHaveLength(0);
+	});
+
 	it("queues the follow-up while the prompt's job is still running", async () => {
 		await runningJob();
 

@@ -58,6 +58,7 @@ export async function scheduleNextRun(
 			console.log(`Scheduled next run for prompt ${promptId} in ${delayHours}h${reason}`);
 			return;
 		}
+		if (consecutiveFailures === 0) return;
 
 		// pg-boss reserves slots at send time, so even a completed job can block its successor.
 		await db.transaction(async (tx) => {
