@@ -177,6 +177,17 @@ describe("openrouter run", () => {
 		expect(result.webQueries).toEqual(["crm", "crm pricing"]);
 	});
 
+	it("keeps a completed answer when a search record follows the message", async () => {
+		const trailing = { ...search("crm pricing"), type: "web_search_call" };
+		stubResponses({ ...answer, output: [{ ...message, status: "completed" }, trailing] });
+
+		const result = await openrouter.run("chatgpt", "prompt", { webSearch: true, version: "openai/gpt-5-mini" });
+
+		expect(stored(result).textContent).toBe("Acme leads.");
+		expect(stored(result).citations.map((c) => c.url)).toEqual(["https://example.com/review"]);
+		expect(result.webQueries).toEqual(["crm pricing"]);
+	});
+
 	it("rejects an unphased search preamble when the output cap cuts off the answer", async () => {
 		stubResponses({
 			status: "incomplete",

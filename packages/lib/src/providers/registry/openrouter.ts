@@ -60,7 +60,7 @@ function webQueries(data: OpenRouterResponse): string[] {
 	);
 	const billedSearches = data.usage?.server_tool_use_details?.web_search_requests ?? 0;
 	return reportedWebQueries([...new Set(queries)], {
-		searchProven: searches.length > 0 || billedSearches > 0 || openRouterSources(data.output).length > 0,
+		searchProven: searches.length > 0 || billedSearches > 0 || openRouterSources(data).length > 0,
 	});
 }
 

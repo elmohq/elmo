@@ -160,21 +160,26 @@ export function isOpenRouterWebSearch(type: unknown): boolean {
 	return type === "web_search_call" || type === "openrouter:web_search";
 }
 
-function openRouterAnswerMessages(output: unknown): any[] {
-	const final: any[] = [];
+function openRouterAnswerMessages(rawOutput: any): any[] {
+	const output = asArray(rawOutput?.output);
+	const final = byType(output, "message").filter(
+		(item) => item.phase === "final_answer" && item.status !== "in_progress",
+	);
+	if (final.length) return final;
+
+	// A completed response can list tool records after the answer. On a truncated
+	// response, text before the last search may only be a preamble.
 	const unphased: any[] = [];
-	for (const item of asArray(output)) {
-		// Some models omit phase markers on commentary before a search.
-		if (isOpenRouterWebSearch(item?.type)) unphased.length = 0;
-		if (item?.type !== "message" || item.status === "in_progress") continue;
-		if (item.phase === "final_answer") final.push(item);
-		else if (!item.phase) unphased.push(item);
+	for (let i = output.length - 1; i >= 0; i--) {
+		const item = output[i];
+		if (isOpenRouterWebSearch(item?.type) && (unphased.length || rawOutput.status !== "completed")) break;
+		if (item?.type === "message" && !item.phase && item.status !== "in_progress") unphased.push(item);
 	}
-	return final.length ? final : unphased;
+	return unphased.reverse();
 }
 
 function openRouterAnswer(rawOutput: any): string | null {
-	const messages = openRouterAnswerMessages(rawOutput?.output);
+	const messages = openRouterAnswerMessages(rawOutput);
 	const refusals = byType(pluck(messages, "content"), "refusal");
 	if (refusals.length || rawOutput?.incomplete_details?.reason === "content_filter") {
 		return joinText(refusals.map((part) => part.refusal));
@@ -544,8 +549,8 @@ export function extractCitationsFromGemini(rawOutput: any): Citation[] {
 	});
 }
 
-export function openRouterSources(output: unknown): { url: string; title?: string; uncited?: boolean }[] {
-	const parts = byType(pluck(openRouterAnswerMessages(output), "content"), "output_text");
+export function openRouterSources(rawOutput: unknown): { url: string; title?: string; uncited?: boolean }[] {
+	const parts = byType(pluck(openRouterAnswerMessages(rawOutput), "content"), "output_text");
 	return byType(pluck(parts, "annotations"), "url_citation");
 }
 
@@ -557,7 +562,7 @@ export function extractCitationsFromOpenRouter(rawOutput: any): Citation[] {
 			add(cite?.url, cite?.title);
 		}
 		if (rawOutput?.incomplete_details?.reason === "content_filter") return;
-		for (const source of openRouterSources(rawOutput?.output)) {
+		for (const source of openRouterSources(rawOutput)) {
 			if (!source.uncited) add(source.url, source.title);
 		}
 	});
