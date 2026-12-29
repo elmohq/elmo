@@ -188,10 +188,10 @@ export const Local: StoryObj = {
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvas.queryByText("Workflows")).toBeNull();
+		await expect(canvas.queryByText("Users")).toBeNull();
 
 		await userEvent.click(await canvas.findByRole("button", { name: "Account and organizations" }));
-		await expect(await screen.findByText("Workflows")).toBeInTheDocument();
+		await expect(await screen.findByText("Users")).toBeInTheDocument();
 		await expect(await screen.findByText("Tools")).toBeInTheDocument();
 		await expect(screen.getByRole("menuitem", { name: "Change Password" })).toBeInTheDocument();
 	},
@@ -249,7 +249,7 @@ export const Whitelabel = () => {
 	);
 };
 
-/** Whitelabel (Admin) — Brands, Reports, Workflows and Tools under the account menu */
+/** Whitelabel (Admin) — Brands, Reports, Users and Tools under the account menu */
 export const WhitelabelAdmin = () => {
 	const brand = configureMocks(
 		whitelabelAdminConfig,
@@ -286,7 +286,7 @@ export const WhitelabelReportOnly: StoryObj = {
 		await userEvent.click(await canvas.findByRole("button", { name: "Account and organizations" }));
 
 		await expect(await screen.findByText("Reports")).toBeInTheDocument();
-		await expect(screen.queryByText("Workflows")).toBeNull();
+		await expect(screen.queryByText("Users")).toBeNull();
 	},
 };
 
@@ -306,7 +306,7 @@ export const AdminRoute: StoryObj = {
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(await canvas.findByText("Workflows")).toBeInTheDocument();
+		await expect(await canvas.findByText("Users")).toBeInTheDocument();
 		await expect(await canvas.findByText("Tools")).toBeInTheDocument();
 
 		await userEvent.click(await canvas.findByRole("button", { name: "Account and organizations" }));
@@ -336,7 +336,7 @@ export const Cloud: StoryObj = {
 		await expect(await canvas.findByText("Team")).toBeInTheDocument();
 
 		await userEvent.click(await canvas.findByRole("button", { name: "Account and organizations" }));
-		await expect(await screen.findByText("Workflows")).toBeInTheDocument();
+		await expect(await screen.findByText("Users")).toBeInTheDocument();
 		await expect(screen.queryByText("Reports")).toBeNull();
 		await expect(screen.getByRole("menuitem", { name: "Change Password" })).toBeInTheDocument();
 	},

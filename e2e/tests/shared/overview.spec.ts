@@ -55,7 +55,7 @@ test.describe("Overview Page", () => {
     await page.waitForURL(new RegExp(`${BRAND_URL}$`));
   });
 
-  test("an admin can reach the admin brand list from the account menu", async ({ page }) => {
+  test("an admin can reach the admin pages from the account menu", async ({ page }) => {
     await page.goto(`${BRAND_URL}`);
 
     await expect(page.locator(`a[href="${BRAND_URL}"][data-sidebar="menu-button"]`)).toBeVisible({ timeout: 15_000 });
@@ -66,7 +66,7 @@ test.describe("Overview Page", () => {
     await adminLink.click();
     await page.waitForURL(/\/admin$/);
 
-    await expect(page.locator('a[href="/admin/workflows"][data-sidebar="menu-button"]')).toBeVisible({
+    await expect(page.locator('a[href="/admin/users"][data-sidebar="menu-button"]')).toBeVisible({
       timeout: 15_000,
     });
   });

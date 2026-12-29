@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 import { API_PROVIDER_MAX_OUTPUT_TOKENS } from "../config";
 import { mistralApi } from "./mistral-api";
 
@@ -24,6 +25,18 @@ afterEach(() => {
 });
 
 describe("mistral-api run", () => {
+	it("asks Mistral not to keep tracked prompts or research conversations", async () => {
+		const runFetch = stubFetch({ outputs: [] });
+		await mistralApi.run("mistral", "prompt", { webSearch: true });
+		expect(sentBody(runFetch).store).toBe(false);
+
+		const researchFetch = stubFetch({
+			outputs: [{ type: "message.output", content: [{ type: "text", text: "{}" }] }],
+		});
+		await mistralApi.runStructuredResearch!({ prompt: "prompt", schema: z.object({}) });
+		expect(sentBody(researchFetch).store).toBe(false);
+	});
+
 	it("caps output tokens and keeps the web_search tool on the web path", async () => {
 		const fetchMock = stubFetch({ model: "mistral-medium-latest", outputs: [] });
 
@@ -42,5 +55,38 @@ describe("mistral-api run", () => {
 
 		expect(calledUrl(fetchMock)).toContain("/v1/chat/completions");
 		expect(sentBody(fetchMock).max_tokens).toBe(CAP);
+	});
+});
+
+describe("mistral-api structured research", () => {
+	const schema = z.object({ summary: z.string() });
+
+	it("parses JSON that a citation splits in the middle of a string", async () => {
+		stubFetch({
+			model: "mistral-large-latest",
+			outputs: [
+				{ type: "tool.execution", name: "web_search", arguments: "{}" },
+				{
+					type: "message.output",
+					content: [
+						{ type: "text", text: '{"summary":"Fast' },
+						{ type: "tool_reference", tool: "web_search", title: "Source", url: "https://example.com" },
+						{ type: "text", text: ' and cheap"}' },
+					],
+				},
+			],
+		});
+
+		const { object } = await mistralApi.runStructuredResearch!({ prompt: "prompt", schema });
+
+		expect(object).toEqual({ summary: "Fast and cheap" });
+	});
+
+	it("parses JSON returned as a plain string", async () => {
+		stubFetch({ outputs: [{ type: "message.output", content: '{"summary":"Fast"}' }] });
+
+		const { object } = await mistralApi.runStructuredResearch!({ prompt: "prompt", schema });
+
+		expect(object).toEqual({ summary: "Fast" });
 	});
 });

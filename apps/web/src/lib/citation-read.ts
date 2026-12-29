@@ -400,59 +400,77 @@ export async function getCitationDomainPage(
 	}));
 }
 
-/** Every rollup shares this key, which in practice holds one run: one answer and what it cited. */
-const RUN_KEY = sql`brand_id, bucket, prompt_id, model, provider, web_search_enabled`;
+/** With the brand, the key every rollup shares, which in practice holds one run: one answer and what it cited. */
+const ANSWER_KEY = sql`bucket, prompt_id, model, provider, web_search_enabled`;
 
 /**
  * Citations by domain, Google surfaces aside, with how many came from answers
  * that mention the brand and each competitor.
+ *
+ * A brand's many answers mention only a few distinct sets of companies, so
+ * citations are totalled per set first; joining them to every mention instead
+ * repeats each citation once per competitor. Each answer's set is built with
+ * UNION ALL because the planner badly underestimates joins on the answer key.
  */
 export async function getCitationChannelRows(scope: AnalyticsScope): Promise<ChannelRows> {
 	const [row] = await queryPg<{ [K in keyof ChannelRows]: ChannelRows[K] | null }>(sql`
 		WITH
-			cited AS (
-				SELECT
-					r.bucket, r.prompt_id, r.model, r.provider, r.web_search_enabled, r.page_id, r.citations,
-					coalesce(pr.brand_mentioned_runs, 0) > 0 AS brand_mentioned
-				FROM rollup_citation_urls r
-				LEFT JOIN rollup_prompt_runs pr USING (${RUN_KEY})
-				WHERE ${rollupScope(scope, "r")}
+			mentions AS (
+				SELECT ${ANSWER_KEY}, brand_mentioned_runs > 0 AS brand_mentioned, NULL AS competitor_name
+				FROM rollup_prompt_runs
+				WHERE ${rollupScope(scope)}
+				UNION ALL
+				SELECT ${ANSWER_KEY}, false, competitor_name
+				FROM rollup_competitor_mentions
+				WHERE ${rollupScope(scope)} AND runs > 0
 			),
-			page_competitors AS (
-				SELECT c.page_id, m.competitor_name, sum(c.citations)::int AS count
-				FROM cited c
-				JOIN rollup_competitor_mentions m ON m.brand_id = ${scope.brandId} AND m.bucket = c.bucket
-					AND m.prompt_id = c.prompt_id AND m.model = c.model AND m.provider = c.provider
-					AND m.web_search_enabled = c.web_search_enabled AND m.runs > 0
-				GROUP BY c.page_id, m.competitor_name
-			),
-			pages AS (
-				SELECT t.page_id, j.domain, j.static_category, t.count, t.brand_count
+			answers AS (
+				SELECT *, dense_rank() OVER (ORDER BY brand_mentioned, competitors) AS set_id
 				FROM (
 					SELECT
-						page_id,
-						sum(citations)::int AS count,
-						coalesce(sum(citations) FILTER (WHERE brand_mentioned), 0)::int AS brand_count
-					FROM cited
-					GROUP BY page_id
-				) t
-				JOIN rollup_citation_pages j ON j.brand_id = ${scope.brandId} AND j.page_id = t.page_id
+						${ANSWER_KEY},
+						bool_or(brand_mentioned) AS brand_mentioned,
+						array_agg(competitor_name ORDER BY competitor_name)
+							FILTER (WHERE competitor_name IS NOT NULL) AS competitors
+					FROM mentions
+					GROUP BY ${ANSWER_KEY}
+				) a
+			),
+			mention_sets AS (
+				SELECT DISTINCT ON (set_id) set_id, brand_mentioned, competitors FROM answers ORDER BY set_id
+			),
+			cited AS (
+				SELECT r.page_id, a.set_id, sum(r.citations)::int AS count
+				FROM rollup_citation_urls r
+				JOIN answers a USING (${ANSWER_KEY})
+				WHERE ${rollupScope(scope, "r")}
+				GROUP BY r.page_id, a.set_id
+			),
+			cited_domains AS (
+				SELECT j.domain, j.static_category, c.set_id, sum(c.count)::int AS count
+				FROM cited c
+				JOIN rollup_citation_pages j ON j.brand_id = ${scope.brandId} AND j.page_id = c.page_id
 				WHERE j.static_category <> ${GOOGLE_STATIC_CATEGORY}
+				GROUP BY j.domain, j.static_category, c.set_id
 			)
 		SELECT
 			(
 				SELECT json_agg(d) FROM (
-					SELECT domain, static_category, sum(count)::int AS count, sum(brand_count)::int AS brand_count
-					FROM pages
+					SELECT
+						domain, static_category, sum(count)::int AS count,
+						coalesce(sum(count) FILTER (WHERE brand_mentioned), 0)::int AS brand_count
+					FROM cited_domains
+					JOIN mention_sets USING (set_id)
 					GROUP BY domain, static_category
 				) d
 			) AS domains,
 			(
 				SELECT json_agg(c) FROM (
-					SELECT p.domain, p.static_category, pc.competitor_name, sum(pc.count)::int AS count
-					FROM page_competitors pc
-					JOIN pages p ON p.page_id = pc.page_id
-					GROUP BY p.domain, p.static_category, pc.competitor_name
+					SELECT domain, static_category, competitor_name, sum(count)::int AS count
+					FROM cited_domains
+					JOIN mention_sets USING (set_id)
+					CROSS JOIN LATERAL unnest(competitors) AS competitor_name
+					GROUP BY domain, static_category, competitor_name
 				) c
 			) AS competitors
 	`);

@@ -1,4 +1,5 @@
 import { getCredential } from "../../secrets";
+import { extractTextFromMistral } from "../../text-extraction";
 import { API_PROVIDER_MAX_OUTPUT_TOKENS, configuredWhen, warnIfOutputCapped } from "../config";
 import type {
 	Provider,
@@ -13,6 +14,9 @@ const MISTRAL_BASE_URL = "https://api.mistral.ai";
 const DEFAULT_MODEL = "mistral-medium-latest";
 // The `-latest` alias rolls forward as new Large generations ship.
 const DEFAULT_RESEARCH_MODEL = "mistral-large-latest";
+
+// Mistral keeps conversations by default, and nothing here continues one.
+const STORE_CONVERSATIONS = false;
 
 async function mistralPost(path: string, body: object): Promise<any> {
 	const res = await fetch(`${MISTRAL_BASE_URL}${path}`, {
@@ -49,25 +53,6 @@ function conversationWebQueries(data: any): string[] {
 	return queries;
 }
 
-/** Content is a plain string for single-shot replies and typed chunks when tools cite sources. */
-function conversationText(data: any): string {
-	const texts: string[] = [];
-	for (const entry of asList(data?.outputs)) {
-		if (typeof entry?.content === "string") {
-			texts.push(entry.content);
-			continue;
-		}
-		for (const chunk of asList(entry?.content)) {
-			if (chunk?.type === "text" && typeof chunk.text === "string") texts.push(chunk.text);
-		}
-	}
-	return texts.join("\n");
-}
-
-function parseConversationsResponse(data: any): { textContent: string; webQueries: string[] } {
-	return { textContent: conversationText(data), webQueries: conversationWebQueries(data) };
-}
-
 export const mistralApi: Provider = {
 	id: "mistral-api",
 	name: "Mistral API",
@@ -85,6 +70,7 @@ export const mistralApi: Provider = {
 			const data = await mistralPost("/v1/conversations", {
 				model: version,
 				inputs: prompt,
+				store: STORE_CONVERSATIONS,
 				tools: [{ type: "web_search" }],
 				completion_args: { max_tokens: API_PROVIDER_MAX_OUTPUT_TOKENS["mistral-api"] },
 			});
@@ -126,11 +112,12 @@ export const mistralApi: Provider = {
 		const data = await mistralPost("/v1/conversations", {
 			model: DEFAULT_RESEARCH_MODEL,
 			inputs: prompt,
+			store: STORE_CONVERSATIONS,
 			tools: [{ type: "web_search" }],
 			completion_args: { response_format: responseFormat },
 		});
 		return {
-			object: parseSchemaJson(schema, parseConversationsResponse(data).textContent),
+			object: parseSchemaJson(schema, extractTextFromMistral(data)),
 			modelVersion: data?.model ?? DEFAULT_RESEARCH_MODEL,
 		};
 	},

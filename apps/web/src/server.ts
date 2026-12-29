@@ -41,7 +41,7 @@ const SECURITY_HEADERS: Record<string, string> = {
 	// same-origin-allow-popups (not same-origin) keeps OAuth/SSO popups that rely on
 	// window.opener working while still isolating us from cross-origin openers.
 	"Cross-Origin-Opener-Policy": "same-origin-allow-popups",
-	"Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()",
+	"Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
 };
 
 function addSecurityHeaders(response: Response): Response {

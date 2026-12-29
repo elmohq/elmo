@@ -7,12 +7,15 @@ describe("estimateRunCostUsd", () => {
 		expect(estimateRunCostUsd("dataforseo", false)).toBe(0.005);
 	});
 
-	it.each(["anthropic-api", "zai-api"])("adds %s's per-use web search charge only when grounded", (provider) => {
-		const base = estimateRunCostUsd(provider, false);
-		const grounded = estimateRunCostUsd(provider, true);
-		expect(base).not.toBeNull();
-		expect(grounded).toBeGreaterThan(base as number);
-	});
+	it.each(["anthropic-api", "mistral-api", "zai-api"])(
+		"adds %s's per-use web search charge only when grounded",
+		(provider) => {
+			const base = estimateRunCostUsd(provider, false);
+			const grounded = estimateRunCostUsd(provider, true);
+			expect(base).not.toBeNull();
+			expect(grounded).toBeGreaterThan(base as number);
+		},
+	);
 
 	it("adds Gemini's per-query grounding charge only when grounded", () => {
 		const base = estimateRunCostUsd("gemini-api", false);
