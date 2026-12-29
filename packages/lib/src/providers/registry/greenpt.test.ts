@@ -166,14 +166,14 @@ describe("greenpt run", () => {
 			"fetch",
 			vi.fn(async (url: string) =>
 				url.endsWith("/tools/websearch")
-					? new Response("Too many requests", { status: 429 })
+					? new Response("Search failed", { status: 500 })
 					: Response.json(searchFor("a")),
 			),
 		);
 
 		await expect(
 			greenpt.run("deepseek", "prompt", { webSearch: true, version: "deepseek-v4.1-flash-1214" }),
-		).rejects.toThrow(/429/);
+		).rejects.toThrow(/500/);
 	});
 
 	it("sends every request to an overridden host, such as the US endpoint", async () => {
@@ -190,6 +190,98 @@ function research<T>(options: StructuredResearchOptions<T>) {
 	if (!greenpt.runStructuredResearch) throw new Error("greenpt should support structured research");
 	return greenpt.runStructuredResearch(options);
 }
+
+describe("greenpt when the API is struggling", () => {
+	const degraded = (status = 503, headers: Record<string, string> = { "retry-after": "5" }) =>
+		Response.json({ error: "Service temporarily degraded. Please retry." }, { status, headers });
+
+	/** Answers from `replies` in order, repeating the last, and records when each request arrived. */
+	function serveReplies(...replies: (() => Response)[]) {
+		const requests: { path: string; at: number }[] = [];
+		const startedAt = Date.now();
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async (url: string) => {
+				requests.push({ path: url.replace(API, ""), at: Date.now() - startedAt });
+				return replies[Math.min(requests.length, replies.length) - 1]();
+			}),
+		);
+		return requests;
+	}
+
+	const run = async (webSearch = false) => {
+		const settled = greenpt.run("deepseek", "best running shoes?", { webSearch }).then(
+			(result) => ({ text: extractTextContent(result.rawOutput, "greenpt"), error: undefined }),
+			(error: Error) => ({ text: undefined, error }),
+		);
+		await vi.runAllTimersAsync();
+		return settled;
+	};
+
+	beforeEach(() => {
+		vi.useFakeTimers();
+	});
+
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
+	it.each([429, 503, 504])("asks again after a %i, no sooner than GreenPT says", async (status) => {
+		const requests = serveReplies(
+			() => degraded(status, { "retry-after": "20" }),
+			() => Response.json(answer("Try the Ghost.")),
+		);
+
+		expect((await run()).text).toBe("Try the Ghost.");
+		expect(requests).toHaveLength(2);
+		expect(requests[1].at).toBeGreaterThanOrEqual(20_000);
+	});
+
+	it("waits before asking again when GreenPT doesn't say how long", async () => {
+		const requests = serveReplies(
+			() => degraded(503, {}),
+			() => Response.json(answer("Try the Ghost.")),
+		);
+
+		expect((await run()).text).toBe("Try the Ghost.");
+		expect(requests[1].at).toBeGreaterThanOrEqual(1_000);
+	});
+
+	it("keeps the searches already made when a later request fails", async () => {
+		const requests = serveReplies(
+			() => Response.json(searchFor("best running shoes 2026")),
+			() => degraded(),
+			() => Response.json({ results: [page("https://www.runnersworld.com/shoes", "Best shoes")] }),
+			() => degraded(),
+			() => Response.json(answer("The Ghost wins.")),
+		);
+
+		expect((await run(true)).text).toBe("The Ghost wins.");
+		expect(requests.map((request) => request.path)).toEqual([
+			"/chat/completions",
+			"/tools/websearch",
+			"/tools/websearch",
+			"/chat/completions",
+			"/chat/completions",
+		]);
+	});
+
+	it("fails the run with GreenPT's error when the outage outlasts a couple of minutes", async () => {
+		const requests = serveReplies(() => degraded());
+
+		expect((await run()).error?.message).toMatch(/503.*temporarily degraded/);
+		const lastAttempt = requests.at(-1)?.at ?? 0;
+		expect(lastAttempt).toBeGreaterThan(120_000);
+		expect(lastAttempt).toBeLessThan(300_000);
+	});
+
+	it("doesn't repeat a request GreenPT refuses", async () => {
+		const requests = serveReplies(() => Response.json({ error: "Invalid API key" }, { status: 401 }));
+
+		expect((await run()).error?.message).toContain("Invalid API key");
+		expect(requests).toHaveLength(1);
+	});
+});
 
 describe("greenpt structured research", () => {
 	const schema = z.object({ name: z.string(), competitors: z.array(z.string()).describe("Up to 10 direct rivals") });

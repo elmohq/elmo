@@ -14,6 +14,7 @@ import type {
 	StructuredResearchResult,
 } from "../types";
 import { jsonSchemaResponseFormat, parseSchemaJson, withSchemaInstructions } from "./ai-sdk";
+import { sleep } from "./scrape-shared";
 
 const DEFAULT_BASE_URL = "https://api.greenpt.ai/v1";
 
@@ -24,6 +25,8 @@ class GreenptError extends Error {
 		readonly status: number,
 		path: string,
 		detail: string,
+		/** How long GreenPT asks to wait before sending the request again. */
+		readonly retryAfterMs?: number,
 	) {
 		super(`GreenPT API error (${status}) from ${path}: ${detail}`);
 	}
@@ -38,7 +41,10 @@ async function greenptPost(path: string, body: object): Promise<any> {
 		},
 		body: JSON.stringify(body),
 	});
-	if (!res.ok) throw new GreenptError(res.status, path, await res.text());
+	if (!res.ok) {
+		const retryAfterMs = Number(res.headers.get("retry-after")) * 1000 || undefined;
+		throw new GreenptError(res.status, path, await res.text(), retryAfterMs);
+	}
 	return res.json();
 }
 
@@ -80,7 +86,28 @@ interface Searches {
 	results: { title?: string; link: string }[];
 }
 
-const chat = (body: object) => greenptPost("/chat/completions", { reasoning_effort: REASONING_EFFORT, ...body });
+/** Over the rate limit, no capacity or a failing model, and a model that timed out: GreenPT asks to send these again. */
+const RETRYABLE_STATUSES = new Set([429, 503, 504]);
+const MAX_RETRIES = 5;
+const DEFAULT_RETRY_MS = 5_000;
+const MAX_BACKOFF_MS = 60_000;
+
+async function post(path: string, body: object): Promise<any> {
+	for (let retry = 0; ; retry++) {
+		try {
+			return await greenptPost(path, body);
+		} catch (error) {
+			if (!(error instanceof GreenptError) || !RETRYABLE_STATUSES.has(error.status) || retry === MAX_RETRIES)
+				throw error;
+			const asked = error.retryAfterMs ?? DEFAULT_RETRY_MS;
+			const wait = Math.max(asked, Math.min(asked * 2 ** retry, MAX_BACKOFF_MS));
+			// A prompt's runs fail together, so without jitter they would all return at once too.
+			await sleep(wait * (1 + Math.random() / 2));
+		}
+	}
+}
+
+const chat = (body: object) => post("/chat/completions", { reasoning_effort: REASONING_EFFORT, ...body });
 
 const toolCalls = (data: any): any[] => data?.choices?.[0]?.message?.tool_calls ?? [];
 
@@ -96,7 +123,7 @@ function requestedQuery(call: any): string | undefined {
 async function search(query: string, searches: Searches): Promise<string> {
 	let data: any;
 	try {
-		data = await greenptPost("/tools/websearch", { query, count: RESULTS_PER_SEARCH });
+		data = await post("/tools/websearch", { query, count: RESULTS_PER_SEARCH });
 	} catch (error) {
 		// The model's query was at fault, such as one with only a site: filter, so let it try another.
 		if (error instanceof GreenptError && error.status === 400) return error.message;
