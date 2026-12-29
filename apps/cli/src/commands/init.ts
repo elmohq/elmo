@@ -295,7 +295,7 @@ async function askTelemetryConsent(env: EnvMap): Promise<void> {
 			"  • CLI/app version, OS, arch, Node version, deployment mode",
 			"  • command/event names + non-secret options (e.g. postgres mode)",
 			"  • feature counts (prompts edited, brands created — never the names or text)",
-			"  • web analytics",
+			"  • web app analytics",
 			"  • IP address (recorded on each event by PostHog, used for geolocation)",
 			"",
 			pc.bold("What we never send:"),
