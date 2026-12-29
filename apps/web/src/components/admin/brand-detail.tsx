@@ -15,7 +15,7 @@ import type { AdminPromptStatus, AdminTargetStatus } from "@/server/admin-core";
 const REFRESH_MS = 30_000;
 
 export function BrandDetail({ brandId }: { brandId: string }) {
-	const { data, error } = useQuery({
+	const { data, error, dataUpdatedAt } = useQuery({
 		queryKey: ["admin", "brand", brandId],
 		queryFn: () => getAdminBrandDetailFn({ data: { brandId } }),
 		refetchInterval: REFRESH_MS,
@@ -54,10 +54,10 @@ export function BrandDetail({ brandId }: { brandId: string }) {
 								</TableCell>
 								{data.targetColumns.map((column) => (
 									<TableCell key={column.key}>
-										<TargetCell target={prompt.targets[column.key]} />
+										<TargetCell target={prompt.targets[column.key]} now={dataUpdatedAt} />
 									</TableCell>
 								))}
-								<TableCell className="text-xs text-muted-foreground">{nextRunText(prompt)}</TableCell>
+								<TableCell className="text-xs text-muted-foreground">{nextRunText(prompt, dataUpdatedAt)}</TableCell>
 								<TableCell>
 									<div className="flex items-center justify-end gap-1">
 										<LastJobDialog promptId={prompt.id} />
@@ -73,22 +73,22 @@ export function BrandDetail({ brandId }: { brandId: string }) {
 	);
 }
 
-function TargetCell({ target }: { target?: AdminTargetStatus }) {
+function TargetCell({ target, now }: { target?: AdminTargetStatus; now: number }) {
 	if (!target) return <span className="text-muted-foreground">–</span>;
 	return (
 		<span className={`text-xs ${target.isLate ? "font-medium text-red-600" : "text-muted-foreground"}`}>
-			{target.lastRunAt ? formatRelativeShort(target.lastRunAt) : m.never()}
+			{target.lastRunAt ? formatRelativeShort(target.lastRunAt, now) : m.never()}
 			{target.isLate && <span className="sr-only"> {m.brand_status_late()}</span>}
 		</span>
 	);
 }
 
-function nextRunText({ enabled, targets, job }: AdminPromptStatus): string {
+function nextRunText({ enabled, targets, job }: AdminPromptStatus, now: number): string {
 	if (!enabled) return m.disabled();
 	if (Object.keys(targets).length === 0) return m.not_scheduled();
 	if (!job) return m.nothing_queued();
 	if (job.state === "active") return m.running_now();
-	const when = job.isDue ? m.waiting_in_queue() : formatRelativeShort(job.startAfter);
+	const when = job.isDue ? m.waiting_in_queue() : formatRelativeShort(job.startAfter, now);
 	return job.failedCycles > 0 ? `${when} · ${m.failed_cycles({ count: job.failedCycles })}` : when;
 }
 

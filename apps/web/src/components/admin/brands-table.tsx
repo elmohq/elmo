@@ -11,7 +11,6 @@ import { DelayOverrideDialog } from "@/components/admin/delay-override-dialog";
 import { PlanCell } from "@/components/admin/plan-cell";
 import { RunSparkline } from "@/components/admin/run-sparkline";
 import { SiteIcon } from "@/components/site-icon";
-import { usePeriodicRender } from "@/hooks/use-periodic-render";
 import { type AdminBrandSort, statusGroup } from "@/lib/admin/brand-status";
 import { formatDelayHours, formatNumber, formatRelative } from "@/lib/admin/format";
 import { m } from "@/paraglide/messages";
@@ -19,6 +18,7 @@ import type { AdminBrandListRow } from "@/server/admin-core";
 
 export function BrandsTable({
 	rows,
+	now,
 	hasPlans,
 	sort,
 	onSort,
@@ -28,6 +28,7 @@ export function BrandsTable({
 	onEdit,
 }: {
 	rows: AdminBrandListRow[];
+	now: number;
 	hasPlans: boolean;
 	sort: AdminBrandSort;
 	onSort: (sort: AdminBrandSort) => void;
@@ -37,7 +38,6 @@ export function BrandsTable({
 	onEdit: (brandId: string | null) => void;
 }) {
 	const queryClient = useQueryClient();
-	usePeriodicRender();
 	const sortHead = (key: AdminBrandSort, label: string, right = false) => (
 		<SortHead
 			label={label}
@@ -70,6 +70,7 @@ export function BrandsTable({
 					<Fragment key={brand.id}>
 						<BrandRow
 							brand={brand}
+							now={now}
 							expanded={expandedId === brand.id}
 							onToggle={() => onExpand(expandedId === brand.id ? null : brand.id)}
 							editing={editingId === brand.id}
@@ -94,6 +95,7 @@ export function BrandsTable({
 
 function BrandRow({
 	brand,
+	now,
 	expanded,
 	onToggle,
 	editing,
@@ -101,6 +103,7 @@ function BrandRow({
 	onUpdate,
 }: {
 	brand: AdminBrandListRow;
+	now: number;
 	expanded: boolean;
 	onToggle: () => void;
 	editing: boolean;
@@ -155,7 +158,7 @@ function BrandRow({
 					<span className="min-w-12 text-right">{formatNumber(brand.runs)}</span>
 				</div>
 			</TableCell>
-			<TableCell>{brand.lastRunAt ? formatRelative(brand.lastRunAt) : m.never()}</TableCell>
+			<TableCell>{brand.lastRunAt ? formatRelative(brand.lastRunAt, now) : m.never()}</TableCell>
 			<TableCell>
 				{isOwedRuns ? formatDelayHours(brand.cadenceHours) : "–"}
 				{isOwedRuns && brand.delayOverrideHours !== null && (

@@ -7,14 +7,14 @@ const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
 	["minute", 60_000],
 ];
 
-export function formatRelative(at: string, style: Intl.RelativeTimeFormatStyle = "long"): string {
-	const elapsed = new Date(at).getTime() - Date.now();
+export function formatRelative(at: string, now: number, style: Intl.RelativeTimeFormatStyle = "long"): string {
+	const elapsed = new Date(at).getTime() - now;
 	const formatter = new Intl.RelativeTimeFormat(getLocale(), { numeric: "auto", style });
 	const match = UNITS.find(([, ms]) => Math.abs(elapsed) >= ms);
 	return match ? formatter.format(Math.trunc(elapsed / match[1]), match[0]) : formatter.format(0, "second");
 }
 
-export const formatRelativeShort = (at: string) => formatRelative(at, "narrow");
+export const formatRelativeShort = (at: string, now: number) => formatRelative(at, now, "narrow");
 
 export const formatNumber = (value: number) => value.toLocaleString(getLocale());
 

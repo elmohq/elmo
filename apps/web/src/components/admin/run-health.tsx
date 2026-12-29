@@ -1,13 +1,17 @@
 import { Card } from "@workspace/ui/components/card";
-import { usePeriodicRender } from "@/hooks/use-periodic-render";
 import { formatNumber, formatRelative } from "@/lib/admin/format";
 import { m } from "@/paraglide/messages";
 import type { AdminProviderHealth, AdminSystemHealth } from "@/server/admin-core";
 
 const FAILURE_ALARM = 0.1;
 
-export function RunHealth({ health: { queue, providers, lastCheckAt } }: { health: AdminSystemHealth }) {
-	usePeriodicRender();
+export function RunHealth({
+	health: { queue, providers, lastCheckAt },
+	now,
+}: {
+	health: AdminSystemHealth;
+	now: number;
+}) {
 	return (
 		<Card className="gap-4 py-5">
 			<div className="flex flex-wrap items-baseline justify-between gap-x-4 px-6">
@@ -20,7 +24,7 @@ export function RunHealth({ health: { queue, providers, lastCheckAt } }: { healt
 								scheduled: formatNumber(queue.scheduled),
 							})
 						: m.queue_not_created()}
-					{lastCheckAt && ` · ${m.schedules_checked({ ago: formatRelative(lastCheckAt) })}`}
+					{lastCheckAt && ` · ${m.schedules_checked({ ago: formatRelative(lastCheckAt, now) })}`}
 				</p>
 			</div>
 			{providers.length === 0 ? (

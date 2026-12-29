@@ -68,10 +68,14 @@ function AdminDashboard() {
 				<LookbackSelector />
 			</div>
 
-			{health.data && <WorkerNotice lastCheckAt={health.data.lastCheckAt} />}
+			{health.data && <WorkerNotice lastCheckAt={health.data.lastCheckAt} now={health.dataUpdatedAt} />}
 			<Trends />
 			{health.error && <QueryError error={health.error} />}
-			{health.data ? <RunHealth health={health.data} /> : !health.error && <Skeleton className="h-36 rounded-xl" />}
+			{health.data ? (
+				<RunHealth health={health.data} now={health.dataUpdatedAt} />
+			) : (
+				!health.error && <Skeleton className="h-36 rounded-xl" />
+			)}
 			<Brands />
 		</div>
 	);
@@ -115,7 +119,7 @@ function Brands() {
 	const update = (changes: Partial<AdminSearch>) =>
 		navigate({ search: (prev) => ({ ...prev, page: undefined, ...changes }), replace: true, resetScroll: false });
 
-	const { data, error, isPlaceholderData } = useQuery({
+	const { data, error, isPlaceholderData, dataUpdatedAt } = useQuery({
 		queryKey: ["admin", "brands", { lookback, q, status, plan, sort, page }],
 		queryFn: () =>
 			listAdminBrandsFn({
@@ -145,6 +149,7 @@ function Brands() {
 					<>
 						<BrandsTable
 							rows={data.rows}
+							now={isPlaceholderData ? Date.now() : dataUpdatedAt}
 							hasPlans={hasPlans}
 							sort={sort}
 							onSort={(order) => update({ order })}

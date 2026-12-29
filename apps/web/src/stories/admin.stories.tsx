@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { type ComponentType, type ReactNode, useState } from "react";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import { BrandDetail } from "@/components/admin/brand-detail";
 import { SearchBox } from "@/components/admin/brand-filters";
 import { DelayOverrideDialog } from "@/components/admin/delay-override-dialog";
-import { WorkerNotice } from "@/components/admin/worker-notice";
-import { setMockAdminBrandDetail, updateDelayOverrideFn } from "./_mocks/server-admin";
+import { Route } from "@/routes/_authed/admin/index";
+import { setMockAdminBrandDetail, setMockLastCheckAt, updateDelayOverrideFn } from "./_mocks/server-admin";
 
 const meta = { title: "Pages/Admin" } satisfies Meta;
 
@@ -28,14 +28,14 @@ const failingPrompt = (failedCycles: number) => ({
 	],
 });
 
-function DetailWithRefresh() {
+function WithRefresh({ children }: { children: ReactNode }) {
 	const queryClient = useQueryClient();
 	return (
 		<div className="p-8">
 			<button type="button" onClick={() => queryClient.invalidateQueries()}>
 				Refresh
 			</button>
-			<BrandDetail brandId="brand-1" />
+			{children}
 		</div>
 	);
 }
@@ -43,7 +43,11 @@ function DetailWithRefresh() {
 export const RunNowAgainAfterAFailure: StoryObj = {
 	render: () => {
 		setMockAdminBrandDetail(failingPrompt(1));
-		return <DetailWithRefresh />;
+		return (
+			<WithRefresh>
+				<BrandDetail brandId="brand-1" />
+			</WithRefresh>
+		);
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -131,26 +135,29 @@ export const FractionalCadenceSavesWholeHours: StoryObj = {
 	},
 };
 
-let clockOffset = 0;
+const Dashboard = Route.options.component as ComponentType;
 
 export const WarnsOnAnOpenPageOnceTheWorkerStops: StoryObj = {
 	beforeEach: () => {
-		clockOffset = 0;
-		const { setInterval } = window;
+		setMockLastCheckAt(hoursFromNow(-0.2));
 		const { now } = Date;
-		window.setInterval = ((run: () => void, ms: number) =>
-			setInterval(run, ms === 30_000 ? 100 : ms)) as typeof window.setInterval;
-		Date.now = () => now() + clockOffset;
 		return () => {
-			window.setInterval = setInterval;
 			Date.now = now;
 		};
 	},
-	render: () => <WorkerNotice lastCheckAt={hoursFromNow(-0.2)} />,
+	render: () => (
+		<WithRefresh>
+			<Dashboard />
+		</WithRefresh>
+	),
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
+		await canvas.findByText(/Schedules checked 12 minutes ago/);
 		await expect(canvas.queryByRole("alert")).toBeNull();
-		clockOffset = 10 * 60_000;
-		await expect(await canvas.findByRole("alert")).toBeVisible();
+
+		const { now } = Date;
+		Date.now = () => now() + 10 * 60_000;
+		await userEvent.click(canvas.getByRole("button", { name: "Refresh" }));
+		await expect(await canvas.findByRole("alert")).toHaveTextContent("22 minutes ago");
 	},
 };
