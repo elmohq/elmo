@@ -74,7 +74,7 @@ function resolveUrl(href: string, base: string): string | undefined {
 	}
 }
 
-// Many robots.txt files still list an http:// sitemap, but only HTTPS is fetched, so the URL takes the site's scheme.
+// Many robots.txt files and sitemaps still list http:// URLs, but only HTTPS is fetched, so the URL takes the site's scheme.
 function sameSchemeAs(url: string, origin: string): string | undefined {
 	const parsed = resolveUrl(url, origin);
 	if (!parsed) return undefined;
@@ -122,10 +122,13 @@ function sitemapXml(fetched: FetchedResponse): string | undefined {
 	}
 }
 
-function readSitemap(fetched: Fetched): ReturnType<typeof parseSitemap> | undefined {
+function readSitemap(fetched: Fetched, origin: string): ReturnType<typeof parseSitemap> | undefined {
 	if (!isOk(fetched)) return undefined;
 	const xml = sitemapXml(fetched);
-	return xml === undefined ? undefined : parseSitemap(xml);
+	if (xml === undefined) return undefined;
+	const { kind, entries } = parseSitemap(xml);
+	const upgrade = (loc: string) => (/^http:/i.test(loc) ? (sameSchemeAs(loc, origin) ?? loc) : loc);
+	return { kind, entries: entries.map((entry) => ({ ...entry, loc: upgrade(entry.loc) })) };
 }
 
 async function fetchSitemap(fetcher: Fetcher, robots: ParsedRobots | undefined, origin: string) {
@@ -137,7 +140,7 @@ async function fetchSitemap(fetcher: Fetcher, robots: ParsedRobots | undefined, 
 		maxBytes: SITEMAP_BODY,
 	});
 	fetches.push(first);
-	const parsed = readSitemap(first);
+	const parsed = readSitemap(first, origin);
 	if (!parsed) return { url, fetches, entries: [], valid: false };
 	if (parsed.kind !== "index") return { url, fetches, entries: parsed.entries, valid: parsed.kind === "urlset" };
 
@@ -151,7 +154,7 @@ async function fetchSitemap(fetcher: Fetcher, robots: ParsedRobots | undefined, 
 		maxBytes: SITEMAP_BODY,
 	});
 	fetches.push(childFetch);
-	const childParsed = readSitemap(childFetch);
+	const childParsed = readSitemap(childFetch, origin);
 	return { url, fetches, entries: childParsed?.entries ?? [], valid: childParsed?.kind === "urlset" };
 }
 
