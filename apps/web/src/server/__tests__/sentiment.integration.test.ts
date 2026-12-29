@@ -9,6 +9,7 @@ const window = { from: "2026-03-01", to: "2026-03-03", timezone: "UTC" };
 
 let brandId: string;
 let scope: ResponseSearchScope;
+let pricing: string;
 const runIds: Record<string, string> = {};
 
 const judged = (
@@ -31,7 +32,7 @@ const judged = (
 
 beforeAll(async () => {
 	brandId = await createBrand({ name: "Acme", website: "https://acme.example" });
-	const pricing = await createPrompt(brandId, { value: "acme pricing" });
+	pricing = await createPrompt(brandId, { value: "acme pricing" });
 	const setup = await createPrompt(brandId, { value: "easiest crm to set up" });
 	const reviews = await createPrompt(brandId, { value: "acme reviews" });
 	// A link-only mention has no passage, so there's nothing to quote.
@@ -158,6 +159,13 @@ describe("brand sentiment", () => {
 			["easiest crm to set up", 0.75],
 			["acme reviews", 1],
 		]);
+	});
+
+	it("covers only the prompts picked by ID", async () => {
+		const { prompts, criticism, praise } = await getBrandSentiment(brandId, window, { prompts: pricing });
+		expect(prompts.map((p) => p.value)).toEqual(["acme pricing"]);
+		expect(criticism.map((q) => q.prompt)).toEqual(["acme pricing"]);
+		expect(praise).toEqual([]);
 	});
 
 	it("quotes the passage behind the surest assessment on each side, one per prompt", async () => {

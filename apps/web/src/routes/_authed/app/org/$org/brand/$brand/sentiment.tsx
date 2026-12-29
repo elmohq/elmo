@@ -338,11 +338,11 @@ function PromptTable({ prompts }: { prompts: PromptSentiment[] }) {
 
 function SentimentPage() {
 	const brandId = useBrandId();
-	const { model, lookback, tags, countries, languages } = useListFilters();
+	const { model, lookback, tags, countries, languages, promptIds } = useListFilters();
 	const { data: brand } = useBrand(brandId);
 	const modelParam = model === ALL_MODELS_VALUE ? undefined : model;
 	const { data: promptsSummary } = usePromptsSummary(brandId, { lookback, model: modelParam });
-	const filters = { lookback, model: modelParam, tags, countries, languages };
+	const filters = { lookback, model: modelParam, tags, countries, languages, promptIds };
 	const { data, isLoading, error } = useBrandSentiment(brandId, filters);
 	const { data: landscape, error: landscapeError } = useCompetitiveLandscape(brandId, filters);
 	const colors = useCompanyColors(landscape);
@@ -398,6 +398,7 @@ function SentimentPage() {
 			<FilterSection>
 				<FilterBar
 					availableTags={promptsSummary?.availableTags ?? []}
+					promptOptions={promptsSummary?.prompts ?? []}
 					trackedTargets={brand?.trackedTargets ?? []}
 					showSearch={false}
 					showModelSelector
