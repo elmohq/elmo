@@ -79,7 +79,7 @@ function ToolName({ tool }: { tool: Competitor }) {
 			{tool.name}
 		</a>
 	) : (
-		<>{tool.name}</>
+		tool.name
 	);
 }
 
@@ -90,7 +90,7 @@ function PriceCell({ tool }: { tool: Competitor }) {
 			{label}
 		</a>
 	) : (
-		<>{label}</>
+		label
 	);
 }
 
