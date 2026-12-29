@@ -153,16 +153,25 @@ describe("openrouter run", () => {
 		expect(result.webQueries).toEqual(["example reviews"]);
 	});
 
-	it("recognizes a search without counting a page explicitly marked uncited", async () => {
-		const annotation = { ...message.content[0].annotations[0], uncited: true };
+	it("keeps the same URL annotations across endpoints even when OpenRouter marks every link uncited", async () => {
+		const text = "See [Review](https://example.com/review).";
+		const annotations = [
+			{ type: "url_citation", url: "https://example.com/review", title: "Review", uncited: true },
+			{ type: "url_citation", url: "https://example.com/guide", title: "Guide", uncited: true },
+		];
+		const legacy = {
+			content: text,
+			annotations: annotations.map(({ type, ...url_citation }) => ({ type, url_citation })),
+		};
 		stubResponses({
 			...answer,
-			output: [{ ...message, content: [{ ...message.content[0], annotations: [annotation] }] }],
+			output: [{ ...message, content: [{ type: "output_text", text, annotations }] }],
 		});
 
 		const result = await openrouter.run("chatgpt", "prompt", { webSearch: true, version: "openai/gpt-5-mini" });
 
-		expect(stored(result).citations).toEqual([]);
+		expect(stored(result)).toEqual(extractRun({ choices: [{ message: legacy }] }, "openrouter"));
+		expect(stored(result).citations.map((c) => c.url)).toEqual(annotations.map((a) => a.url));
 		expect(result.webQueries).toEqual(["unavailable"]);
 	});
 

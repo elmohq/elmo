@@ -1,6 +1,6 @@
 import { isOpenRouterPerplexity } from "@workspace/config/scrape-targets";
 import { getCredential } from "../../secrets";
-import { isOpenRouterWebSearch, openRouterSources, tryExtractTextContent } from "../../text-extraction";
+import { extractCitationsFromOpenRouter, isOpenRouterWebSearch, tryExtractTextContent } from "../../text-extraction";
 import { API_PROVIDER_MAX_OUTPUT_TOKENS, configuredWhen, reportedWebQueries, warnIfOutputCapped } from "../config";
 import type {
 	Provider,
@@ -60,7 +60,7 @@ function webQueries(data: OpenRouterResponse): string[] {
 	);
 	const billedSearches = data.usage?.server_tool_use_details?.web_search_requests ?? 0;
 	return reportedWebQueries([...new Set(queries)], {
-		searchProven: searches.length > 0 || billedSearches > 0 || openRouterSources(data).length > 0,
+		searchProven: searches.length > 0 || billedSearches > 0 || extractCitationsFromOpenRouter(data).length > 0,
 	});
 }
 

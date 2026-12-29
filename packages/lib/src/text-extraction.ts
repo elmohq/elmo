@@ -561,11 +561,6 @@ export function extractCitationsFromGemini(rawOutput: any): Citation[] {
 	});
 }
 
-export function openRouterSources(rawOutput: unknown): { url: string; title?: string; uncited?: boolean }[] {
-	const parts = byType(pluck(openRouterAnswerMessages(rawOutput), "content"), "output_text");
-	return byType(pluck(parts, "annotations"), "url_citation");
-}
-
 export function extractCitationsFromOpenRouter(rawOutput: any): Citation[] {
 	return collectCitations((add) => {
 		for (const annotation of asArray(rawOutput?.choices?.[0]?.message?.annotations)) {
@@ -574,9 +569,9 @@ export function extractCitationsFromOpenRouter(rawOutput: any): Citation[] {
 			add(cite?.url, cite?.title);
 		}
 		if (rawOutput?.incomplete_details?.reason === "content_filter") return;
-		for (const source of openRouterSources(rawOutput)) {
-			if (!source.uncited) add(source.url, source.title);
-		}
+		// OpenRouter can mark every annotation uncited, even URLs linked in the answer.
+		const parts = byType(pluck(openRouterAnswerMessages(rawOutput), "content"), "output_text");
+		for (const source of byType(pluck(parts, "annotations"), "url_citation")) add(source.url, source.title);
 	});
 }
 
