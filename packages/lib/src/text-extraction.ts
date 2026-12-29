@@ -167,14 +167,19 @@ function openRouterAnswerMessages(rawOutput: any): any[] {
 	);
 	if (final.length) return final;
 
-	// A completed response can list tool records after the answer. On a truncated
-	// response, text before the last search may only be a preamble.
+	// Tool records can follow the answer. If the response was cut off, only an
+	// unfinished message distinguishes a partial answer from a search preamble.
 	const unphased: any[] = [];
+	let trailingSearch = false;
 	for (let i = output.length - 1; i >= 0; i--) {
 		const item = output[i];
-		if (isOpenRouterWebSearch(item?.type) && (unphased.length || rawOutput.status !== "completed")) break;
+		if (isOpenRouterWebSearch(item?.type)) {
+			if (unphased.length) break;
+			trailingSearch = true;
+		}
 		if (item?.type === "message" && !item.phase && item.status !== "in_progress") unphased.push(item);
 	}
+	if (trailingSearch && rawOutput.status === "incomplete" && unphased[0]?.status !== "incomplete") return [];
 	return unphased.reverse();
 }
 

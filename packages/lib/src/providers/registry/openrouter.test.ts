@@ -200,6 +200,21 @@ describe("openrouter run", () => {
 		);
 	});
 
+	it("keeps an explicitly truncated answer followed by a search record", async () => {
+		vi.spyOn(console, "warn").mockImplementation(() => {});
+		stubResponses({
+			status: "incomplete",
+			incomplete_details: { reason: "max_output_tokens" },
+			output: [{ ...message, status: "incomplete" }, search("crm pricing")],
+		});
+
+		const result = await openrouter.run("chatgpt", "prompt", { webSearch: true, version: "openai/gpt-5-mini" });
+
+		expect(stored(result).textContent).toBe("Acme leads.");
+		expect(stored(result).citations.map((c) => c.url)).toEqual(["https://example.com/review"]);
+		expect(result.webQueries).toEqual(["crm pricing"]);
+	});
+
 	it.each([
 		{ output: [search(null), uncited] },
 		{ output: [{ type: "web_search_call", status: "completed" }, uncited] },
