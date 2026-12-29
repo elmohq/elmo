@@ -5,7 +5,14 @@
 import titanOneFont from "@fontsource/titan-one/files/titan-one-latin-400-normal.woff2?url";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import type { QueryClient } from "@tanstack/react-query";
-import { createRootRouteWithContext, HeadContent, Outlet, Scripts, useLocation } from "@tanstack/react-router";
+import {
+	createRootRouteWithContext,
+	HeadContent,
+	Outlet,
+	Scripts,
+	useLocation,
+	useRouter,
+} from "@tanstack/react-router";
 import { DEFAULT_APP_ICON, ELMO_THEME_COLOR } from "@workspace/config/constants";
 import type { MissingEnvVar } from "@workspace/config/env";
 import { isElmoHosted, legalUrl } from "@workspace/config/legal";
@@ -153,6 +160,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 function RootComponent() {
 	const { envValidation, clientConfig, consentRegion } = Route.useRouteContext();
 	const clarityProjectId = clientConfig?.analytics?.clarityProjectId;
+	const router = useRouter();
 	const posthog = clientConfig?.analytics?.posthog;
 	const mode = clientConfig?.mode;
 	const asksForConsent = isElmoHosted(mode);
@@ -165,14 +173,16 @@ function RootComponent() {
 		if (asksForConsent) setConsentRequired(required);
 
 		const stops = [
-			posthog ? initAnalytics(posthog, required) : undefined,
+			posthog
+				? initAnalytics(posthog, required, (pathname) => router.getMatchedRoutes(pathname)[2]?.fullPath ?? "/unknown")
+				: undefined,
 			clarityProjectId ? initClarity(clarityProjectId, required) : undefined,
 			asksForConsent ? initAdTags(required) : undefined,
 		];
 		return () => {
 			for (const stop of stops) stop?.();
 		};
-	}, [posthog, clarityProjectId, asksForConsent, consentRegion]);
+	}, [router, posthog, clarityProjectId, asksForConsent, consentRegion]);
 
 	const pathname = useLocation({ select: (location) => location.pathname });
 	useEffect(() => {

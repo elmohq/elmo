@@ -27,7 +27,7 @@ export interface FeaturesConfig {
 export interface PosthogConfig {
 	key: string;
 	/** Set on deployments we don't operate, whose events are keyed to the install and never to a user. */
-	selfHosted?: { deploymentId: string; deploymentMode: DeploymentMode };
+	selfHosted?: { deploymentId?: string };
 }
 
 export interface AnalyticsConfig {

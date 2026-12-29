@@ -41,7 +41,7 @@ describe("resolvePosthogConfig", () => {
 	it.each(["local", "whitelabel"])("keys events to the install in %s mode", (mode) => {
 		vi.stubEnv("DEPLOYMENT_MODE", mode);
 
-		expect(resolvePosthogConfig()?.selfHosted).toEqual({ deploymentId: "install-id", deploymentMode: mode });
+		expect(resolvePosthogConfig()?.selfHosted).toEqual({ deploymentId: "install-id" });
 	});
 
 	it("treats a read-only local deployment as self-hosted", () => {
@@ -51,16 +51,17 @@ describe("resolvePosthogConfig", () => {
 		expect(resolvePosthogConfig()?.selfHosted).toBeDefined();
 	});
 
-	it("sends nothing from a self-hosted install without a deployment ID", () => {
+	it("stays anonymous on a self-hosted install without a deployment ID", () => {
 		vi.stubEnv("DEPLOYMENT_MODE", "local");
 		vi.stubEnv("DEPLOYMENT_ID", undefined);
 
-		expect(resolvePosthogConfig()).toBeUndefined();
+		expect(resolvePosthogConfig()?.selfHosted).toEqual({ deploymentId: undefined });
 	});
 
 	it.each(["cloud", "demo", "local", "whitelabel"])("sends nothing in %s mode when telemetry is disabled", (mode) => {
 		vi.stubEnv("DEPLOYMENT_MODE", mode);
 		vi.stubEnv("DISABLE_TELEMETRY", "1");
+		vi.stubEnv("VITE_POSTHOG_KEY", "example-project-key");
 
 		expect(resolvePosthogConfig()).toBeUndefined();
 	});

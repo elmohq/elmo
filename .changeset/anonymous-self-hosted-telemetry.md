@@ -1,5 +1,6 @@
 ---
 "@workspace/web": patch
+"@elmohq/cli": patch
 ---
 
-Self-hosted deployments no longer send user names, emails, page views, or clicks in browser telemetry.
+Self-hosted telemetry no longer includes user names, emails, page addresses, or page text.

@@ -30,10 +30,8 @@ export function resolvePosthogConfig(): PosthogConfig | undefined {
 	if (process.env.DISABLE_TELEMETRY) return undefined;
 	const key = process.env.VITE_POSTHOG_KEY ?? POSTHOG_PUBLIC_KEY;
 	// Read from the env because READ_ONLY makes a self-hosted install resolve to mode "demo".
-	const deploymentMode = getDeploymentModeFromEnv();
-	if (isElmoHosted(deploymentMode)) return { key };
-	const deploymentId = process.env.DEPLOYMENT_ID;
-	return deploymentId ? { key, selfHosted: { deploymentId, deploymentMode } } : undefined;
+	if (isElmoHosted(getDeploymentModeFromEnv())) return { key };
+	return { key, selfHosted: { deploymentId: process.env.DEPLOYMENT_ID || undefined } };
 }
 
 export function resolveCrispWebsiteId(): string | undefined {
