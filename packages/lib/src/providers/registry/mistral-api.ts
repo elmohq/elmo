@@ -49,19 +49,18 @@ function conversationWebQueries(data: any): string[] {
 	return queries;
 }
 
-/** Content is a plain string for single-shot replies and typed chunks when tools cite sources. */
+/** Content is a plain string for single-shot replies and typed chunks, split mid-sentence, when tools cite sources. */
 function conversationText(data: any): string {
-	const texts: string[] = [];
-	for (const entry of asList(data?.outputs)) {
-		if (typeof entry?.content === "string") {
-			texts.push(entry.content);
-			continue;
-		}
-		for (const chunk of asList(entry?.content)) {
-			if (chunk?.type === "text" && typeof chunk.text === "string") texts.push(chunk.text);
-		}
-	}
-	return texts.join("\n");
+	return asList(data?.outputs)
+		.map((entry) => {
+			if (typeof entry?.content === "string") return entry.content;
+			return asList(entry?.content)
+				.filter((chunk) => chunk?.type === "text" && typeof chunk.text === "string")
+				.map((chunk) => chunk.text)
+				.join("");
+		})
+		.filter(Boolean)
+		.join("\n");
 }
 
 function parseConversationsResponse(data: any): { textContent: string; webQueries: string[] } {
