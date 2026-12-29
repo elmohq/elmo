@@ -33,6 +33,11 @@ export function jsonSchemaResponseFormat(schema: z.ZodType): Record<string, unkn
 	};
 }
 
+/** For an API that doesn't show the model the schema, whose descriptions say what each field should hold. */
+export function withSchemaInstructions(prompt: string, schema: z.ZodType): string {
+	return `${prompt}\n\nRespond with a single JSON object, and nothing else, that conforms to this JSON Schema:\n${JSON.stringify(z.toJSONSchema(schema))}`;
+}
+
 export function parseSchemaJson<T>(schema: z.ZodType<T>, content: string): T {
 	return schema.parse(JSON.parse(content));
 }

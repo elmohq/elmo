@@ -113,6 +113,7 @@ export const API_PROVIDER_LABELS = [
 	["mistral-api", "Mistral API"],
 	["gemini-api", "Gemini API"],
 	["zai-api", "Z.ai API"],
+	["greenpt", "GreenPT"],
 	["openrouter", "OpenRouter"],
 ] as const;
 
@@ -194,6 +195,8 @@ export const UNMONITORED_TARGETS = [
 	"gemini:gemini-api:gemini-3.8-flash:online",
 	"glm:zai-api:glm-5.2",
 	"glm:zai-api:glm-5.2:online",
+	"deepseek:greenpt:deepseek-v4.1-flash-1214",
+	"deepseek:greenpt:deepseek-v4.1-flash-1214:online",
 ];
 
 export const SUPPORTED_TARGETS = [...STATUS_TARGETS, ...UNMONITORED_TARGETS];

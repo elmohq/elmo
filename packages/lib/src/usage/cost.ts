@@ -16,6 +16,7 @@ const PROVIDER_COST_ESTIMATES_USD: Record<string, number> = {
 	"mistral-api": 0.005,
 	"gemini-api": 0.005,
 	"zai-api": 0.005,
+	greenpt: 0.005,
 	openrouter: 0.005,
 	stub: 0,
 };
@@ -26,6 +27,8 @@ const PROVIDER_COST_ESTIMATES_USD: Record<string, number> = {
 const ANTHROPIC_WEB_SEARCH_SURCHARGE_USD = 0.01;
 /** Z.ai bills its web_search tool per use on top of tokens. */
 const ZAI_WEB_SEARCH_SURCHARGE_USD = 0.01;
+/** GreenPT publishes no price for a search; this covers the pages it adds to the input. */
+const GREENPT_WEB_SEARCH_SURCHARGE_USD = 0.01;
 /** Mistral bills its web_search connector per call on top of tokens, with no per-run cap; this assumes one call per run. */
 const MISTRAL_WEB_SEARCH_SURCHARGE_USD = 0.03;
 
@@ -50,6 +53,9 @@ export function estimateRunCostUsd(provider: string | null, webSearchEnabled: bo
 	}
 	if (provider === "zai-api" && webSearchEnabled) {
 		return base + ZAI_WEB_SEARCH_SURCHARGE_USD;
+	}
+	if (provider === "greenpt" && webSearchEnabled) {
+		return base + GREENPT_WEB_SEARCH_SURCHARGE_USD;
 	}
 	return base;
 }

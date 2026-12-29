@@ -171,6 +171,20 @@ export const ENV_REGISTRY: EnvVarSpec[] = [
 			"Z.ai API base URL. Defaults to https://api.z.ai/api/paas/v4; set https://open.bigmodel.cn/api/paas/v4 for a mainland China account or https://api.z.ai/api/coding/paas/v4 for a GLM Coding Plan key.",
 	},
 	{
+		name: "GREENPT_API_KEY",
+		scope: "server",
+		requiredBy: "dynamic-scrape-targets",
+		provider: "greenpt",
+		description: "GreenPT API key.",
+	},
+	{
+		name: "GREENPT_BASE_URL",
+		scope: "server",
+		requiredBy: "optional",
+		description:
+			"GreenPT API base URL. Defaults to https://api.greenpt.ai/v1 (EU); set https://api.us.greenpt.ai/v1 for the US endpoint.",
+	},
+	{
 		name: "SCRAPE_TARGETS",
 		scope: "server",
 		requiredBy: VALIDATED_MODES,
@@ -506,6 +520,7 @@ export const RESEARCH_PROVIDER_PREFERENCE = [
 	"mistral-api",
 	"zai-api",
 	"gemini-api",
+	"greenpt",
 ] as const;
 
 export const CREDENTIAL_ENV_NAMES: ReadonlySet<string> = new Set(

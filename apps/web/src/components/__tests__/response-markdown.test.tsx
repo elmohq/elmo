@@ -28,6 +28,7 @@ const SURFACES: [name: string, provider: string, rawOutput: unknown][] = [
 	["gemini-api", "gemini-api", { candidates: [{ content: { parts: [{ text: ANSWER }] } }] }],
 	["openrouter", "openrouter", { choices: [{ message: { content: ANSWER } }] }],
 	["zai-api", "zai-api", { choices: [{ message: { content: ANSWER } }] }],
+	["greenpt", "greenpt", { choices: [{ message: { content: ANSWER } }] }],
 	["olostep", "olostep", { json_content: JSON.stringify({ result: { markdown_content: ANSWER } }) }],
 	["brightdata chatbot", "brightdata", [{ answer_text_markdown: ANSWER, answer_text: "flattened" }]],
 	["brightdata AI Overview", "brightdata", [{ ai_overview: { markdown: ANSWER } }]],

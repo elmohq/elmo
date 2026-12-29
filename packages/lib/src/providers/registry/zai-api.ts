@@ -1,4 +1,3 @@
-import { z } from "zod";
 import { getCredential } from "../../secrets";
 import { API_PROVIDER_MAX_OUTPUT_TOKENS, configuredWhen, reportedWebQueries, warnIfOutputCapped } from "../config";
 import type {
@@ -8,7 +7,7 @@ import type {
 	StructuredResearchOptions,
 	StructuredResearchResult,
 } from "../types";
-import { parseSchemaJson } from "./ai-sdk";
+import { parseSchemaJson, withSchemaInstructions } from "./ai-sdk";
 
 // Mainland-China accounts live on open.bigmodel.cn and GLM Coding Plan keys on
 // /api/coding/paas/v4; neither accepts a key issued for the other, so the host
@@ -49,15 +48,6 @@ function webSearchTool(count: number) {
 	};
 }
 
-/**
- * GLM's JSON mode is `json_object` only — there is no server-enforced
- * json_schema — so the schema rides along in the prompt and the reply is
- * validated client-side.
- */
-function withSchemaInstructions(prompt: string, schema: z.ZodType): string {
-	return `${prompt}\n\nRespond with a single JSON object, and nothing else, that conforms to this JSON Schema:\n${JSON.stringify(z.toJSONSchema(schema))}`;
-}
-
 export const zaiApi: Provider = {
 	id: "zai-api",
 	name: "Z.ai API",
@@ -92,6 +82,8 @@ export const zaiApi: Provider = {
 	}: StructuredResearchOptions<T>): Promise<StructuredResearchResult<T>> {
 		const data = await zaiChat({
 			model: DEFAULT_RESEARCH_MODEL,
+			// GLM's JSON mode is `json_object` only, with no server-enforced json_schema, so the schema
+			// rides along in the prompt and the reply is validated client-side.
 			messages: [{ role: "user", content: withSchemaInstructions(prompt, schema) }],
 			response_format: { type: "json_object" },
 			thinking: { type: "disabled" },

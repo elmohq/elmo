@@ -197,6 +197,12 @@ export function extractTextFromZai(rawOutput: any): string {
 	]);
 }
 
+export function extractTextFromGreenpt(rawOutput: any): string {
+	return firstText("No text content found in GreenPT output.", [
+		() => textOrNull(rawOutput?.choices?.[0]?.message?.content),
+	]);
+}
+
 export function extractTextFromOlostep(rawOutput: any): string {
 	return firstText("No text content found in Olostep output.", [
 		() => {
@@ -401,6 +407,7 @@ const EXTRACTION_FAILURE_SENTINELS: ReadonlySet<string> = new Set([
 	"No text content found in DataForSEO LLM output.",
 	"No text content found in DataForSEO Scraper output.",
 	"No text content found in Gemini output.",
+	"No text content found in GreenPT output.",
 	"No text content found in Mistral output.",
 	"No text content found in Olostep output.",
 	"No text content found in OpenAI output.",
@@ -550,9 +557,17 @@ export function extractCitationsFromOpenRouter(rawOutput: any): Citation[] {
 	});
 }
 
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 function mentionsRefer(text: string, refer: unknown): boolean {
 	if (typeof refer !== "string" || !refer) return false;
-	return new RegExp(`\\b${refer.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(text);
+	return new RegExp(`\\b${escapeRegExp(refer)}\\b`).test(text);
+}
+
+/** Whether the text links to this exact page, not to a longer URL that starts with it. */
+function linksTo(text: string, url: unknown): boolean {
+	if (typeof url !== "string" || !url) return false;
+	return new RegExp(`${escapeRegExp(url.replace(/\/$/, ""))}/?(?![/?#&=%.-]*\\w)`).test(text);
 }
 
 /**
@@ -567,6 +582,19 @@ export function extractCitationsFromZai(rawOutput: any): Citation[] {
 		const referenced =
 			typeof text === "string" ? results.filter((result: any) => mentionsRefer(text, result?.refer)) : [];
 		for (const result of referenced.length > 0 ? referenced : results) add(result?.link, result?.title);
+	});
+}
+
+/**
+ * The pages the answer links to, or every page its searches returned when it links to none, the
+ * same rule as Z.ai.
+ */
+export function extractCitationsFromGreenpt(rawOutput: any): Citation[] {
+	return collectCitations((add) => {
+		const results = asArray(rawOutput?.web_search?.results);
+		const text = rawOutput?.choices?.[0]?.message?.content;
+		const linked = typeof text === "string" ? results.filter((result: any) => linksTo(text, result?.link)) : [];
+		for (const result of linked.length > 0 ? linked : results) add(result?.link, result?.title);
 	});
 }
 
@@ -703,6 +731,7 @@ const EXTRACTORS: Record<string, Extractor> = {
 	"mistral-api": { text: extractTextFromMistral, citations: extractCitationsFromMistral },
 	"gemini-api": { text: extractTextFromGemini, citations: extractCitationsFromGemini },
 	"zai-api": { text: extractTextFromZai, citations: extractCitationsFromZai },
+	greenpt: { text: extractTextFromGreenpt, citations: extractCitationsFromGreenpt },
 	dataforseo: DATAFORSEO,
 	google: DATAFORSEO,
 	"google-ai-mode": DATAFORSEO,

@@ -7,7 +7,7 @@ describe("estimateRunCostUsd", () => {
 		expect(estimateRunCostUsd("dataforseo", false)).toBe(0.005);
 	});
 
-	it.each(["anthropic-api", "mistral-api", "zai-api"])(
+	it.each(["anthropic-api", "mistral-api", "zai-api", "greenpt"])(
 		"adds %s's per-use web search charge only when grounded",
 		(provider) => {
 			const base = estimateRunCostUsd(provider, false);

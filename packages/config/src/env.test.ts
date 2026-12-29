@@ -105,6 +105,7 @@ describe("research provider requirement", () => {
 			"ANTHROPIC_API_KEY",
 			"MISTRAL_API_KEY",
 			"ZAI_API_KEY",
+			"GREENPT_API_KEY",
 			"GEMINI_API_KEY",
 		]) {
 			expect(missingIds("local", { [key]: "x" }).has("RESEARCH_PROVIDER"), key).toBe(false);

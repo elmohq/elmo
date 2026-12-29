@@ -5,6 +5,7 @@ import { brightdata } from "./registry/brightdata";
 import { cloro } from "./registry/cloro";
 import { dataforseo } from "./registry/dataforseo";
 import { geminiApi } from "./registry/gemini-api";
+import { greenpt } from "./registry/greenpt";
 import { mistralApi } from "./registry/mistral-api";
 import { olostep } from "./registry/olostep";
 import { openaiApi } from "./registry/openai-api";
@@ -39,6 +40,7 @@ const providerMap: Record<string, Provider> = {
 	"mistral-api": mistralApi,
 	"gemini-api": geminiApi,
 	"zai-api": zaiApi,
+	greenpt,
 	dataforseo,
 	openrouter,
 	stub,

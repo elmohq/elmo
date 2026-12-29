@@ -13,6 +13,7 @@ const ENV_KEYS = [
 	"MISTRAL_API_KEY",
 	"GEMINI_API_KEY",
 	"ZAI_API_KEY",
+	"GREENPT_API_KEY",
 ];
 
 const savedEnv: Record<string, string | undefined> = {};
@@ -107,6 +108,11 @@ describe("resolveResearchProvider", () => {
 		process.env.ZAI_API_KEY = "x";
 		const provider = resolveResearchProvider();
 		expect(provider.id).toBe("zai-api");
+	});
+
+	it("falls back to GreenPT when only GreenPT is set", () => {
+		process.env.GREENPT_API_KEY = "x";
+		expect(resolveResearchProvider().id).toBe("greenpt");
 	});
 
 	it("ignores scraper providers entirely", () => {

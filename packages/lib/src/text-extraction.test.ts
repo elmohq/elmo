@@ -451,6 +451,7 @@ describe("text-extraction", () => {
 				{ candidates: [{ content: { parts: [{ text: "hmm", thought: true }] } }] },
 			],
 			["z.ai", "zai-api", {}],
+			["greenpt", "greenpt", {}],
 			["dataforseo serp", "dataforseo", {}],
 			["dataforseo by legacy engine", "google-ai-overview", {}],
 			["dataforseo llm responses", "dataforseo", { tasks: [{ result: [{ items: [{ sections: [] }] }] }] }],
@@ -969,6 +970,35 @@ describe("text-extraction", () => {
 
 		it("has no citations for an answer that did not search", () => {
 			expect(extractCitations({ choices: [{ message: { content: "An answer." } }] }, "zai-api")).toEqual([]);
+		});
+	});
+
+	describe("greenpt", () => {
+		const cited = (content: string) =>
+			extractCitations(
+				{
+					choices: [{ message: { content } }],
+					web_search: {
+						queries: ["running shoes"],
+						results: [
+							{ link: "https://www.brooksrunning.com/", title: "Brooks" },
+							{ link: "https://www.brooksrunning.com/ghost", title: "Ghost" },
+							{ link: "https://www.reddit.com/r/running", title: "r/running" },
+						],
+					},
+				},
+				"greenpt",
+			).map((c) => c.url);
+
+		it("cites only the pages the answer links to, not a page whose URL merely starts the same", () => {
+			expect(cited("Get the [Ghost](https://www.brooksrunning.com/ghost).")).toEqual([
+				"https://www.brooksrunning.com/ghost",
+			]);
+			expect(cited("See https://www.brooksrunning.com.")).toEqual(["https://www.brooksrunning.com/"]);
+		});
+
+		it("counts every page it found when the answer links to none", () => {
+			expect(cited("Get the Ghost.")).toHaveLength(3);
 		});
 	});
 

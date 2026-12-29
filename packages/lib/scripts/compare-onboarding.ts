@@ -17,6 +17,7 @@ import { join, resolve } from "node:path";
  *   - mistral-api:   Mistral Conversations API + web_search tool
  *   - gemini-api:    Gemini generateContent + google_search grounding
  *   - zai-api:       Z.ai chat completions (JSON mode) + web_search tool
+ *   - greenpt:       GreenPT chat completions + its Web Search API
  *
  * Usage:
  *   pnpm --filter @workspace/lib compare:onboarding nike.com
