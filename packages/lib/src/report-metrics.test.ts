@@ -473,6 +473,15 @@ describe("findContentGaps", () => {
 });
 
 describe("analyzeWebQueries", () => {
+	it("keeps hidden searches out of the report's ranked queries", () => {
+		const runs = [
+			makeFullRun({ promptId: "p1", webQueries: ["unavailable"] }),
+			makeFullRun({ promptId: "p2", webQueries: ["unavailable"] }),
+			makeFullRun({ promptId: "p3", webQueries: ["best crm"] }),
+		];
+		expect(analyzeWebQueries(runs, 1).map((insight) => insight.query)).toEqual(["best crm"]);
+	});
+
 	it("counts and ranks queries by frequency", () => {
 		const runs: FullPromptRun[] = [
 			makeFullRun({ promptId: "p1", webQueries: ["best crm software", "top crm tools"] }),
