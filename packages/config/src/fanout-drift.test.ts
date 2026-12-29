@@ -41,6 +41,16 @@ describe("fan-out drift", () => {
 		expect(drifted("discontinued", runs(20, 0))).toBe(false);
 	});
 
+	it("flags a target listed as never returning queries when its history has some", () => {
+		expect(drifted("never", [...runs(4, 10, { realWebQueries: 3 }), ...runs(36, 0)])).toBe(true);
+	});
+
+	it("flags a discontinued target that returned queries after its listed date", () => {
+		const observed = observeFanout([...runs(4, 10, { realWebQueries: 3 }), ...runs(36, 0)], NOW);
+		expect(hasFanoutDrifted({ status: "discontinued", since: "2026-06-19" }, observed)).toBe(true);
+		expect(hasFanoutDrifted({ status: "discontinued", since: "2026-06-20" }, observed)).toBe(false);
+	});
+
 	it("does not mistake failing tests for a target that stopped returning queries", () => {
 		const history = [...runs(4, 10, { realWebQueries: 3 }), ...runs(36, 0, { status: "fail" })];
 		expect(drifted("supported", history)).toBe(false);
