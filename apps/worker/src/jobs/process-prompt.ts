@@ -23,7 +23,7 @@ import {
 } from "@workspace/lib/run-policy";
 import { estimateRunCostUsd } from "@workspace/lib/usage";
 import { and, eq, gt, sql } from "drizzle-orm";
-import { fromDrizzle, type Job } from "pg-boss";
+import type { Job } from "pg-boss";
 import { getBoss } from "../boss";
 import { trackWorkerEvent } from "../telemetry";
 import { DERIVE_PRIORITY, sendDeriveRuns } from "./derive-runs";
@@ -46,43 +46,31 @@ export async function scheduleNextRun(
 	delayHours: number,
 	consecutiveFailures: number,
 ): Promise<void> {
-	const startAfter = Math.round(delayHours * 3600);
+	const startAfter = Math.round(delayHours * 60 * 60);
+	const singletonKey = promptSingletonKey(promptId);
 	const data = { promptId, consecutiveFailures };
-	const options = { singletonKey: promptSingletonKey(promptId), startAfter, ...PROMPT_JOB_OPTIONS };
 
 	try {
-		const boss = getBoss();
-		const jobId = await boss.send(PROCESS_PROMPT_QUEUE, data, { ...options, singletonSeconds: startAfter });
-		if (jobId) {
-			const reason = consecutiveFailures > 0 ? ` (backing off after ${consecutiveFailures} failed cycle(s))` : "";
-			console.log(`Scheduled next run for prompt ${promptId} in ${delayHours}h${reason}`);
+		if (consecutiveFailures > 0) {
+			// A singletonSeconds slot stays held by finished jobs, so it could drop this retry and its streak.
+			await getBoss().upsert(PROCESS_PROMPT_QUEUE, data, {
+				singletonKey: `${singletonKey}-retry`,
+				startAfter,
+				...PROMPT_JOB_OPTIONS,
+			});
+			console.log(
+				`Scheduled next run for prompt ${promptId} in ${delayHours}h (backing off after ${consecutiveFailures} failed cycle(s))`,
+			);
 			return;
 		}
-		if (consecutiveFailures === 0) return;
 
-		// pg-boss reserves slots at send time, so even a completed job can block its successor.
-		await db.transaction(async (tx) => {
-			await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('elmo-prompt-follow-up'), hashtext(${promptId}))`);
-			const connection = fromDrizzle(tx, sql);
-			const {
-				rows: [waiting],
-			} = await tx.execute<{ id: string; later: boolean }>(sql`
-				SELECT id, start_after > now() + ${startAfter} * interval '1 second' AS later
-				FROM pgboss.job
-				WHERE name = ${PROCESS_PROMPT_QUEUE} AND state < 'active' AND data->>'promptId' = ${promptId}
-				ORDER BY start_after, id LIMIT 1 FOR UPDATE
-			`);
-			if (waiting) {
-				await boss.update(PROCESS_PROMPT_QUEUE, data, {
-					db: connection,
-					id: waiting.id,
-					...(waiting.later ? { startAfter } : {}),
-				});
-				return;
-			}
-			const id = await boss.send(PROCESS_PROMPT_QUEUE, data, { ...options, db: connection });
-			if (!id) throw new Error("pg-boss rejected the follow-up");
+		const jobId = await getBoss().send(PROCESS_PROMPT_QUEUE, data, {
+			singletonKey,
+			singletonSeconds: startAfter, // Prevent duplicates until the next attempt is due
+			startAfter,
+			...PROMPT_JOB_OPTIONS,
 		});
+		if (jobId) console.log(`Scheduled next run for prompt ${promptId} in ${delayHours}h`);
 	} catch (error) {
 		console.error(`Failed to schedule next run for prompt ${promptId}:`, error);
 		// The cycle's runs are already saved; a failed reschedule shouldn't fail the job.

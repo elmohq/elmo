@@ -74,7 +74,7 @@ describe("scheduleNextRun", () => {
 		expect(await queuedJobs()).toHaveLength(1);
 	});
 
-	it("queues a single follow-up when several sends hit the running job's slot", async () => {
+	it("queues a single follow-up when several cycles fail together", async () => {
 		await runningJob();
 		const attempts = Array.from({ length: 5 });
 		await Promise.all(attempts.flatMap(() => [db.execute(sql`SELECT 1`), queuedJobs()]));
@@ -84,18 +84,8 @@ describe("scheduleNextRun", () => {
 		expect(await queuedJobs()).toMatchObject([{ data: { consecutiveFailures: 4 } }]);
 	});
 
-	it("brings a later cadence job forward when the retry hits an occupied slot", async () => {
-		await runningJob();
-		await getBoss().send(
-			PROCESS_PROMPT_QUEUE,
-			{ promptId },
-			{
-				singletonKey: promptSingletonKey(promptId),
-				startAfter: 24 * 3600,
-				...PROMPT_JOB_OPTIONS,
-			},
-		);
-
+	it("replaces a waiting retry with the latest failed cycle's", async () => {
+		await scheduleNextRun(promptId, 1, 3);
 		await scheduleNextRun(promptId, 2, 4);
 
 		const jobs = await queuedJobs();
@@ -103,15 +93,5 @@ describe("scheduleNextRun", () => {
 		const delaySeconds = (jobs[0].startAfter.getTime() - Date.now()) / 1000;
 		expect(delaySeconds).toBeGreaterThan(2 * 3600 - 60);
 		expect(delaySeconds).toBeLessThanOrEqual(2 * 3600);
-	});
-
-	it("carries the streak onto a waiting manual retry without delaying it", async () => {
-		await runningJob();
-		await getBoss().send(PROCESS_PROMPT_QUEUE, { promptId }, PROMPT_JOB_OPTIONS);
-		const [manual] = await queuedJobs();
-
-		await scheduleNextRun(promptId, 2, 4);
-
-		expect(await queuedJobs()).toMatchObject([{ startAfter: manual.startAfter, data: { consecutiveFailures: 4 } }]);
 	});
 });
