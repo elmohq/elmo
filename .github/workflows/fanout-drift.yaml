@@ -1,9 +1,7 @@
 name: Fan-Out Drift
 
-# Separate from Test Providers, which fails whenever any one vendor has a bad run.
+# Reads recorded provider test results; it calls no provider.
 on:
-  schedule:
-    - cron: "0 2 * * *"
   workflow_dispatch:
 
 permissions:
@@ -12,8 +10,6 @@ permissions:
 jobs:
   check:
     name: Check Fan-Out Support
-    # Private copies of this repo inherit the schedule; it only needs to run here.
-    if: github.repository == 'elmohq/elmo'
     runs-on: blacksmith-2vcpu-ubuntu-2404-arm
     timeout-minutes: 10
     steps:
