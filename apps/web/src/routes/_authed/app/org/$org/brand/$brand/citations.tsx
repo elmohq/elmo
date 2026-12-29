@@ -1,4 +1,4 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { extractDomain } from "@workspace/lib/citations/domain-categories";
 import { Card, CardContent, CardHeader } from "@workspace/ui/components/card";
@@ -14,6 +14,7 @@ import { brandKeys, useBrand } from "@/hooks/use-brands";
 import { citationKeys, useCitations } from "@/hooks/use-citations";
 import { dashboardKeys } from "@/hooks/use-dashboard-summary";
 import { useListFilters } from "@/hooks/use-list-filters";
+import { promptNamesQuery } from "@/hooks/use-prompts-summary";
 import { useBrandParams } from "@/hooks/use-route-params";
 import { pageHead } from "@/lib/route-head";
 import { m } from "@/paraglide/messages";
@@ -35,11 +36,13 @@ function CitationsPage() {
 	const trackedTargets = brand?.trackedTargets ?? [];
 
 	const modelParam = filters.model === ALL_MODELS_VALUE ? undefined : filters.model;
+	const { data: promptOptions = [] } = useQuery(promptNamesQuery(brandId));
 	const citationFilters = {
 		lookback: filters.lookback,
 		tags: filters.tags.length > 0 ? filters.tags : undefined,
 		countries: filters.countries,
 		languages: filters.languages,
+		promptIds: filters.promptIds,
 		model: modelParam,
 	};
 	const { data: citationData, isLoading, error: citationsError } = useCitations(brandId, citationFilters);
@@ -54,13 +57,24 @@ function CitationsPage() {
 				tags: tagsKey ? tagsKey.split(",") : undefined,
 				countries: filters.countries,
 				languages: filters.languages,
+				promptIds: filters.promptIds,
 				model: modelParam,
 			},
 			brandDomains: [brand?.website ?? "", ...(brand?.additionalDomains ?? [])].map(extractDomain).filter(Boolean),
 			competitorDomains: (competitors ?? []).flatMap((c) => c.domains.map(extractDomain)),
 			modelOrder: [...new Set((brand?.trackedTargets ?? []).map((target) => target.model))],
 		}),
-		[brandId, filters.lookback, tagsKey, filters.countries, filters.languages, modelParam, brand, competitors],
+		[
+			brandId,
+			filters.lookback,
+			tagsKey,
+			filters.countries,
+			filters.languages,
+			filters.promptIds,
+			modelParam,
+			brand,
+			competitors,
+		],
 	);
 
 	const infoContent = (
@@ -89,6 +103,7 @@ function CitationsPage() {
 			<FilteredListShell
 				filters={filters}
 				availableTags={citationData?.availableTags || []}
+				promptOptions={promptOptions}
 				trackedTargets={trackedTargets}
 				showModelSelector
 				isLoading={showFullSkeleton}

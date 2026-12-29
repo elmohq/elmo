@@ -4,6 +4,7 @@ import {
 	getBrandCitationDomains,
 	getBrandCitationUrls,
 	getBrandPromptPerformance,
+	getBrandQueryFanout,
 	getBrandShareOfVoice,
 	getBrandVisibility,
 	getCompetitiveLandscape,
@@ -46,6 +47,7 @@ beforeAll(async () => {
 		at: "2026-03-01T10:00:00Z",
 		brandMentioned: true,
 		competitors: ["Globex"],
+		webQueries: ["acme pricing 2026"],
 	});
 	await createCitation(r1, "https://acme.example/pricing");
 	await createCitation(r1, "https://globex.example/x");
@@ -54,6 +56,7 @@ beforeAll(async () => {
 		at: "2026-03-02T10:00:00Z",
 		brandMentioned: true,
 		competitors: ["Globex", "Initech"],
+		webQueries: ["acme reviews"],
 	});
 	await createCitation(r3, "https://review.example/best");
 	const r4 = await createRun(brandId, pricing, { at: "2026-03-03T10:00:00Z", brandMentioned: true });
@@ -95,6 +98,29 @@ describe("brand visibility", () => {
 		expect(brandedOnly.series.map((point) => point.visibility)).toEqual([0, 1, 1]);
 	});
 
+	it("narrows to the prompts picked by ID, together with any tag filter", async () => {
+		expect(await getBrandVisibility(brandId, window, { prompts: pricing })).toMatchObject({
+			totalRuns: 2,
+			totalPrompts: 1,
+		});
+		expect(await getBrandVisibility(brandId, window, { prompts: `${pricing},${branded}` })).toMatchObject({
+			totalRuns: 4,
+			totalPrompts: 2,
+		});
+		expect(
+			await getBrandVisibility(brandId, window, { prompts: `${pricing},${branded}`, tags: "pricing" }),
+		).toMatchObject({ totalRuns: 2, totalPrompts: 1 });
+	});
+
+	it("reads an empty prompt filter as every prompt, and an unknown ID as none", async () => {
+		expect(await getBrandVisibility(brandId, window, { prompts: "" })).toMatchObject({ totalPrompts: 3 });
+		expect(
+			await getBrandVisibility(brandId, window, { prompts: "00000000-0000-0000-0000-000000000000" }),
+		).toMatchObject({
+			totalPrompts: 0,
+		});
+	});
+
 	it("returns an empty result when no prompt is in scope", async () => {
 		expect(await getBrandVisibility(brandId, window, { search: "no prompt says this" })).toEqual({
 			currentVisibility: null,
@@ -103,6 +129,16 @@ describe("brand visibility", () => {
 			totalCitations: 0,
 			series: [],
 		});
+	});
+});
+
+describe("query fan-out", () => {
+	const queriesFor = async (prompts?: string) =>
+		(await getBrandQueryFanout(brandId, window, { prompts })).topQueries.map((row) => row.query).sort();
+
+	it("lists only the searches behind the prompts picked by ID", async () => {
+		expect(await queriesFor()).toEqual(["acme pricing 2026", "acme reviews"]);
+		expect(await queriesFor(pricing)).toEqual(["acme pricing 2026"]);
 	});
 });
 
@@ -116,6 +152,16 @@ describe("share of voice", () => {
 			{ name: "Acme", isBrand: true, mentions: 2, prompts: 2, share: 0.5, ...UNJUDGED },
 			{ name: "Globex", isBrand: false, mentions: 1, prompts: 1, share: 0.25, ...UNJUDGED },
 			{ name: "Initech", isBrand: false, mentions: 1, prompts: 1, share: 0.25, ...UNJUDGED },
+		]);
+	});
+
+	it("counts only the prompts picked by ID", async () => {
+		const sov = await getBrandShareOfVoice(brandId, window, { prompts: branded });
+		expect(sov.totalRuns).toBe(2);
+		expect(sov.entries.map((entry) => [entry.name, entry.mentions])).toEqual([
+			["Acme", 1],
+			["Globex", 1],
+			["Initech", 1],
 		]);
 	});
 

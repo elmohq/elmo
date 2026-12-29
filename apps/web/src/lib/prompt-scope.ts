@@ -5,16 +5,24 @@ export const promptScopeFields = {
 	tags: z.string().optional(),
 	countries: z.string().optional(),
 	languages: z.string().optional(),
+	/** Comma-joined prompt IDs; absent or empty means every prompt. */
+	prompts: z.string().optional(),
 };
 
 export interface PromptScope {
 	tags?: string;
 	countries?: string;
 	languages?: string;
+	prompts?: string;
 }
 
 export function promptScopeOf(data: PromptScope): PromptScope {
-	return { tags: data.tags, countries: data.countries, languages: data.languages };
+	return { tags: data.tags, countries: data.countries, languages: data.languages, prompts: data.prompts };
+}
+
+export function promptFilter(scope: Pick<PromptScope, "prompts">): (prompt: { id: string }) => boolean {
+	const picked = new Set(scope.prompts?.split(",").filter(Boolean));
+	return (prompt) => picked.size === 0 || picked.has(prompt.id);
 }
 
 export function localeFilter(

@@ -24,18 +24,13 @@ const searchScopeSchema = z.object({
 	lookback: lookbackSchema.default("1m"),
 	model: z.string().optional(),
 	...promptScopeFields,
-	/** Comma-joined prompt IDs; absent means every prompt. */
-	prompts: z.string().optional(),
 	timezone: z.string().default("UTC"),
 });
 
 async function resolveSearch(data: z.infer<typeof searchScopeSchema>) {
 	await requireBrandSession(data.brandId);
 	const query = data.query?.trim() || undefined;
-	const picked = data.prompts ? new Set(data.prompts.split(",")) : null;
-	const prompts = (await resolveFilteredPrompts(data.brandId, promptScopeOf(data))).filter(
-		(prompt) => !picked || picked.has(prompt.id),
-	);
+	const prompts = await resolveFilteredPrompts(data.brandId, promptScopeOf(data));
 	const { timezone, fromDateStr, toDateStr } = await resolveBrandWindow(data.brandId, data.lookback, data.timezone);
 	const scope: ResponseSearchScope = {
 		brandId: data.brandId,

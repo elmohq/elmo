@@ -14,7 +14,7 @@ import { db } from "@workspace/lib/db/db";
 import { brands, prompts } from "@workspace/lib/db/schema";
 import { effectiveTags, matchesTagFilter } from "@workspace/lib/tag-utils";
 import { and, eq } from "drizzle-orm";
-import { localeFilter, type PromptScope } from "@/lib/prompt-scope";
+import { localeFilter, type PromptScope, promptFilter } from "@/lib/prompt-scope";
 
 export interface ResolvedPrompt {
 	id: string;
@@ -55,6 +55,7 @@ export async function resolveFilteredPrompts(
 		.where(and(eq(prompts.brandId, brandId), eq(prompts.enabled, true)));
 
 	const tagFilter = parseTagFilter(opts.tags);
+	const isPicked = promptFilter(opts);
 	const search = opts.search?.toLowerCase();
 	const [first] = allPrompts;
 	const inLocale = first
@@ -64,6 +65,7 @@ export async function resolveFilteredPrompts(
 	return allPrompts
 		.filter(
 			(p) =>
+				isPicked(p) &&
 				inLocale(p) &&
 				matchesTagFilter(effectiveTags(p), tagFilter) &&
 				(!search || p.value.toLowerCase().includes(search)),

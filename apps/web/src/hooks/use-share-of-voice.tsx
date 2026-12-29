@@ -11,6 +11,7 @@ export interface ShareOfVoiceFilters {
 	tags?: string[];
 	countries?: string[];
 	languages?: string[];
+	promptIds?: string[];
 }
 
 const shareOfVoiceKeys = {
@@ -26,6 +27,7 @@ export function shareOfVoiceRequestData(brandId: string, filters: ShareOfVoiceFi
 		tags: filters?.tags?.join(","),
 		countries: filters?.countries?.join(","),
 		languages: filters?.languages?.join(","),
+		prompts: filters?.promptIds?.join(","),
 		timezone: browserTimezone(),
 	};
 }

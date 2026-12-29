@@ -10,6 +10,8 @@ export interface QueryFanoutFilters {
 	tags?: string[];
 	countries?: string[];
 	languages?: string[];
+	/** The Prompts filter; unlike `promptIds`, lists keep their caps. */
+	prompts?: string[];
 	/** Scope to these prompts (prompt-details Web Queries tab) — lists come back uncapped. */
 	promptIds?: string[];
 }
@@ -33,6 +35,7 @@ export function useQueryFanout(brandId?: string, filters?: QueryFanoutFilters) {
 					tags: filters?.tags?.join(","),
 					countries: filters?.countries?.join(","),
 					languages: filters?.languages?.join(","),
+					prompts: filters?.prompts?.join(","),
 					promptIds: filters?.promptIds,
 					timezone: browserTimezone(),
 				},

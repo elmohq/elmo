@@ -49,7 +49,7 @@ import {
 	pageGoogleList,
 } from "@/lib/google-module";
 import { customRangeEnd, lookbackSchema } from "@/lib/lookback";
-import { localeFilter, promptScopeFields } from "@/lib/prompt-scope";
+import { localeFilter, promptFilter, promptScopeFields } from "@/lib/prompt-scope";
 import {
 	getPerPromptCitationDomains,
 	getPerPromptDailyCitationClasses,
@@ -270,7 +270,7 @@ async function resolveCitationScope(data: CitationFilters) {
 	const owned: OwnedDomains = { brandDomains: [...brandDomains], competitorDomains: [...competitorDomains] };
 
 	const tagFilter = parseTagFilter(data.tags);
-	const inLocale = allPrompts.filter(localeFilter(data, brand ?? DEFAULT_MARKET));
+	const inLocale = allPrompts.filter(promptFilter(data)).filter(localeFilter(data, brand ?? DEFAULT_MARKET));
 	const promptIds = inLocale.filter((p) => matchesTagFilter(effectiveTags(p), tagFilter)).map((p) => p.id);
 	const scope = {
 		brandId: data.brandId,
@@ -295,7 +295,7 @@ async function resolveCitationScope(data: CitationFilters) {
 }
 
 /**
- * The response shape when no prompt matches the tag filter. Built here rather
+ * The response shape when no prompt matches the filters. Built here rather
  * than inline so it cannot drift from the populated response beside it.
  */
 function emptyCitationsResult(

@@ -41,7 +41,7 @@ export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/query-f
 
 function QueryFanoutPage() {
 	const brandId = useBrandId();
-	const { model, lookback, tags, countries, languages } = useListFilters();
+	const { model, lookback, tags, countries, languages, promptIds } = useListFilters();
 	const tab = Route.useSearch({ select: (s) => s.tab ?? "fanout" });
 	const navigate = Route.useNavigate();
 	const setTab = (next: FanoutTab) =>
@@ -63,6 +63,7 @@ function QueryFanoutPage() {
 		tags,
 		countries,
 		languages,
+		prompts: promptIds,
 		model: modelParam,
 	});
 
@@ -134,7 +135,13 @@ function QueryFanoutPage() {
 	return (
 		<PageHeader title={m.query_fan_out()} subtitle={m.the_web_searches_ai()} infoContent={infoContent}>
 			<FilterSection>
-				<FilterBar availableTags={availableTags} trackedTargets={trackedTargets} showSearch={false} showModelSelector />
+				<FilterBar
+					availableTags={availableTags}
+					promptOptions={promptsSummary?.prompts ?? []}
+					trackedTargets={trackedTargets}
+					showSearch={false}
+					showModelSelector
+				/>
 			</FilterSection>
 			{content}
 		</PageHeader>

@@ -97,7 +97,7 @@ function ShareOfVoiceOverview({
 
 function ShareOfVoicePage() {
 	const brandId = useBrandId();
-	const { model, lookback, tags, countries, languages } = useListFilters();
+	const { model, lookback, tags, countries, languages, promptIds } = useListFilters();
 
 	const { data: brand } = useBrand(brandId);
 	const { domainFor } = useSiteIcons(brandId);
@@ -107,13 +107,21 @@ function ShareOfVoicePage() {
 	const { data: promptsSummary } = usePromptsSummary(brandId, { lookback, model: modelParam });
 	const availableTags = promptsSummary?.availableTags ?? [];
 
-	const { data, isLoading } = useShareOfVoice(brandId, { lookback, model: modelParam, tags, countries, languages });
+	const { data, isLoading } = useShareOfVoice(brandId, {
+		lookback,
+		model: modelParam,
+		tags,
+		countries,
+		languages,
+		promptIds,
+	});
 	const { data: landscape, error: landscapeError } = useCompetitiveLandscape(brandId, {
 		lookback,
 		model: modelParam,
 		tags,
 		countries,
 		languages,
+		promptIds,
 	});
 	const colors = useCompanyColors(landscape, data?.entries);
 
@@ -231,7 +239,13 @@ function ShareOfVoicePage() {
 	return (
 		<PageHeader title={m.share_of_voice()} subtitle={m.how_often_ai_engines()} infoContent={infoContent}>
 			<FilterSection>
-				<FilterBar availableTags={availableTags} trackedTargets={trackedTargets} showSearch={false} showModelSelector />
+				<FilterBar
+					availableTags={availableTags}
+					promptOptions={promptsSummary?.prompts ?? []}
+					trackedTargets={trackedTargets}
+					showSearch={false}
+					showModelSelector
+				/>
 			</FilterSection>
 			<div className="space-y-6">{content}</div>
 		</PageHeader>

@@ -15,6 +15,7 @@ export interface CitationFilters {
 	tags?: string[];
 	countries?: string[];
 	languages?: string[];
+	promptIds?: string[];
 	model?: string;
 }
 
@@ -74,6 +75,7 @@ function sharedFilterParams(filters: CitationFilters | undefined) {
 		tags: filters?.tags?.join(","),
 		countries: filters?.countries?.join(","),
 		languages: filters?.languages?.join(","),
+		prompts: filters?.promptIds?.join(","),
 		model: filters?.model,
 	};
 }

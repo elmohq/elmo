@@ -16,6 +16,8 @@ export type BrandFilterSearch = {
 	tags?: string;
 	countries?: string;
 	languages?: string;
+	/** Comma-joined prompt IDs. */
+	prompts?: string;
 	q?: string;
 };
 
@@ -35,6 +37,7 @@ export function validateBrandFilterSearch(search: Record<string, unknown>): Bran
 		tags: Array.isArray(search.tags) ? search.tags.map(String).join(",") : asString(search.tags),
 		countries: asString(search.countries),
 		languages: asString(search.languages),
+		prompts: asString(search.prompts),
 		q: asString(search.q),
 	};
 }
@@ -53,6 +56,7 @@ export const CLEARED_FILTERS = {
 	tags: undefined,
 	countries: undefined,
 	languages: undefined,
+	prompts: undefined,
 	model: undefined,
 } satisfies Partial<BrandFilterSearch>;
 
@@ -62,6 +66,7 @@ export function hasActiveFilters(filters: BrandFilterSearch): boolean {
 		splitTags(filters.tags).length > 0 ||
 		parseCountryFilter(filters.countries).length > 0 ||
 		parseLanguageFilter(filters.languages).length > 0 ||
+		splitTags(filters.prompts).length > 0 ||
 		(filters.model ?? ALL_MODELS_VALUE) !== ALL_MODELS_VALUE
 	);
 }
@@ -105,6 +110,7 @@ export function useListFilters() {
 	const tags = useMemo(() => splitTags(urlFilters.tags), [urlFilters.tags]);
 	const countries = useMemo(() => parseCountryFilter(urlFilters.countries), [urlFilters.countries]);
 	const languages = useMemo(() => parseLanguageFilter(urlFilters.languages), [urlFilters.languages]);
+	const promptIds = useMemo(() => splitTags(urlFilters.prompts), [urlFilters.prompts]);
 	const search = urlFilters.q ?? "";
 
 	return {
@@ -113,6 +119,7 @@ export function useListFilters() {
 		tags,
 		countries,
 		languages,
+		promptIds,
 		search,
 		/** Gates which empty state a page shows: "no data" vs "no matches for
 		 *  your filters". */
