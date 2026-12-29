@@ -1,3 +1,4 @@
+import { WEB_QUERIES_UNAVAILABLE } from "@workspace/lib/constants";
 import type { MentionAssessment, RunMentionAssessments } from "@workspace/lib/mentions";
 import { Badge } from "@workspace/ui/components/badge";
 import { Card, CardContent, CardHeader } from "@workspace/ui/components/card";
@@ -48,6 +49,7 @@ export function ResponseCard({
 	domainFor: (name: string) => string | undefined;
 }) {
 	const [selected, setSelected] = useState<string | null>(null);
+	const webQueries = [...new Set(run.webQueries)].filter((query) => query !== WEB_QUERIES_UNAVAILABLE);
 	const companies = mentionedCompanies(run, text, brandName);
 	const markRange = passageMark(companies.find((c) => c.name === selected));
 	const answerRef = useRef<HTMLDivElement>(null);
@@ -85,7 +87,10 @@ export function ResponseCard({
 					<div>
 						<span className="text-xs text-muted-foreground block mb-1.5">{m.web_queries()}</span>
 						<div className="flex flex-wrap gap-1.5">
-							{[...new Set<string>(run.webQueries)].map((query) => (
+							{webQueries.length === 0 && (
+								<span className="text-sm text-muted-foreground">{m.web_queries_not_shared()}</span>
+							)}
+							{webQueries.map((query) => (
 								<Badge
 									key={query}
 									variant="outline"
