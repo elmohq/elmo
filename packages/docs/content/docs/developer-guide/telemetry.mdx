@@ -30,12 +30,9 @@ combination of:
   providers are configured)
 - **Feature counts** from the web app — e.g. number of prompts edited,
   brands created, reports run. Counts only, never the names or text.
-- **Page views and clicks** in the web app — the type of page (such as
-  `/app/org/$org/brand/$brand`, never the actual address) and which kind of
-  element was clicked, never its text. This includes page performance and
-  where on the page clicks land.
-- **Browser details** — browser, OS, screen size, language, and time zone,
-  with a random browser and session ID stored in cookies and local storage.
+- **Web analytics** from the web app — things like page views, clicks,
+  performance, and browser details, using a random browser ID stored in
+  cookies and local storage.
 - **IP address** — PostHog records the request IP on each event and uses
   it for approximate geolocation.
 
