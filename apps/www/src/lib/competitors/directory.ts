@@ -694,6 +694,21 @@ const featureExplainers: Partial<Record<FeatureKey, (tools: Competitor[]) => Fea
 			},
 		],
 	}),
+	perplexity: () => ({
+		sections: [],
+		faqs: [
+			{
+				question: "Which AEO analytics platforms should agencies compare for Perplexity tracking?",
+				answer:
+					"Agencies usually shortlist on multi-engine coverage, client separation, export options, and price. The list above grades every tool A through F, and Elmo additionally offers a white-label deployment for reselling tracking to clients.",
+			},
+			{
+				question: "Do these tools track Perplexity citations too?",
+				answer:
+					"Most do. Tools on this list described as tracking citations show which sources Perplexity pulls from when it mentions your brand, which is often more actionable than the mention count alone.",
+			},
+		],
+	}),
 };
 
 export function getFeatureExplainer(key: FeatureKey, tools: Competitor[]): FeatureExplainer | undefined {

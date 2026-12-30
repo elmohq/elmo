@@ -175,7 +175,11 @@ export function getElmoFeatureCard(key: FeatureKey): ElmoFeatureCard {
 			key === "googleAiOverviews"
 				? "Because it is open source, you can read the code to see exactly how it works."
 				: undefined;
-		return { heading: "Elmo Does This Too", pitch: page.pitch, monthlyPriceUsd, priceNote, link };
+		const pitch =
+			key === "perplexity"
+				? `${page.pitch} To see how the ChatGPT side of the market compares, read our [ChatGPT rank trackers comparison](/ai-visibility-tools/features/chatgpt).`
+				: page.pitch;
+		return { heading: "Elmo Does This Too", pitch, monthlyPriceUsd, priceNote, link };
 	}
 	const pitch = elmoDeclines(key)
 		? `Elmo leaves ${getFeatureLabel(key)} out on purpose, since its terms don't permit collecting answers, and tracks ChatGPT, Google AI Overviews, Gemini, Claude, and more instead.`
@@ -238,8 +242,11 @@ export interface FeaturePageCopy {
 	metaTitle?: string;
 	metaDescription?: string;
 	summary?: { heading: string; blocks: ExplainerBlock[] };
+	lead?: string;
+	introSections?: { heading: string; blocks: ExplainerBlock[] }[];
 	topPicksHeading: string;
 	toolListHeading: string;
+	ctaFollowUp?: string;
 }
 
 function aiOverviewsPageCopy(tools: Competitor[]): FeaturePageCopy {
@@ -271,8 +278,39 @@ function aiOverviewsPageCopy(tools: Competitor[]): FeaturePageCopy {
 	};
 }
 
+function perplexityPageCopy(tools: Competitor[]): FeaturePageCopy {
+	const key: FeatureKey = "perplexity";
+	const count = tools.length;
+	return {
+		heading: "Best Perplexity Visibility Trackers & Rank Tracking Tools (2026)",
+		metaTitle: "Best Perplexity Visibility Trackers & Rank Trackers (2026)",
+		metaDescription: `The best perplexity rank tracker software, compared: ${count} AI visibility tools with Perplexity tracking, with prices and free options, including Elmo, the open-source tracker you can self-host for free.`,
+		lead: `The best perplexity rank tracker software runs your tracked prompts on [Perplexity](https://www.perplexity.ai/) on a schedule, then shows where your brand appears in the answers, which sources get cited, and what has changed since last week. We compared ${count} AI visibility tools with Perplexity tracking, including ${formatList(tools.map((t) => t.name))}. Elmo includes it too, as an open-source tool you can self-host for free. If you want to filter by other engines or features, start from the [AI visibility tools directory](/ai-visibility-tools).`,
+		introSections: [
+			{
+				heading: "Perplexity Rank Tracking Software: What It Does",
+				blocks: [
+					"Perplexity rank tracking software re-runs your prompts in Perplexity on a schedule and records the result. Most tools log whether your brand is mentioned, which pages Perplexity cites, whether the wording is positive or negative, and where your brand sits in the answer. That last part is what 'perplexity AI position tracking' means: your position inside the AI answer, not a classic blue-link rank.",
+				],
+			},
+			{
+				heading: "Tools to Monitor Visibility in Perplexity",
+				blocks: [
+					`Tools to monitor visibility in Perplexity come in three forms. Dedicated AI visibility platforms such as Profound, Peec AI, and OtterlyAI track Perplexity alongside ChatGPT and Gemini. Traditional SEO suites such as Semrush, Ahrefs, and Nightwatch add Perplexity tracking to their rank trackers. And data providers such as DataForSEO expose Perplexity tracking through an API instead of a dashboard. All ${count} tools below track Perplexity; they differ on which other engines they cover, what they charge, and what they let you export.`,
+					"If you want a free perplexity rank tracker, Elmo is free to self-host, and several tools on this list carry free tiers, including Promptwatch, Waikay, Knowatoa, and BrandPeek. Starting prices below are the vendors' own listed prices and change often, so check each vendor's site for current pricing.",
+				],
+			},
+		],
+		topPicksHeading: `Top ${getTopPicks(key, tools).length} Perplexity Rank Trackers`,
+		toolListHeading: "Tools That Offer This Feature",
+		ctaFollowUp:
+			"Once you can see where you stand, the [how to appear in Perplexity guide](/ai-search/perplexity) covers what to change, and our [best AI visibility tools compared](/blog/best-ai-visibility-tools) roundup widens the shortlist beyond Perplexity.",
+	};
+}
+
 export function getFeaturePageCopy(key: FeatureKey, tools: Competitor[]): FeaturePageCopy {
 	if (key === "googleAiOverviews") return aiOverviewsPageCopy(tools);
+	if (key === "perplexity") return perplexityPageCopy(tools);
 	return {
 		heading: getFeatureListHeading(key, tools.length),
 		topPicksHeading: `Top ${getTopPicks(key, tools).length} Picks`,

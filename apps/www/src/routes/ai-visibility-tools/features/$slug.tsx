@@ -99,22 +99,25 @@ function FeaturePage() {
 							</>
 						) : null
 					}
-					lead={<LinkedText text={getFeatureVerdict(featureKey, tools)} />}
+					lead={<LinkedText text={copy.lead ?? getFeatureVerdict(featureKey, tools)} />}
 				>
 					{featureKey === "copilot" ? <CopilotRiskNotice tools={tools} /> : null}
 				</DirectoryHero>
 				<DirectorySection>
 					<ElmoFeatureCardBanner card={getElmoFeatureCard(featureKey)} />
 				</DirectorySection>
+				{copy.introSections ? (
+					<FeatureExplainerSections explainer={{ sections: copy.introSections, faqs: [] }} />
+				) : null}
 				<DirectorySection title={copy.topPicksHeading} id={headingId(copy.topPicksHeading)}>
 					<TopPicksTable picks={picks} />
 				</DirectorySection>
-				{explainer ? <FeatureExplainerSections explainer={explainer} /> : null}
+				{explainer?.sections.length ? <FeatureExplainerSections explainer={explainer} /> : null}
 				<DirectorySection title={copy.toolListHeading} id={headingId(copy.toolListHeading)}>
 					<ToolGrid competitors={tools} />
 				</DirectorySection>
 				<Faq items={getFeatureFaqs(featureKey, tools)} />
-				<ElmoCta />
+				<ElmoCta followUp={copy.ctaFollowUp} />
 			</main>
 			<Footer />
 		</div>
