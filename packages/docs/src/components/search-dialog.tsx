@@ -7,7 +7,7 @@ import { Kbd, KbdGroup } from "@workspace/ui/components/kbd";
 import { Spinner } from "@workspace/ui/components/spinner";
 import { cn } from "@workspace/ui/lib/utils";
 import type { SortedResult } from "fumadocs-core/search";
-import { useDocsSearch } from "fumadocs-core/search/client";
+import { useFetchSearch } from "fumadocs-core/search/client";
 import { FileText, Hash, Search, Text } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -22,45 +22,41 @@ function ResultIcon({ type }: { type: SortedResult["type"] }) {
 	}
 }
 
-/**
- * A result line, with the index's matches marked.
- *
- * fumadocs returns the snippet as a plain string with `<mark>` around each
- * match, so the marks are rendered as elements rather than handing the string
- * to innerHTML — the highlighting is the only markup in it either way.
- */
-function Highlighted({ text }: { text: string }) {
-	const segments = text
-		.split(/(<mark>[\s\S]*?<\/mark>)/g)
-		.filter(Boolean)
-		.map((segment, index) => ({ id: `${index}:${segment}`, segment }));
+function splitMatches(text: string, query: string) {
+	const words = query.trim().split(/\s+/).filter(Boolean);
+	if (words.length === 0) return [{ id: "0", segment: text, match: false }];
+	const pattern = words.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+	// The capture group puts matches at the odd indexes.
+	return text
+		.split(new RegExp(`(${pattern})`, "gi"))
+		.map((segment, index) => ({ id: `${index}:${segment}`, segment, match: index % 2 === 1 }))
+		.filter(({ segment }) => segment);
+}
 
+function Highlighted({ text, query }: { text: string; query: string }) {
 	return (
 		<>
-			{segments.map(({ id, segment }) => {
-				const match = segment.match(/^<mark>([\s\S]*)<\/mark>$/);
-				return match ? (
+			{splitMatches(text, query).map(({ id, segment, match }) =>
+				match ? (
 					<mark key={id} className="rounded-sm bg-primary/20 px-0.5 text-foreground">
-						{match[1]}
+						{segment}
 					</mark>
 				) : (
 					<span key={id}>{segment}</span>
-				);
-			})}
+				),
+			)}
 		</>
 	);
 }
 
 export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
 	const navigate = useNavigate();
-	const { search, setSearch, query } = useDocsSearch({
-		type: "fetch",
-	});
+	const { search, onSearchChange: setSearch, isLoading, data } = useFetchSearch();
 	const [activeIndex, setActiveIndex] = useState(0);
 	const inputRef = useRef<HTMLInputElement>(null);
 	const listRef = useRef<HTMLDivElement>(null);
 
-	const results = query.data && query.data !== "empty" ? query.data : [];
+	const results = data?.items.flatMap((item) => (item.type === "table" ? item.rows : [item])) ?? [];
 
 	// A new query means new results, so the highlight goes back to the top.
 	// Adjusted during render rather than in an effect: an effect would paint
@@ -130,12 +126,12 @@ export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChan
 					<Kbd className="hidden border px-1.5 text-[10px] sm:inline-flex">ESC</Kbd>
 				</div>
 				<div ref={listRef} className="max-h-80 overflow-y-auto">
-					{query.isLoading && search.length > 0 && (
+					{isLoading && search.length > 0 && (
 						<div className="flex items-center justify-center gap-2 px-4 py-8 text-sm text-muted-foreground">
 							<Spinner /> Searching...
 						</div>
 					)}
-					{!query.isLoading && search.length > 0 && results.length === 0 && (
+					{!isLoading && search.length > 0 && results.length === 0 && (
 						<div className="px-4 py-8 text-center text-sm text-muted-foreground">
 							No results found for &ldquo;{search}&rdquo;
 						</div>
@@ -156,7 +152,7 @@ export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChan
 										<ResultIcon type={result.type} />
 										<div className="min-w-0 flex-1">
 											<span className="block truncate font-medium">
-												<Highlighted text={String(result.content)} />
+												<Highlighted text={String(result.content)} query={data?.query ?? ""} />
 											</span>
 											{result.breadcrumbs && result.breadcrumbs.length > 0 && (
 												<span className="block truncate text-xs text-muted-foreground">

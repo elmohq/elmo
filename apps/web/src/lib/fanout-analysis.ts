@@ -235,8 +235,17 @@ function isStopword(word: string): boolean {
 	return STOPWORDS.has(word.toLowerCase());
 }
 
-/** Normalize a display word for keyword matching: lowercase, alphanumerics only. */
-export const normTok = (w: string) => w.toLowerCase().replace(/[^a-z0-9]/g, "");
+/** Marks count only after a letter: emoji carry them too, and "crm❤️" is still "crm". */
+const WORD = /(?:\p{L}\p{M}*|\p{N})+/gu;
+
+function wordsIn(s: string): string[] {
+	// Locale-independent lowercasing turns the Turkish "İ" into "i" plus a combining dot.
+	const folded = s.toLowerCase().replace(/i\u0307/g, "i");
+	return folded.normalize("NFC").match(WORD) ?? [];
+}
+
+/** Normalize a display word for keyword matching: lowercase, letters and digits only. */
+export const normTok = (w: string) => wordsIn(w).join("");
 
 /** A possessive yields its base form too ("Acme's" → "acme"), since engines search for the bare name. */
 export function promptKeywords(promptValue: string): Set<string> {
@@ -256,9 +265,12 @@ const pct = (num: number, den: number) => (den > 0 ? Math.round((num / den) * 10
 /** Compared against `norm`-ed queries. */
 export const UNAVAILABLE_SENTINEL = WEB_QUERIES_UNAVAILABLE;
 
-/** Lowercase word tokens; keeps alphanumerics (so "2026", "vs", "g2" survive), drops 1-char noise. */
+/**
+ * Lowercase word tokens; keeps letters and digits (so "2026", "vs", "g2" survive), drops 1-char noise.
+ * Scripts written without spaces, like Japanese, come back as the unbroken run rather than guessed words.
+ */
 function tokenize(s: string): string[] {
-	return (s.toLowerCase().match(/[a-z0-9]+/g) ?? []).filter((t) => t.length >= 2);
+	return wordsIn(s).filter((t) => t.length >= 2);
 }
 
 type Tally = { count: number; brand: number };

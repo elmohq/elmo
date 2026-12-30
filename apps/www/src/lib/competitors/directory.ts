@@ -1,7 +1,14 @@
 import type { FaqItem } from "@/lib/faqs";
 import { newest } from "@/lib/page-dates";
 import { CATEGORY_NOUN, indefiniteArticle, isOpenSource } from "./content";
-import { competitors, getComparisonSlug, getPopularityRank, graveyardRanking, sortedCompetitors } from "./data";
+import {
+	competitors,
+	getComparisonSlug,
+	getCompetitorBySlug,
+	getPopularityRank,
+	graveyardRanking,
+	sortedCompetitors,
+} from "./data";
 import {
 	CATEGORY_LABELS,
 	type CompareExplainer,
@@ -293,7 +300,7 @@ export function openSourceTools(): Competitor[] {
 // claims that come from fields we actually store)
 // ---------------------------------------------------------------------------
 
-function formatList(names: string[], max = 3, more = true): string {
+export function formatList(names: string[], max = 3, more = true): string {
 	const shown = names.slice(0, max);
 	const extra = names.length - shown.length;
 	let joined: string;
@@ -386,7 +393,14 @@ export function getAlternativesFaqs(c: Competitor, alts: Competitor[]): FaqItem[
 
 // --- Competitor-vs-competitor pairs ------------------------------------------
 
+const pairVerdicts: Record<string, (a: Competitor, b: Competitor) => string> = {
+	"airops-vs-scrunch": (airops, scrunch) =>
+		`Scrunch AI vs AirOps comes down to the same job done two ways: both are content generation tools that measure how AI answer engines describe your brand. Scrunch leans on "${scrunch.tagline}", while AirOps is pitched as "${airops.tagline}". Neither is simply better: Scrunch adds multi-language tracking and AI site audits, AirOps adds bring-your-own-keys and prompt volume estimates. Both are closed and hosted, so neither lets you see how its scores are built. Elmo tracks the same engines as an open-source tool you run yourself, which makes it the third option worth weighing here.`,
+};
+
 function getPairVerdict(a: Competitor, b: Competitor): string {
+	const override = pairVerdicts[comparePairSlug(a, b)];
+	if (override) return override(a, b);
 	const sameCat = a.category === b.category;
 	const clause = sameCat ? `${CATEGORY_NOUN[a.category]} tools` : "AI visibility tools";
 	return `${a.name} and ${b.name} are both ${clause} that measure how AI answer engines describe your brand. ${a.name} is pitched as "${a.tagline}". ${b.name} leans on "${b.tagline}". Both are closed and hosted, so neither lets you see how its scores are built. Elmo tracks the same engines as an open-source tool you run yourself, which makes it the third option worth weighing here.`;
@@ -406,6 +420,26 @@ const compareExplainers: Record<string, CompareExplainer> = {
 
 export function getCompareExplainer(slug: string): CompareExplainer | undefined {
 	return compareExplainers[slug];
+}
+
+function startingPrice(slug: string): string | undefined {
+	return getCompetitorBySlug(slug)?.pricing?.startingPrice;
+}
+
+const compareMeta: Record<string, () => { title: string; description: string }> = {
+	"airops-vs-scrunch": () => ({
+		title: "Scrunch AI vs AirOps | AI Visibility Tool Comparison · Elmo",
+		description:
+			"Scrunch AI vs AirOps: compare both AI visibility tools feature by feature, and see how Elmo's open-source, self-hosted option compares.",
+	}),
+	"ahrefs-brand-radar-vs-semrush-ai-toolkit": () => ({
+		title: "Ahrefs Brand Radar vs Semrush AI Toolkit: Which Fits?",
+		description: `Ahrefs Brand Radar (from ${startingPrice("ahrefs-brand-radar")}) vs Semrush AI Toolkit (from ${startingPrice("semrush-ai-toolkit")}) vs free, self-hosted Elmo — see engines covered and the full feature table.`,
+	}),
+};
+
+export function getCompareMeta(slug: string): { title: string; description: string } | undefined {
+	return compareMeta[slug]?.();
 }
 
 const PAIRS_WITH_ONWARD_LINKS = new Set(["profound-vs-airops"]);
@@ -558,7 +592,8 @@ export function featurePhrase(key: FeatureKey): string {
 
 export function getFeatureVerdict(key: FeatureKey, tools: Competitor[]): string {
 	const label = featurePhrase(key);
-	const desc = getFeatureDescription(key);
+	const definitionLink = getFeatureExplainer(key, tools)?.definitionLink;
+	const desc = definitionLink ? `${getFeatureDescription(key)} (${definitionLink})` : getFeatureDescription(key);
 	const names = tools.map((t) => t.name);
 	const elmoHas = ELMO_FEATURES[key] === true;
 	const elmoLine = elmoHas
@@ -614,6 +649,51 @@ const featureExplainers: Partial<Record<FeatureKey, (tools: Competitor[]) => Fea
 			},
 		],
 	}),
+	googleAiOverviews: () => ({
+		definitionLink: "[what are Google AI Overviews?](/glossary/google-ai-overviews)",
+		sections: [
+			{
+				heading: "AI Overviews Tracking Software: How to Choose",
+				blocks: [
+					"Every tool on this page tracks Google AI Overviews. What separates them is what sits around that one feature. Before you pick, compare these five things:",
+					[
+						"**Engine coverage.** Some tools track many engines at once. [Rankscale](https://rankscale.ai/) covers seventeen engines and [OtterlyAI](https://otterly.ai/) lets you pick from 12, while others focus on a handful. If AI Overviews are your only concern, fewer engines can mean a lower price; if you want one tool for all of AI search, check the engine list first.",
+						"**AI Mode support.** Google's AI Mode answers sit behind a different interface than AI Overviews, and not every tool covers both. See the AI Mode section below for tools on this page that also track AI Mode.",
+						"**Competitor benchmarking.** If you want to know your share of voice in AI Overviews, not just whether you appear, check what each tool says about competitor tracking on its own site. Start with the two tools that lead this list: [Profound](https://www.tryprofound.com/) and [Peec AI](https://peec.ai/), whose published starting price is $95/mo.",
+						"**Price.** Starting prices on this page range from $9/mo ([AEO Vision](https://aeovision.ai/)) to $1,597/mo ([AEO Engine](https://aeoengine.ai/)), and several enterprise tools quote custom pricing only. Decide your budget before comparing, then read the per-tool rows.",
+						"**Self-hosting.** Elmo is an open-source tracker on this list you can run on your own infrastructure for free. GetCito is also tagged open source, but its paid plans start at $599/mo, and its own listing on this page tells readers to use Elmo instead.",
+					],
+					"For a broader view that goes beyond this single feature, see our comparison of the [best AI visibility tools in 2026](/blog/best-ai-visibility-tools).",
+				],
+			},
+			{
+				heading: "Tracking Competitors in Google AI Overviews",
+				blocks: [
+					"A common follow-up question: can your AI Overviews tracker also show how competitors do? Elmo can. Beyond your own brand, it monitors competitor mentions and share of voice across AI answers, including AI Overviews, so you can see who else gets cited for your prompts and how that changes over time. That is part of Elmo's [share of voice and competitor tracking](/features/share-of-voice).",
+					"For tools on this list that you're comparing against Elmo, check each vendor's site for its competitor benchmarking or share-of-voice features, and use the [Compare with Elmo](/ai-visibility-tools/compare) pages to see the differences side by side.",
+				],
+			},
+			{
+				heading: "AI Mode Tracking Software",
+				blocks: [
+					"Google AI Mode is a separate surface from AI Overviews, and some buyers need software that covers both. Among the tools on this page:",
+					[
+						"**Elmo** tracks whether Google's AI Mode and AI Overviews mention your brand and which pages they cite, prompt by prompt.",
+						"**[Tesseract](https://tesseract.adlift.com/)**, from the AdLift agency, tracks AI Mode versus AI Overview results, from $249/mo.",
+					],
+					"Want the full comparison for that feature on its own? See our [Google AI Mode trackers compared](/ai-visibility-tools/features/google-ai-mode).",
+				],
+			},
+		],
+		faqs: [],
+		definitionFaqs: [
+			{
+				question: "Is there a dedicated AI Overviews mentions tool?",
+				answer:
+					"Yes. Elmo tracks whether Google's AI Overviews mention your brand and which pages they cite, prompt by prompt, so you can see every mention and citation source rather than a single score.",
+			},
+		],
+	}),
 };
 
 export function getFeatureExplainer(key: FeatureKey, tools: Competitor[]): FeatureExplainer | undefined {
@@ -624,6 +704,7 @@ export function getFeatureFaqs(key: FeatureKey, tools: Competitor[]): FaqItem[] 
 	const label = featurePhrase(key);
 	const names = tools.map((t) => t.name);
 	const elmoHas = ELMO_FEATURES[key] === true;
+	const explainer = getFeatureExplainer(key, tools);
 	return [
 		{
 			question: `Which AI visibility tools offer ${label}?`,
@@ -633,6 +714,7 @@ export function getFeatureFaqs(key: FeatureKey, tools: Competitor[]): FaqItem[] 
 			question: `What is ${label} in AI visibility tools?`,
 			answer: `${getFeatureDescription(key)}. It is one of the capabilities buyers weigh when choosing an AI visibility or answer engine optimization tool.`,
 		},
+		...(explainer?.definitionFaqs ?? []),
 		{
 			question: `Does Elmo support ${label}?`,
 			answer: elmoHas
@@ -641,7 +723,7 @@ export function getFeatureFaqs(key: FeatureKey, tools: Competitor[]): FaqItem[] 
 					? `No, on purpose. The platform only answers signed-in users and its terms prohibit scraping, so Elmo doesn't collect this data. Ask any vendor that offers ${label} how it is collected and whether it is authorized.`
 					: `Not currently. Elmo focuses on transparent, independently verifiable tracking of mentions, citations, and competitor share. If ${label} is a hard requirement, the tools listed here cover it.`,
 		},
-		...(getFeatureExplainer(key, tools)?.faqs ?? []),
+		...(explainer?.faqs ?? []),
 	];
 }
 

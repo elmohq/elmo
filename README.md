@@ -241,7 +241,6 @@ A web app serves the dashboard and REST API, a worker schedules and executes pro
 <p align="left">
   <a href="https://www.searchapi.io/?utm_source=github&utm_medium=sponsorship&utm_campaign=google_search_api&utm_content=elmohq_elmo"><img src="https://nynjceth7hnajxhe.public.blob.vercel-storage.com/sponsors/v2/searchapi-card.png" alt="SearchApi" width="210"></a>
   <a href="https://www.llumohq.com/?ref=elmo"><img src="https://nynjceth7hnajxhe.public.blob.vercel-storage.com/sponsors/v2/llumo-card.png" alt="Llumo" width="210"></a>
-  <a href="https://scavio.dev/aeo?via=elmo"><img src="https://nynjceth7hnajxhe.public.blob.vercel-storage.com/sponsors/v2/scavio-card.png" alt="Scavio" width="210"></a>
   <a href="https://byteful.com/?utm_source=github&utm_medium=github-sponsor&utm_campaign=elmo_github_sponsorship"><img src="https://nynjceth7hnajxhe.public.blob.vercel-storage.com/sponsors/v2/byteful-card.png" alt="Byteful" title="Byteful supplies ethical residential, mobile, ISP, and datacenter proxies, plus scraping and AI automation tools. Use code ELMO10: 10% off residential proxies." width="210"></a>
 </p>
 

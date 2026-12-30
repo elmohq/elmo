@@ -1,5 +1,5 @@
 import { getModelMeta } from "@workspace/config/models";
-import { RETIRED_STATUS_TARGETS } from "@workspace/config/scrape-targets";
+import { providerLabel, RETIRED_STATUS_TARGETS } from "@workspace/config/scrape-targets";
 
 export interface StatusEntry {
 	ts: string;
@@ -37,21 +37,7 @@ export function formatModel(model: string) {
 }
 
 export function formatProvider(provider: string) {
-	const names: Record<string, string> = {
-		cloro: "Cloro",
-		brightdata: "BrightData",
-		oxylabs: "Oxylabs",
-		searchapi: "SearchApi",
-		olostep: "Olostep",
-		dataforseo: "DataForSEO",
-		"openai-api": "OpenAI API",
-		"anthropic-api": "Anthropic API",
-		"mistral-api": "Mistral API",
-		"gemini-api": "Gemini API",
-		"zai-api": "Z.ai API",
-		openrouter: "OpenRouter",
-	};
-	return names[provider] || provider;
+	return providerLabel(provider);
 }
 
 // Affiliate sign-up links for the third-party providers, keyed by provider id
@@ -193,13 +179,13 @@ export const PROVIDER_FILTER_ORDER = [
 
 export const PROVIDER_FILTER_LABELS: Record<string, string> = {
 	"direct-api": "Direct API",
-	openrouter: "OpenRouter",
+	openrouter: providerLabel("openrouter"),
 	"dataforseo-api": "DataForSEO API",
-	cloro: "Cloro",
-	brightdata: "BrightData",
-	oxylabs: "Oxylabs",
-	searchapi: "SearchApi",
-	olostep: "Olostep",
+	cloro: providerLabel("cloro"),
+	brightdata: providerLabel("brightdata"),
+	oxylabs: providerLabel("oxylabs"),
+	searchapi: providerLabel("searchapi"),
+	olostep: providerLabel("olostep"),
 	"dataforseo-scraper": "DataForSEO Scraper",
 };
 

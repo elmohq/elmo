@@ -37,6 +37,8 @@ export function CompanyTrendChart({
 		date,
 		...Object.fromEntries(companies.map((c, i) => [keyOf(i), c.values[d]])),
 	}));
+	// Recharts scales an all-zero axis to 5, which reads as 500%.
+	const max = companies.some((c) => c.values.some(Boolean)) ? "auto" : 1;
 	return (
 		<div className={cn(fill && "flex h-full flex-col")}>
 			<ChartContainer
@@ -60,7 +62,7 @@ export function CompanyTrendChart({
 						tickMargin={8}
 						width={44}
 						reversed={lowerIsBetter}
-						domain={lowerIsBetter ? [1, "auto"] : [0, "auto"]}
+						domain={lowerIsBetter ? [1, "auto"] : [0, max]}
 						allowDecimals={!lowerIsBetter}
 						tickCount={6}
 						tickFormatter={format}

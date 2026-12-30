@@ -134,6 +134,7 @@ async function runAsyncTask(taskType: string, payload: Record<string, any>): Pro
 	return settled?.response ?? {};
 }
 
+// Meta's `searchSteps` is left out: it holds the labels shown to the user, not the queries that ran.
 const CLORO_QUERY_KEYS = ["searchQueries", "mapSearchQueries"] as const;
 
 export const cloro: Provider = {

@@ -12,9 +12,11 @@ import { PROVIDERS_DOCS_URL } from "@workspace/config/constants";
 import { KNOWN_MODELS } from "@workspace/config/models";
 import { PREMIUM_MODELS } from "@workspace/config/plans";
 import {
+	API_PROVIDER_LABELS,
 	parseScrapeTargets,
 	providersByModel,
 	RETIRED_STATUS_TARGETS,
+	SCRAPER_PROVIDER_LABELS,
 	STATUS_TARGETS,
 } from "@workspace/config/scrape-targets";
 import { describe, expect, it } from "vitest";
@@ -102,5 +104,20 @@ describe("the premium tier", () => {
 		for (const model of PREMIUM_MODELS) {
 			expect(grounded, model).toContain(model);
 		}
+	});
+});
+
+describe("provider display labels", () => {
+	// The docs tables, the status page and the CLI name providers from the shared
+	// label lists, which can't import the registry.
+	it("lists every shipped provider under its registry name and kind", () => {
+		const shipped = getAllProviders()
+			.filter((provider) => provider.id !== "stub")
+			.map((provider) => [provider.id, provider.name, provider.access]);
+		const labelled = [
+			...SCRAPER_PROVIDER_LABELS.map(([id, name]) => [id, name, "scraped"]),
+			...API_PROVIDER_LABELS.map(([id, name]) => [id, name, "api"]),
+		];
+		expect(labelled.sort()).toEqual(shipped.sort());
 	});
 });

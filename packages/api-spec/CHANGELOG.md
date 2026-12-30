@@ -1,5 +1,11 @@
 # @workspace/api-spec
 
+## 0.8.3
+
+### Patch Changes
+
+- d3fadf2: Filtering by several tags now shows only prompts that carry all of the selected tags.
+
 ## 0.8.2
 
 No changes in this release.

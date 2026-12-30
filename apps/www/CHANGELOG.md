@@ -1,5 +1,16 @@
 # @workspace/www
 
+## 0.8.3
+
+### Patch Changes
+
+- Updated dependencies [d3fadf2]
+  - @workspace/api-spec@0.8.3
+  - @workspace/config@0.8.3
+  - @workspace/docs@0.8.3
+  - @workspace/og@0.8.3
+  - @workspace/ui@0.8.3
+
 ## 0.8.2
 
 ### Patch Changes

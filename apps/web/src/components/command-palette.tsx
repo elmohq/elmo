@@ -17,7 +17,12 @@ import { Kbd } from "@workspace/ui/components/kbd";
 import { type ReactNode, useState } from "react";
 import { SiteIcon } from "@/components/site-icon";
 import { useDeploymentFeatures, useDeploymentMode } from "@/hooks/use-deployment-features";
-import { useFilterNavigate, validateBrandFilterSearch } from "@/hooks/use-list-filters";
+import {
+	CLEARED_FILTERS,
+	hasActiveFilters,
+	useFilterNavigate,
+	validateBrandFilterSearch,
+} from "@/hooks/use-list-filters";
 import { useOrganizations } from "@/hooks/use-organizations";
 import { promptNamesQuery } from "@/hooks/use-prompts-summary";
 import { useViewer } from "@/hooks/use-route-context";
@@ -111,8 +116,7 @@ function PaletteItems({ scope, onClose }: { scope: ShellScope; onClose: () => vo
 			items: adminNavItems({ isAdmin, hasReportAccess, reportsEnabled: features?.reportGeneration ?? true }),
 		},
 	];
-	const filters = validateBrandFilterSearch(search);
-	const filtered = Boolean(filters.q || filters.tags || filters.model);
+	const filtered = hasActiveFilters(validateBrandFilterSearch(search));
 	const searchesPrompts = query.trim().length >= PROMPT_SEARCH_MIN_LENGTH;
 
 	return (
@@ -179,7 +183,7 @@ function PaletteItems({ scope, onClose }: { scope: ShellScope; onClose: () => vo
 							icon={<IconFilterOff />}
 							onSelect={() => {
 								onClose();
-								setFilters({ q: undefined, tags: undefined, model: undefined });
+								setFilters(CLEARED_FILTERS);
 							}}
 						>
 							{m.clear_filters()}

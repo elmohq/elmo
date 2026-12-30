@@ -7,9 +7,11 @@
 # 4. Trigger this workflow from GitHub Actions UI
 
 # Required secrets:
-# - NPM_TOKEN: npm access token with publish permissions
 # - DOCKERHUB_USERNAME: Docker Hub username
 # - DOCKERHUB_TOKEN: Docker Hub access token
+#
+# npm publishing uses trusted publishing (OIDC), configured on npmjs.com for this
+# workflow's filename, so renaming this file breaks publishing.
 #
 # Optional secrets:
 # - DISCORD_WEBHOOK_URL: when set, the new release is announced to this Discord
@@ -26,7 +28,8 @@ permissions:
 jobs:
   release:
     name: Release
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    # npm trusted publishing rejects self-hosted runners, which includes Blacksmith.
+    runs-on: ubuntu-latest
     permissions:
       contents: write
       id-token: write
@@ -43,7 +46,6 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
           cache: pnpm
 
       - name: Install dependencies
@@ -65,8 +67,6 @@ jobs:
           # Tags are not gated on create-github-releases anymore, and the only
           # tag we want is the aggregated v$VERSION one cut below.
           push-git-tags: false
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Create aggregated GitHub release
         if: steps.changesets.outputs.published == 'true'

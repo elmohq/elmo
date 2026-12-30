@@ -43,7 +43,7 @@ export default defineConfig({
 	resolve: {
 		tsconfigPaths: true,
 		alias: {
-			"@/": new URL("./src/", import.meta.url).pathname,
+			"@/": fileURLToPath(new URL("./src/", import.meta.url)),
 			tslib: tslibEsm,
 		},
 	},

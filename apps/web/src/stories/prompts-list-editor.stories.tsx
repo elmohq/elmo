@@ -241,6 +241,43 @@ export const LanguageFollowsTypingUntilChosen: StoryObj = {
 	},
 };
 
+const PASTED_GERMAN_PROMPTS = ["bestes CRM für Gründer", "Laufschuhe für Anfänger", "günstige Flüge nach Köln"];
+
+/** Holds every answer until `count` prompts have asked, so none can render before the next arrives. */
+const answerTogether = (count: number, locales: PromptLocales): PromptLocales => {
+	const { promise: allAsked, resolve } = Promise.withResolvers<void>();
+	let asked = 0;
+	return {
+		...locales,
+		detectLanguage: async (text) => {
+			asked += 1;
+			if (asked === count) resolve();
+			await allAsked;
+			return locales.detectLanguage(text);
+		},
+	};
+};
+
+/** Prompts pasted together each get their own language, even when the answers arrive at once. */
+export const DetectsEveryPastedLanguage: StoryObj = {
+	render: () => (
+		<Harness
+			variants
+			locales={answerTogether(PASTED_GERMAN_PROMPTS.length, localesFor(selfHostedMarketSupport))}
+			initial={[]}
+		/>
+	),
+	play: async (context) => {
+		await pasteIntoBulkPanel(PASTED_GERMAN_PROMPTS.join("\n"))(context);
+		const canvas = within(context.canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Add 3 Prompts" }));
+		await waitFor(() => {
+			const languages = canvas.getAllByRole("combobox", { name: "Language" }).map((field) => field.textContent);
+			expect(languages.filter((language) => !language?.includes("German"))).toEqual([]);
+		});
+	},
+};
+
 /** Choosing a country for one prompt changes that prompt alone. */
 export const ChooseACountry: StoryObj = {
 	render: () => <Harness variants locales={localesFor(selfHostedMarketSupport)} initial={MARKET_PROMPTS} />,
@@ -289,6 +326,58 @@ export const TranslateIntoLanguages: StoryObj = {
 		await expect(await canvas.findAllByDisplayValue("best crm for small business (fr-US)")).not.toHaveLength(0);
 		await expect(canvas.getAllByDisplayValue("best crm for small business (ja-US)")).not.toHaveLength(0);
 		await expect(await canvas.findByText(/including 3 variants\./)).toBeVisible();
+	},
+};
+
+let finishTranslating = () => {};
+
+/** Answers language detection only once a translation is under way, and holds that translation until `finishTranslating`. */
+const detectWhileTranslating = (locales: PromptLocales): PromptLocales => {
+	const started = Promise.withResolvers<void>();
+	const finished = Promise.withResolvers<void>();
+	finishTranslating = finished.resolve;
+	return {
+		...locales,
+		translate: async (...args) => {
+			started.resolve();
+			await finished.promise;
+			return locales.translate(...args);
+		},
+		detectLanguage: async (text) => {
+			await started.promise;
+			return locales.detectLanguage(text);
+		},
+	};
+};
+
+/** A language detected while a translation is running is still there once the translation is added. */
+export const TranslatingKeepsDetectedLanguages: StoryObj = {
+	render: () => (
+		<Harness
+			variants
+			locales={detectWhileTranslating(localesFor(selfHostedMarketSupport))}
+			initial={entries(["best crm for small business"], { id: "crm" })}
+		/>
+	),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const page = within(document.body);
+		// The open dialog hides the rows behind it from the accessibility tree.
+		const newPromptLanguage = () => canvas.getAllByRole("combobox", { name: "Language", hidden: true }).at(-1)!;
+		await userEvent.click(canvas.getByRole("button", { name: "Add Prompt" }));
+		await userEvent.type(canvas.getAllByPlaceholderText("Enter prompt text...").at(-1)!, "Laufschuhe für Anfänger");
+
+		await userEvent.click(canvas.getAllByRole("button", { name: 'Actions for "best crm for small business"' }).at(-1)!);
+		await userEvent.click(await page.findByRole("menuitem", { name: "Translate" }));
+		const dialog = within(await page.findByRole("dialog"));
+		await userEvent.click(dialog.getByRole("option", { name: /^French/ }));
+		await expect(newPromptLanguage()).toHaveTextContent("English");
+		await userEvent.click(dialog.getByRole("button", { name: /^Add/ }));
+		await waitFor(() => expect(newPromptLanguage()).toHaveTextContent("German"));
+
+		finishTranslating();
+		await expect(await canvas.findAllByDisplayValue("best crm for small business (fr-US)")).not.toHaveLength(0);
+		await expect(newPromptLanguage()).toHaveTextContent("German");
 	},
 };
 

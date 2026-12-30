@@ -21,7 +21,7 @@ export interface RetiredScrapeTarget {
 	replacements: string[];
 }
 
-const SCRAPERS = ["brightdata", "cloro", "olostep", "oxylabs", "searchapi"];
+const LOGIN_BLOCKED_SCRAPERS = ["brightdata", "cloro", "olostep", "oxylabs", "searchapi"];
 
 /**
  * Perplexity and the Copilot app went behind a login, so no scraper reaches
@@ -30,12 +30,12 @@ const SCRAPERS = ["brightdata", "cloro", "olostep", "oxylabs", "searchapi"];
  */
 const RETIRED_SCRAPES: Record<string, { providers: string[]; reason: string; replacements: string[] }> = {
 	perplexity: {
-		providers: SCRAPERS,
+		providers: LOGIN_BLOCKED_SCRAPERS,
 		reason: "Perplexity now requires a login, so no scraper can reach it, but its Sonar model API still works.",
 		replacements: ["perplexity:openrouter:perplexity/sonar:online", "perplexity:dataforseo:online"],
 	},
 	copilot: {
-		providers: SCRAPERS,
+		providers: LOGIN_BLOCKED_SCRAPERS,
 		reason: "The Copilot app now requires a login, so no scraper can reach it. Bing AI Mode is still open to scrapers.",
 		replacements: ["bing-ai-mode:cloro:online", "bing-ai-mode:searchapi:online"],
 	},
@@ -97,6 +97,31 @@ function parseAllScrapeTargets(envValue?: string): ModelConfig[] {
 	});
 }
 
+// The order of these lists is the column and row order of the generated docs tables.
+export const SCRAPER_PROVIDER_LABELS = [
+	["cloro", "Cloro"],
+	["brightdata", "BrightData"],
+	["oxylabs", "Oxylabs"],
+	["searchapi", "SearchApi"],
+	["olostep", "Olostep"],
+	["dataforseo", "DataForSEO"],
+] as const;
+
+export const API_PROVIDER_LABELS = [
+	["openai-api", "OpenAI API"],
+	["anthropic-api", "Anthropic API"],
+	["mistral-api", "Mistral API"],
+	["gemini-api", "Gemini API"],
+	["zai-api", "Z.ai API"],
+	["openrouter", "OpenRouter"],
+] as const;
+
+const PROVIDER_LABELS = new Map<string, string>([...SCRAPER_PROVIDER_LABELS, ...API_PROVIDER_LABELS]);
+
+export function providerLabel(provider: string): string {
+	return PROVIDER_LABELS.get(provider) ?? provider;
+}
+
 export function formatScrapeTarget(config: ModelConfig): string {
 	const parts = [config.model, config.provider];
 	if (config.version) parts.push(config.version);
@@ -139,7 +164,7 @@ export const STATUS_TARGETS = [
 	// Pinning a model_name routes to LLM Responses instead of the scraper, so
 	// these keep the API side of the provider monitored too.
 	"chatgpt:dataforseo:gpt-5.5:online",
-	"gemini:dataforseo:gemini-2.5-flash:online",
+	"gemini:dataforseo:gemini-3.8-flash:online",
 	"chatgpt:openai-api:gpt-6-luna",
 	"chatgpt:openai-api:gpt-6-luna:online",
 	"claude:anthropic-api:claude-haiku-5-5",
@@ -148,15 +173,15 @@ export const STATUS_TARGETS = [
 	"claude:openrouter:anthropic/claude-haiku-5.5:online",
 	"chatgpt:openrouter:openai/gpt-6-luna",
 	"chatgpt:openrouter:openai/gpt-6-luna:online",
-	"gemini:openrouter:google/gemini-2.5-flash",
-	"gemini:openrouter:google/gemini-2.5-flash:online",
+	"gemini:openrouter:google/gemini-3.8-flash",
+	"gemini:openrouter:google/gemini-3.8-flash:online",
 	"deepseek:openrouter:deepseek/deepseek-v3.2",
 	"qwen:openrouter:qwen/qwen3-235b-a22b-2507",
 	"kimi:openrouter:moonshotai/kimi-k2.5",
 	"grok:openrouter:x-ai/grok-4.7",
 	"grok:openrouter:x-ai/grok-4.7:online",
 	"meta:openrouter:meta/muse-spark-1.3:online",
-	"mistral:openrouter:mistralai/mistral-medium-3.1",
+	"mistral:openrouter:mistralai/mistral-medium-3-5",
 	"perplexity:openrouter:perplexity/sonar:online",
 	"mistral:mistral-api:mistral-medium-latest",
 	"mistral:mistral-api:mistral-medium-latest:online",

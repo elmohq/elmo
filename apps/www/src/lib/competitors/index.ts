@@ -1,3 +1,4 @@
+export { type AlternativesGuide, getAlternativesGuide } from "./alternatives-guides";
 export {
 	getComparisonFaqs,
 	getComparisonVerdict,
@@ -5,7 +6,6 @@ export {
 	getSoundbite,
 	tracksCopilot,
 } from "./content";
-
 export {
 	competitors,
 	getComparisonSlug,
@@ -37,6 +37,7 @@ export {
 	getCompareEntry,
 	getCompareExplainer,
 	getCompareFaqs,
+	getCompareMeta,
 	getCompareVerdict,
 	getFeatureExplainer,
 	getFeatureFaqs,
@@ -59,13 +60,14 @@ export {
 } from "./directory";
 export {
 	type ElmoFeatureCard,
+	type FeaturePageCopy,
 	getElmoFeatureCard,
-	getFeatureListHeading,
+	getFeaturePageCopy,
 	getTopPicks,
+	headingId,
 	type TopPick,
 } from "./list-pages";
 export {
-	type CostPerAnswerRow,
 	costPerAnswerRows,
 	ELMO_PRICE_FACTS,
 	type ElmoVsRow,
@@ -85,15 +87,13 @@ export {
 	type CompareExplainer,
 	type Competitor,
 	type CompetitorCategory,
-	type CompetitorPlan,
 	ELMO_FEATURES,
+	type ExplainerBlock,
 	elmoDeclines,
 	FEATURE_CATEGORIES,
 	type FeatureExplainer,
 	type FeatureKey,
 	getFeatureLabel,
-	getFeatureSearchTerm,
 	getScreenshotUrl,
 	isLowDR,
-	isRetired,
 } from "./types";

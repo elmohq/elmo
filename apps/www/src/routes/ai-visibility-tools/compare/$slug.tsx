@@ -13,6 +13,7 @@ import {
 	getCompareEntry,
 	getCompareExplainer,
 	getCompareFaqs,
+	getCompareMeta,
 	getCompareVerdict,
 	lastChecked,
 	tracksCopilot,
@@ -38,12 +39,15 @@ export const Route = createFileRoute("/ai-visibility-tools/compare/$slug")({
 		const { tools, faqs, explainer } = loaderData;
 		const names = tools.map((t) => t.name).join(" vs ");
 		const isPair = tools.length === 2;
-		const title = isPair ? `${names} | AI Visibility Tool Comparison · Elmo` : `${names} · Elmo`;
-		const description = isPair
-			? explainer
-				? `Compare ${names} for AI visibility tracking, feature by feature. ${explainer.summary}`
-				: `Compare ${names} for AI visibility tracking — feature by feature, with Elmo as the open-source alternative.`
-			: `Compare ${names} for AI visibility and answer engine monitoring, feature by feature, with Elmo as the free, open-source alternative.`;
+		const meta = getCompareMeta(params.slug);
+		const title = meta?.title ?? (isPair ? `${names} | AI Visibility Tool Comparison · Elmo` : `${names} · Elmo`);
+		const description =
+			meta?.description ??
+			(isPair
+				? explainer
+					? `Compare ${names} for AI visibility tracking, feature by feature. ${explainer.summary}`
+					: `Compare ${names} for AI visibility tracking — feature by feature, with Elmo as the open-source alternative.`
+				: `Compare ${names} for AI visibility and answer engine monitoring, feature by feature, with Elmo as the free, open-source alternative.`);
 		const path = `/ai-visibility-tools/compare/${params.slug}`;
 		return {
 			meta: [{ title }, { name: "description", content: description }, ...ogMeta({ title, description, path })],

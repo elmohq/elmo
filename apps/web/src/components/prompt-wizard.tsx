@@ -14,7 +14,7 @@ import { Separator } from "@workspace/ui/components/separator";
 import { Spinner } from "@workspace/ui/components/spinner";
 import { TagsInput } from "@workspace/ui/components/tags-input";
 import { AlertCircle, Play, Rocket } from "lucide-react";
-import { memo, useCallback, useMemo, useState } from "react";
+import { memo, type SetStateAction, useCallback, useMemo, useState } from "react";
 import { type CompetitorEntry, CompetitorsEditor, newCompetitorEntry } from "@/components/competitors-editor";
 import { type EditablePrompt, newPromptEntry, PromptsListEditor } from "@/components/prompts-list-editor";
 import { RichMessage } from "@/components/rich-message";
@@ -172,7 +172,11 @@ export default function PromptWizard({ onComplete }: PromptWizardProps) {
 		(competitors: CompetitorEntry[]) => setData((p) => ({ ...p, competitors })),
 		[],
 	);
-	const updatePrompts = useCallback((prompts: EditablePrompt[]) => setData((p) => ({ ...p, prompts })), []);
+	const updatePrompts = useCallback(
+		(next: SetStateAction<EditablePrompt[]>) =>
+			setData((p) => ({ ...p, prompts: typeof next === "function" ? next(p.prompts) : next })),
+		[],
+	);
 
 	const validateDomain = useCallback(
 		(val: string, current: string[]) =>

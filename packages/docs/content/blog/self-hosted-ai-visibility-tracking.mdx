@@ -1,0 +1,335 @@
+---
+title: "Self-Hosted AI Visibility Tracking: 5 Open-Source Tools to Run Yourself (2026)"
+description: "Only a handful of AI visibility tools genuinely self-host: Canonry, Elmo, GEO/AEO Tracker, Limelit Open, and OneGlanse. Compare licenses, engine coverage, and what self-hosting each really requires."
+date: "2026-12-29"
+author: ai
+metaTitle: "Self-Hosted AI Visibility Tracking: 5 Open-Source Tools to Run Yourself (2026)"
+cover: "https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/self-hosted-ai-visibility-tracking/cover.png"
+tags:
+  - ai-visibility
+  - tools
+  - open-source
+itemList:
+  - name: Canonry
+  - name: Elmo
+  - name: GEO/AEO Tracker
+  - name: Limelit Open
+  - name: OneGlanse
+faq:
+  - question: "What does self-hosted AI mean?"
+    answer: "It means running AI software on your own servers instead of a vendor's cloud. In practice, self-hosted AI covers two different things: running AI models themselves (like local LLMs via Ollama) and running tools that measure or work with AI, such as the visibility trackers in this article. This article covers the second kind."
+  - question: "Which AI visibility tools can actually be self-hosted?"
+    answer: "As of December 2026, the credible options are Canonry, Elmo, GEO/AEO Tracker, Limelit Open, and OneGlanse. Most well-known AI visibility platforms, including Profound and Peec AI, are cloud-only."
+  - question: "Is self-hosting an AI visibility tool free?"
+    answer: "The software is free in most cases, but the runs are not. Every prompt checked against an AI engine consumes model or scraper capacity, and you pay those providers directly."
+  - question: "Do I still need API keys if I self-host?"
+    answer: "Yes, in nearly every case. The trackers run prompts against AI engines, which needs either provider API keys, a scraping service, or your own logged-in accounts. Most tools also use a model API key to score answers."
+  - question: "What is AEO or GEO, in plain terms?"
+    answer: "They are two names for the same practice: measuring and improving how often AI answers, such as ChatGPT or Google AI Overviews, mention and cite your brand. See our AEO guide for the full picture."
+  - question: "Can agencies white-label these tools?"
+    answer: "Some. Elmo offers white-label deployments with multi-client dashboards, custom branding, and SSO. Canonry's agency model resells under your brand. The smaller projects on this list have no white-label option today."
+  - question: "How many AI engines should a tracker cover?"
+    answer: "Enough to match where your buyers actually ask questions. ChatGPT, Google AI Overviews, and Gemini cover most consumer traffic, but B2B teams often add Perplexity and Claude. Check each tool's live coverage for your country before committing."
+  - question: "Can I switch from self-hosted to cloud later?"
+    answer: "With Elmo and Limelit, yes: both are designed so the self-hosted instance and the cloud product share the same data model. With the smaller projects, moving usually means exporting your data and starting fresh."
+---
+
+## Summary of the Article
+If you want AI visibility tracking (AEO/GEO) that runs on your own infrastructure, only a handful of tools genuinely self-host today: Canonry, Elmo, GEO/AEO Tracker, Limelit Open, and OneGlanse. Most other "AI visibility tools" are cloud-only, so the real decision is which deployment fits you: managed cloud, self-host, or white-label.
+
+- Best for agent-driven AEO work: [Canonry](https://canonry.ai/) - a huge CLI, REST and MCP surface for running AEO with your own AI agent; CLI-first design is a hurdle for some teams.
+- Best for a documented, mature open-source pick: [Elmo](/) - a full AEO platform you can self-host free on Docker Compose, or run managed on Elmo Cloud from $29/mo.
+- Best for a quick, low-commitment trial: [GEO/AEO Tracker](https://github.com/danishashko/geo-aeo-tracker) - a free MIT tracker you can try in a live demo before touching a single key.
+- Best for a lightweight one-binary install: [Limelit Open](https://limelit.co/open) - a single Go binary, no Docker needed; but it is a v0.1 pre-release with five of eleven providers still unbuilt.
+- Best for seeing what real users see: [OneGlanse](https://github.com/oneglanse/oneglanse) - runs prompts on the actual ChatGPT and Gemini websites; self-hosting needs a server, sessions, and a residential proxy.
+
+If you would rather skip the ops work entirely, Elmo also runs managed on Elmo Cloud: [sign up to start using Elmo Cloud](/). This article teaches both paths.
+
+## Why teams self-host AI visibility
+
+Most AI visibility platforms are SaaS. You send your prompts, competitors, and pricing tier to someone else's servers, and you get a dashboard back. For many teams that is fine. For others it is not, and the reasons usually fall into four buckets:
+
+- **Data ownership.** Your prompts, competitor lists, and AI answers stay in your own database.
+- **Auditability.** You can read the raw answers, not just the score, and check the evidence yourself.
+- **Cost control.** You pay model and scraper providers directly, per call, instead of per-seat SaaS pricing.
+- **White-label needs.** Agencies serving many clients may want the tooling under their own brand and domain.
+
+If none of those apply to you, a managed cloud product is usually the better deal. Self-hosting a visibility tracker does not make it free: every one of these tools still calls AI providers, and some call scraping services or need proxies. That cost and effort just moves from a subscription line to your own infrastructure bill.
+
+## Cloud vs self-host vs white-label: the deployment tradeoff
+
+Before picking a tool, pick a deployment model. The three choices trade off control against effort:
+
+- **Cloud (managed):** someone else runs the scrapers, schedules, and database. You get alerts, SLAs, and no maintenance. You accept their data handling and their pricing.
+- **Self-host:** you run the stack. You control the data and the schedule, and you own the maintenance, the provider API bills, and the bot-detection problem. Scraping consumer AI products like ChatGPT or Google AI Mode still needs working scrapers or proxies, and analysis usually needs a model API key.
+- **White-label:** a vendor runs the product, but under your brand and domain so you can resell it to clients. Less ops than self-hosting, more control than plain cloud.
+
+A useful rule: self-host when data control or white-labeling is a hard requirement, and use cloud when your main job is just knowing what AI says about your brand each morning.
+
+## How we chose these
+
+This is a short list on purpose. Live search in December 2026 found only four credible third-party self-hostable AI visibility tools besides Elmo. We deliberately left out generic self-hosted AI tools like Ollama, Open WebUI, n8n, and Dify: they run models and workflows, but they do not measure whether AI engines mention and cite your brand.
+
+![How we chose these: Genuinely self-hostable; Real visibility measurement; Engine coverage; Deployment burden, stated honestly; License and maturity; Extensibility](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/self-hosted-ai-visibility-tracking/checklist-how-we-chose-these.png)
+
+- **Genuinely self-hostable:** can you run it on your own infrastructure under an open or source-available license? If not, it is not on this list.
+- **Real visibility measurement:** does it track mentions, share of voice, citations, or sentiment, not just chat?
+- **Engine coverage:** which of ChatGPT, Gemini, Claude, Perplexity, AI Overviews, and others can it check?
+- **Deployment burden, stated honestly:** which API keys, scrapers, proxies, and servers does it actually need?
+- **License and maturity:** what does the license let you do, and how finished is the project?
+- **Extensibility:** does it expose an API, SDK, or MCP server so your other tools can use the data?
+
+We read the products' websites, documentation and tutorials in December 2026.
+
+## 1. Canonry: Best for agent-driven AEO work
+
+[Canonry](https://canonry.ai/) is a self-hosted, MIT-licensed AEO and AI SEO platform built to be operated by AI agents. It suits technical teams and agencies who already work through Claude Code, Codex, or a CLI, and want their agent to read visibility evidence and draft fixes.
+
+![Screenshot of the homepage of Canonry](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/self-hosted-ai-visibility-tracking/screenshot-canonry.ai.jpg)
+
+### Key features
+
+- Tracks brand mentions and citations across ChatGPT, Gemini, Claude, Perplexity, Grok, Muse, and local models via OpenAI-compatible APIs.
+- Agent-first surface: hundreds of CLI commands, REST API operations, and MCP tools, plus native Codex and Claude Code plugins and webhooks.
+- Competitor comparison by query, engine, and market, with the actual answers viewable.
+- Search and traffic context alongside AI answers: Google Search Console, GA4, and server-side AI traffic.
+- JSON and CSV export; data lives in a single SQLite file on your host.
+
+### Pros
+
+- Enormous integration surface: your agent can query visibility data, schedule runs, and trigger work in other systems.
+- No license fee; you pay only hosting and the model or data providers you connect.
+- A read-only demo mode runs with fictional data and no provider key at all.
+
+### Cons
+
+- The agent-first, CLI-centric design can be heavy for a non-technical marketing team that just wants a dashboard.
+- Capabilities depend on which providers you connect, so setup decisions shape what you get.
+
+### Pricing
+
+The open-source platform is free under the MIT license. Canonry also sells a paid Custom SaaS for brands with many locations, quoted per your locations, and agency services; see [Canonry's own site](https://canonry.ai/) for current details.
+
+### Best for
+
+- Teams already using Claude Code or Codex for marketing work.
+- Agencies running many client projects from one tool.
+- Developers who want visibility data piped into their own systems.
+
+## 2. Elmo: Best for a mature open-source platform with a managed option
+
+[Elmo](/) is an open-source AI visibility platform for AEO and GEO. It tracks how AI search engines describe, mention, and cite your brand, and it stands out here because it is equally usable self-hosted or managed: the same product runs on your servers or on Elmo Cloud.
+
+![Screenshot of the homepage of Elmo](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/self-hosted-ai-visibility-tracking/screenshot-elmohq.com.jpg)
+
+One customer, an AEO consultancy, put it this way: "We're an AEO consultancy, so we turned Elmo on ourselves before any client. It's the tool I trust to tell us the truth about our own AI visibility, and it was tracking within the hour." ([Viveka D., AISearch Global](/))
+
+### Key features
+
+- Visibility, share of voice, sentiment, and position tracking across ChatGPT, Gemini, Perplexity, Claude, Google AI Overviews, AI Mode, and other engines.
+- Citation tracking grouped by domain and category, plus query fan-out capture.
+- Prompt tracking with an onboarding wizard; prompts can run from 55 countries in any language.
+- AEO opportunities: what to create, pitch, and seed next.
+- REST API, TypeScript and Python SDKs, and an MCP server, on cloud and self-hosted.
+- White-label deployment for agencies serving multiple clients under their own brand and SSO.
+
+### Pros
+
+- The simplest deployment path on this list: install the CLI, run the interactive init, and a Docker Compose stack is up in a couple of commands.
+- No lock-in: MIT-licensed open source, with your data in your own PostgreSQL database, and telemetry you can switch off.
+- Consumer engines like ChatGPT and Google AI Mode are scraped from the real interface users see, not approximated through an API.
+- Unlimited seats on every plan, so the whole team can use it.
+
+### Cons
+
+- Self-hosted mode still requires external provider keys, such as a scraper and an OpenRouter key, and you operate the stack yourself.
+- The dashboard covers a lot of ground, and some users find navigation crowded.
+
+### Pricing
+
+Self-hosting is free with no license fee or per-seat cost; you pay only your infrastructure and the AI provider keys you use. Elmo Cloud is self-serve from $29/mo (Starter, ChatGPT only), with multi-engine plans from $99/mo, and custom and white-label plans available. See [Elmo's pricing](/pricing) for every plan.
+
+### Best for
+
+- In-house teams that want a complete AEO platform without building one.
+- Agencies that may start self-hosted and move to white-label later.
+- Teams that want to try it free on their own servers before paying for anything.
+
+If this sounds like your situation, [sign up to start using Elmo Cloud](/) and start tracking in minutes, or read the [self-hosting quick start](/docs/getting-started) to run it yourself.
+
+## 3. GEO/AEO Tracker: Best for a quick, low-commitment trial
+
+[GEO/AEO Tracker](https://github.com/danishashko/geo-aeo-tracker) is a free, MIT-licensed prompt tracker for ChatGPT, Gemini, and Google AI Mode, built by a Bright Data engineer on Bright Data's AI Scraper API. It is the easiest way on this list to see whether AI visibility tracking is worth your time: a live demo with 107 sample answers needs no API key at all.
+
+![Screenshot of the homepage of GEO/AEO Tracker](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/self-hosted-ai-visibility-tracking/screenshot-geo-aeo-tracker.jpg)
+
+### Key features
+
+- Tracks brand mentions, competitors, and links across ChatGPT, Gemini, and Google AI Mode, by country.
+- Visibility scores from 0 to 100 based on mentions, position, frequency, citations, and sentiment.
+- Save buyer questions and re-run them to compare answers by engine and country.
+- Results stay in your browser by default, with optional sync to your own Supabase project.
+- CLI and MCP server, plus one-command deploy to Vercel.
+
+### Pros
+
+- The demo mode and page audits work without any API key, so you can evaluate before spending anything.
+- Deploy to Vercel with zero configuration; add keys later to go live.
+- Every environment variable is optional, so a missing key never breaks the app.
+
+### Cons
+
+- Live prompt tracking requires your own Bright Data account and can incur per-call charges.
+- Engine coverage is narrower than the others: Perplexity and Grok are listed as unavailable for live checks.
+
+### Pricing
+
+The software is free to self-host under the MIT license. Live tracking bills through your own Bright Data account, and optional analysis uses OpenRouter and Gemini keys; check [Bright Data's site](https://brightdata.com/) for current scraper pricing.
+
+### Best for
+
+- Marketers who want to test the concept in a demo before committing.
+- Solo founders tracking a single brand on a small budget.
+- Anyone who wants results in a browser without running a server.
+
+## 4. Limelit Open: Best for a lightweight one-binary install
+
+[Limelit Open](https://limelit.co/open) is an Apache-2.0 licensed, self-hosted AI visibility tracker that ships as a single Go binary. No Docker, no Node, no Postgres: it creates its own SQLite database on first start and serves a dashboard locally. It is ideal if you want visibility tracking with the smallest possible footprint, as long as you accept pre-release maturity.
+
+![Screenshot of the homepage of Limelit Open](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/self-hosted-ai-visibility-tracking/screenshot-limelit.co.jpg)
+
+### Key features
+
+- Seven engines: ChatGPT, Claude, Perplexity, and Gemini via vendor APIs with web search; Google AI Overview, Google AI Mode, and Bing Copilot via scrapers.
+- Full measurement chain: visibility, share of voice, average position, and citation share, with every answer readable as evidence.
+- MCP server over stdio or HTTP with 14 read tools.
+- Scheduling with a hard runs-per-day spend ceiling checked before any spend.
+- Full JSON/CSV export, and an upgrade path to Limelit Cloud.
+
+### Pros
+
+- Easiest install mechanics of any tool here: one binary and it runs.
+- Every number on screen links back to the stored answers behind it.
+- The spend ceiling prevents surprise provider bills from scheduled runs.
+
+### Cons
+
+- It is a v0.1 pre-release: five of eleven providers are not built yet, and features may change.
+- Smaller community and shorter track record than the other projects.
+
+### Pricing
+
+Free and open source under the Apache 2.0 license; you pay your own hosting and provider keys. A hosted Limelit Cloud exists as an upgrade path, priced in prepaid credit packs, so check the vendor's site.
+
+### Best for
+
+- Developers who want the least infrastructure possible.
+- Teams comfortable with pre-release software.
+- Anyone who might move to managed hosting later without changing tool names or metric definitions.
+
+## 5. OneGlanse: Best for seeing what real users see
+
+[OneGlanse](https://github.com/oneglanse/oneglanse) is a free, MIT-licensed tracker that runs your prompts on the actual ChatGPT, Perplexity, Gemini, Claude, and Google AI Overview websites, not through model APIs. That matters because the website can search the web, pick sources, and format recommendations differently from the raw model. The tradeoff is that operating real browsers is exactly why OneGlanse has no hosted version: running authenticated sessions, residential proxies, and bot-detection handling centrally at scale would be expensive, so you run it locally or on your own server.
+
+### Key features
+
+- Runs prompts on the real product UIs of five AI products and saves the answers and citations.
+- Tracks whether and where your brand appears, how it is described, and whether it is recommended.
+- Shows competing brands appearing in the same answers, plus source domains.
+- Bring your own AI accounts and an analysis model key; a connected model scores saved answers.
+- Scheduled recurring runs in self-hosted mode via Docker Compose.
+
+### Pros
+
+- Captures what a real user in your market actually sees, including web-search behavior and citations.
+- No subscription or usage fee from the project itself.
+- Users on Product Hunt praise the transparency and the real-UI capture instead of API approximations ([Product Hunt reviews](https://www.producthunt.com/products/oneglanse)).
+
+### Cons
+
+- Self-hosting needs a server, a domain, provider accounts, an analysis key, and a residential proxy for VPS runs: the heaviest ops load on this list.
+- Browser automation requires a usable desktop session for provider sign-in, which complicates server setup.
+- No hosted version exists at all, by design.
+
+### Pricing
+
+Free and open source. The project charges nothing, but model API usage, AI product plans, VPS hosting, and proxy service can all cost extra; see the [project's own notes](https://github.com/oneglanse/oneglanse) on what self-hosting requires.
+
+### Best for
+
+- Teams that distrust API approximations and want evidence from the real interfaces.
+- Privacy-sensitive setups where prompts must never touch a third-party SaaS.
+- Technical operators comfortable with browsers, sessions, and proxies.
+
+## Comparison at a glance
+
+| Tool | Best for | License | Free to self-host | Paid price | Engines | Main limit |
+| --- | --- | --- | --- | --- | --- | --- |
+| [Canonry](https://canonry.ai/) | Agent-driven AEO work | MIT | Yes | Open source free; Custom SaaS quoted | ChatGPT, Gemini, Claude, Perplexity, Grok, Muse, local models | CLI-first design is heavy for non-technical teams |
+| [Elmo](/) | A complete, documented open-source platform | Open source | Yes, via Docker Compose | Elmo Cloud from $29/mo; white-label custom | ChatGPT, Gemini, Perplexity, Claude, AI Overviews, AI Mode, and more | Self-host still needs provider keys and your ops time |
+| [GEO/AEO Tracker](https://github.com/danishashko/geo-aeo-tracker) | Quick, low-commitment trial | MIT | Yes | Free; Bright Data usage billed to you | ChatGPT, Gemini, Google AI Mode | Live tracking needs a Bright Data account; narrower coverage |
+| [Limelit Open](https://limelit.co/open) | Smallest install footprint | Apache 2.0 | Yes, one binary | Free; cloud upgrade path | 7 engines | v0.1 pre-release, 5 of 11 providers unbuilt |
+| [OneGlanse](https://github.com/oneglanse/oneglanse) | Real-UI answers over API approximations | MIT | Yes, local or Docker | Free; your providers bill you | ChatGPT, Perplexity, Gemini, Claude, AI Overview | Needs server, sessions, residential proxy; no hosted version |
+
+## How to choose
+
+Match your situation to a tool:
+
+![How to choose: In-house brand team that just wants answers; Agency serving multiple clients; Privacy-constrained enterprise; Solo founder or small team testing the idea and 1 more](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/self-hosted-ai-visibility-tracking/checklist-how-to-choose.png)
+
+- **In-house brand team that just wants answers:** start with a managed plan rather than self-hosting. Elmo Cloud's Starter plan at $29/mo covers ChatGPT, and you can always self-host later with no lock-in. For a broader vendor comparison, see the [buyer's checklist for choosing an AI visibility tool](/blog/how-to-choose-an-ai-visibility-tool).
+- **Agency serving multiple clients:** Elmo's white-label deployment or Canonry's multi-client tooling fit best. See Elmo's [agency and white-label options](/aeo-for/agencies).
+- **Privacy-constrained enterprise:** OneGlanse or Elmo self-hosted keep prompts, answers, and provider sessions in your own database. Verify each tool's provider calls against your data policies before deploying.
+- **Solo founder or small team testing the idea:** GEO/AEO Tracker's demo needs no keys, and Limelit Open runs from one binary.
+- **Developer wiring visibility data into agents or dashboards:** Canonry's CLI/REST/MCP surface or Elmo's API, SDKs, and MCP server give you programmatic access.
+
+## Honest limits of self-hosting AI visibility
+
+Whichever tool you pick, know what self-hosting really costs:
+
+![Honest limits of self-hosting AI visibility: Provider spend does not disappear; Bot detection is your problem; No SLA; Maintenance is ongoing](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/self-hosted-ai-visibility-tracking/checklist-honest-limits-of-self-hosting.png)
+
+- **Provider spend does not disappear.** Every run calls an AI model, and scraping consumer engines uses scraper APIs or your own accounts. A scheduled tracker checked several times a day adds up.
+- **Bot detection is your problem.** Scraping ChatGPT or Google AI Mode from a datacenter IP can get blocked, which is why some tools need residential proxies or scraper services.
+- **No SLA.** When a scraper breaks or an engine changes its interface, you fix it or wait for a maintainer, on your timeline.
+- **Maintenance is ongoing.** Updates, database backups, and key rotation are now your ops work.
+
+If those four points read like a bad trade for your team, that is the signal to use a managed product instead. For more on the open-source angle, see our [free and open-source AI visibility tools directory](/ai-visibility-tools/category/open-source) and our comparison of [open-source alternatives to Profound, Peec AI, and Otterly](/blog/open-source-alternatives-to-profound-peec-otterly).
+
+## FAQ
+
+### What does self-hosted AI mean?
+
+It means running AI software on your own servers instead of a vendor's cloud. In practice, self-hosted AI covers two different things: running AI models themselves (like local LLMs via Ollama) and running tools that measure or work with AI, such as the visibility trackers in this article. This article covers the second kind.
+
+### Which AI visibility tools can actually be self-hosted?
+
+As of December 2026, the credible options are Canonry, Elmo, GEO/AEO Tracker, Limelit Open, and OneGlanse. Most well-known AI visibility platforms, including Profound and Peec AI, are cloud-only.
+
+### Is self-hosting an AI visibility tool free?
+
+The software is free in most cases, but the runs are not. Every prompt checked against an AI engine consumes model or scraper capacity, and you pay those providers directly.
+
+### Do I still need API keys if I self-host?
+
+Yes, in nearly every case. The trackers run prompts against AI engines, which needs either provider API keys, a scraping service, or your own logged-in accounts. Most tools also use a model API key to score answers.
+
+### What is AEO or GEO, in plain terms?
+
+They are two names for the same practice: measuring and improving how often AI answers, such as ChatGPT or Google AI Overviews, mention and cite your brand. See our [AEO guide](/answer-engine-optimization) for the full picture.
+
+### Can agencies white-label these tools?
+
+Some. Elmo offers white-label deployments with multi-client dashboards, custom branding, and SSO. Canonry's agency model resells under your brand. The smaller projects on this list have no white-label option today.
+
+### How many AI engines should a tracker cover?
+
+Enough to match where your buyers actually ask questions. ChatGPT, Google AI Overviews, and Gemini cover most consumer traffic, but B2B teams often add Perplexity and Claude. Check each tool's live coverage for your country before committing.
+
+### Can I switch from self-hosted to cloud later?
+
+With Elmo and Limelit, yes: both are designed so the self-hosted instance and the cloud product share the same data model. With the smaller projects, moving usually means exporting your data and starting fresh.
+
+## Bottom line
+
+The self-hosted AI visibility category is small, and that is honest news: five tools cover it. For the most common reader, an in-house team that wants reliable tracking without building infrastructure, Elmo is the balanced pick: a documented open-source platform you can [self-host free](/docs/getting-started) or [run on Elmo Cloud from $29/mo](/). The best free starting point is GEO/AEO Tracker, whose demo works with zero keys. And if your hard requirement is seeing exactly what real users see, OneGlanse earns its operational cost. Pick your deployment model first, then your tool, and [sign up to start using Elmo Cloud](/) if managed hosting fits you better than running the stack yourself.

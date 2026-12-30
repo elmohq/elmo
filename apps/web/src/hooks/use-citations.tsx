@@ -57,11 +57,7 @@ export function useGoogleShopping(
 			getGoogleShoppingFn({
 				data: {
 					brandId,
-					lookback: filters?.lookback ?? "1w",
-					tags: filters?.tags?.join(","),
-					countries: filters?.countries?.join(","),
-					languages: filters?.languages?.join(","),
-					model: filters?.model,
+					...sharedFilterParams(filters),
 					...query,
 				},
 			}),
@@ -72,14 +68,20 @@ export function useGoogleShopping(
 	});
 }
 
-function filterParams(brandId: string, filters: CitationFilters | undefined, query: CitationListQuery) {
+function sharedFilterParams(filters: CitationFilters | undefined) {
 	return {
-		brandId,
 		lookback: filters?.lookback ?? "1w",
 		tags: filters?.tags?.join(","),
 		countries: filters?.countries?.join(","),
 		languages: filters?.languages?.join(","),
 		model: filters?.model,
+	};
+}
+
+function filterParams(brandId: string, filters: CitationFilters | undefined, query: CitationListQuery) {
+	return {
+		brandId,
+		...sharedFilterParams(filters),
 		search: query.search || undefined,
 		category: query.category === "all" ? undefined : query.category,
 		page: query.page,
@@ -95,11 +97,7 @@ export function useCitationChannels(source: { brandId: string; filters?: Citatio
 			getCitationChannelsFn({
 				data: {
 					brandId: source!.brandId,
-					lookback: source!.filters?.lookback ?? "1w",
-					tags: source!.filters?.tags?.join(","),
-					countries: source!.filters?.countries?.join(","),
-					languages: source!.filters?.languages?.join(","),
-					model: source!.filters?.model,
+					...sharedFilterParams(source!.filters),
 				},
 			}),
 		staleTime: 60_000,
@@ -144,11 +142,7 @@ export function useCitations(brandId?: string, filters?: CitationFilters) {
 			getCitationsFn({
 				data: {
 					brandId: resolvedBrandId!,
-					lookback: filters?.lookback ?? "1w",
-					tags: filters?.tags?.join(","),
-					countries: filters?.countries?.join(","),
-					languages: filters?.languages?.join(","),
-					model: filters?.model,
+					...sharedFilterParams(filters),
 				},
 			}),
 		enabled: !!resolvedBrandId,
@@ -174,11 +168,7 @@ export function useCitationFlow(brandId: string | undefined, filters: CitationFi
 			getCitationFlowFn({
 				data: {
 					brandId: resolvedBrandId!,
-					lookback: filters.lookback ?? "1w",
-					tags: filters.tags?.join(","),
-					countries: filters.countries?.join(","),
-					languages: filters.languages?.join(","),
-					model: filters.model,
+					...sharedFilterParams(filters),
 					domain: domain!,
 				},
 			}),

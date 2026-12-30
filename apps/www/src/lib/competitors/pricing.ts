@@ -12,15 +12,15 @@ import type { Competitor, CompetitorPlan } from "./types";
 
 const DAYS_PER_MONTH = 30;
 
-export function elmoAnswersPerMonth(plan: PlanDefinition): number {
+function elmoAnswersPerMonth(plan: PlanDefinition): number {
 	return plan.maxPrompts * plan.platformPicks * plan.standardRunsPerDay * DAYS_PER_MONTH;
 }
 
-export function costPerAnswerCents(monthlyUsd: number, answersPerMonth: number): number {
+function costPerAnswerCents(monthlyUsd: number, answersPerMonth: number): number {
 	return (monthlyUsd * 100) / answersPerMonth;
 }
 
-export function formatCents(cents: number): string {
+function formatCents(cents: number): string {
 	return `about ${cents.toFixed(1)} cents`;
 }
 
