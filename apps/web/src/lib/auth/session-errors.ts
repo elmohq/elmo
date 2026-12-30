@@ -1,4 +1,4 @@
-export const AUTHENTICATION_REQUIRED = "Unauthorized: Authentication required";
+const AUTHENTICATION_REQUIRED = "Unauthorized: Authentication required";
 
 export class AuthenticationRequiredError extends Error {
 	constructor() {

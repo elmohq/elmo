@@ -9,7 +9,7 @@ import type { ApiScope } from "@/lib/api/scopes";
 import { requireAuthSession } from "@/lib/auth/helpers";
 import { MCP_TOOLS } from "@/lib/mcp/tools";
 
-export interface McpToolSummary {
+interface McpToolSummary {
 	name: string;
 	title: string;
 	scopes: ApiScope[];
