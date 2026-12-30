@@ -108,7 +108,9 @@ export function ElmoFeatureCardBanner({ card }: { card: ElmoFeatureCard }) {
 	return (
 		<div className="rounded-md border border-blue-200 bg-blue-50/40 p-6">
 			<h2 className="font-heading text-xl text-zinc-950">{card.heading}</h2>
-			<p className="mt-2 max-w-3xl text-sm leading-relaxed text-zinc-600">{card.pitch}</p>
+			<p className="mt-2 max-w-3xl text-sm leading-relaxed text-zinc-600">
+				<LinkedText text={card.pitch} />
+			</p>
 			<p className="mt-2 text-sm font-medium text-zinc-950">
 				Elmo Cloud from ${card.monthlyPriceUsd}/mo, or free to self-host.{card.priceNote ? ` ${card.priceNote}` : null}
 			</p>
@@ -127,7 +129,7 @@ export function ElmoFeatureCardBanner({ card }: { card: ElmoFeatureCard }) {
 	);
 }
 
-export function ElmoCta({ cloudSignUp = false }: { cloudSignUp?: boolean }) {
+export function ElmoCta({ cloudSignUp = false, followUp }: { cloudSignUp?: boolean; followUp?: string }) {
 	return (
 		<section className="border-b border-zinc-200 bg-white py-16 lg:py-24">
 			<div className="mx-auto max-w-3xl px-4 text-center md:px-6">
@@ -145,6 +147,11 @@ export function ElmoCta({ cloudSignUp = false }: { cloudSignUp?: boolean }) {
 						"Deploy Elmo in minutes and start monitoring how ChatGPT, Claude, and Google AI Overviews talk about your brand. Open source, self-hosted, free."
 					)}
 				</p>
+				{followUp ? (
+					<p className="mx-auto mt-4 max-w-xl text-balance text-zinc-600">
+						<LinkedText text={followUp} />
+					</p>
+				) : null}
 				<div className="mt-8 flex flex-wrap justify-center gap-3">
 					{cloudSignUp ? null : (
 						<Link {...SELF_HOST_LINK} className={buttonVariants({ size: "sm" })}>
