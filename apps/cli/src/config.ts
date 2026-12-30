@@ -62,8 +62,12 @@ function formatEnvValue(value: string): string {
 	if (value === "") {
 		return '""';
 	}
-	if (/[\s#"']/u.test(value)) {
-		const escaped = value.replaceAll("\\", "\\\\").replaceAll('"', '\\"');
+	// Docker Compose expands $ in unquoted and double-quoted values.
+	if (value.includes("$") && !value.includes("'") && !value.endsWith("\\")) {
+		return `'${value}'`;
+	}
+	if (/[\s#"'$]/u.test(value)) {
+		const escaped = value.replaceAll("\\", "\\\\").replaceAll('"', '\\"').replaceAll("$", "\\$");
 		return `"${escaped}"`;
 	}
 	return value;
