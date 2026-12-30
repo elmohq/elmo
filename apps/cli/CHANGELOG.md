@@ -1,5 +1,11 @@
 # @elmohq/cli
 
+## 0.8.3
+
+### Patch Changes
+
+- 735c0d7: The `elmo lab audit` command now excludes images from sitemaps during processing.
+
 ## 0.8.2
 
 ### Patch Changes

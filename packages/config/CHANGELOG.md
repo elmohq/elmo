@@ -1,5 +1,9 @@
 # @workspace/config
 
+## 0.8.3
+
+No changes in this release.
+
 ## 0.8.2
 
 ### Patch Changes

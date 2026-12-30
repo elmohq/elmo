@@ -60,9 +60,11 @@ export {
 } from "./directory";
 export {
 	type ElmoFeatureCard,
+	type FeaturePageCopy,
 	getElmoFeatureCard,
-	getFeatureListHeading,
+	getFeaturePageCopy,
 	getTopPicks,
+	headingId,
 	type TopPick,
 } from "./list-pages";
 export {
@@ -86,6 +88,7 @@ export {
 	type Competitor,
 	type CompetitorCategory,
 	ELMO_FEATURES,
+	type ExplainerBlock,
 	elmoDeclines,
 	FEATURE_CATEGORIES,
 	type FeatureExplainer,

@@ -1,5 +1,25 @@
 # @workspace/web
 
+## 0.8.3
+
+### Patch Changes
+
+- bed2034: The competitors page now says that competitor updates take a few minutes to show, instead of implying they only apply to future answers.
+- 53c50ff: Query fan-out keeps accented and non-Latin words whole in its term and word-change lists (`Selbstständige` no longer becomes `selbst` and `ndige`).
+- 7372f93: Onboarding keeps accented and other non-ASCII letters in suggested tags (`moderação` no longer becomes `modera-o`).
+- d8623b4: "Clear Filters" in the command palette now clears country and language filters too.
+- d3fadf2: Filtering by several tags now shows only prompts that carry all of the selected tags.
+- aec0da8: Visibility charts always scale the y-axis from 0% to 100%, instead of stopping at the highest recorded value.
+- a84e6e8: Show each group of prompt variants as one visibility card, titled with the parent prompt and counting every variant's runs.
+- Updated dependencies [77fb37c]
+- Updated dependencies [d3fadf2]
+  - @workspace/lib@0.8.3
+  - @workspace/api-spec@0.8.3
+  - @workspace/deployment@0.8.3
+  - @workspace/config@0.8.3
+  - @workspace/og@0.8.3
+  - @workspace/ui@0.8.3
+
 ## 0.8.2
 
 ### Patch Changes

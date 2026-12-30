@@ -15,16 +15,16 @@ const FANOUT_SUPPORT: Record<string, FanoutSupport> = {
 	"chatgpt:dataforseo": SUPPORTED,
 	"chatgpt:olostep": SUPPORTED,
 	"chatgpt:openai-api": SUPPORTED,
+	"chatgpt:oxylabs": SUPPORTED,
 	"chatgpt:searchapi": SUPPORTED,
 	"chatgpt:brightdata": discontinued("2026-09-27"),
-	"chatgpt:oxylabs": discontinued("2026-09-29"),
 
 	"claude:anthropic-api": SUPPORTED,
 
 	"bing-ai-mode:cloro": NEVER,
 	"bing-ai-mode:searchapi": NEVER,
 
-	"meta:cloro": NEVER,
+	"meta:cloro": discontinued("2026-12-16"),
 
 	"gemini:dataforseo:pinned": SUPPORTED,
 	"gemini:dataforseo": NEVER,

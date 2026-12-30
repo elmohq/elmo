@@ -34,7 +34,7 @@ const KEYS: ApiKeysPageData["keys"] = [
 		enabled: true,
 		createdAt: "2026-07-02T10:00:00.000Z",
 		lastUsedAt: null,
-		expiresAt: "2026-12-28T10:00:00.000Z",
+		expiresAt: "2099-12-28T10:00:00.000Z",
 	},
 	{
 		id: "key-3",

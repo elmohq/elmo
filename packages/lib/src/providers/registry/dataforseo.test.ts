@@ -280,6 +280,7 @@ describe("dataforseo provider", () => {
 			keyword: "What is a well-reviewed speaker released last month?",
 			location_code: 2840,
 			load_async_ai_overview: true,
+			resolve_goto_urls: true,
 		});
 
 		expect(stored(result).textContent).toContain("Sonos Era 300");

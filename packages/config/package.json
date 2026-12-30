@@ -1,6 +1,6 @@
 {
 	"name": "@workspace/config",
-	"version": "0.8.2",
+	"version": "0.8.3",
 	"private": true,
 	"license": "MIT",
 	"scripts": {
@@ -13,6 +13,7 @@
 		"./entitlements": "./src/entitlements.ts",
 		"./env": "./src/env.ts",
 		"./env-registry": "./src/env-registry.ts",
+		"./fanout-drift": "./src/fanout-drift.ts",
 		"./fanout-support": "./src/fanout-support.ts",
 		"./legal": "./src/legal.ts",
 		"./markets": "./src/markets.ts",

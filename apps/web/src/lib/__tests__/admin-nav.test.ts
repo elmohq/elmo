@@ -9,14 +9,12 @@ const allAdminLinks = [
 	["Brands", "/admin"],
 	["Reports", "/reports"],
 	["Users", "/admin/users"],
-	["Workflows", "/admin/workflows"],
 	["Tools", "/admin/tools"],
 ];
 
 const adminLinksWithoutReports = [
 	["Brands", "/admin"],
 	["Users", "/admin/users"],
-	["Workflows", "/admin/workflows"],
 	["Tools", "/admin/tools"],
 ];
 

@@ -56,6 +56,10 @@ function ShareOfVoiceOverview({
 	colors: Map<string, string>;
 	domainFor: (name: string) => string | undefined;
 }) {
+	const hasMentions = entries.some((e) => e.mentions > 0);
+	const trends = landscape ? chartedCompanies(landscape, "share") : [];
+	const hasTrend = trends.some((c) => c.series.share.some((share) => share !== null));
+
 	return (
 		<div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
 			<Card>
@@ -63,7 +67,11 @@ function ShareOfVoiceOverview({
 					<CardTitle>{m.share_of_voice()}</CardTitle>
 				</CardHeader>
 				<CardContent>
-					<ShareOfVoiceDonut entries={entries} colors={colors} domainFor={domainFor} />
+					{hasMentions ? (
+						<ShareOfVoiceDonut entries={entries} colors={colors} domainFor={domainFor} />
+					) : (
+						<p className="py-8 text-center text-sm text-muted-foreground">{m.no_latest_answers_mention_companies()}</p>
+					)}
 				</CardContent>
 			</Card>
 
@@ -72,10 +80,12 @@ function ShareOfVoiceOverview({
 					<CardTitle>{m.share_of_voice_trends()}</CardTitle>
 				</CardHeader>
 				<CardContent>
-					{landscape ? (
+					{landscape && !hasTrend ? (
+						<p className="py-8 text-center text-sm text-muted-foreground">{m.no_answers_mention_companies()}</p>
+					) : landscape ? (
 						<CompanyTrendChart
 							dates={landscape.dates}
-							companies={chartedCompanies(landscape, "share").map((c) => ({
+							companies={trends.map((c) => ({
 								name: c.name,
 								isBrand: c.isBrand,
 								color: colors.get(c.name) ?? "#94a3b8",
