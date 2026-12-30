@@ -300,7 +300,7 @@ export function openSourceTools(): Competitor[] {
 // claims that come from fields we actually store)
 // ---------------------------------------------------------------------------
 
-function formatList(names: string[], max = 3, more = true): string {
+export function formatList(names: string[], max = 3, more = true): string {
 	const shown = names.slice(0, max);
 	const extra = names.length - shown.length;
 	let joined: string;
@@ -592,7 +592,8 @@ export function featurePhrase(key: FeatureKey): string {
 
 export function getFeatureVerdict(key: FeatureKey, tools: Competitor[]): string {
 	const label = featurePhrase(key);
-	const desc = getFeatureDescription(key);
+	const definitionLink = getFeatureExplainer(key, tools)?.definitionLink;
+	const desc = definitionLink ? `${getFeatureDescription(key)} (${definitionLink})` : getFeatureDescription(key);
 	const names = tools.map((t) => t.name);
 	const elmoHas = ELMO_FEATURES[key] === true;
 	const elmoLine = elmoHas
@@ -648,6 +649,51 @@ const featureExplainers: Partial<Record<FeatureKey, (tools: Competitor[]) => Fea
 			},
 		],
 	}),
+	googleAiOverviews: () => ({
+		definitionLink: "[what are Google AI Overviews?](/glossary/google-ai-overviews)",
+		sections: [
+			{
+				heading: "AI Overviews Tracking Software: How to Choose",
+				blocks: [
+					"Every tool on this page tracks Google AI Overviews. What separates them is what sits around that one feature. Before you pick, compare these five things:",
+					[
+						"**Engine coverage.** Some tools track many engines at once. [Rankscale](https://rankscale.ai/) covers seventeen engines and [OtterlyAI](https://otterly.ai/) lets you pick from 12, while others focus on a handful. If AI Overviews are your only concern, fewer engines can mean a lower price; if you want one tool for all of AI search, check the engine list first.",
+						"**AI Mode support.** Google's AI Mode answers sit behind a different interface than AI Overviews, and not every tool covers both. See the AI Mode section below for tools on this page that also track AI Mode.",
+						"**Competitor benchmarking.** If you want to know your share of voice in AI Overviews, not just whether you appear, check what each tool says about competitor tracking on its own site. Start with the two tools that lead this list: [Profound](https://www.tryprofound.com/) and [Peec AI](https://peec.ai/), whose published starting price is $95/mo.",
+						"**Price.** Starting prices on this page range from $9/mo ([AEO Vision](https://aeovision.ai/)) to $1,597/mo ([AEO Engine](https://aeoengine.ai/)), and several enterprise tools quote custom pricing only. Decide your budget before comparing, then read the per-tool rows.",
+						"**Self-hosting.** Elmo is an open-source tracker on this list you can run on your own infrastructure for free. GetCito is also tagged open source, but its paid plans start at $599/mo, and its own listing on this page tells readers to use Elmo instead.",
+					],
+					"For a broader view that goes beyond this single feature, see our comparison of the [best AI visibility tools in 2026](/blog/best-ai-visibility-tools).",
+				],
+			},
+			{
+				heading: "Tracking Competitors in Google AI Overviews",
+				blocks: [
+					"A common follow-up question: can your AI Overviews tracker also show how competitors do? Elmo can. Beyond your own brand, it monitors competitor mentions and share of voice across AI answers, including AI Overviews, so you can see who else gets cited for your prompts and how that changes over time. That is part of Elmo's [share of voice and competitor tracking](/features/share-of-voice).",
+					"For tools on this list that you're comparing against Elmo, check each vendor's site for its competitor benchmarking or share-of-voice features, and use the [Compare with Elmo](/ai-visibility-tools/compare) pages to see the differences side by side.",
+				],
+			},
+			{
+				heading: "AI Mode Tracking Software",
+				blocks: [
+					"Google AI Mode is a separate surface from AI Overviews, and some buyers need software that covers both. Among the tools on this page:",
+					[
+						"**Elmo** tracks whether Google's AI Mode and AI Overviews mention your brand and which pages they cite, prompt by prompt.",
+						"**[Tesseract](https://tesseract.adlift.com/)**, from the AdLift agency, tracks AI Mode versus AI Overview results, from $249/mo.",
+					],
+					"Want the full comparison for that feature on its own? See our [Google AI Mode trackers compared](/ai-visibility-tools/features/google-ai-mode).",
+				],
+			},
+		],
+		faqs: [],
+		definitionFaqs: [
+			{
+				question: "Is there a dedicated AI Overviews mentions tool?",
+				answer:
+					"Yes. Elmo tracks whether Google's AI Overviews mention your brand and which pages they cite, prompt by prompt, so you can see every mention and citation source rather than a single score.",
+			},
+		],
+	}),
 };
 
 export function getFeatureExplainer(key: FeatureKey, tools: Competitor[]): FeatureExplainer | undefined {
@@ -658,6 +704,7 @@ export function getFeatureFaqs(key: FeatureKey, tools: Competitor[]): FaqItem[] 
 	const label = featurePhrase(key);
 	const names = tools.map((t) => t.name);
 	const elmoHas = ELMO_FEATURES[key] === true;
+	const explainer = getFeatureExplainer(key, tools);
 	return [
 		{
 			question: `Which AI visibility tools offer ${label}?`,
@@ -667,6 +714,7 @@ export function getFeatureFaqs(key: FeatureKey, tools: Competitor[]): FaqItem[] 
 			question: `What is ${label} in AI visibility tools?`,
 			answer: `${getFeatureDescription(key)}. It is one of the capabilities buyers weigh when choosing an AI visibility or answer engine optimization tool.`,
 		},
+		...(explainer?.definitionFaqs ?? []),
 		{
 			question: `Does Elmo support ${label}?`,
 			answer: elmoHas
@@ -675,7 +723,7 @@ export function getFeatureFaqs(key: FeatureKey, tools: Competitor[]): FaqItem[] 
 					? `No, on purpose. The platform only answers signed-in users and its terms prohibit scraping, so Elmo doesn't collect this data. Ask any vendor that offers ${label} how it is collected and whether it is authorized.`
 					: `Not currently. Elmo focuses on transparent, independently verifiable tracking of mentions, citations, and competitor share. If ${label} is a hard requirement, the tools listed here cover it.`,
 		},
-		...(getFeatureExplainer(key, tools)?.faqs ?? []),
+		...(explainer?.faqs ?? []),
 	];
 }
 

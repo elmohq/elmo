@@ -6,7 +6,9 @@ import {
 	DirectorySection,
 	ElmoCta,
 	ElmoFeatureCardBanner,
+	ExplainerBlocks,
 	FeatureExplainerSections,
+	LinkedText,
 } from "@/components/directory-shell";
 import { Faq } from "@/components/faq";
 import { Footer } from "@/components/footer";
@@ -15,15 +17,17 @@ import { ToolGrid, TopPicksTable } from "@/components/tool-list";
 import {
 	type Competitor,
 	type FeatureKey,
+	type FeaturePageCopy,
 	featurePhrase,
 	getElmoFeatureCard,
 	getFeatureExplainer,
 	getFeatureFaqs,
 	getFeatureKeyBySlug,
 	getFeatureLabel,
-	getFeatureListHeading,
+	getFeaturePageCopy,
 	getFeatureVerdict,
 	getTopPicks,
+	headingId,
 	MIN_TOOLS_FOR_FEATURE_PAGE,
 	toolsWithFeature,
 } from "@/lib/competitors";
@@ -42,16 +46,19 @@ export const Route = createFileRoute("/ai-visibility-tools/features/$slug")({
 			tools,
 			label: getFeatureLabel(key),
 			phrase: featurePhrase(key),
-			heading: getFeatureListHeading(key, tools.length),
+			copy: getFeaturePageCopy(key, tools),
 			faqs: getFeatureFaqs(key, tools),
 		};
 	},
 	head: ({ params, loaderData }) => {
 		if (!loaderData) return {};
-		const { tools, label, phrase, heading, faqs } = loaderData;
-		const branded = `${heading} · Elmo`;
-		const title = branded.length <= TITLE_MAX_LENGTH ? branded : heading;
-		const description = `${tools.length} AI visibility tools with ${phrase}, compared on engine coverage, pricing, and export — including Elmo, the open-source option.`;
+		const { tools, label, phrase, copy, faqs } = loaderData;
+		const baseTitle = copy.metaTitle ?? copy.heading;
+		const branded = `${baseTitle} · Elmo`;
+		const title = branded.length <= TITLE_MAX_LENGTH ? branded : baseTitle;
+		const description =
+			copy.metaDescription ??
+			`${tools.length} AI visibility tools with ${phrase}, compared on engine coverage, pricing, and export — including Elmo, the open-source option.`;
 		const path = `/ai-visibility-tools/features/${params.slug}`;
 		return {
 			meta: [{ title }, { name: "description", content: description }, ...ogMeta({ title, description, path })],
@@ -70,10 +77,10 @@ export const Route = createFileRoute("/ai-visibility-tools/features/$slug")({
 });
 
 function FeaturePage() {
-	const { featureKey, tools, heading } = Route.useLoaderData() as {
+	const { featureKey, tools, copy } = Route.useLoaderData() as {
 		featureKey: FeatureKey;
 		tools: Competitor[];
-		heading: string;
+		copy: FeaturePageCopy;
 	};
 	const explainer = getFeatureExplainer(featureKey, tools);
 	const picks = getTopPicks(featureKey, tools);
@@ -82,17 +89,28 @@ function FeaturePage() {
 			<Navbar />
 			<main>
 				<DirectoryBackLink />
-				<DirectoryHero title={heading} lead={getFeatureVerdict(featureKey, tools)}>
+				<DirectoryHero
+					title={copy.heading}
+					summary={
+						copy.summary ? (
+							<>
+								<h2 className="font-heading text-2xl text-zinc-950">{copy.summary.heading}</h2>
+								<ExplainerBlocks blocks={copy.summary.blocks} />
+							</>
+						) : null
+					}
+					lead={<LinkedText text={getFeatureVerdict(featureKey, tools)} />}
+				>
 					{featureKey === "copilot" ? <CopilotRiskNotice tools={tools} /> : null}
 				</DirectoryHero>
 				<DirectorySection>
 					<ElmoFeatureCardBanner card={getElmoFeatureCard(featureKey)} />
 				</DirectorySection>
-				<DirectorySection title={`Top ${picks.length} Picks`}>
+				<DirectorySection title={copy.topPicksHeading} id={headingId(copy.topPicksHeading)}>
 					<TopPicksTable picks={picks} />
 				</DirectorySection>
 				{explainer ? <FeatureExplainerSections explainer={explainer} /> : null}
-				<DirectorySection title="Tools That Offer This Feature">
+				<DirectorySection title={copy.toolListHeading} id={headingId(copy.toolListHeading)}>
 					<ToolGrid competitors={tools} />
 				</DirectorySection>
 				<Faq items={getFeatureFaqs(featureKey, tools)} />
