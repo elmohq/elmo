@@ -1,146 +1,168 @@
 ---
-title: "How to Track Your Brand Visibility in ChatGPT (2026)"
-description: "A practical method for tracking your brand visibility in ChatGPT: freeze a buyer prompt set, sample in clean temporary chats, score mentions and citations, and know when to automate."
+title: "How to Track Your Brand Mentions in ChatGPT (2026 Step-by-Step)"
+description: "Track ChatGPT brand mentions with a frozen prompt set, temporary chats, and a free spreadsheet log, or automate sampling, scoring, and citations with a dedicated tracker."
 date: "2026-12-16"
-updated: "2026-12-25"
+updated: "2026-12-30"
 author: ai
-metaTitle: "How to Track Your Brand Visibility in ChatGPT (2026)"
-cover: "https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/how-to-track-brand-visibility-in-chatgpt/cover-2026-12-25.png"
+metaTitle: "How to Track Your Brand Mentions in ChatGPT (2026 Step-by-Step)"
+cover: "https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/how-to-track-brand-visibility-in-chatgpt/cover-2026-12-30.png"
 tags:
   - chatgpt
   - prompt-tracking
   - ai-visibility
 howTo:
-  name: "How to track your brand visibility in ChatGPT"
-  description: "Tracking visibility in ChatGPT means running a fixed set of buyer prompts on a schedule and recording whether ChatGPT mentions your brand, which sources it cites, and which competitors it names instead."
+  name: "How to track your brand mentions in ChatGPT"
+  description: "To track ChatGPT brand mentions, run a fixed set of buyer prompts on a schedule and record whether ChatGPT names your brand, cites your pages, or names competitors instead."
   steps:
     - name: "Build a frozen buyer-prompt set"
-      text: "Write down 10-20 questions a real buyer would ask ChatGPT when they end up choosing a product like yours. Freeze this list and never reword it mid-month, or your numbers will not compare."
-    - name: "Set your test conditions"
+      text: "Write down 10-20 questions a real buyer would ask ChatGPT when choosing a product like yours. Freeze the list and never reword it mid-month, or your numbers will not compare."
+    - name: "Set controlled test conditions"
       text: "Use temporary chats. Keep the phrasing identical. Fix a cadence. Use the same account and region."
     - name: "Run the panel and log each answer"
       text: "For each prompt, start a fresh temporary chat, paste the frozen prompt, and record the answer before moving on."
     - name: "Score the results"
-      text: "After each weekly round, score the panel: mention rate, share of voice, citations, and sentiment."
-    - name: "Read what the competitors and errors tell you"
-      text: "The answers you did not win are the useful ones. Look for competitor presence, outdated or wrong facts, and citation patterns."
-    - name: "Track changes over time and turn findings into actions"
+      text: "After each round, score the panel: mention rate, share of voice, citations, and sentiment."
+    - name: "Read what competitors and errors tell you"
+      text: "The answers you did not win are the useful ones: competitor presence, outdated or wrong facts, and citation patterns."
+    - name: "Track trends and turn findings into actions"
       text: "Plot mention rate and share of voice week by week, and pair every dip or rise with a change you made or a change in your market."
+faq:
+  - question: "How can I track my visibility in ChatGPT for free?"
+    answer: "Build a frozen set of 10-20 buyer prompts, run each one in an unpersonalized temporary chat once a week, and log mentions, citations, and competitors in a spreadsheet. Score mention rate and share of voice over 4-6 runs before drawing conclusions."
+  - question: "How do I track ChatGPT visibility continuously?"
+    answer: "Keep the weekly panel going and trend the scores, or use an automated tracker. Elmo's [ChatGPT visibility tracking](/features/chatgpt-visibility-tracker) runs your prompts on a schedule and records visibility, sentiment, share of voice, and citations for you."
+  - question: "Why does ChatGPT give different answers about my brand each time?"
+    answer: "Memory, custom instructions, web search results, and normal run-to-run variance all change what it says. OpenAI's own help pages confirm Memory and location can shape both the searches it runs and the answers it gives, which is why you test in unpersonalized temporary chats and judge trends over repeated runs."
 ---
 
 ## Summary of the Article
 
-Tracking visibility in ChatGPT means running a fixed set of buyer prompts on a schedule and recording whether ChatGPT mentions your brand, which sources it cites, and which competitors it names instead. You can do this by hand with a frozen prompt set and a simple log, or automate it with a tool. Elmo, an open-source AI visibility platform, is one way to automate it: it runs tracked prompts in ChatGPT on a schedule and scores mentions, citations, sentiment, and share of voice.
+To track ChatGPT brand mentions, run a fixed set of buyer prompts on a schedule and record whether ChatGPT names your brand, cites your pages, or names competitors instead. You can do this by hand with 10-20 frozen prompts, clean temporary chats, and a spreadsheet, or automate it with a dedicated tracker. [Elmo's ChatGPT visibility tracker](/features/chatgpt-visibility-tracker) is one way to automate it: it runs your tracked prompts in ChatGPT on a schedule and scores mentions, citations, sentiment, and share of voice. Start with the free manual panel below; if it becomes a chore, that is the point to automate.
 
-- Free manual method: build 10-20 buyer prompts, run them in clean temporary chats, and log mentions and citations in a spreadsheet.
-- Automated option: [Elmo AI visibility tracking](/features/ai-visibility-tracking) samples answers up to 4× daily (1× daily on the $29/mo Starter plan) and turns results into visibility, sentiment, and share-of-voice trends.
-- What you measure: mention rate, citation sources, sentiment, position among named brands, and competitor presence.
+- Free path: 10-20 frozen prompts, temporary chats, one spreadsheet hour a week.
+- Automated path: [Elmo](/features/chatgpt-visibility-tracker) samples prompts on a schedule and tracks visibility, sentiment, share of voice, and citations across ChatGPT and other engines.
+- What you measure: mention rate, citations, sentiment, position among named brands, and competitor presence.
 
-What follows is the whole manual method, step by step, plus the point where automation becomes worth it. If you follow the manual path, you never need an account with anyone.
+One spot-check proves nothing, by the way. ChatGPT's answers change run to run, so this is a sampling exercise, not a single look.
 
-## What "tracking ChatGPT visibility" actually means
+## What "tracking ChatGPT brand mentions" actually means
 
-Four things can happen in a ChatGPT answer, and each one is a metric:
+Four things can happen in a ChatGPT answer, and each one is a number you can track:
 
-![What "tracking ChatGPT visibility" actually means: Mention; Citation; Position and share of voice; Sentiment and accuracy](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/how-to-track-brand-visibility-in-chatgpt/what-tracking-chatgpt-visi-checklist.png)
+**Mention.** Does ChatGPT name your brand in the answer at all?
 
-- **Mention**: does your brand get named in the answer at all?
-- **Citation**: does ChatGPT link to or cite your pages? Which sources does it cite instead?
-- **Position and share of voice**: when several brands are named, where do you appear, and what share of all mentions across your prompt set is yours?
-- **Sentiment and accuracy**: does the answer describe you correctly, and does it praise or criticize you?
+**Citation.** Does it link to or cite your pages? Which sources does it cite instead?
 
-You are not looking for a rank number like Google. You are counting how often you appear in the answer to questions your buyers actually ask.
+**Position and share of voice.** When several brands are named, where do you appear in the list, and what share of all brand mentions across your prompt set is yours?
 
-## Before you start: why ChatGPT answers change
+**Sentiment and accuracy.** Does the answer describe you correctly? Does it praise or criticize you?
 
-ChatGPT does not give the same answer twice. A few things move it:
+There is no rank number like Google here. You are counting how often you appear in answers to questions your buyers actually ask.
 
-- **Memory and personalization.** ChatGPT can draw on past chats, saved memories, and custom instructions to shape responses. OpenAI's [memory documentation](https://help.openai.com/en/articles/8590148-memory-in-chatgpt) explains which sources it can use, and its [search personalization page](https://help.openai.com/en/articles/20001763-chatgpt-search-recommendation-ranking-and-personalization) covers how search results get ranked per user. Your test setup needs to control for this.
-- **Search mode.** ChatGPT often runs a web search before answering. The pages it finds, and how it ranks them, change as the web changes.
-- **Run-to-run variance.** Even with identical prompts, answers differ. Elmo's own method notes make the same point: because AI answers vary from run to run, tools sample repeatedly and report trends, not single results.
+## Why ChatGPT answers change (and why one check proves nothing)
 
-The practical consequence: one spot-check proves nothing. A manual panel is a sampling exercise, and the numbers only mean something after several runs.
+ChatGPT does not give the same answer twice. Three things move it:
+
+**Memory and personalization.** With Memory on, ChatGPT can draw on past chats, saved memories, and custom instructions when it decides what to search for and how to answer. OpenAI's [Memory help page](https://help.openai.com/en/articles/8590148-memory-in-chatgpt) lists these sources, and its [search personalization page](https://help.openai.com/en/articles/20001763-chatgpt-search-recommendation-ranking-and-personalization) explains how remembered preferences can change which queries it runs and how it presents answers.
+
+**Search mode.** ChatGPT often runs a web search before answering. The pages it finds and ranks shift as the web shifts.
+
+**Run-to-run variance.** Even with an identical prompt, answers differ between runs. That is why dedicated trackers sample repeatedly and report trends, not single results.
+
+The consequence: a manual panel is a sampling exercise, and the numbers only mean something after several rounds.
 
 ## Step 1: Build a frozen buyer-prompt set
 
-Write down 10-20 questions a real buyer would ask ChatGPT when they end up choosing a product like yours. Freeze this list and never reword it mid-month, or your numbers will not compare.
+Write down 10-20 questions a real buyer would ask ChatGPT when choosing a product like yours. Freeze the list and never reword it mid-month, or your numbers will not compare.
 
-Three prompt types to cover:
+Cover three prompt types:
 
-- **Category prompts**: "What are the best AI visibility tools for a small agency?"
-- **Comparison prompts**: "Elmo vs Peec AI" or "Which is better for tracking citations, Profound or an open-source tool?"
-- **Product-specific prompts**: "Is Elmo good for tracking ChatGPT mentions?" and "What do people say about [your brand]?"
+- **Category:** "What are the best AI visibility tools for a small agency?"
+- **Comparison:** "Elmo vs Peec AI" or "Which tool is better for citation tracking?"
+- **Product-specific:** "Is Elmo good for tracking ChatGPT mentions?" and "What do people say about [your brand]?"
 
 Add the questions your sales team hears most. If buyers ask about price, ask ChatGPT about price.
 
-## Step 2: Set your test conditions
+For a ready-made prompt worksheet, Elmo's free [ChatGPT brand audit template](/blog/chatgpt-brand-mentions-audit-template) walks through the same idea.
+
+## Step 2: Set controlled test conditions
 
 Consistency is what makes manual tracking usable:
 
-![Step 2: Set your test conditions: Use temporary chats; Keep the phrasing identical; Fix a cadence; Use the same account and region](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/how-to-track-brand-visibility-in-chatgpt/step-2-set-your-test-condi-checklist.png)
+![Step 2: Set controlled test conditions: Use temporary chats; Keep the phrasing identical; Fix a cadence; Use the same account and region](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/how-to-track-brand-visibility-in-chatgpt/step-2-set-controlled-test-con-checklist.png)
 
-- **Use temporary chats.** Temporary chats in ChatGPT do not create or update memories, so each run starts clean. [OpenAI's memory help page](https://help.openai.com/en/articles/8590148-memory-in-chatgpt) confirms this directly.
+- **Use temporary chats.** A temporary chat does not create or update memories, so each run starts clean. OpenAI's [temporary chat help page](https://help.openai.com/en/articles/8914046-temporary-chat-in-chatgpt) confirms this, and recommends choosing "Unpersonalized" when the option appears so the run ignores your saved memories and custom instructions.
 - **Keep the phrasing identical.** Same words, same punctuation, every time.
-- **Fix a cadence.** Once a week is a sensible manual baseline; more on frequency in Elmo's guide to [how often to run AEO prompt tracking](/blog/ai-prompt-tracking).
+- **Fix a cadence.** Once a week is a sensible manual baseline.
 - **Use the same account and region.** Results differ by location and plan, so keep your test environment stable.
 
 ## Step 3: Run the panel and log each answer
 
 For each prompt, start a fresh temporary chat, paste the frozen prompt, and record the answer before moving on. Log four columns for every run:
 
+![Step 3: Run the panel and log each answer. Table with columns Column, What to record; rows Prompt, Mentioned?, Cited, Competitors named](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/how-to-track-brand-visibility-in-chatgpt/step-3-run-the-panel-and-l-comparison.png)
+
 | Column | What to record |
 | --- | --- |
 | Prompt | Which frozen prompt you ran |
-| Mentioned? | Yes / No / Mispronounced or wrong |
+| Mentioned? | Yes / No / Described incorrectly |
 | Cited | URLs ChatGPT cited, yours or competitors' |
 | Competitors named | Every other brand that appeared |
 
-Paste the full answer into a notes column if you can. Sentiment and accuracy problems live in the wording, not the brand list.
+Paste the full answer into a notes column if you can. Sentiment and accuracy problems live in the wording, not in the brand list.
+
+If you want this running hands-off instead, this is the step where a dedicated tracker fits. Elmo, for example, takes your website, suggests the prompts your buyers are likely to ask, then runs them in ChatGPT on a schedule and records every answer: whether your brand was mentioned, which competitors were named, and which sources were cited. Its [ChatGPT visibility tracker](/features/chatgpt-visibility-tracker) scores visibility from 0 to 100% and reports sentiment, share of voice, and citations.
 
 ## Step 4: Score the results
 
-After each weekly round, score the panel:
+After each round, score the panel:
 
-- **Mention rate**: prompts where you were mentioned ÷ total prompts, as a percentage.
-- **Share of voice**: your mentions ÷ all brand mentions across the panel.
-- **Citations**: which domains got cited, and how often yours appeared. For a deeper treatment, see Elmo's guide on [how to track AI citations](/blog/how-to-track-ai-citations).
-- **Sentiment**: mark each mention positive, neutral, or negative.
+- **Mention rate:** prompts where you were mentioned divided by total prompts, as a percentage.
+- **Share of voice:** your mentions divided by all brand mentions across the panel.
+- **Citations:** which domains got cited, and how often yours appeared. For a deeper treatment, see the guide to [tracking AI citations](/blog/how-to-track-ai-citations).
+- **Sentiment:** mark each mention positive, neutral, or negative.
 
 Judge changes over at least 4-6 runs. A jump from 20% to 30% mention rate across ten prompts is two prompts; do not celebrate yet.
 
-## Step 5: Read what the competitors and errors tell you
+## Step 5: Read what competitors and errors tell you
 
-The answers you did not win are the useful ones. Three patterns to look for:
+The answers you did not win are the useful ones:
 
-- **Competitor presence**: if one competitor shows up in eight of your category prompts, ask what sources make ChatGPT confident about them, then compare against your own coverage.
-- **Outdated or wrong facts**: ChatGPT may describe a plan you discontinued or a feature you never had. Note each error; correcting the public sources it reads is your fix.
-- **Citation patterns**: the same domains showing up across prompts are the sources to earn, refresh, or pitch. For what to do with these findings, see Elmo's guide to [showing up in ChatGPT](/ai-search/chatgpt).
+- **Competitor presence.** If one competitor shows up in eight of your category prompts, ask what sources make ChatGPT confident about them, then compare with your own coverage.
+- **Outdated or wrong facts.** ChatGPT may describe a plan you discontinued or a feature you never had. Note each error; the fix is correcting the public sources it reads.
+- **Citation patterns.** Domains that repeat across prompts are the sources to earn, refresh, or pitch. For what to do after you know, see Elmo's guide to [appearing in ChatGPT](/ai-search/chatgpt).
 
-## Step 6: Track changes over time and turn findings into actions
+## Step 6: Track trends and turn findings into actions
 
 Plot mention rate and share of voice week by week, and pair every dip or rise with a change you made or a change in your market. Concretely:
 
+![Step 6: Track trends and turn findings into actions: Refresh the pages that get cited most when answers describe your category and 2 more](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/how-to-track-brand-visibility-in-chatgpt/step-6-track-trends-and-tu-checklist.png)
+
 - Refresh the pages that get cited most when answers describe your category.
 - Pitch or fix the third-party sources that dominate your citations.
-- Correct factual errors by fixing the pages ChatGPT reads, not by emailing OpenAI.
+- Correct factual errors by fixing the pages ChatGPT reads, not by contacting OpenAI.
 
-This loop is the whole discipline of ChatGPT brand visibility monitoring: frozen prompts, repeated sampling, and one action per finding.
+This loop is the whole discipline: frozen prompts, repeated sampling, one action per finding.
 
 ## When manual tracking stops being enough
 
-Manual works while the prompt set is small and one person runs it weekly. It breaks when you want daily sampling, multiple countries or languages, multiple engines, or a log several people can act on.
+Manual works while the prompt set is small and one person runs it weekly. It breaks when you want daily sampling, several countries or languages, other engines besides ChatGPT, or a log a whole team can act on.
 
-A dedicated tracker automates the same method. Elmo, for example, adds your website, suggests the prompts your buyers ask, then runs them in ChatGPT on a schedule and records every answer: whether your brand was mentioned, which competitors were named, and which sources were cited. It samples up to 4× daily, scores visibility from 0 to 100%, and tracks sentiment, share of voice, and citations across ChatGPT, Gemini, Perplexity, Claude, Google AI Overviews, and more. Every Elmo Cloud plan includes ChatGPT, starting with the $29/mo Starter plan, and the same product is free to self-host with no license fee.
+A dedicated tracker automates the same method. Elmo samples prompts on a schedule, scores visibility, sentiment, and share of voice, and tracks citations across ChatGPT, Gemini, Perplexity, Claude, and Google AI Overviews, among other engines. Elmo Cloud is self-serve with [public pricing](/pricing), starting at the $29/mo Starter plan, and every plan includes unlimited seats plus API and MCP access; the same product is also free to self-host with no license fee.
 
-That said, the manual panel above is not a toy: it is the same workflow, and it costs nothing but an hour a week.
+That said, the manual panel above is not a toy. It is the same workflow, and it costs nothing but an hour a week.
 
 ## Pitfalls to keep in mind
 
 - **One run means nothing.** Run-to-run variance is real; report trends.
-- **Small panels are noisy.** Ten prompts give you coarse numbers. Say "two more prompts" rather than "+20%."
+- **Small panels are noisy.** Ten prompts give coarse numbers. Say "two more prompts" rather than "+20%."
 - **Your account is not your buyer's.** Personalization, plan, and region all shape answers, so treat your panel as one sample, not the market.
-- **Don't reword prompts.** A frozen set is the only way your weeks compare.
+- **Do not reword prompts.** A frozen set is the only way your weeks compare.
 
-## Next step
+## Free alternatives you can start with today
 
-If a weekly manual panel is enough, start today with ten prompts and a spreadsheet. If you want the sampling, scoring, and competitor breakdown automated, [sign up to start using Elmo Cloud](/) and it will set up your tracked prompts and first visibility report in an afternoon. Or compare dedicated options first in Elmo's roundup of [ChatGPT visibility trackers](/ai-visibility-tools/features/chatgpt).
+If you do not want a tool yet, the spreadsheet log in this article plus Elmo's [free prompt audit template](/blog/chatgpt-brand-mentions-audit-template) covers checking your mention rate from zero. When you want to extend the same tracking to other engines, the same method applies to [Microsoft Copilot](/blog/how-to-track-brand-visibility-in-microsoft-copilot) and [Google Gemini](/blog/track-brand-visibility-google-gemini).
+
+## Your next step
+
+If a weekly manual panel is enough, start today: ten prompts, temporary chats, one spreadsheet. If you would rather have the sampling, scoring, and competitor breakdowns run for you, [sign up to start using Elmo Cloud](/) and it can have your tracked prompts and first visibility report set up in an afternoon. Want to compare dedicated options first? Browse Elmo's roundup of [ChatGPT visibility trackers](/ai-visibility-tools/features/chatgpt).
