@@ -51,7 +51,7 @@ export async function listCompetitors(
 		.select(COMPETITOR_COLUMNS)
 		.from(competitors)
 		.where(where)
-		.orderBy(desc(competitors.createdAt))
+		.orderBy(desc(competitors.createdAt), competitors.id)
 		.$dynamic();
 	if (filters.limit !== undefined) query = query.limit(filters.limit).offset(filters.offset ?? 0);
 	const data = await query;
