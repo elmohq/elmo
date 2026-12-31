@@ -187,7 +187,7 @@ export function getElmoFeatureCard(key: FeatureKey): ElmoFeatureCard {
 	return { heading: "Looking for an Open-Source Option?", pitch, monthlyPriceUsd, link };
 }
 
-export function getFeatureListHeading(key: FeatureKey, toolCount: number): string {
+function getFeatureListHeading(key: FeatureKey, toolCount: number): string {
 	if (key === "multiLlmTracking") return `Best LLM Visibility Tracking Tools (2026): ${toolCount} Compared`;
 	const term = getFeatureSearchTerm(key);
 	if (!term) return `AI Visibility Tools with ${getFeatureLabel(key)}`;
