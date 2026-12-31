@@ -21,7 +21,7 @@ import type { FanoutBreakdownRow, FanoutModelTotalRow, FanoutPromptTotalRow } fr
 import type { AssessmentSums } from "@/lib/sentiment";
 
 /** The run counts every run read selects, so a new rollup column reaches them all at once. */
-export interface RunSums {
+interface RunSums {
 	runs: number;
 	brand_mentioned_runs: number;
 	/** Runs that mentioned any tracked competitor. */
@@ -29,8 +29,6 @@ export interface RunSums {
 	/** Competitor mention instances, so a run naming two competitors counts twice. */
 	competitor_mentions: number;
 }
-
-export type { AssessmentSums } from "@/lib/sentiment";
 
 export interface MentionTotals extends RunSums, AssessmentSums {
 	/** Runs that mentioned neither the brand nor any competitor. */
