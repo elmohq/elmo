@@ -25,3 +25,7 @@ LOCK TABLE "prompts" IN SHARE ROW EXCLUSIVE MODE;
 DELETE FROM "prompt_target_attempts" WHERE NOT EXISTS (SELECT 1 FROM "prompts" WHERE "prompts"."id" = "prompt_id");
 --> statement-breakpoint
 ALTER TABLE "prompt_target_attempts" ADD CONSTRAINT "prompt_target_attempts_prompt_id_prompts_id_fk" FOREIGN KEY ("prompt_id") REFERENCES "public"."prompts"("id") ON DELETE cascade ON UPDATE no action;
+--> statement-breakpoint
+SET lock_timeout = DEFAULT;
+--> statement-breakpoint
+SET statement_timeout = DEFAULT;
