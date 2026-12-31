@@ -13,7 +13,7 @@
 	},
 	"dependencies": {
 		"linkedom": "catalog:",
-		"request-filtering-agent": "^3.3.1",
+		"request-filtering-agent": "^3.3.2",
 		"robots-parser": "catalog:"
 	},
 	"devDependencies": {

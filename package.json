@@ -34,9 +34,9 @@
     "license-check": "node scripts/check-licenses.mjs"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
+    "@biomejs/biome": "2.6.12",
     "@changesets/cli": "^3.2.0",
-    "knip": "^6.57.0",
+    "knip": "^6.58.0",
     "tsx": "catalog:",
     "turbo": "^2.11.17",
     "typescript": "catalog:"

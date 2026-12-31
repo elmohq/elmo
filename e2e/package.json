@@ -26,7 +26,7 @@
     "@types/node": "catalog:",
     "@types/pg": "catalog:",
     "@usebruno/cli": "4.4.0",
-    "ajv": "^8.20.0",
+    "ajv": "^8.21.0",
     "ajv-formats": "^3.0.1",
     "pg": "catalog:",
     "pg-boss": "catalog:",
