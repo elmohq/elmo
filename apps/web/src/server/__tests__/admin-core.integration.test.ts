@@ -1,7 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { db } from "@workspace/lib/db/db";
 import { brands, prompts, promptTargetAttempts, subscription } from "@workspace/lib/db/schema";
-import { RUN_TARGET_QUEUE, RUN_TARGET_QUEUE_OPTIONS } from "@workspace/lib/queues/target-jobs";
+import {
+	RUN_TARGET_QUEUE,
+	RUN_TARGET_QUEUE_OPTIONS,
+	SCHEDULE_PROMPTS_QUEUE,
+	SCHEDULE_PROMPTS_QUEUE_OPTIONS,
+} from "@workspace/lib/queues/target-jobs";
 import { eq, inArray, like, sql } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { getBoss } from "@/lib/boss-client";
@@ -320,7 +325,12 @@ describe("a prompt's run-target jobs", () => {
 });
 
 describe("runTargetsNow", () => {
-	it("moves up a target that is waiting out a backoff", async () => {
+	beforeEach(async () => {
+		await (await getBoss()).createQueue(SCHEDULE_PROMPTS_QUEUE, SCHEDULE_PROMPTS_QUEUE_OPTIONS);
+		await db.execute(sql`DELETE FROM pgboss.job WHERE name = ${SCHEDULE_PROMPTS_QUEUE}`);
+	});
+
+	it("moves up a target that is waiting out a backoff, and wakes the scheduler", async () => {
 		const targetKey = "chatgpt::brightdata::web";
 		const nextRun = async () => (await loadAdminBrandDetail(late)).prompts.find(({ id }) => id === latePrompt)?.nextRun;
 		await db
@@ -330,6 +340,10 @@ describe("runTargetsNow", () => {
 			expect(await nextRun()).toMatchObject({ state: "scheduled", failures: 3 });
 			await runTargetsNow(latePrompt, [targetKey]);
 			expect(await nextRun()).toMatchObject({ state: "queued", failures: 3 });
+			const { rows } = await db.execute(
+				sql`SELECT 1 FROM pgboss.job WHERE name = ${SCHEDULE_PROMPTS_QUEUE} AND state = 'created'`,
+			);
+			expect(rows).toHaveLength(1);
 		} finally {
 			await db.delete(promptTargetAttempts).where(eq(promptTargetAttempts.promptId, latePrompt));
 		}

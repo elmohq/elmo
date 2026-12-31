@@ -10,11 +10,11 @@ export function setMockAdminBrandDetail(next: AdminBrandDetail) {
 export const getAdminBrandDetailFn = async () => structuredClone(detail);
 export const getLastPromptJobsFn = async () => [];
 export const updateDelayOverrideFn = fn(async () => ({}));
-export const runPromptNowFn = async () => {
+export const runPromptNowFn = fn(async () => {
 	for (const { nextRun } of detail.prompts) {
 		if (nextRun) nextRun.state = "queued";
 	}
-};
+});
 
 let lastCheckAt: string | null = null;
 

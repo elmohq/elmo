@@ -21,7 +21,7 @@
 # phase before it left behind and the two are in no particular order.
 #
 # What ordering is left is real. The fixture suites run while the worker is down
-# so its self-healing scheduler can't mutate seeded data. Local runs first
+# so its scheduler can't mutate seeded data. Local runs first
 # because it bootstraps the account the other modes sign in with. Demo runs
 # after it because demo shares local's database — signup is disabled there, so
 # that bootstrapped account is the only way in — and re-seeds first because the

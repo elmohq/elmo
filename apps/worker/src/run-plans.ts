@@ -8,7 +8,6 @@ import { and, eq } from "drizzle-orm";
 
 export interface PlannedPrompt {
 	id: string;
-	brandId: string;
 	organizationId: string;
 	createdAt: Date;
 	plan: PromptRunPlan;
@@ -62,7 +61,7 @@ export async function loadPlannedPrompts() {
 			});
 			for (const { id, organizationId, createdAt } of brandPrompts) {
 				const plan = plans.get(id);
-				if (plan && plan.targets.length > 0) planned.push({ id, brandId, organizationId, createdAt, plan });
+				if (plan && plan.targets.length > 0) planned.push({ id, organizationId, createdAt, plan });
 			}
 		} catch (error) {
 			// One brand's bad configuration must not stop everyone else's prompts.
