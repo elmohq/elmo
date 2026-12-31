@@ -48,7 +48,7 @@
 		"dataforseo-client": "catalog:",
 		"dotenv": "18.0.10",
 		"linkedom": "catalog:",
-		"marked": "^18.4.2",
+		"marked": "^18.4.4",
 		"olostep": "catalog:",
 		"picocolors": "^1.1.1",
 		"posthog-node": "catalog:",
@@ -62,7 +62,7 @@
 		"@workspace/config": "workspace:*",
 		"@workspace/lib": "workspace:*",
 		"@workspace/site-audit": "workspace:*",
-		"rolldown": "^1.5.1",
+		"rolldown": "^1.6.0",
 		"typescript": "catalog:",
 		"vitest": "catalog:"
 	}
