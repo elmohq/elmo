@@ -129,6 +129,7 @@ export function Pricing({
 						<TierCard key={key} planKey={key} badge={recommended?.plan === key ? recommended.label : undefined} />
 					))}
 				</div>
+				<p className="mt-3 text-center text-xs text-zinc-500">Plus tax where applicable.</p>
 
 				<OtherPlans className="mt-4" />
 

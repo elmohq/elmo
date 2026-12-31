@@ -16,6 +16,7 @@ export function Pricing({ as: Heading = "h2" }: { as?: "h1" | "h2" } = {}) {
 				</p>
 
 				<CloudPlans />
+				<p className="mt-3 text-xs text-zinc-500">Plus tax where applicable.</p>
 				<OtherPlans className="mt-4" />
 			</div>
 		</section>
