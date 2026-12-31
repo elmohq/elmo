@@ -183,8 +183,8 @@ catalogs:
       specifier: ^1.2.0
       version: 1.2.0
     '@fontsource/geist-mono':
-      specifier: ^5.3.1
-      version: 5.3.1
+      specifier: ^6.0.0
+      version: 6.0.0
     '@fontsource/geist-sans':
       specifier: ^5.3.1
       version: 5.3.1
@@ -446,7 +446,7 @@ importers:
         version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@fontsource/geist-mono':
         specifier: 'catalog:'
-        version: 5.3.1
+        version: 6.0.0
       '@fontsource/geist-sans':
         specifier: 'catalog:'
         version: 5.3.1
@@ -703,7 +703,7 @@ importers:
         version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@fontsource/geist-mono':
         specifier: 'catalog:'
-        version: 5.3.1
+        version: 6.0.0
       '@fontsource/geist-sans':
         specifier: 'catalog:'
         version: 5.3.1
@@ -2372,8 +2372,8 @@ packages:
     peerDependencies:
       vue: '>=3.3.0'
 
-  '@fontsource/geist-mono@5.3.1':
-    resolution: {integrity: sha512-Zln23k+Zpo++dJfjTYZ0rJ9fBmWoNBP2b2F60kkeViwTzx1J0EmpEvSMpP4IBrpxJvNTnp3AVCCjgZA4hffS5g==}
+  '@fontsource/geist-mono@6.0.0':
+    resolution: {integrity: sha512-5NU0l6cgrhvtJYQBkVYc+MOgL8xXwwguSAq0AR8h1HijkRTZfu2C4PXvqn0hYDQn0tFjD4Nu71nJvchVD6PFww==}
 
   '@fontsource/geist-sans@5.3.1':
     resolution: {integrity: sha512-uSKsOZOxmOnGwLeliFyzojmLwTrVoi45AzY2bOPUOwQP7dBl14y8ck0TpwX9filu59SjdLUOZMItNxBL1xzRRA==}
@@ -11681,7 +11681,7 @@ snapshots:
       '@floating-ui/utils': 0.2.12
       vue: 3.5.47(typescript@7.1.2)
 
-  '@fontsource/geist-mono@5.3.1': {}
+  '@fontsource/geist-mono@6.0.0': {}
 
   '@fontsource/geist-sans@5.3.1': {}
 

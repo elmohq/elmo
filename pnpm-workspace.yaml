@@ -10,7 +10,7 @@ catalog:
   "@base-ui/react": "^1.10.0"
   "@better-auth/stripe": "^1.7.31"
   "@brightdata/sdk": "^1.2.0"
-  "@fontsource/geist-mono": "^5.3.1"
+  "@fontsource/geist-mono": "^6.0.0"
   "@fontsource/geist-sans": "^5.3.1"
   "@fontsource/titan-one": "^5.3.1"
   "@modelcontextprotocol/sdk": "^1.32.3"
