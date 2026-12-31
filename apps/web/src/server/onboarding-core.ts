@@ -19,7 +19,7 @@ import { computeSystemTags, sanitizeUserTags } from "@workspace/lib/tag-utils";
 import { count, desc, eq, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { aliasesInputSchema } from "@/lib/api/schemas/aliases";
-import { createMultiplePromptJobSchedulers } from "@/lib/job-scheduler";
+import { wakeScheduler } from "@/lib/job-scheduler";
 import { detectorFor, type PromptLanguageDetector } from "@/server/prompt-language";
 
 export class BrandConflictError extends Error {
@@ -370,11 +370,10 @@ export async function createBrand(input: CreateBrandInput): Promise<BrandResult>
 	};
 	const promptIds = input.conn ? await write(input.conn) : await claimNewBrandSlug(() => db.transaction(write));
 
-	// A scheduler for a rolled-back prompt would outlive it, and it queries
-	// through the pool.
-	const schedule = () => createMultiplePromptJobSchedulers(promptIds);
-	if (input.afterCommit) input.afterCommit(schedule);
-	else await schedule();
+	if (promptIds.length > 0) {
+		if (input.afterCommit) input.afterCommit(wakeScheduler);
+		else await wakeScheduler();
+	}
 
 	const refreshed = await (input.conn ?? db).query.brands.findFirst({ where: eq(brands.id, input.id) });
 	return buildBrandResult(refreshed!);
@@ -455,7 +454,7 @@ export async function saveWizardOnboarding(input: WizardOnboardingInput): Promis
 			organizationId: existing.organizationId,
 		});
 	});
-	await createMultiplePromptJobSchedulers(wizardPromptIds);
+	if (wizardPromptIds.length > 0) await wakeScheduler();
 
 	const refreshed = await db.query.brands.findFirst({ where: eq(brands.id, input.brandId) });
 	return buildBrandResult(refreshed!);

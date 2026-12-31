@@ -7,11 +7,7 @@ import { resolveFilteredPrompts } from "@/server/prompt-resolution";
 import { createPrompts, listPrompts, updatePrompt } from "@/server/prompts-core";
 import { createBrand, deleteBrand } from "@/test/integration/stats-fixtures";
 
-vi.mock("@/lib/job-scheduler", () => ({
-	createPromptJobScheduler: vi.fn(),
-	createMultiplePromptJobSchedulers: vi.fn(),
-	removePromptJobScheduler: vi.fn(),
-}));
+vi.mock("@/lib/job-scheduler", () => ({ wakeScheduler: vi.fn() }));
 
 let brandId: string;
 let follows: string;

@@ -83,25 +83,27 @@ function TargetCell({ target, now }: { target?: AdminTargetStatus; now: number }
 	);
 }
 
-function nextRunText({ enabled, targets, job }: AdminPromptStatus, now: number): string {
+function nextRunText({ enabled, nextRun }: AdminPromptStatus, now: number): string {
 	if (!enabled) return m.disabled();
-	if (Object.keys(targets).length === 0) return m.not_scheduled();
-	if (!job) return m.nothing_queued();
-	if (job.state === "active") return m.running_now();
-	const when = job.isDue ? m.waiting_in_queue() : formatRelativeShort(job.startAfter, now);
-	return job.failedCycles > 0 ? `${when} · ${m.failed_cycles({ count: job.failedCycles })}` : when;
+	if (!nextRun) return m.not_scheduled();
+	if (nextRun.state === "running") return m.running_now();
+	const when = nextRun.state === "queued" ? m.waiting_in_queue() : formatRelativeShort(nextRun.at, now);
+	return nextRun.failures > 0 ? `${when} · ${m.failed_cycles({ count: nextRun.failures })}` : when;
 }
 
+/** A late prompt reruns only what's late, since every target is a paid call. */
 function RunNowButton({ prompt, brandId }: { prompt: AdminPromptStatus; brandId: string }) {
 	const queryClient = useQueryClient();
 	const writeError = useWriteErrorMessage();
+	const targetKeys = Object.keys(prompt.targets);
+	const lateKeys = targetKeys.filter((key) => prompt.targets[key].isLate);
 	const run = useMutation({
-		mutationFn: () => runPromptNowFn({ data: { promptId: prompt.id } }),
+		mutationFn: () =>
+			runPromptNowFn({ data: { promptId: prompt.id, targetKeys: lateKeys.length > 0 ? lateKeys : targetKeys } }),
 		onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin", "brand", brandId] }),
 	});
-	const isLate = Object.values(prompt.targets).some((target) => target.isLate);
-	if (!isLate || prompt.job?.state === "active") return null;
-	const isQueued = prompt.job?.isDue ?? false;
+	if (!prompt.nextRun || prompt.nextRun.state === "running") return null;
+	const isQueued = prompt.nextRun.state === "queued";
 	return (
 		<>
 			{run.error && (
@@ -117,7 +119,7 @@ function RunNowButton({ prompt, brandId }: { prompt: AdminPromptStatus; brandId:
 				className="cursor-pointer"
 			>
 				{run.isPending ? <Spinner /> : <Play />}
-				{isQueued ? m.queued() : m.run_now()}
+				{isQueued ? m.queued() : lateKeys.length > 0 ? m.run_late() : m.run_now()}
 			</Button>
 		</>
 	);

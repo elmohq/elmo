@@ -1510,10 +1510,10 @@
 	"show_prompts_for": "Show prompts for {brandName}",
 	"next_run": "Next Run",
 	"run_now": "Run Now",
+	"run_late": "Run Late Models",
 	"queued": "Queued",
 	"running_now": "Running Now",
 	"waiting_in_queue": "Waiting in Queue",
-	"nothing_queued": "Nothing Queued",
 	"failed_cycles": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -1533,7 +1533,7 @@
 	"runs_per_day": "Runs per day",
 	"each_bar_covers_days": "Each bar covers {days} days",
 	"run_health": "Run Health",
-	"queue_summary": "{waiting} waiting, {running} running, {scheduled} scheduled",
+	"queue_summary": "{waiting} waiting, {running} running",
 	"percent_failed": "{percent}% failed",
 	"under_one_percent_failed": "<1% failed",
 	"provider_calls_today": [
@@ -1568,7 +1568,6 @@
 	"brand_status_no_platforms_detail": "The brand has no platforms selected, so there is nothing to run.",
 	"prompts_tracked_of_enabled": "{tracked} of {enabled} prompts scheduled",
 	"platforms_cannot_run": "This brand's platforms can't be run: {error}",
-	"prompt_already_running": "This prompt is already running",
 	"prompt_no_longer_exists": "This prompt no longer exists",
 	"prompt_is_disabled": "This prompt is disabled"
 }

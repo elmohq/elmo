@@ -14,7 +14,7 @@ export default meta;
 
 const hoursFromNow = (hours: number) => new Date(Date.now() + hours * 3_600_000).toISOString();
 
-const failingPrompt = (failedCycles: number) => ({
+const failingPrompt = (failures: number) => ({
 	platformError: null,
 	targetColumns: [{ key: "chatgpt", label: "ChatGPT" }],
 	prompts: [
@@ -23,7 +23,7 @@ const failingPrompt = (failedCycles: number) => ({
 			value: "best running shoes",
 			enabled: true,
 			targets: { chatgpt: { lastRunAt: hoursFromNow(-30), isLate: true } },
-			job: { state: "created" as const, startAfter: hoursFromNow(1), isDue: false, failedCycles },
+			nextRun: { state: "scheduled" as const, at: hoursFromNow(1), failures },
 		},
 	],
 });
@@ -51,12 +51,12 @@ export const RunNowAgainAfterAFailure: StoryObj = {
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await userEvent.click(await canvas.findByRole("button", { name: "Run Now" }));
+		await userEvent.click(await canvas.findByRole("button", { name: "Run Late Models" }));
 		await expect(await canvas.findByRole("button", { name: "Queued" })).toBeDisabled();
 
 		setMockAdminBrandDetail(failingPrompt(2));
 		await userEvent.click(canvas.getByRole("button", { name: "Refresh" }));
-		await expect(await canvas.findByRole("button", { name: "Run Now" })).toBeEnabled();
+		await expect(await canvas.findByRole("button", { name: "Run Late Models" })).toBeEnabled();
 	},
 };
 

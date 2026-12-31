@@ -21,7 +21,6 @@ export function RunHealth({
 						? m.queue_summary({
 								waiting: formatNumber(queue.waiting),
 								running: formatNumber(queue.running),
-								scheduled: formatNumber(queue.scheduled),
 							})
 						: m.queue_not_created()}
 					{lastCheckAt && ` · ${m.schedules_checked({ ago: formatRelative(lastCheckAt, now) })}`}

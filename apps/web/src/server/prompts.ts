@@ -3,17 +3,19 @@ import { countrySchema, languageSchema, type Market, resolveMarket, sameMarket }
 import { extractDomain } from "@workspace/lib/citations/domain-categories";
 import { rollUpCitationDomains, rollUpCitationUrls, tallyCitations } from "@workspace/lib/citations/rollup";
 import { db } from "@workspace/lib/db/db";
-import { brands, competitors, prompts, SYSTEM_TAGS } from "@workspace/lib/db/schema";
+import { type Brand, brands, competitors, type Prompt, prompts, SYSTEM_TAGS } from "@workspace/lib/db/schema";
 import { assertAllowed, assertPromptSaveAllowed, decidePromptCap, promptSaveDelta } from "@workspace/lib/entitlements";
+import { loadPromptRunPlan } from "@workspace/lib/prompt-run-plan";
 import { bucketStart, markPromptRunsDirty } from "@workspace/lib/rollups";
+import { nextAttemptAt, targetKey } from "@workspace/lib/run-policy";
 import { computeSystemTags, effectiveTags } from "@workspace/lib/tag-utils";
+import { loadAttempts } from "@workspace/lib/target-attempts";
 import { and, desc, eq, or, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { requireAuthSession, requireBrandAccess, requireBrandSession } from "@/lib/auth/helpers";
-import { expeditePromptRuns } from "@/lib/expedite-prompts";
 import { buildGoogleModule } from "@/lib/google-module";
-import { createMultiplePromptJobSchedulers } from "@/lib/job-scheduler";
+import { wakeScheduler } from "@/lib/job-scheduler";
 import { customRangeEnd, lookbackSchema } from "@/lib/lookback";
 import {
 	getPromptWebQueryCounts,
@@ -43,6 +45,24 @@ import { settleVariantParents } from "@/server/prompt-parents";
 import { parentsForInserts, planPromptSave } from "@/server/prompt-save";
 import { toResponse } from "@/server/responses";
 
+/** Null when nothing will run, or when a run is due already. */
+async function loadNextRunAt(prompt: Prompt, brand: Brand): Promise<string | null> {
+	try {
+		const [{ plan }, attempts] = await Promise.all([
+			loadPromptRunPlan(db, prompt, brand),
+			loadAttempts(db, [prompt.id]),
+		]);
+		const next = plan.targets.map(
+			(target) => nextAttemptAt(target, attempts.get(prompt.id)?.get(targetKey(target.config)))?.getTime() ?? 0,
+		);
+		const soonest = Math.min(...next);
+		return Number.isFinite(soonest) && soonest > Date.now() ? new Date(soonest).toISOString() : null;
+	} catch (error) {
+		console.error(`Couldn't work out when prompt ${prompt.id} runs next:`, error);
+		return null;
+	}
+}
+
 export const getPromptMetadataFn = createServerFn({ method: "GET" })
 	.validator(z.object({ brandId: z.string(), promptId: z.string() }))
 	.handler(async ({ data }) => {
@@ -56,31 +76,10 @@ export const getPromptMetadataFn = createServerFn({ method: "GET" })
 			return null;
 		}
 
-		let nextRunAt: string | null = null;
-		try {
-			const result = await db.execute(sql`
-				SELECT start_after
-				FROM pgboss.job
-				WHERE name = 'process-prompt'
-				  AND state IN ('created', 'retry')
-				  AND (data->>'promptId') = ${data.promptId}
-				  AND start_after > NOW()
-				ORDER BY start_after ASC
-				LIMIT 1
-			`);
-			const row = result.rows?.[0] as { start_after?: string } | undefined;
-			if (row?.start_after) {
-				nextRunAt = new Date(row.start_after).toISOString();
-			}
-		} catch {
-			// pgboss schema may not exist yet — that's fine
-		}
-
-		const [brand] = await db
-			.select({ country: brands.country, language: brands.language })
-			.from(brands)
-			.where(eq(brands.id, data.brandId));
+		const brand = await db.query.brands.findFirst({ where: eq(brands.id, data.brandId) });
 		if (!brand) return null;
+
+		const nextRunAt = brand.enabled && prompt.enabled ? await loadNextRunAt(prompt, brand) : null;
 
 		const variants = await db
 			.select({
@@ -588,17 +587,8 @@ export const updatePromptsFn = createServerFn({ method: "POST" })
 			});
 		});
 
-		const newPromptIds = saved.filter((p) => !existingIds.has(p.id)).map((p) => p.id);
-		if (newPromptIds.length > 0) {
-			createMultiplePromptJobSchedulers(newPromptIds).catch((err) =>
-				console.error("Failed to create job schedulers for new prompts:", err),
-			);
-		}
-
-		// A grounded target added to a prompt that already runs has no history of
-		// its own, so it is due immediately — but the prompt's next job is a whole
-		// cadence away, and the customer has just paid for the slot.
-		await expeditePromptRuns(promptsGainingPremium(existingById, saved));
+		const hasNewPrompts = saved.some((prompt) => !existingIds.has(prompt.id));
+		if (hasNewPrompts || promptsGainingPremium(existingById, saved).length > 0) await wakeScheduler();
 
 		return saved;
 	});

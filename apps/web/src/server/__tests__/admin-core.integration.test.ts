@@ -1,10 +1,8 @@
 import { db } from "@workspace/lib/db/db";
-import { brands, prompts, subscription } from "@workspace/lib/db/schema";
-import { PROCESS_PROMPT_QUEUE, promptSingletonKey } from "@workspace/lib/queues/prompt-jobs";
-import { eq, inArray, like, sql } from "drizzle-orm";
+import { brands, prompts, promptTargetAttempts, subscription } from "@workspace/lib/db/schema";
+import { eq, inArray, like } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { getBoss } from "@/lib/boss-client";
-import { expeditePendingJob, listAdminBrands, loadAdminBrandDetail, loadAdminTrends } from "@/server/admin-core";
+import { listAdminBrands, loadAdminBrandDetail, loadAdminTrends, runTargetsNow } from "@/server/admin-core";
 import { deletePrompt } from "@/server/prompts-core";
 import { createBrand, createPrompt, createRun, deleteBrand, rebuildRollups } from "@/test/integration/stats-fixtures";
 
@@ -151,12 +149,16 @@ describe("listAdminBrands", () => {
 	});
 
 	it("counts late prompts whose last cycle failed at the provider", async () => {
-		const boss = await getBoss();
-		await boss.send(PROCESS_PROMPT_QUEUE, { promptId: latePrompt, consecutiveFailures: 2 }, { startAfter: 3600 });
+		await db.insert(promptTargetAttempts).values({
+			promptId: latePrompt,
+			targetKey: "chatgpt::brightdata::web",
+			lastAttemptAt: new Date(),
+			attemptsSinceSuccess: 2,
+		});
 		try {
 			expect(await row(late)).toMatchObject({ latePrompts: 1, failingPrompts: 1 });
 		} finally {
-			await db.execute(sql`DELETE FROM pgboss.job WHERE data->>'promptId' = ${latePrompt}`);
+			await db.delete(promptTargetAttempts).where(eq(promptTargetAttempts.promptId, latePrompt));
 		}
 	});
 
@@ -245,36 +247,19 @@ describe("deletePrompt", () => {
 	});
 });
 
-describe("expeditePendingJob", () => {
-	const nextRun = { startAfter: 3600, singletonKey: "", singletonSeconds: 10 * 365 * 86_400 };
-	const jobs = () =>
-		db.execute(sql`SELECT state, start_after <= now() AS due FROM pgboss.job WHERE data->>'promptId' = ${latePrompt}`);
-
-	beforeAll(async () => {
-		nextRun.singletonKey = promptSingletonKey(latePrompt);
-		const boss = await getBoss();
-		await boss.send(PROCESS_PROMPT_QUEUE, { promptId: latePrompt }, nextRun);
-	});
-
-	afterAll(async () => {
-		await db.execute(sql`DELETE FROM pgboss.job WHERE data->>'promptId' = ${latePrompt}`);
-	});
-
-	it("moves up the job a prompt already has, and refuses while it runs", async () => {
-		expect((await jobs()).rows).toEqual([{ state: "created", due: false }]);
-		expect(await expeditePendingJob(latePrompt)).toBe(true);
-		expect((await jobs()).rows).toEqual([{ state: "created", due: true }]);
-		expect((await loadAdminBrandDetail(late)).prompts.find(({ id }) => id === latePrompt)?.job).toMatchObject({
-			isDue: true,
-		});
-
-		await db.execute(sql`UPDATE pgboss.job SET state = 'active' WHERE data->>'promptId' = ${latePrompt}`);
-		await expect(expeditePendingJob(latePrompt)).rejects.toThrow();
-
-		await db.execute(sql`UPDATE pgboss.job SET state = 'completed' WHERE data->>'promptId' = ${latePrompt}`);
-		expect(await expeditePendingJob(latePrompt)).toBe(false);
-
-		const boss = await getBoss();
-		expect(await boss.send(PROCESS_PROMPT_QUEUE, { promptId: latePrompt }, nextRun)).not.toBeNull();
+describe("runTargetsNow", () => {
+	it("moves up a target that is waiting out a backoff", async () => {
+		const targetKey = "chatgpt::brightdata::web";
+		const nextRun = async () => (await loadAdminBrandDetail(late)).prompts.find(({ id }) => id === latePrompt)?.nextRun;
+		await db
+			.insert(promptTargetAttempts)
+			.values({ promptId: latePrompt, targetKey, lastAttemptAt: new Date(), attemptsSinceSuccess: 3 });
+		try {
+			expect(await nextRun()).toMatchObject({ state: "scheduled", failures: 3 });
+			await runTargetsNow(latePrompt, [targetKey]);
+			expect(await nextRun()).toMatchObject({ state: "queued", failures: 3 });
+		} finally {
+			await db.delete(promptTargetAttempts).where(eq(promptTargetAttempts.promptId, latePrompt));
+		}
 	});
 });

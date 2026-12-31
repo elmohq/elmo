@@ -20,7 +20,7 @@ import { lockBrandRollups, markPromptRunsDirty } from "@workspace/lib/rollups";
 import { computeSystemTags, sanitizeUserTags } from "@workspace/lib/tag-utils";
 import { and, arrayContains, count, desc, eq, ilike, inArray, type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
-import { createPromptJobScheduler, removePromptJobScheduler } from "@/lib/job-scheduler";
+import { wakeScheduler } from "@/lib/job-scheduler";
 import { variantGroupOf } from "@/lib/prompt-variants";
 import { promptLanguageDetector } from "@/server/prompt-language";
 import { settleVariantParents } from "@/server/prompt-parents";
@@ -280,11 +280,7 @@ export async function createPrompts(brand: PromptBrand, input: Omit<BulkPromptIn
 		return inserted.flatMap((row) => byId.get(row.id) ?? []);
 	});
 
-	// Outside the transaction: a queue hiccup must not roll back prompts the
-	// customer can see; the worker's scheduler picks up what failed.
-	for (const prompt of created) {
-		if (prompt.enabled) await createPromptJobScheduler(prompt.id);
-	}
+	if (enabled.length > 0) await wakeScheduler();
 
 	return created;
 }
@@ -362,9 +358,8 @@ async function applyPromptUpdate(
 	if (input.value !== undefined && input.value !== existing.value) {
 		await markPromptRunsDirty(tx, brand.id, [promptId]);
 	}
-	if (input.enabled !== undefined && wasEnabled !== input.enabled) {
-		afterCommit(() => (input.enabled ? createPromptJobScheduler(promptId) : removePromptJobScheduler(promptId)));
-	}
+	const gainsPremium = nextPremium.some((model) => !existing.premiumModels.includes(model));
+	if (willBeEnabled && (!wasEnabled || gainsPremium)) afterCommit(wakeScheduler);
 	return row;
 }
 
@@ -380,8 +375,6 @@ export async function updatePrompt(brand: PromptBrand, promptId: string, changes
 }
 
 export async function deletePrompt(promptId: string): Promise<{ prompt: Prompt; deletedRunsCount: number }> {
-	await removePromptJobScheduler(promptId);
-
 	const result = await db.transaction(async (tx) => {
 		const [owner] = await tx.select({ brandId: prompts.brandId }).from(prompts).where(eq(prompts.id, promptId));
 		if (owner) {
