@@ -7,7 +7,7 @@ import {
 import { parseScrapeTargets } from "@workspace/config/scrape-targets";
 import { describe, expect, it } from "vitest";
 import { RUNS_PER_PROMPT_FALLBACK } from "../constants";
-import { FAILURE_BACKOFF_HOURS } from "./backoff";
+import { failureBackoffHours } from "./backoff";
 import {
 	dailyRunCeiling,
 	defaultPlatformPicks,
@@ -500,20 +500,26 @@ describe("dailyRunCeiling", () => {
 
 	it("scales with plan limits, with headroom", () => {
 		// pro: 150 prompts × 4 picks × 4 runs × 1 replication + 20 premium slots
-		expect(dailyRunCeiling(cloudEntitlements("pro"))).toBe(1.5 * 150 * 4 * 4 + 3 * 20);
+		expect(dailyRunCeiling(cloudEntitlements("pro"))).toBe(150 * 4 * (4 + 6) + 20 * (1 + 6));
 	});
 
-	it("leaves a once-a-day plan room for one platform in three to fail all day", () => {
-		const custom = cloudEntitlements("pro", {
-			overrides: { maxPrompts: 1, platformPicks: 3, standardRunsPerDay: 1, premiumPoolIncluded: 0 },
-		});
-		const healthyRuns = 2;
-		const failingRuns = 1 + FAILURE_BACKOFF_HOURS.length;
-		expect(dailyRunCeiling(custom)).toBeGreaterThanOrEqual(healthyRuns + failingRuns);
+	it.each(["starter", "basic", "pro"] as const)("isn't reached by %s when every platform fails all day", (plan) => {
+		const entitlements = cloudEntitlements(plan);
+		const { maxPrompts, platformPicks, standardRunsPerDay, premiumPool, premiumRunsPerDay } = entitlements;
+		const callsInWorstDay = (runsPerDay: number) => {
+			const cadenceHours = 24 / runsPerDay;
+			const calls = Array.from({ length: runsPerDay }, (_, i) => -(i + 1) * cadenceHours);
+			for (let hour = 0, failures = 1; hour < 48; hour += failureBackoffHours(failures++, cadenceHours))
+				calls.push(hour);
+			return Math.max(...calls.map((end) => calls.filter((at) => at > end - 24 && at <= end).length));
+		};
+		const standard = (maxPrompts ?? 0) * (platformPicks ?? 0) * callsInWorstDay(standardRunsPerDay ?? 0);
+		const premium = premiumPool * callsInWorstDay(premiumRunsPerDay);
+		expect(dailyRunCeiling(entitlements)).toBeGreaterThanOrEqual(standard + premium);
 	});
 
 	it("counts a custom premium cadence", () => {
 		const custom = cloudEntitlements("pro", { overrides: { premiumRunsPerDay: 2 } });
-		expect(dailyRunCeiling(custom)).toBe(1.5 * 150 * 4 * 4 + 4 * 20);
+		expect(dailyRunCeiling(custom)).toBe(150 * 4 * (4 + 6) + 20 * (2 + 6));
 	});
 });

@@ -6,6 +6,7 @@ import type { ModelConfig } from "@workspace/config/scrape-targets";
 import { getRunsPerPrompt } from "../constants";
 import { isGroundedApiTarget } from "../providers";
 import { selectTargetsForBrand } from "../providers/runner";
+import { FAILURE_BACKOFF_HOURS } from "./backoff";
 
 export interface TargetPlan {
 	config: ModelConfig;
@@ -179,11 +180,9 @@ export function targetOverdueStatus(input: {
 	return { isOverdue: false, overdueByMs: null };
 }
 
-/** A failing target retries several times on its first day, which would otherwise hold up its healthy siblings. */
-const MIN_EXTRA_RUNS_PER_TARGET = 2;
-
+/** Room for a whole retry ramp, or an outage would use up a small plan's day and hold it back after it ends. */
 function withHeadroom(targets: number, runsPerDay: number): number {
-	return targets * (runsPerDay + Math.max(runsPerDay / 2, MIN_EXTRA_RUNS_PER_TARGET));
+	return targets * (runsPerDay + Math.max(runsPerDay / 2, FAILURE_BACKOFF_HOURS.length));
 }
 
 /** From plan limits rather than usage, with headroom, so it stops runaways without limiting real runs. */
