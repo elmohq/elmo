@@ -6,7 +6,7 @@ export const SCHEDULE_PROMPTS_QUEUE_OPTIONS = {
 	policy: "stately",
 	retryLimit: 0,
 	expireInSeconds: 5 * 60,
-	deleteAfterSeconds: 60 * 60,
+	deleteAfterSeconds: 24 * 60 * 60,
 } as const;
 
 /**

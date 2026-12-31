@@ -1455,7 +1455,7 @@
 	"admin_dashboard_subtitle": "Growth, run health, and every brand on this instance.",
 	"worker_never_checked": "The worker hasn't checked in",
 	"worker_check_stale": "The worker last checked schedules {ago}",
-	"worker_check_stale_detail": "It normally checks every 5 minutes. Until it does again, late runs aren't restarted.",
+	"worker_check_stale_detail": "It normally checks every minute. Until it does again, no new runs are queued.",
 	"needs_attention": "Needs Attention",
 	"not_running": "Not Running",
 	"on_track": "On Track",
