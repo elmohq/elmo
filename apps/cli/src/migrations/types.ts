@@ -10,6 +10,7 @@ export interface MigrationContext {
 	configDir: string;
 	log: MigrationLogger;
 	readEnv(): Promise<EnvMap>;
+	/** Saves added and changed keys; a key missing from `env` stays in the file. */
 	writeEnv(env: EnvMap): Promise<void>;
 }
 

@@ -5,7 +5,7 @@ import { parse as parseDotenv } from "dotenv";
 import pc from "picocolors";
 import semver from "semver";
 import { refreshRenderedVersion, repinComposeImages } from "../compose.js";
-import { buildEnvFile, readRenderedVersion, resolveConfigDir } from "../config.js";
+import { appendEnvChanges, readRenderedVersion, resolveConfigDir } from "../config.js";
 import {
 	assertDockerRunning,
 	composeUsesBuild,
@@ -155,7 +155,7 @@ export async function runUpgrade(options: UpgradeOptions, cliVersion: string): P
 	}
 
 	const judgedBefore = detectedVersion !== null && semver.gte(detectedVersion, FIRST_JEV_VERSION);
-	await ensureJudgeKey(configDir, buildMigrationContext(configDir, cliVersion), options.yes, judgedBefore);
+	await ensureJudgeKey(configDir, buildMigrationContext(configDir), options.yes, judgedBefore);
 
 	assertDockerRunning();
 	const wasRunning = await stackHasRunningServices(configDir);
@@ -164,7 +164,7 @@ export async function runUpgrade(options: UpgradeOptions, cliVersion: string): P
 		await runDockerCompose(configDir, ["down"]);
 	}
 
-	await applyUpgradeMigrations(plan, buildMigrationContext(configDir, cliVersion), wasRunning);
+	await applyUpgradeMigrations(plan, buildMigrationContext(configDir), wasRunning);
 
 	const isDev = await composeUsesBuild(composePath);
 	await repinComposeImages(composePath, cliVersion);
@@ -236,7 +236,7 @@ async function ensureJudgeKey(
 	);
 }
 
-function buildMigrationContext(configDir: string, version: string): MigrationContext {
+function buildMigrationContext(configDir: string): MigrationContext {
 	const envPath = path.join(configDir, ".env");
 	return {
 		configDir,
@@ -253,7 +253,7 @@ function buildMigrationContext(configDir: string, version: string): MigrationCon
 			}
 		},
 		writeEnv: async (env) => {
-			await fs.writeFile(envPath, buildEnvFile(env, version), "utf8");
+			await fs.writeFile(envPath, appendEnvChanges(await fs.readFile(envPath, "utf8"), env), "utf8");
 		},
 	};
 }

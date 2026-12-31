@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { parse } from "dotenv";
 import { parseRenderedVersion, renderedByHeader } from "./compose-pin.js";
 
 export type PostgresMode = "docker" | "external";
@@ -62,11 +63,28 @@ function formatEnvValue(value: string): string {
 	if (value === "") {
 		return '""';
 	}
-	if (/[\s#"']/u.test(value)) {
-		const escaped = value.replaceAll("\\", "\\\\").replaceAll('"', '\\"');
+	// Docker Compose expands $ in unquoted and double-quoted values.
+	if (value.includes("$") && !value.includes("'") && !value.endsWith("\\")) {
+		return `'${value}'`;
+	}
+	if (/[\s#"'$]/u.test(value)) {
+		const escaped = value.replaceAll("\\", "\\\\").replaceAll('"', '\\"').replaceAll("$", "\\$");
 		return `"${escaped}"`;
 	}
 	return value;
+}
+
+/**
+ * Appends new and changed keys, since the last assignment of a key wins. Existing lines stay as written:
+ * dotenv doesn't read every value the way Compose does, so rewriting them could change what containers get.
+ */
+export function appendEnvChanges(contents: string, env: EnvMap): string {
+	const current = parse(contents);
+	const lines = Object.entries(env)
+		.filter(([key, value]) => value !== current[key])
+		.map(([key, value]) => `${key}=${formatEnvValue(value)}\n`);
+	const separator = contents === "" || contents.endsWith("\n") ? "" : "\n";
+	return lines.length === 0 ? contents : `${contents}${separator}${lines.join("")}`;
 }
 
 export async function readRenderedVersion(filePath: string): Promise<string | null> {
