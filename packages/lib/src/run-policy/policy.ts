@@ -179,14 +179,20 @@ export function targetOverdueStatus(input: {
 	return { isOverdue: false, overdueByMs: null };
 }
 
+/** A failing target retries several times on its first day, which would otherwise hold up its healthy siblings. */
+const MIN_EXTRA_RUNS_PER_TARGET = 2;
+
+function withHeadroom(targets: number, runsPerDay: number): number {
+	return targets * (runsPerDay + Math.max(runsPerDay / 2, MIN_EXTRA_RUNS_PER_TARGET));
+}
+
 /** From plan limits rather than usage, with headroom, so it stops runaways without limiting real runs. */
 export function dailyRunCeiling(entitlements: Entitlements): number | null {
 	if (entitlements.unlimited) return null;
-	const standard =
-		(entitlements.maxPrompts ?? 0) *
-		(entitlements.platformPicks ?? 0) *
-		(entitlements.standardRunsPerDay ?? 0) *
-		(entitlements.replication ?? 1);
-	const premium = entitlements.premiumPool * entitlements.premiumRunsPerDay;
-	return Math.ceil(1.5 * (standard + premium));
+	const standardTargets =
+		(entitlements.maxPrompts ?? 0) * (entitlements.platformPicks ?? 0) * (entitlements.replication ?? 1);
+	return Math.ceil(
+		withHeadroom(standardTargets, entitlements.standardRunsPerDay ?? 0) +
+			withHeadroom(entitlements.premiumPool, entitlements.premiumRunsPerDay),
+	);
 }

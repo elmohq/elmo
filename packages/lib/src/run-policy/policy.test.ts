@@ -7,12 +7,12 @@ import {
 import { parseScrapeTargets } from "@workspace/config/scrape-targets";
 import { describe, expect, it } from "vitest";
 import { RUNS_PER_PROMPT_FALLBACK } from "../constants";
+import { FAILURE_BACKOFF_HOURS } from "./backoff";
 import {
 	dailyRunCeiling,
 	defaultPlatformPicks,
 	type ResolveRunPlanInput,
 	resolvePromptRunPlan,
-	targetKey,
 	targetOverdueStatus,
 } from "./policy";
 
@@ -498,13 +498,22 @@ describe("dailyRunCeiling", () => {
 		expect(dailyRunCeiling(UNLIMITED_ENTITLEMENTS)).toBeNull();
 	});
 
-	it("scales with plan limits with 1.5x headroom", () => {
+	it("scales with plan limits, with headroom", () => {
 		// pro: 150 prompts × 4 picks × 4 runs × 1 replication + 20 premium slots
-		expect(dailyRunCeiling(cloudEntitlements("pro"))).toBe(Math.ceil(1.5 * (150 * 4 * 4 + 20)));
+		expect(dailyRunCeiling(cloudEntitlements("pro"))).toBe(1.5 * 150 * 4 * 4 + 3 * 20);
+	});
+
+	it("leaves a once-a-day plan room for one platform in three to fail all day", () => {
+		const custom = cloudEntitlements("pro", {
+			overrides: { maxPrompts: 1, platformPicks: 3, standardRunsPerDay: 1, premiumPoolIncluded: 0 },
+		});
+		const healthyRuns = 2;
+		const failingRuns = 1 + FAILURE_BACKOFF_HOURS.length;
+		expect(dailyRunCeiling(custom)).toBeGreaterThanOrEqual(healthyRuns + failingRuns);
 	});
 
 	it("counts a custom premium cadence", () => {
 		const custom = cloudEntitlements("pro", { overrides: { premiumRunsPerDay: 2 } });
-		expect(dailyRunCeiling(custom)).toBe(Math.ceil(1.5 * (150 * 4 * 4 + 20 * 2)));
+		expect(dailyRunCeiling(custom)).toBe(1.5 * 150 * 4 * 4 + 4 * 20);
 	});
 });
