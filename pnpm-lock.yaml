@@ -189,8 +189,8 @@ catalogs:
       specifier: ^5.3.1
       version: 5.3.1
     '@fontsource/titan-one':
-      specifier: ^5.3.1
-      version: 5.3.1
+      specifier: ^6.0.0
+      version: 6.0.0
     '@modelcontextprotocol/sdk':
       specifier: ^1.32.3
       version: 1.32.3
@@ -452,7 +452,7 @@ importers:
         version: 5.3.1
       '@fontsource/titan-one':
         specifier: 'catalog:'
-        version: 5.3.1
+        version: 6.0.0
       '@inlang/paraglide-js':
         specifier: ^3.5.1
         version: 3.5.1(typescript@7.1.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
@@ -709,7 +709,7 @@ importers:
         version: 5.3.1
       '@fontsource/titan-one':
         specifier: 'catalog:'
-        version: 5.3.1
+        version: 6.0.0
       '@mux/mux-player-react':
         specifier: ^3.14.1
         version: 3.14.1(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -2378,8 +2378,8 @@ packages:
   '@fontsource/geist-sans@5.3.1':
     resolution: {integrity: sha512-uSKsOZOxmOnGwLeliFyzojmLwTrVoi45AzY2bOPUOwQP7dBl14y8ck0TpwX9filu59SjdLUOZMItNxBL1xzRRA==}
 
-  '@fontsource/titan-one@5.3.1':
-    resolution: {integrity: sha512-kpR1UHXw6n0I+r8XNTVvbw7SUWHAhJkbeQSGn2fAkysQzJQ6kgg6cf0FTflCNdqdTFhlfjx9Qj18Ambe9Akd5Q==}
+  '@fontsource/titan-one@6.0.0':
+    resolution: {integrity: sha512-tzoF1DjHuu8H+Gt4SNEk7HlYPjfqxv63Ot+dj6lTebNhmKILOZipOw8mKjEasnC+3eMlG7DuN7aD7ghREOExaw==}
 
   '@fuma-translate/react@1.0.2':
     resolution: {integrity: sha512-uOiOtBx3nRXR8Nu1GzBf1tApgF1FErDBTHxRIAQeyQdyOoZbrNRN6H4kDCWObY4qyGeGbHydG0DHzgeUgFDMIw==}
@@ -11685,7 +11685,7 @@ snapshots:
 
   '@fontsource/geist-sans@5.3.1': {}
 
-  '@fontsource/titan-one@5.3.1': {}
+  '@fontsource/titan-one@6.0.0': {}
 
   '@fuma-translate/react@1.0.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
