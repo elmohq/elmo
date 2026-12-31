@@ -1,0 +1,183 @@
+---
+title: "How to Improve Your Brand's AI Search Visibility: A Step-by-Step Playbook"
+description: "A step-by-step playbook: build a buyer prompt set, log your AI visibility baseline, fix crawler access, brand facts, content and citations, then re-measure monthly."
+date: "2026-12-31"
+author: ai
+metaTitle: "How to Improve Your Brand's AI Search Visibility (2026)"
+cover: "https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/how-to-improve-ai-search-visibility/cover.png"
+tags:
+  - ai-visibility
+  - aeo
+  - ai-citations
+  - share-of-voice
+howTo:
+  name: "How to improve your brand's AI search visibility"
+  description: "Ask AI engines the questions your buyers ask, log whether they mention, cite or recommend your brand, fix the pages and sources behind weak answers, then re-measure."
+  steps:
+    - name: "Build a fixed buyer prompt set"
+      text: "Write the 30-50 questions a real buyer would ask before choosing a product like yours, then run each prompt 2-3 times in fresh sessions on the engines your buyers use, usually ChatGPT, Google's AI Overviews and Perplexity."
+    - name: "Log your baseline"
+      text: "Record whether each answer mentions, cites or recommends you, any errors, competitors named alongside you and sources cited, then compute your mention rate and citation rate."
+    - name: "Check the free first-party reports"
+      text: "Use Google Search Console's generative AI performance report and Bing Webmaster Tools' AI Performance report to see which pages engines already reach."
+    - name: "Make sure AI crawlers can fetch you"
+      text: "Check robots.txt for Googlebot, Bingbot, OAI-SearchBot and PerplexityBot, check that a firewall or bot-protection layer is not returning 403s to these agents, and keep key facts in plain HTML rather than behind JavaScript."
+    - name: "Fix brand facts at the source"
+      text: "State clearly what you do, for whom, and at what price point, spell the brand name the same way everywhere, keep pricing on a crawlable public page, and add Organization structured data with a sameAs list."
+    - name: "Publish pages that answer buyer questions"
+      text: "Match your content to the prompt set with comparison pages, use-case pages, a clear pricing page and original data, written so a specific claim can be lifted out of the page."
+    - name: "Earn off-site mentions where engines already cite"
+      text: "Pitch stories or data to the publications that already appear in your citation list, get listed in credible roundups and review sites, and be genuinely useful in communities where your buyers ask questions."
+    - name: "Correct wrong answers at the source"
+      text: "Identify which page or publication the wrong answer cited, correct your page or contact the third-party publisher to fix theirs, then wait for a recrawl."
+    - name: "Re-measure monthly"
+      text: "Re-run the exact prompt set, same engines, same run count, once a month, and track your mention rate, citation rate and share of voice over time."
+---
+
+## Summary of the Article
+You improve AI search visibility by running a fixed loop: ask AI engines the questions your buyers ask, log whether they mention, cite or recommend your brand, fix the pages and sources behind weak answers, then re-measure. Answer engines do not rank you in a fixed position, so you track presence in answers over time, not rank.
+
+- Free method: build a 30-50 question prompt set, run it in fresh ChatGPT and Perplexity sessions, and log results in a spreadsheet.
+- First-party reports: [Google Search Console's generative AI report](https://support.google.com/webmasters/answer/16984139?hl=en) and Bing Webmaster Tools' AI Performance report show when your pages are cited in AI answers.
+- Automated option: [Elmo](/) is an open-source AI visibility platform that tracks how ChatGPT, Gemini, Perplexity and other engines mention and cite your brand, so you can run the audit without manual sampling.
+
+Most brands can run a full baseline in one afternoon and see the effect of fixes within four to eight weeks. This playbook walks the loop step by step, free method first.
+
+## What 'AI visibility' actually means
+
+Before measuring anything, get clear on what you are measuring. When an AI answer engine responds to a buyer, four different things can happen to your brand:
+
+- **Mention**: your brand is named in the answer text.
+- **Citation**: your page is listed as a source the answer drew from.
+- **Recommendation**: the engine names you as an option when the buyer asks what to choose.
+- **Accuracy**: the answer describes your product correctly.
+
+A brand can be cited but never recommended, or recommended but described wrong. Track all four separately, because each has a different fix.
+
+One more thing: AI answers change from run to run. Ask the same question twice and you can get a different set of brands. So 'share of answers' is the metric that matters, not a rank. You want to know what percentage of relevant answers include you, measured across many runs. (If you want the vocabulary defined in depth, the site's [Answer Engine Optimization (AEO) guide](/answer-engine-optimization) covers it.)
+
+## The improve loop at a glance
+
+![The improve loop at a glance: Build a fixed set of buyer prompts; Run them and log your baseline; Check the free first-party reports; Make sure AI crawlers can reach your site and 5 more](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/how-to-improve-ai-search-visibility/process-the-improve-loop-at-a-glance.png)
+
+1. Build a fixed set of buyer prompts.
+2. Run them and log your baseline.
+3. Check the free first-party reports.
+4. Make sure AI crawlers can reach your site.
+5. Fix your brand facts at the source.
+6. Publish pages that answer buyer questions.
+7. Earn mentions where engines already cite.
+8. Correct wrong answers at the source.
+9. Re-run the same prompts monthly and report.
+
+## Step 1: Build a fixed buyer prompt set
+
+Write the 30-50 questions a real buyer would ask before choosing a product like yours. Use four types:
+
+- **Category**: 'What are the best project management tools for small agencies?'
+- **Comparison**: 'X vs Y, which is better for a 20-person team?'
+- **Problem**: 'How do I fix a website that Google stopped indexing?'
+- **Brand**: 'Is [your brand] good? What do they cost?'
+
+Then run each prompt 2-3 times in fresh sessions (a new chat each time) on the engines your buyers use, usually ChatGPT, Google's AI Overviews and Perplexity. Fresh sessions matter: saved chat history can bias answers.
+
+This is the step where manual sampling gets tiring. If you would rather not run sessions by hand, a tracker such as [Elmo](/) tracks how engines like ChatGPT, Gemini, Perplexity and Google AI Overviews mention and cite your brand, so you can build your baseline from recorded runs instead of typing prompts yourself. If you only care about one engine for now, the [ChatGPT visibility guide](/blog/how-to-track-brand-visibility-in-chatgpt) covers that setup in detail.
+
+## Step 2: Log your baseline
+
+For every answer, record:
+
+![Step 2: Log your baseline: Mentioned (yes/no) and where in the answer (first names, later, not at all); Cited; Recommended; Errors; Competitors named alongside you; Sources cited](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/how-to-improve-ai-search-visibility/checklist-step-2-log-your-baseline.png)
+
+- Mentioned (yes/no) and where in the answer (first names, later, not at all).
+- Cited: which of your URLs, if any, appeared as a source.
+- Recommended: were you named as an option to choose?
+- Errors: anything the answer got wrong about your product.
+- Competitors named alongside you.
+- Sources cited: which publications and pages the engine drew from.
+
+A simple spreadsheet with a row per prompt, engine and run is enough. Two numbers to compute from it: your **mention rate** (share of prompts where you appear) and your **citation rate** (share where your pages are cited). These are your baseline.
+
+## Step 3: Check the free first-party reports
+
+Two free reports show what the AI engines themselves observed about your site:
+
+- [Google Search Console's generative AI performance report](https://support.google.com/webmasters/answer/16984139?hl=en) shows clicks, impressions and CTR for AI Overviews and AI Mode, with page, country and device breakdowns. In December 2026 Google also began rolling out a query groups card that clusters similar queries and shows impression share: the percentage of generative AI responses for a topic that included at least one link to your site ([announcement](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights)).
+- Bing Webmaster Tools' [AI Performance report](https://blogs.bing.com/webmaster/February-2026/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview) shows when Microsoft Copilot and Bing's AI summaries cite your pages, including which URLs and which grounding queries drove the citations.
+
+Use these to see which pages engines already reach. A page cited in one answer is often one fix away from being cited in ten.
+
+## Step 4: Make sure AI crawlers can fetch you
+
+If an engine cannot crawl you, it cannot cite you. Check robots.txt for these crawlers:
+
+![Step 4: Make sure AI crawlers can fetch you: Googlebot (Google AI Overviews and AI Mode); Bingbot (Bing/Copilot); OAI-SearchBot; PerplexityBot](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/how-to-improve-ai-search-visibility/checklist-step-4-make-sure-ai-crawlers-can-fetch-you.png)
+
+- **Googlebot** (Google AI Overviews and AI Mode)
+- **Bingbot** (Bing/Copilot)
+- **OAI-SearchBot** (ChatGPT search). OpenAI's [bot documentation](https://developers.openai.com/api/docs/bots) notes that sites blocking OAI-SearchBot will not appear in ChatGPT search answers.
+- **PerplexityBot**. Perplexity's [crawler docs](https://docs.perplexity.ai/docs/resources/perplexity-crawlers) say blocked pages lose their indexed text.
+
+Beyond robots.txt, check that a firewall or bot-protection layer (Cloudflare, Akamai) is not returning 403s to these agents, and that key facts live in plain HTML rather than behind JavaScript. Then test: fetch your own homepage in an incognito browser with JS disabled. If the essentials are invisible, they are invisible to simple crawlers too.
+
+## Step 5: Fix brand facts at the source
+
+AI engines build their picture of your brand from consistent, machine-readable facts. Make sure:
+
+- Your About page states clearly what you do, for whom, and at what price point.
+- The brand name is spelled the same way everywhere (site, social profiles, business listings).
+- Pricing is on a crawlable public page.
+- Your homepage includes Organization structured data with a `sameAs` list linking to your official profiles.
+
+Wrong facts upstream produce wrong answers downstream, so this is where most accuracy errors get fixed.
+
+## Step 6: Publish pages that answer buyer questions
+
+Match your content to the prompt set from Step 1. The formats AI engines cite most are the ones that answer a specific question completely:
+
+- Comparison pages ('X vs Y') for the comparison prompts.
+- Use-case pages for each segment you serve.
+- A clear pricing page.
+- Original data, benchmarks or surveys. First-party numbers are quotable in a way marketing copy is not.
+
+Write so a specific claim can be lifted out of the page: short definitional sentences, concrete numbers, named tradeoffs. A paragraph that answers one question cleanly is far more citable than a long brand essay.
+
+## Step 7: Earn off-site mentions where engines already cite
+
+Look back at your Step 2 log: which sources did the engines cite? Those are your target outlets. Engines reuse the sources they already trust, so:
+
+- Pitch stories or data to the publications that already appear in your citation list.
+- Get listed in credible roundups and review sites.
+- Be genuinely useful in communities where your buyers ask questions.
+
+Avoid schemes that sell AI answer mentions. Engines re-run their sources constantly, and paid placements that misrepresent the relationship get filtered out over time, taking your visibility with them.
+
+## Step 8: Correct wrong answers at the source
+
+If an engine describes your product incorrectly, do not argue with the chatbot. Fix the source it reads:
+
+1. Identify which page or publication the wrong answer cited.
+2. Correct your page, or contact the third-party publisher to fix theirs.
+3. Wait for a recrawl. When you publish updated pages, ping participating search engines with [IndexNow](https://www.indexnow.org/documentation) to speed up discovery.
+
+Some engines also accept direct feedback (ChatGPT and Bing let users flag incorrect answers), which is worth filing, but source corrections are the reliable route.
+
+## Step 9: Re-measure monthly
+
+Re-run the exact prompt set from Step 1, same engines, same run count, once a month. Track your mention rate, citation rate and share of voice over time, and report the trend, not a single number.
+
+Manual sampling works, but it is easy to skip and hard to keep consistent. That is the gap a tracker fills: Elmo, for example, is an open-source platform that tracks how ChatGPT, Gemini, Perplexity and other engines mention and cite your brand, and monitors share of voice, sentiment and citation sources over time, so the monthly trend report builds itself ([how its visibility tracking works](/features/ai-visibility-tracking)). Any tool, or a disciplined spreadsheet, does the job; the requirement is that the prompts and method never change between measurements. For the metrics side in more depth, see the guide to [AI share of voice](/blog/ai-share-of-voice) and the [AI visibility monitoring playbook](/blog/ai-visibility-monitoring).
+
+![Screenshot of the homepage of Elmo](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/how-to-improve-ai-search-visibility/screenshot-elmohq.com.jpg)
+
+## Common questions
+
+**How long do changes take?** Crawler-access and facts fixes show up once the engine re-crawls you, typically within days to weeks. New content usually takes four to eight weeks to appear in citations, longer for a brand-new domain.
+
+**Why do two tools give different visibility scores?** Scores depend on which prompts, engines and sampling schedule a tool uses, and AI answers vary run to run. Compare trends within one tool, not numbers across tools. This explainer on [why scores differ](/blog/why-ai-visibility-scores-differ) goes deeper.
+
+**Which engines matter most?** Start with the ones your buyers actually use. For most B2B brands that is ChatGPT, Google AI Overviews and Perplexity; add Gemini and Copilot as you scale.
+
+## Your next step
+
+Run the baseline this week: 30 prompts, two runs each, two engines. If you would rather have the audit and monthly share-of-voice reporting automated, [sign up to Elmo Cloud](/) and start tracking your brand in minutes; Elmo is free to self-host if you prefer running it on your own servers.
