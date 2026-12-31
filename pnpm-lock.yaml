@@ -186,8 +186,8 @@ catalogs:
       specifier: ^6.0.0
       version: 6.0.0
     '@fontsource/geist-sans':
-      specifier: ^5.3.1
-      version: 5.3.1
+      specifier: ^6.0.0
+      version: 6.0.0
     '@fontsource/titan-one':
       specifier: ^6.0.0
       version: 6.0.0
@@ -449,7 +449,7 @@ importers:
         version: 6.0.0
       '@fontsource/geist-sans':
         specifier: 'catalog:'
-        version: 5.3.1
+        version: 6.0.0
       '@fontsource/titan-one':
         specifier: 'catalog:'
         version: 6.0.0
@@ -706,7 +706,7 @@ importers:
         version: 6.0.0
       '@fontsource/geist-sans':
         specifier: 'catalog:'
-        version: 5.3.1
+        version: 6.0.0
       '@fontsource/titan-one':
         specifier: 'catalog:'
         version: 6.0.0
@@ -2375,8 +2375,8 @@ packages:
   '@fontsource/geist-mono@6.0.0':
     resolution: {integrity: sha512-5NU0l6cgrhvtJYQBkVYc+MOgL8xXwwguSAq0AR8h1HijkRTZfu2C4PXvqn0hYDQn0tFjD4Nu71nJvchVD6PFww==}
 
-  '@fontsource/geist-sans@5.3.1':
-    resolution: {integrity: sha512-uSKsOZOxmOnGwLeliFyzojmLwTrVoi45AzY2bOPUOwQP7dBl14y8ck0TpwX9filu59SjdLUOZMItNxBL1xzRRA==}
+  '@fontsource/geist-sans@6.0.0':
+    resolution: {integrity: sha512-P+rECDaDu6Pegp6eeSSjlJ6vW6xSuivyst8evOv19ds9NdRoxsKrDx4PIBIYJQgO7HnKBacRRHNbo+4xnS/ezg==}
 
   '@fontsource/titan-one@6.0.0':
     resolution: {integrity: sha512-tzoF1DjHuu8H+Gt4SNEk7HlYPjfqxv63Ot+dj6lTebNhmKILOZipOw8mKjEasnC+3eMlG7DuN7aD7ghREOExaw==}
@@ -11573,7 +11573,7 @@ snapshots:
 
   '@fontsource/geist-mono@6.0.0': {}
 
-  '@fontsource/geist-sans@5.3.1': {}
+  '@fontsource/geist-sans@6.0.0': {}
 
   '@fontsource/titan-one@6.0.0': {}
 
