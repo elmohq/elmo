@@ -21,7 +21,9 @@ export async function loadPromptRunPlan(
 				.select({ id: prompts.id, createdAt: prompts.createdAt, premiumModels: prompts.premiumModels })
 				.from(prompts)
 				.innerJoin(brands, eq(prompts.brandId, brands.id))
-				.where(and(eq(brands.organizationId, brand.organizationId), eq(prompts.enabled, true)));
+				.where(
+					and(eq(brands.organizationId, brand.organizationId), eq(brands.enabled, true), eq(prompts.enabled, true)),
+				);
 
 	const plans = resolveBrandPromptRunPlans({
 		scrapeTargets: parseScrapeTargets(process.env.SCRAPE_TARGETS),

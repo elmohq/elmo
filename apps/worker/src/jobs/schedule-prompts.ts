@@ -1,11 +1,11 @@
 import * as Sentry from "@sentry/node";
+import { orgsOverDailyCeiling } from "@workspace/lib/daily-ceiling";
 import { db } from "@workspace/lib/db/db";
 import { RUN_TARGET_QUEUE, type RunTargetData, runTargetSingletonKey } from "@workspace/lib/queues/target-jobs";
 import { isDue, type TargetAttempt, targetKey } from "@workspace/lib/run-policy";
 import { type AttemptsByPrompt, loadEnabledPromptAttempts } from "@workspace/lib/target-attempts";
 import type { JobInsert } from "pg-boss";
 import { getBoss } from "../boss";
-import { orgsOverDailyCeiling } from "../daily-ceiling";
 import { loadPlannedPrompts, type PlannedPrompt } from "../run-plans";
 
 const INSERT_BATCH_SIZE = 1000;
@@ -54,11 +54,26 @@ function reportCeilingHit(organizationId: string): void {
 	});
 }
 
+const PASS_TIMEOUT_MS = 2 * 60 * 1000;
+
+/** A query on a silently dropped connection never settles, and pg-boss starts no other pass until this one returns. */
+export async function schedulePromptsJob() {
+	let timer: NodeJS.Timeout | undefined;
+	const timedOut = new Promise<never>((_, reject) => {
+		timer = setTimeout(() => reject(new Error("The scheduling pass timed out")), PASS_TIMEOUT_MS);
+	});
+	try {
+		return await Promise.race([schedulePrompts(), timedOut]);
+	} finally {
+		clearTimeout(timer);
+	}
+}
+
 /**
  * Queues every target that is due. Nothing is queued ahead of time, so a lost job, a changed plan or
  * a missed pass needs no repair: the next pass works it out again.
  */
-export async function schedulePromptsJob(): Promise<{ due: number; queued: number }> {
+async function schedulePrompts(): Promise<{ due: number; queued: number }> {
 	const [{ planned, entitlementsByOrg }, attempts] = await Promise.all([
 		loadPlannedPrompts(),
 		loadEnabledPromptAttempts(db),

@@ -183,6 +183,61 @@ describe("running a target", () => {
 		expect(await run(promptId)).toMatchObject({ succeeded: 2 });
 	});
 
+	it("keeps the answers saved before an interruption instead of paying for them again", async () => {
+		const promptId = await createPrompt();
+		let calls = 0;
+		stubProvider(() => (++calls === 1 ? Promise.resolve() : new Promise(() => {})));
+		void run(promptId);
+		await vi.waitFor(async () => expect(await attemptsSinceSuccess(promptId)).toBe(0));
+
+		await db
+			.update(promptTargetAttempts)
+			.set({ lastAttemptAt: hoursAgo(1) })
+			.where(eq(promptTargetAttempts.promptId, promptId));
+		expect(await run(promptId)).toEqual({ skipped: "not-due" });
+	});
+
+	it("counts a saved run whose success couldn't be recorded", async () => {
+		const promptId = await createPrompt();
+		await setAttempt(promptId, CHATGPT, hoursAgo(2), 1);
+		await addRun(promptId, hoursAgo(1.9));
+
+		expect(await run(promptId)).toEqual({ skipped: "not-due" });
+		expect(await attemptsSinceSuccess(promptId)).toBe(0);
+	});
+
+	it("runs the prompts a plan covers when older ones belong to a disabled brand", async () => {
+		vi.stubEnv("DEPLOYMENT_MODE", "cloud");
+		vi.stubEnv("SCRAPE_TARGETS", "chatgpt:stub");
+		await db.insert(subscription).values({ id: brandId, plan: "basic", referenceId: brandId, status: "active" });
+		await db
+			.update(brands)
+			.set({ enabledModels: ["chatgpt"] })
+			.where(eq(brands.id, brandId));
+		const promptId = await createPrompt();
+		const disabledBrandId = `${brandId}-off`;
+		await db.insert(brands).values({
+			id: disabledBrandId,
+			organizationId: brandId,
+			name: "Off",
+			website: "https://off.example",
+			enabled: false,
+		});
+		try {
+			await db.insert(prompts).values(
+				Array.from({ length: 1000 }, (_, n) => ({
+					brandId: disabledBrandId,
+					value: `older ${n}`,
+					createdAt: new Date("2020-01-01"),
+				})),
+			);
+			expect(await run(promptId, "chatgpt::stub::base")).toMatchObject({ succeeded: 1 });
+		} finally {
+			await db.delete(prompts).where(eq(prompts.brandId, disabledBrandId));
+			await db.delete(brands).where(eq(brands.id, disabledBrandId));
+		}
+	});
+
 	it("skips a prompt disabled while its job waited", async () => {
 		const promptId = await createPrompt({ enabled: false });
 		expect(await run(promptId)).toEqual({ skipped: "disabled" });

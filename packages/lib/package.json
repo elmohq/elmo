@@ -47,6 +47,7 @@
 		"./run-policy": "./src/run-policy/index.ts",
 		"./queues/target-jobs": "./src/queues/target-jobs.ts",
 		"./target-attempts": "./src/target-attempts.ts",
+		"./daily-ceiling": "./src/daily-ceiling.ts",
 		"./prompt-run-plan": "./src/prompt-run-plan.ts",
 		"./usage": "./src/usage/cost.ts",
 		"./citations/domain-categories": "./src/citations/domain-categories.ts",

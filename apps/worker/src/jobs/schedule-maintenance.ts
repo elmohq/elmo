@@ -127,7 +127,7 @@ async function checkOverduePrompts(): Promise<void> {
 	reportOverduePrompts(overdue.length);
 }
 
-/** An error so it pages. Parked chains never count: a canceled customer is not an outage. */
+/** An error so it pages. Prompts with nothing to run never count: a canceled customer is not an outage. */
 function reportOverduePrompts(overduePrompts: number): void {
 	if (overduePrompts === 0) return;
 	const now = Date.now();

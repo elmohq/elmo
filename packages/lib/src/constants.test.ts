@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it } from "vitest";
-import { getRunsPerPrompt, RUNS_PER_PROMPT_FALLBACK } from "./constants";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { getProviderConcurrency, getRunsPerPrompt, RUNS_PER_PROMPT_FALLBACK } from "./constants";
 
 const original = process.env.RUNS_PER_PROMPT;
 
@@ -43,5 +43,18 @@ describe("getRunsPerPrompt", () => {
 	it("refuses junk and an empty value rather than reading them as zero", () => {
 		expect(withEnv("lots")).toBe(RUNS_PER_PROMPT_FALLBACK);
 		expect(withEnv("")).toBe(RUNS_PER_PROMPT_FALLBACK);
+	});
+});
+
+describe("getProviderConcurrency", () => {
+	afterEach(() => vi.unstubAllEnvs());
+
+	it("takes a positive whole number, and falls back for anything else", () => {
+		vi.stubEnv("PROVIDER_CONCURRENCY", "5");
+		expect(getProviderConcurrency()).toBe(5);
+		for (const value of ["", "0", "-1", "2.5", "lots"]) {
+			vi.stubEnv("PROVIDER_CONCURRENCY", value);
+			expect(getProviderConcurrency()).toBe(30);
+		}
 	});
 });

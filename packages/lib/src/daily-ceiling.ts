@@ -1,8 +1,8 @@
 import type { Entitlements } from "@workspace/config/entitlements";
-import { db } from "@workspace/lib/db/db";
-import { usageEvents } from "@workspace/lib/db/schema";
-import { dailyRunCeiling } from "@workspace/lib/run-policy";
 import { and, gt, inArray, sql } from "drizzle-orm";
+import { db } from "./db/db";
+import { usageEvents } from "./db/schema";
+import { dailyRunCeiling } from "./run-policy";
 
 /**
  * Runaway protection: the orgs whose provider calls in the last 24h have reached the ceiling their

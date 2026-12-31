@@ -1,6 +1,7 @@
 import * as Sentry from "@sentry/node";
 import { resolveMarket } from "@workspace/config/markets";
 import type { ModelConfig } from "@workspace/config/scrape-targets";
+import { orgsOverDailyCeiling } from "@workspace/lib/daily-ceiling";
 import { db } from "@workspace/lib/db/db";
 import { type Brand, brands, type Prompt, promptRuns, prompts, usageEvents } from "@workspace/lib/db/schema";
 import { loadPromptRunPlan } from "@workspace/lib/prompt-run-plan";
@@ -12,7 +13,6 @@ import { estimateRunCostUsd } from "@workspace/lib/usage";
 import { and, desc, eq } from "drizzle-orm";
 import type { Job } from "pg-boss";
 import { getBoss } from "../boss";
-import { orgsOverDailyCeiling } from "../daily-ceiling";
 import { trackWorkerEvent } from "../telemetry";
 import { DERIVE_PRIORITY, sendDeriveRuns } from "./derive-runs";
 
@@ -101,6 +101,10 @@ async function runModelIteration({
 			})
 			.returning({ id: promptRuns.id });
 		console.log(`${logPrefix} Saved prompt run ${promptRunId}`);
+		// Not left until every sample settles, or a restart in between would pay for this one again.
+		await recordAttemptSuccess(db, promptId, targetKey(config)).catch((error) =>
+			console.error(`${logPrefix} Couldn't record the success of run ${promptRunId}:`, error),
+		);
 		// The answer is saved either way; a job that fails to queue here is picked up by the sweep.
 		await sendDeriveRuns(getBoss(), brand.id, [promptRunId], DERIVE_PRIORITY.new).catch((error) =>
 			console.error(`${logPrefix} Couldn't queue judging for run ${promptRunId}; the sweep will:`, error),
@@ -161,8 +165,8 @@ async function runReplications(prompt: Prompt, brand: Brand, targets: TargetPlan
 }
 
 /**
- * The target's last attempt, taking in a saved run it doesn't account for. A run is saved after its
- * attempt starts, so only one from beyond the longest an attempt can last is news.
+ * The target's last attempt, corrected by the last run saved. A run is saved after its attempt
+ * starts, so it's news if the attempt reads as failed, or began too long before it to have made it.
  */
 async function loadAttempt(
 	promptId: string,
@@ -186,10 +190,13 @@ async function loadAttempt(
 			.limit(1),
 	]);
 	const attempt = attempts.get(promptId)?.get(key);
-	const accountedUntil = attempt
-		? attempt.lastAttemptAt.getTime() + RUN_TARGET_QUEUE_OPTIONS.expireInSeconds * 1000
-		: 0;
-	if (!lastRun || lastRun.at.getTime() <= accountedUntil) return attempt;
+	if (!lastRun) return attempt;
+	if (attempt) {
+		const sinceAttemptMs = lastRun.at.getTime() - attempt.lastAttemptAt.getTime();
+		const isKnown =
+			attempt.attemptsSinceSuccess === 0 && sinceAttemptMs <= RUN_TARGET_QUEUE_OPTIONS.expireInSeconds * 1000;
+		if (sinceAttemptMs < 0 || isKnown) return attempt;
+	}
 	await adoptRun(db, promptId, key, lastRun.at);
 	return { lastAttemptAt: lastRun.at, attemptsSinceSuccess: 0, runRequestedAt: attempt?.runRequestedAt ?? null };
 }
@@ -220,7 +227,6 @@ async function runTarget({ promptId, targetKey: key }: RunTargetData): Promise<R
 	if (!(await claimAttempt(db, { promptId, targetKey: key, seen, at }))) return { skipped: "already-running" };
 
 	const result = await runReplications(prompt, brand, targets);
-	if (result.succeeded > 0) await recordAttemptSuccess(db, promptId, key);
 
 	trackWorkerEvent("prompt_processed", {
 		brand_id: brand.id,
