@@ -1,9 +1,4 @@
-/**
- * Resolved fresh on every firing, so plan and pick changes apply without touching
- * queued jobs. Due targets are metered against prompt_runs history rather than the
- * job cadence, so one job serves targets with different cadences and a duplicate
- * firing re-runs only what is due.
- */
+/** Resolved fresh whenever it's needed, so plan, pick and cadence changes apply without touching queued jobs. */
 
 import type { Entitlements } from "@workspace/config/entitlements";
 import { KNOWN_MODELS } from "@workspace/config/models";
@@ -24,8 +19,6 @@ export function slowestIntervalHours(targets: readonly TargetPlan[]): number {
 
 export interface PromptRunPlan {
 	targets: TargetPlan[];
-	/** Null queues nothing; schedule-maintenance restarts the prompt once the plan produces targets. */
-	rescheduleHours: number | null;
 }
 
 export interface ResolveRunPlanInput {
@@ -56,7 +49,7 @@ function unlimitedRunPlan(input: ResolveRunPlanInput): PromptRunPlan {
 		intervalHours: interval,
 		replication: getRunsPerPrompt(),
 	}));
-	return { targets, rescheduleHours: targets.length > 0 ? interval : null };
+	return { targets };
 }
 
 /** A pick always means the ungrounded target, so picking a premium model can't quietly buy the grounded call. */
@@ -84,7 +77,7 @@ export function resolvePromptRunPlan(input: ResolveRunPlanInput): PromptRunPlan 
 	if (entitlements.unlimited) return unlimitedRunPlan(input);
 
 	if (!entitlements.trackingActive || input.withinPromptPool === false) {
-		return { targets: [], rescheduleHours: null };
+		return { targets: [] };
 	}
 
 	// A stored override can be faster than the plan after a downgrade, so it is
@@ -101,8 +94,7 @@ export function resolvePromptRunPlan(input: ResolveRunPlanInput): PromptRunPlan 
 		...premiumTargets(input, slowerOf(intervalForRate(entitlements.premiumRunsPerDay))),
 	];
 
-	if (targets.length === 0) return { targets, rescheduleHours: null };
-	return { targets, rescheduleHours: Math.min(...targets.map((t) => t.intervalHours)) };
+	return { targets };
 }
 
 /**
@@ -160,17 +152,6 @@ export function lastRunsByTargetKey(rows: readonly LastRunRow[]): Map<string, Da
 	return byKey;
 }
 
-/** A slightly early job still runs instead of skipping a cycle; capped so long cadences can't double-run. */
-export function dueToleranceMs(intervalHours: number): number {
-	return Math.min(30 * 60 * 1000, intervalHours * 3600 * 1000 * 0.25);
-}
-
-export function isTargetDue(plan: TargetPlan, lastRunAt: Date | undefined, now: Date): boolean {
-	if (!lastRunAt) return true;
-	const intervalMs = plan.intervalHours * 3600 * 1000;
-	return now.getTime() - lastRunAt.getTime() >= intervalMs - dueToleranceMs(plan.intervalHours);
-}
-
 export interface TargetOverdueStatus {
 	isOverdue: boolean;
 	/** How far past cadence the last run is, in ms; null when never run or on schedule. */
@@ -178,8 +159,7 @@ export interface TargetOverdueStatus {
 }
 
 /**
- * Unlike `isTargetDue`, which leans early, this leans late: it asks whether
- * something is wrong. Failed runs record no row, so a target broken on one
+ * Unlike `isDue`, this asks whether something is wrong. Failed runs record no row, so a target broken on one
  * provider shows up even while its siblings stay fresh.
  */
 export function targetOverdueStatus(input: {
@@ -197,10 +177,6 @@ export function targetOverdueStatus(input: {
 	const sinceRun = input.now - input.lastRunAt.getTime();
 	if (sinceRun > intervalMs + graceMs) return { isOverdue: true, overdueByMs: sinceRun - intervalMs };
 	return { isOverdue: false, overdueByMs: null };
-}
-
-export function selectDueTargets(targets: TargetPlan[], lastRunAtByKey: Map<string, Date>, now: Date): TargetPlan[] {
-	return targets.filter((plan) => isTargetDue(plan, lastRunAtByKey.get(targetKey(plan.config)), now));
 }
 
 /** From plan limits rather than usage, with headroom, so it stops runaways without limiting real runs. */

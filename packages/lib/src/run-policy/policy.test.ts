@@ -10,11 +10,8 @@ import { RUNS_PER_PROMPT_FALLBACK } from "../constants";
 import {
 	dailyRunCeiling,
 	defaultPlatformPicks,
-	dueToleranceMs,
-	isTargetDue,
 	type ResolveRunPlanInput,
 	resolvePromptRunPlan,
-	selectDueTargets,
 	targetKey,
 	targetOverdueStatus,
 } from "./policy";
@@ -71,13 +68,11 @@ describe("resolvePromptRunPlan: non-cloud legacy equivalence", () => {
 			expect(target.intervalHours).toBe(24);
 			expect(target.replication).toBe(RUNS_PER_PROMPT_FALLBACK);
 		}
-		expect(plan.rescheduleHours).toBe(24);
 	});
 
 	it("honors delayOverrideHours", () => {
 		const plan = resolvePromptRunPlan(localInput({ brand: { enabledModels: null, delayOverrideHours: 6 } }));
 		expect(plan.targets.every((t) => t.intervalHours === 6)).toBe(true);
-		expect(plan.rescheduleHours).toBe(6);
 	});
 
 	it("applies brand.enabledModels exactly like selectTargetsForBrand", () => {
@@ -85,10 +80,9 @@ describe("resolvePromptRunPlan: non-cloud legacy equivalence", () => {
 		expect(plan.targets.map((t) => t.config.model)).toEqual(["chatgpt"]);
 	});
 
-	it("empty enabledModels runs nothing and queues no next run", () => {
+	it("empty enabledModels runs nothing", () => {
 		const plan = resolvePromptRunPlan(localInput({ brand: { enabledModels: [], delayOverrideHours: null } }));
 		expect(plan.targets).toEqual([]);
-		expect(plan.rescheduleHours).toBeNull();
 	});
 
 	it("throws on unknown enabledModels (existing loud-failure semantics)", () => {
@@ -119,7 +113,6 @@ describe("resolvePromptRunPlan: non-cloud legacy equivalence", () => {
 			expect(entitlements.unlimited).toBe(true);
 			const plan = resolvePromptRunPlan(localInput({ entitlements }));
 			expect(plan.targets).toHaveLength(SELF_HOSTED_TARGETS.length);
-			expect(plan.rescheduleHours).toBe(24);
 		}
 	});
 
@@ -201,13 +194,11 @@ describe("resolvePromptRunPlan: cloud", () => {
 			expect(target.intervalHours).toBe(6); // 4×/day
 			expect(target.replication).toBe(1);
 		}
-		expect(plan.rescheduleHours).toBe(6);
 	});
 
 	it("clamps a stored too-fast override to the plan cadence (downgrade behavior)", () => {
 		const plan = resolvePromptRunPlan(cloudInput({ brand: { enabledModels: ["chatgpt"], delayOverrideHours: 1 } }));
 		expect(plan.targets[0].intervalHours).toBe(6);
-		expect(plan.rescheduleHours).toBe(6);
 	});
 
 	it("a slower override stretches standard and claude cadence alike", () => {
@@ -218,7 +209,6 @@ describe("resolvePromptRunPlan: cloud", () => {
 		);
 		expect(plan.targets.find((t) => t.config.model === "chatgpt")?.intervalHours).toBe(48);
 		expect(plan.targets.find((t) => t.config.model === "claude")?.intervalHours).toBe(48);
-		expect(plan.rescheduleHours).toBe(48);
 	});
 
 	it("an override slows every pick alike, grounded calls keeping their own floor", () => {
@@ -265,7 +255,6 @@ describe("resolvePromptRunPlan: cloud", () => {
 		const claude = plan.targets.find((t) => t.config.model === "claude");
 		expect(claude?.intervalHours).toBe(6);
 		expect(claude?.config.webSearch).toBe(false);
-		expect(plan.rescheduleHours).toBe(6);
 	});
 
 	it("adds a premium model the brand never picked, on top of every pick", () => {
@@ -359,10 +348,9 @@ describe("resolvePromptRunPlan: cloud", () => {
 		expect(plan.targets.map((t) => t.config.model)).toEqual(["chatgpt"]);
 	});
 
-	it("an unentitled org runs nothing and queues no next run", () => {
+	it("an unentitled org runs nothing", () => {
 		const plan = resolvePromptRunPlan(cloudInput({ entitlements: NO_PLAN_ENTITLEMENTS }));
 		expect(plan.targets).toEqual([]);
-		expect(plan.rescheduleHours).toBeNull();
 	});
 
 	it("a paused (past-due beyond grace) org runs nothing", () => {
@@ -452,54 +440,6 @@ describe("resolvePromptRunPlan: cloud", () => {
 		);
 		expect(plan.targets.find((t) => t.config.model === "claude" && t.config.webSearch)?.intervalHours).toBe(12);
 		expect(plan.targets.find((t) => t.config.model === "claude" && !t.config.webSearch)?.intervalHours).toBe(6);
-	});
-});
-
-describe("cadence enforcement", () => {
-	const plan = {
-		config: { model: "chatgpt", provider: "brightdata", webSearch: true },
-		intervalHours: 6,
-		replication: 1,
-	};
-
-	it("never-run targets are due", () => {
-		expect(isTargetDue(plan, undefined, NOW)).toBe(true);
-	});
-
-	it("a target run a full interval ago is due, one run recently is not", () => {
-		expect(isTargetDue(plan, new Date(NOW.getTime() - 6 * 3600 * 1000), NOW)).toBe(true);
-		expect(isTargetDue(plan, new Date(NOW.getTime() - 1 * 3600 * 1000), NOW)).toBe(false);
-	});
-
-	it("tolerates cadence jitter but not half-interval early fires", () => {
-		const tolerance = dueToleranceMs(6);
-		expect(isTargetDue(plan, new Date(NOW.getTime() - (6 * 3600 * 1000 - tolerance)), NOW)).toBe(true);
-		expect(isTargetDue(plan, new Date(NOW.getTime() - 3 * 3600 * 1000), NOW)).toBe(false);
-	});
-
-	it("selectDueTargets keys claude base and web separately", () => {
-		const base = {
-			config: { model: "claude", provider: "anthropic-api", webSearch: false },
-			intervalHours: 24,
-			replication: 1,
-		};
-		const web = {
-			config: { model: "claude", provider: "anthropic-api", webSearch: true },
-			intervalHours: 24,
-			replication: 1,
-		};
-		const lastRuns = new Map([[targetKey(web.config), new Date(NOW.getTime() - 3600 * 1000)]]);
-		const due = selectDueTargets([base, web], lastRuns, NOW);
-		expect(due).toEqual([base]);
-	});
-
-	it("the maintenance-expedite oversampling fix: an early fire only runs the stale target", () => {
-		const fresh = { ...plan, config: { ...plan.config, model: "perplexity" } };
-		const lastRuns = new Map([
-			[targetKey(plan.config), new Date(NOW.getTime() - 26 * 3600 * 1000)], // broken, stale
-			[targetKey(fresh.config), new Date(NOW.getTime() - 1 * 3600 * 1000)], // healthy, fresh
-		]);
-		expect(selectDueTargets([plan, fresh], lastRuns, NOW).map((t) => t.config.model)).toEqual(["chatgpt"]);
 	});
 });
 

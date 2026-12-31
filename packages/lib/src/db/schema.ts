@@ -97,6 +97,25 @@ export const prompts = pgTable(
 	}),
 ).enableRLS();
 
+/**
+ * When each prompt was last sent to each target, which is what decides when it goes next. Attempts
+ * rather than runs, because a failed one saves no run but has still been paid for.
+ */
+export const promptTargetAttempts = pgTable(
+	"prompt_target_attempts",
+	{
+		promptId: uuid("prompt_id")
+			.notNull()
+			.references(() => prompts.id, { onDelete: "cascade" }),
+		targetKey: text("target_key").notNull(),
+		// Milliseconds, so a value read into a Date still equals the stored one.
+		lastAttemptAt: timestamp("last_attempt_at", { withTimezone: true, precision: 3 }).notNull(),
+		attemptsSinceSuccess: integer("attempts_since_success").notNull().default(0),
+		runRequestedAt: timestamp("run_requested_at", { withTimezone: true }),
+	},
+	(table) => [primaryKey({ name: "prompt_target_attempts_pk", columns: [table.promptId, table.targetKey] })],
+).enableRLS();
+
 export const competitors = pgTable(
 	"competitors",
 	{
