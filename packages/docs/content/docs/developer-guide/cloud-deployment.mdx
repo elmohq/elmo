@@ -79,9 +79,10 @@ The webhook also emails the org's admins on payment failure, recovery, and subsc
 notices go through the same `RESEND_API_KEY` / `RESEND_FROM_EMAIL` configuration as the auth
 emails — no additional setup.
 
-Enable Stripe Tax and Smart Retries in the Stripe dashboard. Before launch, walk the full lifecycle
-against a test-clock customer with `packages/deployment/scripts/verify-stripe-lifecycle.ts` (see its
-header for usage).
+Activate Stripe Tax before deploying: checkout turns on automatic tax, and Stripe rejects those
+sessions until the account's tax settings are complete. Enable Smart Retries in the Stripe dashboard
+too. Before launch, walk the full lifecycle against a test-clock customer with
+`packages/deployment/scripts/verify-stripe-lifecycle.ts` (see its header for usage).
 
 ### Coupons
 

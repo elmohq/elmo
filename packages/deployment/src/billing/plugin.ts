@@ -41,7 +41,7 @@ export async function isOrgBillingAdmin(userId: string, organizationId: string):
  * discount is applied to their subscription in Stripe instead. Stripe rejects
  * this alongside a pre-applied `discounts`, so it must stay the only discount here.
  */
-const CHECKOUT_SESSION_PARAMS = { allow_promotion_codes: true } as const;
+const CHECKOUT_SESSION_PARAMS = { allow_promotion_codes: true, automatic_tax: { enabled: true } } as const;
 
 export function createStripeBillingPlugin() {
 	return stripe({
