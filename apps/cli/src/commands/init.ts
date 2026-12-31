@@ -5,17 +5,10 @@ import * as p from "@clack/prompts";
 import { CLOUD_ENTRY_PRICE_USD } from "@workspace/config/plans";
 import { cloudPricingUrl } from "@workspace/config/referrals";
 import { formatScrapeTarget } from "@workspace/config/scrape-targets";
+import { parse as parseDotenv } from "dotenv";
 import pc from "picocolors";
 import { buildComposeYaml } from "../compose.js";
-import {
-	CONFIG_HOME,
-	type EnvMap,
-	ensureDir,
-	fileExists,
-	type PostgresMode,
-	parseEnvFile,
-	writeConfigFiles,
-} from "../config.js";
+import { CONFIG_HOME, type EnvMap, ensureDir, fileExists, type PostgresMode, writeConfigFiles } from "../config.js";
 import { assertDockerRunning, runDockerCompose, waitForHealthy } from "../docker.js";
 import { collectJudgeKey } from "../judge.js";
 import {
@@ -77,7 +70,7 @@ async function confirmEnvOverwrite(configDir: string): Promise<string | undefine
 		process.exit(0);
 	}
 
-	return isElmoEnv ? parseEnvFile(contents).DEPLOYMENT_ID : undefined;
+	return isElmoEnv ? parseDotenv(contents).DEPLOYMENT_ID : undefined;
 }
 
 async function resolveDockerDirInteractive(cwd: string): Promise<string> {

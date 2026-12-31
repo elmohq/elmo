@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { CONFIG_HOME, fileExists, parseEnvFile } from "../config.js";
+import { parse as parseDotenv } from "dotenv";
+import { CONFIG_HOME, fileExists } from "../config.js";
 import { log } from "./ui.js";
 
 export interface LoadedEnv {
@@ -42,7 +43,7 @@ export async function loadElmoEnv(explicitDir?: string): Promise<LoadedEnv> {
 	}
 
 	const contents = await fs.readFile(envPath, "utf8");
-	const values = parseEnvFile(contents);
+	const values = parseDotenv(contents);
 	for (const [key, value] of Object.entries(values)) {
 		if (process.env[key] === undefined) {
 			process.env[key] = value;

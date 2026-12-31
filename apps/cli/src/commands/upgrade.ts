@@ -1,10 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import * as p from "@clack/prompts";
+import { parse as parseDotenv } from "dotenv";
 import pc from "picocolors";
 import semver from "semver";
 import { refreshRenderedVersion, repinComposeImages } from "../compose.js";
-import { parseEnvFile, readRenderedVersion, resolveConfigDir, updateEnvFile } from "../config.js";
+import { appendEnvChanges, readRenderedVersion, resolveConfigDir } from "../config.js";
 import {
 	assertDockerRunning,
 	composeUsesBuild,
@@ -246,13 +247,13 @@ function buildMigrationContext(configDir: string): MigrationContext {
 		},
 		readEnv: async () => {
 			try {
-				return parseEnvFile(await fs.readFile(envPath, "utf8"));
+				return parseDotenv(await fs.readFile(envPath, "utf8"));
 			} catch {
 				return {};
 			}
 		},
 		writeEnv: async (env) => {
-			await fs.writeFile(envPath, updateEnvFile(await fs.readFile(envPath, "utf8"), env), "utf8");
+			await fs.writeFile(envPath, appendEnvChanges(await fs.readFile(envPath, "utf8"), env), "utf8");
 		},
 	};
 }
