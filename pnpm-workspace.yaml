@@ -71,7 +71,7 @@ overrides:
   "@faker-js/faker": "^10.4.1" # GHSA-qxc2-j82w-r537
   csv-parse: "^7.0.2" # GHSA-8cw4-87c7-c6xx
   # @usebruno/cli pins these exactly; only the e2e API suite pulls them in.
-  "js-yaml@^4": "^4.3.2" # GHSA-2883-xcg3-v3hh
+  "js-yaml@^4": "^4.3.3" # GHSA-2883-xcg3-v3hh, GHSA-2xrw-5p2q-h55j
   "yaml@^2": "^2.8.3" # GHSA-48c2-rrv3-qjmp
   # @tailwindcss/typography pins 6.0.10, and the fix only exists on the 7 line.
   postcss-selector-parser: "^7.1.8" # GHSA-rj75-hqrm-r3gf, GHSA-67xj-gfww-g738
@@ -80,10 +80,15 @@ overrides:
   "@azure/identity>@azure/msal-node": "^7.1.0" # GHSA-xcx6-jx8p-x3h5
   follow-redirects: "^1.16.2" # GHSA-mrwp-f3q8-3g9p; only axios pulls it in
   # Sentry's bundler plugins, storybook's docgen plugin, and bruno's rimraf all pin older majors.
-  glob: "^14.0.6" # GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c
-  minimatch: "^11.0.8" # GHSA-g3hv-75wg-m249, GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4, GHSA-hqmv-qgp3-jx75
+  glob: "^15.0.5" # GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c, GHSA-c2rc-mfgr-7g6v, GHSA-hp5p-9wvv-f553, GHSA-ph72-6qx5-m2gq
+  minimatch: "^11.0.25" # GHSA-g3hv-75wg-m249, GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4, GHSA-hqmv-qgp3-jx75, GHSA-49wm-jrhm-7jr8, GHSA-2mvf-44v5-7m6v, GHSA-p9q2-3w37-w9wr
   cross-spawn: "^7.1.0" # GHSA-ghv9-86vm-4v8m
-  ws: "^8.23.0" # GHSA-37g9-w4hg-h9qr
+  ws: "^8.23.2" # GHSA-37g9-w4hg-h9qr, GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr
+  # linkedom parses with htmlparser2 10, which asks for domutils 3; only its feed helper calls domutils.
+  "htmlparser2>domutils": "^4.1.2" # GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr, GHSA-qx47-vpjg-465w, GHSA-f3vc-4w2g-4762, GHSA-5pwf-qwq7-cwxj, GHSA-pvqx-4ghw-x6gp
+  # bruno only offers cheerio to request scripts, and ours don't use it. It has no release that works
+  # with the fixed css-what, domutils and parse5.
+  "@usebruno/js>cheerio": "-" # GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff, GHSA-wp8c-jm64-5g84
 
 allowBuilds:
   "@tailwindcss/oxide": true
