@@ -1,4 +1,3 @@
-import { setTimeout as sleep } from "node:timers/promises";
 import {
 	beginBackgroundMigration,
 	finishBackgroundMigration,
@@ -9,10 +8,25 @@ import {
 import { db } from "@workspace/lib/db/db";
 import type { HeapWalkOptions, HeapWalkPosition } from "@workspace/lib/db/heap-walk";
 import { resolveUnpagedCitations } from "@workspace/lib/rollups";
+import type { Job, PgBoss } from "pg-boss";
 import { fillLegacyText } from "./jobs/fill-legacy-text";
 
-const FIRST_RETRY_MS = 60_000;
-const MAX_RETRY_MS = 30 * 60_000;
+export const BACKFILL_QUEUE = "backfill";
+
+/** One job per backfill at a time, whichever worker has it. A walk resumes where it got to, so retrying is cheap. */
+export const BACKFILL_QUEUE_OPTIONS = {
+	policy: "exclusive",
+	retryLimit: 1000,
+	retryDelay: 60,
+	retryBackoff: true,
+	retryDelayMax: 30 * 60,
+	expireInSeconds: 23 * 60 * 60,
+	heartbeatSeconds: 120,
+} as const;
+
+export interface BackfillData {
+	name: string;
+}
 
 /** The database's own message: a failed batch's query error carries every row of it as parameters. */
 function briefly(error: unknown): string {
@@ -32,36 +46,35 @@ const BACKFILLS: Backfill[] = [
 	{ name: "legacy-citation-pages", run: (walk) => resolveUnpagedCitations(db, walk) },
 ];
 
-/**
- * Runs one in the background until it finishes, recording where it has got to
- * after each step so a restart picks up there. An error (a statement timeout on
- * a busy database, say) is recorded and retried, backing off, rather than leaving
- * it stopped until the next restart.
- */
-async function runUntilDone(backfill: Backfill): Promise<void> {
-	for (let retryMs = FIRST_RETRY_MS; ; retryMs = Math.min(retryMs * 2, MAX_RETRY_MS)) {
-		try {
-			const row = await beginBackgroundMigration(db, backfill.name);
-			const total = await backfill.run({
-				from: row.progress as HeapWalkPosition | null,
-				onStep: (position, changed) => recordBackgroundProgress(db, backfill.name, position, changed),
-			});
-			await finishBackgroundMigration(db, backfill.name);
-			console.log(`[background-migration] ${backfill.name} finished (${total} rows this run)`);
-			return;
-		} catch (error) {
-			const message = briefly(error);
-			console.error(`[background-migration] ${backfill.name} failed, retrying in ${retryMs / 60_000} min: ${message}`);
-			await recordBackgroundError(db, backfill.name, message).catch(() => {});
-			await sleep(retryMs);
-		}
+export async function backfillJob([job]: Job<BackfillData>[]): Promise<void> {
+	const { name } = job.data;
+	const backfill = BACKFILLS.find((candidate) => candidate.name === name);
+	if (!backfill || (await listFinishedBackgroundMigrations(db)).has(name)) return;
+	try {
+		const row = await beginBackgroundMigration(db, name);
+		const total = await backfill.run({
+			from: row.progress as HeapWalkPosition | null,
+			onStep: async (position, changed) => {
+				await recordBackgroundProgress(db, name, position, changed);
+				// Lost the job, so another worker may already be carrying on from here.
+				job.signal.throwIfAborted();
+			},
+		});
+		await finishBackgroundMigration(db, name);
+		console.log(`[background-migration] ${name} finished (${total} rows this run)`);
+	} catch (error) {
+		if (job.signal.aborted) throw error;
+		const message = briefly(error);
+		console.error(`[background-migration] ${name} failed, will retry: ${message}`);
+		await recordBackgroundError(db, name, message).catch(() => {});
+		throw new Error(message);
 	}
 }
 
-/** Starts the ones this database hasn't finished, without waiting on them. */
-export async function startBackfills(): Promise<void> {
+/** Queues the ones this database hasn't finished. */
+export async function startBackfills(boss: Pick<PgBoss, "send">): Promise<void> {
 	const finished = await listFinishedBackgroundMigrations(db);
-	for (const backfill of BACKFILLS) {
-		if (!finished.has(backfill.name)) void runUntilDone(backfill);
+	for (const { name } of BACKFILLS) {
+		if (!finished.has(name)) await boss.send(BACKFILL_QUEUE, { name }, { singletonKey: name });
 	}
 }

@@ -1,29 +1,17 @@
 import * as Sentry from "@sentry/node";
-import { parseScrapeTargets } from "@workspace/config/scrape-targets";
-import { getDefaultDelayHours } from "@workspace/lib/constants";
 import { db } from "@workspace/lib/db/db";
-import { brands, promptRuns, prompts, reports } from "@workspace/lib/db/schema";
-import { getOrgEntitlementsMap } from "@workspace/lib/entitlements";
-import {
-	PROCESS_PROMPT_QUEUE,
-	PROMPT_JOB_OPTIONS,
-	PROMPT_SINGLETON_SECONDS,
-	promptSingletonKey,
-} from "@workspace/lib/queues/prompt-jobs";
+import { promptRuns, reports } from "@workspace/lib/db/schema";
 import { abandonedReports, REPORT_STALE_AFTER_MS } from "@workspace/lib/reports/lifecycle";
 import {
-	computeMaintenanceDecisions,
+	isPromptOverdue,
 	type LastRunRow,
 	lastRunQueryWindowMs,
 	lastRunsByTargetKey,
-	type MaintenancePromptState,
-	type PromptRunPlan,
-	resolveBrandPromptRunPlans,
 	slowestIntervalHours,
 } from "@workspace/lib/run-policy";
-import { and, eq, gt, inArray, lt, sql } from "drizzle-orm";
+import { and, gt, inArray, lt, sql } from "drizzle-orm";
 import type { Job } from "pg-boss";
-import { getBoss } from "../boss";
+import { loadPlannedPrompts, type PlannedPrompt } from "../run-plans";
 import { requestUnjudgedRuns } from "./derive-runs";
 
 export const MAINTENANCE_CRON = "*/5 * * * *";
@@ -36,22 +24,19 @@ export interface ScheduleMaintenanceData {
 const OVERDUE_ALERT_THROTTLE_MS = 30 * 60 * 1000;
 let lastOverdueAlertMs = 0;
 
-/**
- * Restarts prompts whose job was lost or that stopped while their org had no
- * plan. The decisions are computeMaintenanceDecisions'; this carries them out.
- */
+/** Watches for work that has stopped getting done. Prompts are scheduled by schedule-prompts, whose failure this reports. */
 export async function scheduleMaintenanceJob(jobs: Job<ScheduleMaintenanceData>[]): Promise<void> {
 	for (const job of jobs) {
 		const source = job.data?.source || "scheduled";
 		console.log(`[schedule-maintenance] Starting maintenance check (source: ${source})`);
 
 		try {
-			await runMaintenanceCheck();
+			await checkOverduePrompts();
 		} catch (error) {
 			console.error("[schedule-maintenance] Maintenance check failed:", error);
 			throw error; // Will trigger retry
 		}
-		// Never holds up scheduling prompts, and is retried by the next tick anyway.
+		// Never holds up the check above, and is retried by the next tick anyway.
 		await requestJudging().catch((error) => {
 			console.error("[schedule-maintenance] Requesting judging failed:", error);
 			Sentry.captureException(error);
@@ -103,70 +88,12 @@ async function failAbandonedReports(): Promise<void> {
 	});
 }
 
-type EnabledBrand = Awaited<ReturnType<typeof db.query.brands.findMany>>[number];
-type EnabledPrompt = Awaited<ReturnType<typeof db.query.prompts.findMany>>[number];
-
-/**
- * Pool positions are decided across the whole org, while run plans resolve per
- * brand, so the prompts are needed grouped both ways.
- */
-function groupPrompts(
-	enabledPrompts: EnabledPrompt[],
-	brandById: Map<string, EnabledBrand>,
-): { byOrg: Map<string, EnabledPrompt[]>; byBrand: Map<string, EnabledPrompt[]> } {
-	const byOrg = new Map<string, EnabledPrompt[]>();
-	const byBrand = new Map<string, EnabledPrompt[]>();
-	for (const prompt of enabledPrompts) {
-		const orgId = brandById.get(prompt.brandId)?.organizationId;
-		if (!orgId) continue;
-		const orgList = byOrg.get(orgId) ?? [];
-		orgList.push(prompt);
-		byOrg.set(orgId, orgList);
-		const brandList = byBrand.get(prompt.brandId) ?? [];
-		brandList.push(prompt);
-		byBrand.set(prompt.brandId, brandList);
-	}
-	return { byOrg, byBrand };
-}
-
-/** A brand whose configuration doesn't resolve is skipped, not allowed to stop maintenance for everyone. */
-function resolveRunPlans(args: {
-	promptsByBrand: Map<string, EnabledPrompt[]>;
-	promptsByOrg: Map<string, EnabledPrompt[]>;
-	brandById: Map<string, EnabledBrand>;
-	entitlementsByOrg: Awaited<ReturnType<typeof getOrgEntitlementsMap>>;
-}): Map<string, PromptRunPlan> {
-	const planByPromptId = new Map<string, PromptRunPlan>();
-	const scrapeTargets = parseScrapeTargets(process.env.SCRAPE_TARGETS);
-	const defaultDelayHours = getDefaultDelayHours();
-
-	for (const [brandId, brandPrompts] of args.promptsByBrand) {
-		const brand = args.brandById.get(brandId);
-		const entitlements = brand && args.entitlementsByOrg.get(brand.organizationId);
-		if (!brand || !entitlements) continue;
-		try {
-			const plans = resolveBrandPromptRunPlans({
-				scrapeTargets,
-				defaultDelayHours,
-				entitlements,
-				orgPrompts: args.promptsByOrg.get(brand.organizationId) ?? [],
-				brand,
-				prompts: brandPrompts,
-			});
-			for (const [promptId, plan] of plans) planByPromptId.set(promptId, plan);
-		} catch (error) {
-			console.error(`[schedule-maintenance] Skipping brand ${brand.id} (invalid target config):`, error);
-		}
-	}
-	return planByPromptId;
-}
-
 /**
  * Last run per (prompt, target), bounded by the slowest cadence in play so the
  * aggregate stops scanning all of prompt_runs on every 5-minute tick.
  */
-async function loadLastRuns(plans: Map<string, PromptRunPlan>): Promise<Map<string, Map<string, Date>>> {
-	const maxIntervalHours = Math.max(1, ...[...plans.values()].map((plan) => slowestIntervalHours(plan.targets)));
+async function loadLastRuns(planned: PlannedPrompt[]): Promise<Map<string, Map<string, Date>>> {
+	const maxIntervalHours = planned.reduce((max, { plan }) => Math.max(max, slowestIntervalHours(plan.targets)), 1);
 	const windowStart = new Date(Date.now() - lastRunQueryWindowMs(maxIntervalHours));
 	const rows = await db
 		.select({
@@ -190,112 +117,14 @@ async function loadLastRuns(plans: Map<string, PromptRunPlan>): Promise<Map<stri
 	return new Map([...rowsByPrompt].map(([promptId, promptRows]) => [promptId, lastRunsByTargetKey(promptRows)]));
 }
 
-async function expediteJobs(jobIds: string[]): Promise<void> {
-	try {
-		// Bind each id as its own uuid param: drizzle flattens a JS array into a
-		// single text param, which `ANY(...)` / `IN (...)` can't compare against a
-		// uuid column.
-		const inList = sql.join(
-			jobIds.map((id) => sql`${id}::uuid`),
-			sql`, `,
-		);
-		await db.execute(sql`UPDATE pgboss.job SET start_after = now() WHERE id IN (${inList}) AND state = 'created'`);
-		console.log(`[schedule-maintenance] Expedited ${jobIds.length} future jobs to run now`);
-	} catch (error) {
-		console.error(`[schedule-maintenance] Failed to expedite jobs:`, error);
-	}
-}
-
-const SCHEDULE_BATCH_SIZE = 50;
-
-async function scheduleNewJobs(promptIds: string[]): Promise<void> {
-	let successCount = 0;
-	let failCount = 0;
-
-	for (let i = 0; i < promptIds.length; i += SCHEDULE_BATCH_SIZE) {
-		const results = await Promise.allSettled(
-			promptIds.slice(i, i + SCHEDULE_BATCH_SIZE).map((promptId) =>
-				getBoss().send(
-					PROCESS_PROMPT_QUEUE,
-					{ promptId },
-					{
-						singletonKey: promptSingletonKey(promptId),
-						singletonSeconds: PROMPT_SINGLETON_SECONDS,
-						...PROMPT_JOB_OPTIONS,
-					},
-				),
-			),
-		);
-		for (const result of results) {
-			if (result.status === "fulfilled") successCount++;
-			else {
-				failCount++;
-				console.error("[schedule-maintenance] Failed to schedule job:", result.reason);
-			}
-		}
-	}
-
-	console.log(
-		`[schedule-maintenance] Scheduled ${successCount} new jobs${failCount > 0 ? ` (${failCount} failed)` : ""}`,
+async function checkOverduePrompts(): Promise<void> {
+	const { planned } = await loadPlannedPrompts();
+	const lastRunsByPrompt = await loadLastRuns(planned);
+	const now = new Date();
+	const overdue = planned.filter(({ id, createdAt, plan }) =>
+		isPromptOverdue({ createdAt, plan, lastRunAtByKey: lastRunsByPrompt.get(id) ?? new Map() }, now),
 	);
-}
-
-async function runMaintenanceCheck(): Promise<void> {
-	const enabledBrands = await db.query.brands.findMany({ where: eq(brands.enabled, true) });
-	if (enabledBrands.length === 0) {
-		console.log("[schedule-maintenance] No enabled brands found");
-		return;
-	}
-
-	const enabledPrompts = await db.query.prompts.findMany({
-		where: and(
-			eq(prompts.enabled, true),
-			inArray(
-				prompts.brandId,
-				enabledBrands.map((b) => b.id),
-			),
-		),
-	});
-	if (enabledPrompts.length === 0) {
-		console.log("[schedule-maintenance] No enabled prompts found");
-		return;
-	}
-	console.log(`[schedule-maintenance] Checking ${enabledPrompts.length} enabled prompts`);
-
-	const brandById = new Map(enabledBrands.map((b) => [b.id, b]));
-	const entitlementsByOrg = await getOrgEntitlementsMap([...new Set(enabledBrands.map((b) => b.organizationId))]);
-	const { byOrg: promptsByOrg, byBrand: promptsByBrand } = groupPrompts(enabledPrompts, brandById);
-	const planByPromptId = resolveRunPlans({ promptsByBrand, promptsByOrg, brandById, entitlementsByOrg });
-
-	const [lastRunsByPrompt, pendingJobMap] = await Promise.all([loadLastRuns(planByPromptId), getPendingJobMap()]);
-
-	const promptStates: MaintenancePromptState[] = enabledPrompts.flatMap((prompt) => {
-		const plan = planByPromptId.get(prompt.id);
-		if (!plan) return [];
-		return [
-			{
-				promptId: prompt.id,
-				promptCreatedAt: prompt.createdAt,
-				plan,
-				lastRunAtByKey: lastRunsByPrompt.get(prompt.id) ?? new Map(),
-				pendingJob: pendingJobMap.get(prompt.id) ?? null,
-			},
-		];
-	});
-
-	const decisions = computeMaintenanceDecisions(promptStates, new Date());
-	reportOverduePrompts(decisions.alertOverdueCount);
-
-	if (decisions.toSchedule.length === 0 && decisions.toExpedite.length === 0) {
-		console.log("[schedule-maintenance] All prompts are on schedule or have pending jobs");
-		return;
-	}
-	console.log(
-		`[schedule-maintenance] Found ${decisions.toSchedule.length} prompts needing new jobs, ${decisions.toExpedite.length} jobs to expedite`,
-	);
-
-	if (decisions.toExpedite.length > 0) await expediteJobs(decisions.toExpedite.map((d) => d.jobId));
-	if (decisions.toSchedule.length > 0) await scheduleNewJobs(decisions.toSchedule.map((d) => d.promptId));
+	reportOverduePrompts(overdue.length);
 }
 
 /** An error so it pages. Parked chains never count: a canceled customer is not an outage. */
@@ -312,48 +141,4 @@ function reportOverduePrompts(overduePrompts: number): void {
 		scope.setFingerprint(["scheduler-overdue-prompts"]);
 		Sentry.captureMessage(`Scheduler: ${overduePrompts} prompt(s) overdue by >30m`, "error");
 	});
-}
-
-interface PendingJobInfo {
-	jobId: string;
-	state: "created" | "active" | "retry";
-	/** Failure streak the job carries, so a deliberate backoff is distinguishable. */
-	consecutiveFailures: number;
-}
-
-/** At most one job per prompt, the most active one. */
-async function getPendingJobMap(): Promise<Map<string, PendingJobInfo>> {
-	const result = await db.execute(sql`
-		SELECT id, data->>'promptId' as prompt_id, state,
-		       COALESCE((data->>'consecutiveFailures')::int, 0) as consecutive_failures
-		FROM pgboss.job
-		WHERE name = ${PROCESS_PROMPT_QUEUE}
-		  AND state IN ('created', 'active', 'retry')
-		  AND data->>'promptId' IS NOT NULL
-		ORDER BY
-			CASE state
-				WHEN 'active' THEN 1
-				WHEN 'retry' THEN 2
-				WHEN 'created' THEN 3
-			END
-	`);
-
-	const map = new Map<string, PendingJobInfo>();
-	type PendingJobRow = {
-		id: string;
-		prompt_id: string;
-		state: string;
-		consecutive_failures: number | string | null;
-	};
-	for (const row of result.rows as PendingJobRow[]) {
-		if (row.prompt_id && !map.has(row.prompt_id)) {
-			map.set(row.prompt_id, {
-				jobId: row.id,
-				state: row.state as "created" | "active" | "retry",
-				consecutiveFailures: Number(row.consecutive_failures ?? 0),
-			});
-		}
-	}
-
-	return map;
 }

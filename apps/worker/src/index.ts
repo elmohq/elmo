@@ -4,12 +4,17 @@ import { parseScrapeTargets } from "@workspace/config/scrape-targets";
 import { getDeploymentFeatures } from "@workspace/deployment";
 import { db } from "@workspace/lib/db/db";
 import { getProvider, validateScrapeTargets } from "@workspace/lib/providers";
-import { PROCESS_PROMPT_QUEUE, PROMPT_JOB_OPTIONS } from "@workspace/lib/queues/prompt-jobs";
 import { GENERATE_REPORT_QUEUE, REPORT_JOB_OPTIONS } from "@workspace/lib/queues/report-jobs";
+import {
+	RUN_TARGET_QUEUE,
+	RUN_TARGET_QUEUE_OPTIONS,
+	SCHEDULE_PROMPTS_QUEUE,
+	SCHEDULE_PROMPTS_QUEUE_OPTIONS,
+} from "@workspace/lib/queues/target-jobs";
 import { REFRESH_ROLLUPS_QUEUE, ROLLUP_CATCH_UP_QUEUE } from "@workspace/lib/rollups/constants";
 import { startCredentialRefresh } from "@workspace/lib/secrets";
 import type { PgBoss } from "pg-boss";
-import { startBackfills } from "./backfills";
+import { BACKFILL_QUEUE, BACKFILL_QUEUE_OPTIONS, startBackfills } from "./backfills";
 import { getBoss } from "./boss";
 import { registerHandlers } from "./handlers";
 import { DERIVE_RUNS_QUEUE, DERIVE_RUNS_QUEUE_OPTIONS, reprocessDays, requestUnjudgedRuns } from "./jobs/derive-runs";
@@ -24,13 +29,13 @@ import { configureMentionAnalyzer, mentionAnalyzer } from "./mention-judge";
 import { initializePipeline } from "./rollups-startup";
 import { shutdownTelemetry } from "./telemetry";
 
-/** createQueue leaves an existing queue's policy alone, so a changed policy needs updateQueue too. */
+/** createQueue leaves an existing queue's options alone, so changed ones need updateQueue too. Its policy is fixed. */
 async function createOrUpdateQueue(
 	boss: PgBoss,
 	name: string,
-	options: Parameters<PgBoss["createQueue"]>[1] & Parameters<PgBoss["updateQueue"]>[1],
+	{ policy, ...options }: NonNullable<Parameters<PgBoss["createQueue"]>[1]> & Parameters<PgBoss["updateQueue"]>[1],
 ) {
-	await boss.createQueue(name, options);
+	await boss.createQueue(name, { policy, ...options });
 	await boss.updateQueue(name, options);
 }
 
@@ -63,8 +68,11 @@ async function main() {
 	await boss.start();
 	console.log("pg-boss started");
 
-	// Queue defaults too, so a job sent without them is never retried into a second fan-out.
-	await createOrUpdateQueue(boss, PROCESS_PROMPT_QUEUE, PROMPT_JOB_OPTIONS);
+	await createOrUpdateQueue(boss, SCHEDULE_PROMPTS_QUEUE, SCHEDULE_PROMPTS_QUEUE_OPTIONS);
+	await createOrUpdateQueue(boss, RUN_TARGET_QUEUE, RUN_TARGET_QUEUE_OPTIONS);
+	await createOrUpdateQueue(boss, BACKFILL_QUEUE, BACKFILL_QUEUE_OPTIONS);
+	// Its jobs reschedule themselves, so any left behind would keep a worker on an older release paying for runs.
+	await boss.deleteQueue("process-prompt");
 	if (getDeploymentFeatures().reportGeneration) {
 		await createOrUpdateQueue(boss, GENERATE_REPORT_QUEUE, REPORT_JOB_OPTIONS);
 	}
@@ -121,6 +129,9 @@ async function main() {
 	});
 	console.log("Queues created");
 
+	await boss.schedule(SCHEDULE_PROMPTS_QUEUE, "* * * * *", {}, { tz: "UTC" });
+	console.log("Scheduled schedule-prompts job (every minute)");
+
 	await boss.schedule("schedule-maintenance", MAINTENANCE_CRON, { source: "scheduled" }, { tz: "UTC" });
 	console.log("Scheduled maintenance job (every 5 minutes)");
 
@@ -163,7 +174,7 @@ async function main() {
 		Sentry.captureException(error),
 	);
 
-	await startBackfills();
+	await startBackfills(boss);
 }
 
 main().catch(async (error) => {
