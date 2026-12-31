@@ -49,7 +49,9 @@ const BACKFILLS: Backfill[] = [
 export async function backfillJob([job]: Job<BackfillData>[]): Promise<void> {
 	const { name } = job.data;
 	const backfill = BACKFILLS.find((candidate) => candidate.name === name);
-	if (!backfill || (await listFinishedBackgroundMigrations(db)).has(name)) return;
+	// A newer release queued it, so it has to be retried until one of its workers takes it.
+	if (!backfill) throw new Error(`This worker doesn't have the backfill ${name}`);
+	if ((await listFinishedBackgroundMigrations(db)).has(name)) return;
 	try {
 		const row = await beginBackgroundMigration(db, name);
 		const total = await backfill.run({

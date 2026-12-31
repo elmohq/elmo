@@ -10,8 +10,8 @@ vi.mock("./jobs/fill-legacy-text", () => ({ fillLegacyText: fill }));
 import { type BackfillData, backfillJob } from "./backfills";
 
 const NAME = "legacy-run-text-by-engine";
-const run = (signal = new AbortController().signal) =>
-	backfillJob([{ data: { name: NAME }, signal } as Job<BackfillData>]);
+const run = (signal = new AbortController().signal, name = NAME) =>
+	backfillJob([{ data: { name }, signal } as Job<BackfillData>]);
 
 async function stored() {
 	const [row] = await db.select().from(backgroundMigrations).where(eq(backgroundMigrations.name, NAME));
@@ -37,6 +37,10 @@ describe("backfillJob", () => {
 		expect(fill.mock.calls[1][1]).toMatchObject({ from: { end: 10, next: 4 } });
 		await run();
 		expect(fill).toHaveBeenCalledTimes(2);
+	});
+
+	it("fails a backfill only a newer release has, so that it's retried", async () => {
+		await expect(run(undefined, "next-release")).rejects.toThrow("next-release");
 	});
 
 	it("stops once it has lost its job, leaving the rest to whoever has it", async () => {
