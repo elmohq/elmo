@@ -206,6 +206,15 @@ describe("running a target", () => {
 		expect(await attemptsSinceSuccess(promptId)).toBe(0);
 	});
 
+	it("counts a run an older worker saved a short cadence after the last attempt", async () => {
+		vi.stubEnv("DEFAULT_DELAY_HOURS", "1");
+		const promptId = await createPrompt();
+		await setAttempt(promptId, CHATGPT, hoursAgo(1.25), 0);
+		await addRun(promptId, hoursAgo(0.2));
+
+		expect(await run(promptId)).toEqual({ skipped: "not-due" });
+	});
+
 	it("runs the prompts a plan covers when older ones belong to a disabled brand", async () => {
 		vi.stubEnv("DEPLOYMENT_MODE", "cloud");
 		vi.stubEnv("SCRAPE_TARGETS", "chatgpt:stub");

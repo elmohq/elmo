@@ -171,7 +171,7 @@ async function runReplications(prompt: Prompt, brand: Brand, targets: TargetPlan
 async function loadAttempt(
 	promptId: string,
 	key: string,
-	{ model, provider, webSearch }: ModelConfig,
+	{ config: { model, provider, webSearch }, intervalHours }: TargetPlan,
 ): Promise<TargetAttempt | undefined> {
 	const [attempts, [lastRun]] = await Promise.all([
 		loadAttempts(db, [promptId]),
@@ -192,9 +192,9 @@ async function loadAttempt(
 	const attempt = attempts.get(promptId)?.get(key);
 	if (!lastRun) return attempt;
 	if (attempt) {
+		const longestRunMs = Math.min(RUN_TARGET_QUEUE_OPTIONS.expireInSeconds * 1000, intervalHours * 3_600_000);
 		const sinceAttemptMs = lastRun.at.getTime() - attempt.lastAttemptAt.getTime();
-		const isKnown =
-			attempt.attemptsSinceSuccess === 0 && sinceAttemptMs <= RUN_TARGET_QUEUE_OPTIONS.expireInSeconds * 1000;
+		const isKnown = attempt.attemptsSinceSuccess === 0 && sinceAttemptMs <= longestRunMs;
 		if (sinceAttemptMs < 0 || isKnown) return attempt;
 	}
 	await adoptRun(db, promptId, key, lastRun.at);
@@ -216,7 +216,7 @@ async function runTarget({ promptId, targetKey: key }: RunTargetData): Promise<R
 	const targets = plan.targets.filter((target) => targetKey(target.config) === key);
 	if (targets.length === 0) return { skipped: "not-in-plan" };
 
-	const seen = await loadAttempt(promptId, key, targets[0].config);
+	const seen = await loadAttempt(promptId, key, targets[0]);
 	const at = new Date();
 	if (!isDue(targets[0], seen, at)) return { skipped: "not-due" };
 
