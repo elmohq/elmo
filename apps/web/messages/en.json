@@ -1510,9 +1510,10 @@
 	"show_prompts_for": "Show prompts for {brandName}",
 	"next_run": "Next Run",
 	"run_now": "Run Now",
-	"run_late": "Run Late Models",
+	"run_late_models": "Run Late Models",
 	"queued": "Queued",
 	"running_now": "Running Now",
+	"at_daily_run_limit": "At Daily Run Limit",
 	"waiting_in_queue": "Waiting in Queue",
 	"failed_cycles": [
 		{
@@ -1524,8 +1525,8 @@
 			}
 		}
 	],
-	"last_job": "Last Job",
-	"last_job_for_prompt": "Last Job for This Prompt",
+	"last_jobs": "Last Jobs",
+	"last_job_on_each_model": "Last Job on Each Model",
 	"no_finished_job": "No finished job is still on record for this prompt.",
 	"could_not_run_prompt": "Couldn't run this prompt",
 	"not_scheduled": "Not Scheduled",

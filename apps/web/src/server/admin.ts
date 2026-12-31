@@ -15,7 +15,7 @@ import { isAdmin, requireAuthSession } from "@/lib/auth/helpers";
 import { lookbackSchema } from "@/lib/lookback";
 import { m } from "@/paraglide/messages";
 import {
-	findLastFinishedJob,
+	findLastFinishedJobs,
 	listAdminBrands,
 	loadAdminBrandDetail,
 	loadAdminSystemHealth,
@@ -206,10 +206,9 @@ function formatJobLogs(job: Record<string, any>): string[] {
 	];
 }
 
-export const getLastPromptJobFn = createServerFn({ method: "GET" })
+export const getLastPromptJobsFn = createServerFn({ method: "GET" })
 	.validator(z.object({ promptId: z.uuid() }))
-	.handler(async ({ data }): Promise<string[] | null> => {
+	.handler(async ({ data }): Promise<string[][]> => {
 		await requireAdmin();
-		const job = await findLastFinishedJob(data.promptId);
-		return job && formatJobLogs(job);
+		return (await findLastFinishedJobs(data.promptId)).map(formatJobLogs);
 	});

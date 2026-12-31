@@ -8,7 +8,7 @@ export function setMockAdminBrandDetail(next: AdminBrandDetail) {
 }
 
 export const getAdminBrandDetailFn = async () => structuredClone(detail);
-export const getLastPromptJobFn = async () => null;
+export const getLastPromptJobsFn = async () => [];
 export const updateDelayOverrideFn = fn(async () => ({}));
 export const runPromptNowFn = async () => {
 	for (const { nextRun } of detail.prompts) {

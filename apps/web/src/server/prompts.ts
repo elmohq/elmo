@@ -3,13 +3,10 @@ import { countrySchema, languageSchema, type Market, resolveMarket, sameMarket }
 import { extractDomain } from "@workspace/lib/citations/domain-categories";
 import { rollUpCitationDomains, rollUpCitationUrls, tallyCitations } from "@workspace/lib/citations/rollup";
 import { db } from "@workspace/lib/db/db";
-import { type Brand, brands, competitors, type Prompt, prompts, SYSTEM_TAGS } from "@workspace/lib/db/schema";
+import { brands, competitors, prompts, SYSTEM_TAGS } from "@workspace/lib/db/schema";
 import { assertAllowed, assertPromptSaveAllowed, decidePromptCap, promptSaveDelta } from "@workspace/lib/entitlements";
-import { loadPromptRunPlan } from "@workspace/lib/prompt-run-plan";
 import { bucketStart, markPromptRunsDirty } from "@workspace/lib/rollups";
-import { nextAttemptAt, targetKey } from "@workspace/lib/run-policy";
 import { computeSystemTags, effectiveTags } from "@workspace/lib/tag-utils";
-import { loadAttempts } from "@workspace/lib/target-attempts";
 import { and, desc, eq, or, sql } from "drizzle-orm";
 import { z } from "zod";
 
@@ -40,28 +37,11 @@ import { responseSortSchema, sentimentFilterSchema } from "@/lib/sentiment";
 import { isRedditDomain, summarizeSubreddits } from "@/lib/subreddits";
 import { getTimezoneLookbackRange, resolveTimezone } from "@/lib/timezone-utils";
 import { resolveBrandLookbackDays } from "@/server/brand-window";
+import { loadNextRunAt } from "@/server/next-run";
 import { promptLanguageDetector } from "@/server/prompt-language";
 import { settleVariantParents } from "@/server/prompt-parents";
 import { parentsForInserts, planPromptSave } from "@/server/prompt-save";
 import { toResponse } from "@/server/responses";
-
-/** Null when nothing will run, or when a run is due already. */
-async function loadNextRunAt(prompt: Prompt, brand: Brand): Promise<string | null> {
-	try {
-		const [{ plan }, attempts] = await Promise.all([
-			loadPromptRunPlan(db, prompt, brand),
-			loadAttempts(db, [prompt.id]),
-		]);
-		const next = plan.targets.map(
-			(target) => nextAttemptAt(target, attempts.get(prompt.id)?.get(targetKey(target.config)))?.getTime() ?? 0,
-		);
-		const soonest = Math.min(...next);
-		return Number.isFinite(soonest) && soonest > Date.now() ? new Date(soonest).toISOString() : null;
-	} catch (error) {
-		console.error(`Couldn't work out when prompt ${prompt.id} runs next:`, error);
-		return null;
-	}
-}
 
 export const getPromptMetadataFn = createServerFn({ method: "GET" })
 	.validator(z.object({ brandId: z.string(), promptId: z.string() }))

@@ -2,6 +2,7 @@ import type { Entitlements } from "@workspace/config/entitlements";
 import { getModelMeta } from "@workspace/config/models";
 import { parseScrapeTargets } from "@workspace/config/scrape-targets";
 import { getDefaultDelayHours } from "@workspace/lib/constants";
+import { orgsOverDailyCeiling } from "@workspace/lib/daily-ceiling";
 import { db } from "@workspace/lib/db/db";
 import { brands, organization, promptRuns, prompts, rollupPromptRuns, usageEvents } from "@workspace/lib/db/schema";
 import { getOrgBillingStates, getOrgEntitlements, type OrgBillingState } from "@workspace/lib/entitlements";
@@ -37,6 +38,7 @@ import { adminDayWindow, condenseDays, type DayWindow, trendStepDays } from "@/l
 import { wakeScheduler } from "@/lib/job-scheduler";
 import type { LookbackPeriod } from "@/lib/lookback";
 import { m } from "@/paraglide/messages";
+import { hasQueueTables, loadRunningTargets } from "@/server/queue-state";
 
 async function rowsOf<T>(query: SQL): Promise<T[]> {
 	return (await db.execute(query)).rows as T[];
@@ -462,11 +464,6 @@ export interface AdminSystemHealth {
 	providers: AdminProviderHealth[];
 }
 
-async function hasQueueTables(): Promise<boolean> {
-	const [row] = await rowsOf<{ exists: boolean }>(sql`SELECT to_regclass('pgboss.job') IS NOT NULL AS exists`);
-	return row?.exists ?? false;
-}
-
 async function loadQueue(): Promise<Pick<AdminSystemHealth, "lastCheckAt" | "queue">> {
 	if (!(await hasQueueTables())) return { lastCheckAt: null, queue: null };
 	const [[queue], [check]] = await Promise.all([
@@ -524,8 +521,9 @@ export interface AdminTargetStatus {
 	isLate: boolean;
 }
 
-export interface AdminNextRun {
-	state: "running" | "queued" | "scheduled";
+interface AdminNextRun {
+	/** `held` is due but waiting for the organization to drop below its daily run ceiling. */
+	state: "running" | "queued" | "scheduled" | "held";
 	at: string;
 	failures: number;
 }
@@ -544,21 +542,6 @@ export interface AdminBrandDetail {
 	platformError: string | null;
 }
 
-async function loadRunningTargets(promptIds: string[]): Promise<Map<string, Set<string>>> {
-	if (promptIds.length === 0 || !(await hasQueueTables())) return new Map();
-	const rows = await rowsOf<{ promptId: string; targetKey: string }>(sql`
-		SELECT data->>'promptId' AS "promptId", data->>'targetKey' AS "targetKey"
-		FROM pgboss.job
-		WHERE name = ${RUN_TARGET_QUEUE} AND state = 'active'
-	`);
-	const wanted = new Set(promptIds);
-	const running = groupBy(
-		rows.filter((row) => wanted.has(row.promptId)),
-		(row) => row.promptId,
-	);
-	return new Map([...running].map(([id, targets]) => [id, new Set(targets.map((target) => target.targetKey))]));
-}
-
 /** An attempt under way counts toward `attemptsSinceSuccess` but hasn't failed yet. */
 const failuresOf = (attempt: TargetAttempt | undefined, isRunning: boolean) =>
 	Math.max(0, (attempt?.attemptsSinceSuccess ?? 0) - (isRunning ? 1 : 0));
@@ -567,6 +550,7 @@ function describeNextRun(
 	targets: TargetPlan[],
 	attempts: Map<string, TargetAttempt> | undefined,
 	running: Set<string> | undefined,
+	isOverCeiling: boolean,
 	now: Date,
 ): AdminNextRun | null {
 	if (targets.length === 0) return null;
@@ -580,11 +564,14 @@ function describeNextRun(
 			failures: failuresOf(attempt, running?.has(key) ?? false),
 		};
 	});
-	const isRunning = upcoming.some((target) => target.isRunning);
-	const isQueued = upcoming.some((target) => target.isDue);
+	const whenDue = isOverCeiling ? "held" : "queued";
 	const soonest = upcoming.reduce((a, b) => (b.at < a.at ? b : a));
 	return {
-		state: isRunning ? "running" : isQueued ? "queued" : "scheduled",
+		state: upcoming.some((target) => target.isRunning)
+			? "running"
+			: upcoming.some((target) => target.isDue)
+				? whenDue
+				: "scheduled",
 		at: soonest.at.toISOString(),
 		failures: Math.max(...upcoming.map((target) => target.failures)),
 	};
@@ -592,8 +579,7 @@ function describeNextRun(
 
 async function loadFailingPrompts(plans: Map<string, PromptRunPlan>): Promise<Set<string>> {
 	const planned = [...plans].filter(([, plan]) => plan.targets.length > 0);
-	const promptIds = planned.map(([id]) => id);
-	const [attempts, running] = await Promise.all([loadEnabledPromptAttempts(db), loadRunningTargets(promptIds)]);
+	const [attempts, running] = await Promise.all([loadEnabledPromptAttempts(db), loadRunningTargets()]);
 	return new Set(
 		planned.flatMap(([id, plan]) =>
 			plan.targets.some(({ config }) => {
@@ -722,6 +708,7 @@ export async function loadAdminBrandDetail(brandId: string): Promise<AdminBrandD
 				brandId: prompts.brandId,
 				value: prompts.value,
 				enabled: prompts.enabled,
+				brandEnabled: brands.enabled,
 				createdAt: prompts.createdAt,
 				premiumModels: prompts.premiumModels,
 			})
@@ -736,17 +723,18 @@ export async function loadAdminBrandDetail(brandId: string): Promise<AdminBrandD
 		plans = resolvePlans(
 			brand,
 			entitlements,
-			orgPrompts.filter((prompt) => prompt.enabled),
+			orgPrompts.filter((prompt) => prompt.enabled && prompt.brandEnabled),
 			brandPrompts.filter((prompt) => prompt.enabled),
 		);
 	} catch (error) {
 		platformError = error instanceof Error ? error.message : String(error);
 	}
 	const promptIds = brandPrompts.map((prompt) => prompt.id);
-	const [lastRuns, attempts, running] = await Promise.all([
+	const [lastRuns, attempts, running, overCeiling] = await Promise.all([
 		loadLastRuns(plans),
 		loadAttempts(db, promptIds),
-		loadRunningTargets(promptIds),
+		loadRunningTargets(),
+		orgsOverDailyCeiling(new Map([[brand.organizationId, entitlements]])),
 	]);
 
 	const now = Date.now();
@@ -762,7 +750,13 @@ export async function loadAdminBrandDetail(brandId: string): Promise<AdminBrandD
 					value: prompt.value,
 					enabled: prompt.enabled,
 					targets: targetStatuses(prompt, targets, lastRuns, now),
-					nextRun: describeNextRun(targets, attempts.get(prompt.id), running.get(prompt.id), new Date(now)),
+					nextRun: describeNextRun(
+						targets,
+						attempts.get(prompt.id),
+						running.get(prompt.id),
+						overCeiling.has(brand.organizationId),
+						new Date(now),
+					),
 				};
 			})
 			.sort(
@@ -779,14 +773,17 @@ export async function runTargetsNow(promptId: string, targetKeys: string[]): Pro
 	await wakeScheduler();
 }
 
-export async function findLastFinishedJob(promptId: string): Promise<Record<string, unknown> | null> {
-	if (!(await hasQueueTables())) return null;
-	const [job] = await rowsOf<Record<string, unknown>>(sql`
-		SELECT id, name, data, state, output, retry_count, created_on, started_on, completed_on
-		FROM pgboss.job
-		WHERE name = ${RUN_TARGET_QUEUE} AND completed_on IS NOT NULL AND data->>'promptId' = ${promptId}
+/** The newest finished job for each of the prompt's targets, latest first. */
+export async function findLastFinishedJobs(promptId: string): Promise<Record<string, unknown>[]> {
+	if (!(await hasQueueTables())) return [];
+	return rowsOf<Record<string, unknown>>(sql`
+		SELECT * FROM (
+			SELECT DISTINCT ON (data->>'targetKey')
+				id, name, data, state, output, retry_count, created_on, started_on, completed_on
+			FROM pgboss.job
+			WHERE name = ${RUN_TARGET_QUEUE} AND completed_on IS NOT NULL AND data->>'promptId' = ${promptId}
+			ORDER BY data->>'targetKey', completed_on DESC
+		) latest
 		ORDER BY completed_on DESC
-		LIMIT 1
 	`);
-	return job ?? null;
 }
