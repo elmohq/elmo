@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { parse } from "dotenv";
 import { PostHog } from "posthog-node";
+import { parseEnvFile } from "./config.js";
 
 const POSTHOG_PUBLIC_KEY = "phc_Jhx9LnI9cTDFHpQmpOzJSDTW127qD9pFU65KRnYym6z";
 const POSTHOG_HOST = "https://us.i.posthog.com";
@@ -13,7 +13,7 @@ function envDisabled(): boolean {
 async function readEnvKey(configDir: string, key: string): Promise<string | undefined> {
 	try {
 		const contents = await fs.readFile(path.join(configDir, ".env"), "utf8");
-		return parse(contents)[key];
+		return parseEnvFile(contents)[key];
 	} catch {
 		return undefined;
 	}

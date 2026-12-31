@@ -73,6 +73,50 @@ function formatEnvValue(value: string): string {
 	return value;
 }
 
+// Not dotenv: it keeps the backslashes formatEnvValue adds, and reads past the
+// closing quote of a value that ends in an escaped backslash.
+const ENV_ASSIGNMENT =
+	/^([ \t]*(?:export[ \t]+)?)([\w.-]+)[ \t]*(?:=|:[ \t])[ \t]*('[^']*'|"(?:\\[\s\S]|[^"\\])*"|[^#\r\n]*)[ \t]*(?:#.*)?$/gmu;
+
+export function parseEnvFile(contents: string): EnvMap {
+	const env: EnvMap = {};
+	for (const [, , key, rawValue] of contents.matchAll(ENV_ASSIGNMENT)) {
+		env[key] = parseEnvValue(rawValue.trim());
+	}
+	return env;
+}
+
+function parseEnvValue(raw: string): string {
+	const quoted = raw.match(/^(['"`])([\s\S]*)\1$/u);
+	if (!quoted) {
+		return raw;
+	}
+	const [, quote, value] = quoted;
+	if (quote !== '"') {
+		return value;
+	}
+	return value.replace(/\\([\\"$nr])/gu, (_, char: string) => {
+		if (char === "n") return "\n";
+		if (char === "r") return "\r";
+		return char;
+	});
+}
+
+/** Leaves unchanged values as written, since users may rely on Compose syntax such as `$$` or `${VAR}`. */
+export function updateEnvFile(contents: string, env: EnvMap): string {
+	const current = parseEnvFile(contents);
+	const updated = contents.replace(ENV_ASSIGNMENT, (line: string, prefix: string, key: string) => {
+		if (env[key] === current[key]) return line;
+		return env[key] === undefined ? "" : `${prefix}${key}=${formatEnvValue(env[key])}`;
+	});
+	const added = Object.entries(env)
+		.filter(([key]) => current[key] === undefined)
+		.map(([key, value]) => `${key}=${formatEnvValue(value)}\n`);
+	if (added.length === 0) return updated;
+	const separator = updated === "" || updated.endsWith("\n") ? "" : "\n";
+	return `${updated}${separator}${added.join("")}`;
+}
+
 export async function readRenderedVersion(filePath: string): Promise<string | null> {
 	try {
 		return parseRenderedVersion(await fs.readFile(filePath, "utf8"));
