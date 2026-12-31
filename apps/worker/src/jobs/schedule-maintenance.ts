@@ -6,9 +6,8 @@ import { brands, promptRuns, prompts, reports } from "@workspace/lib/db/schema";
 import { getOrgEntitlementsMap } from "@workspace/lib/entitlements";
 import {
 	PROCESS_PROMPT_QUEUE,
-	PROMPT_JOB_OPTIONS,
 	PROMPT_SINGLETON_SECONDS,
-	promptSingletonKey,
+	promptJobSendOptions,
 } from "@workspace/lib/queues/prompt-jobs";
 import { abandonedReports, REPORT_STALE_AFTER_MS } from "@workspace/lib/reports/lifecycle";
 import {
@@ -218,11 +217,7 @@ async function scheduleNewJobs(promptIds: string[]): Promise<void> {
 				getBoss().send(
 					PROCESS_PROMPT_QUEUE,
 					{ promptId },
-					{
-						singletonKey: promptSingletonKey(promptId),
-						singletonSeconds: PROMPT_SINGLETON_SECONDS,
-						...PROMPT_JOB_OPTIONS,
-					},
+					promptJobSendOptions(promptId, { singletonSeconds: PROMPT_SINGLETON_SECONDS }),
 				),
 			),
 		);
