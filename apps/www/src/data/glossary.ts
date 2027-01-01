@@ -284,10 +284,7 @@ export const glossaryTerms: GlossaryTerm[] = [
 			"Clean, consistent naming, structured data, and corroborating mentions on trusted sources all help an engine resolve who you are and what you do.",
 		],
 		related: ["knowledge-graph", "structured-data", "grounding"],
-		seeAlso: [
-			{ label: "Off-site AEO", href: "/off-site-aeo" },
-			{ label: "Where AI citations come from", href: "/blog/where-ai-citations-come-from" },
-		],
+		seeAlso: [{ label: "Where AI citations come from", href: "/blog/where-ai-citations-come-from" }],
 	},
 	{
 		slug: "structured-data",

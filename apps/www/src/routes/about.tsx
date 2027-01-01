@@ -80,10 +80,6 @@ const services = [
 		title: "White-label AEO",
 		body: "Agencies and software companies embed Elmo into their own product or client reporting under their own brand. It gives them AI visibility tracking without building and maintaining the scraping and analysis pipeline themselves.",
 	},
-	{
-		title: "Off-Site AEO",
-		body: "A done-for-you service that places humanized articles on high-authority sites that AI answer engines already cite. Placements go live within 30 days and continue monthly, with a report mapping each post to the prompt it targets.",
-	},
 ];
 
 const differentiators = [
@@ -137,7 +133,10 @@ function CardGrid({ items, tinted }: { items: { title: string; body: string }[];
 	return (
 		<div className="grid gap-px overflow-hidden rounded-lg border border-zinc-200 bg-zinc-200 md:grid-cols-2 lg:grid-cols-3">
 			{items.map((item) => (
-				<div key={item.title} className={`p-6 ${tinted ? "bg-zinc-50" : "bg-white"}`}>
+				<div
+					key={item.title}
+					className={`p-6 md:max-lg:last:odd:col-span-2 lg:last:nth-[3n+2]:col-span-2 ${tinted ? "bg-zinc-50" : "bg-white"}`}
+				>
 					<h3 className="text-lg font-semibold tracking-tight text-zinc-950">{item.title}</h3>
 					<p className="mt-2 text-pretty text-sm leading-relaxed text-zinc-600">{item.body}</p>
 				</div>
@@ -204,7 +203,7 @@ function AboutPage() {
 		},
 		{
 			term: "Pricing",
-			detail: `Free to self-host. Elmo Cloud: Starter $${starter.monthlyPriceUsd}/mo, Basic $${basic.monthlyPriceUsd}/mo, Pro $${pro.monthlyPriceUsd}/mo, Business $${business.monthlyPriceUsd}/mo. Off-Site AEO from $1,950/mo. White label and custom plans on request.`,
+			detail: `Free to self-host. Elmo Cloud: Starter $${starter.monthlyPriceUsd}/mo, Basic $${basic.monthlyPriceUsd}/mo, Pro $${pro.monthlyPriceUsd}/mo, Business $${business.monthlyPriceUsd}/mo. White label and custom plans on request.`,
 		},
 		{
 			term: "Contract Terms",
@@ -213,7 +212,7 @@ function AboutPage() {
 		{
 			term: "Services",
 			detail:
-				"AI visibility tracking, citation analysis, competitor benchmarking, managed cloud hosting, white-label AEO, Off-Site AEO content placement, REST API and MCP server",
+				"AI visibility tracking, citation analysis, competitor benchmarking, managed cloud hosting, white-label AEO, REST API and MCP server",
 		},
 		{
 			term: "Communication",
@@ -362,8 +361,7 @@ function AboutPage() {
 								</a>
 								, <ExternalLink href={BOOK_CALL_URL}>a booked video call</ExternalLink>, the{" "}
 								<ExternalLink href={DISCORD_URL}>Discord community</ExternalLink>, and{" "}
-								<ExternalLink href={`${GITHUB_URL}/issues`}>GitHub issues</ExternalLink>. The Off-Site AEO Authority
-								plan adds a shared Slack channel.
+								<ExternalLink href={`${GITHUB_URL}/issues`}>GitHub issues</ExternalLink>.
 							</p>
 						</div>
 						<div className="bg-white p-6">
@@ -377,8 +375,8 @@ function AboutPage() {
 						<div className="bg-white p-6">
 							<h3 className="text-lg font-semibold tracking-tight text-zinc-950">Turnaround</h3>
 							<p className="mt-2 text-sm leading-relaxed text-zinc-600">
-								Self-hosting takes under five minutes with the Elmo CLI. Off-Site AEO placements go live within 30 days
-								of your kickoff call, and new features ship continuously, as you can see in the{" "}
+								Self-hosting takes under five minutes with the Elmo CLI. New features ship continuously, as you can see
+								in the{" "}
 								<Link to="/changelog" className="font-medium text-blue-600 underline-offset-4 hover:underline">
 									changelog
 								</Link>
