@@ -2,7 +2,7 @@ import type { Entitlements } from "@workspace/config/entitlements";
 import { getModelMeta } from "@workspace/config/models";
 import { parseScrapeTargets } from "@workspace/config/scrape-targets";
 import { getDefaultDelayHours } from "@workspace/lib/constants";
-import { db } from "@workspace/lib/db/db";
+import { db, pgbossSchema } from "@workspace/lib/db/db";
 import { brands, organization, promptRuns, prompts, rollupPromptRuns, usageEvents } from "@workspace/lib/db/schema";
 import { getOrgBillingStates, getOrgEntitlements, type OrgBillingState } from "@workspace/lib/entitlements";
 import { PROCESS_PROMPT_QUEUE } from "@workspace/lib/queues/prompt-jobs";
@@ -458,23 +458,26 @@ export interface AdminSystemHealth {
 }
 
 async function hasQueueTables(): Promise<boolean> {
-	const [row] = await rowsOf<{ exists: boolean }>(sql`SELECT to_regclass('pgboss.job') IS NOT NULL AS exists`);
+	const [row] = await rowsOf<{ exists: boolean }>(
+		sql`SELECT to_regclass(${`"${pgbossSchema()}".job`}) IS NOT NULL AS exists`,
+	);
 	return row?.exists ?? false;
 }
 
 async function loadQueue(): Promise<Pick<AdminSystemHealth, "lastCheckAt" | "queue">> {
 	if (!(await hasQueueTables())) return { lastCheckAt: null, queue: null };
+	const bossSchema = sql.raw(`"${pgbossSchema()}"`);
 	const [[queue], [check]] = await Promise.all([
 		rowsOf<{ waiting: number; running: number; scheduled: number }>(sql`
 			SELECT
 				(count(*) FILTER (WHERE state IN ('created', 'retry') AND start_after <= now()))::int AS waiting,
 				(count(*) FILTER (WHERE state = 'active'))::int AS running,
 				(count(*) FILTER (WHERE state IN ('created', 'retry') AND start_after > now()))::int AS scheduled
-			FROM pgboss.job
+			FROM ${bossSchema}.job
 			WHERE name = ${PROCESS_PROMPT_QUEUE} AND state IN ('created', 'retry', 'active')
 		`),
 		rowsOf<{ at: Date | string | null }>(sql`
-			SELECT max(completed_on) AS at FROM pgboss.job WHERE name = 'schedule-maintenance' AND state = 'completed'
+			SELECT max(completed_on) AS at FROM ${bossSchema}.job WHERE name = 'schedule-maintenance' AND state = 'completed'
 		`),
 	]);
 	return {
@@ -545,11 +548,12 @@ interface PendingJob {
 
 async function loadPendingJobs(promptIds: string[]): Promise<Map<string, PendingJob>> {
 	if (promptIds.length === 0 || !(await hasQueueTables())) return new Map();
+	const bossSchema = sql.raw(`"${pgbossSchema()}"`);
 	const rows = await rowsOf<PendingJob>(sql`
 		SELECT DISTINCT ON (data->>'promptId')
 			id, data->>'promptId' AS prompt_id, state, start_after, start_after <= now() AS is_due,
 			coalesce((data->>'consecutiveFailures')::int, 0) AS failed_cycles
-		FROM pgboss.job
+		FROM ${bossSchema}.job
 		WHERE name = ${PROCESS_PROMPT_QUEUE}
 			AND state IN ('created', 'retry', 'active')
 			AND data->>'promptId' IN (${sql.join(
@@ -563,8 +567,9 @@ async function loadPendingJobs(promptIds: string[]): Promise<Map<string, Pending
 
 async function loadFailingPrompts(): Promise<Set<string>> {
 	if (!(await hasQueueTables())) return new Set();
+	const bossSchema = sql.raw(`"${pgbossSchema()}"`);
 	const rows = await rowsOf<{ id: string }>(sql`
-		SELECT data->>'promptId' AS id FROM pgboss.job
+		SELECT data->>'promptId' AS id FROM ${bossSchema}.job
 		WHERE name = ${PROCESS_PROMPT_QUEUE}
 			AND state IN ('created', 'retry', 'active')
 			AND (data->>'consecutiveFailures')::int > 0
@@ -750,12 +755,13 @@ export async function loadAdminBrandDetail(brandId: string): Promise<AdminBrandD
  * `singleton_on` would make pg-boss drop the run queued after this one.
  */
 export async function expeditePendingJob(promptId: string): Promise<boolean> {
+	const bossSchema = sql.raw(`"${pgbossSchema()}"`);
 	for (let attempt = 0; attempt < 3; attempt++) {
 		const job = (await loadPendingJobs([promptId])).get(promptId);
 		if (!job) return false;
 		if (job.state === "active") break;
 		const updated = await db.execute(
-			sql`UPDATE pgboss.job SET start_after = now(), singleton_on = NULL
+			sql`UPDATE ${bossSchema}.job SET start_after = now(), singleton_on = NULL
 				WHERE name = ${PROCESS_PROMPT_QUEUE} AND id = ${job.id}::uuid AND state IN ('created', 'retry')`,
 		);
 		if ((updated.rowCount ?? 0) > 0) return true;
@@ -765,9 +771,10 @@ export async function expeditePendingJob(promptId: string): Promise<boolean> {
 
 export async function findLastFinishedJob(promptId: string): Promise<Record<string, unknown> | null> {
 	if (!(await hasQueueTables())) return null;
+	const bossSchema = sql.raw(`"${pgbossSchema()}"`);
 	const [job] = await rowsOf<Record<string, unknown>>(sql`
 		SELECT id, name, data, state, output, retry_count, created_on, started_on, completed_on
-		FROM pgboss.job
+		FROM ${bossSchema}.job
 		WHERE name = ${PROCESS_PROMPT_QUEUE} AND completed_on IS NOT NULL AND data->>'promptId' = ${promptId}
 		ORDER BY completed_on DESC
 		LIMIT 1

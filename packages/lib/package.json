@@ -8,6 +8,7 @@
 		"codegen": "pnpm run generate:auth-schema",
 		"test": "vitest run --project=unit",
 		"test:integration": "vitest run --project=integration",
+		"db:generate": "tsx scripts/generate-migration.ts",
 		"compare:onboarding": "tsx scripts/compare-onboarding.ts",
 		"docs:markets": "tsx scripts/write-market-docs.ts",
 		"generate:auth-schema": "bash scripts/generate-auth-schema.sh",
@@ -16,6 +17,7 @@
 	"exports": {
 		"./db/db": "./src/db/db.ts",
 		"./db/db-connection": "./src/db/db-connection.ts",
+		"./db/schema-config": "./src/db/schema-config.ts",
 		"./db/schema": "./src/db/schema.ts",
 		"./db/runs": "./src/db/runs.ts",
 		"./db/heap-walk": "./src/db/heap-walk.ts",

@@ -7,5 +7,5 @@ CREATE TABLE "brand_opportunities" (
 );
 --> statement-breakpoint
 ALTER TABLE "brand_opportunities" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
-ALTER TABLE "brand_opportunities" ADD CONSTRAINT "brand_opportunities_brand_id_brands_id_fk" FOREIGN KEY ("brand_id") REFERENCES "public"."brands"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "brand_opportunities" ADD CONSTRAINT "brand_opportunities_brand_id_brands_id_fk" FOREIGN KEY ("brand_id") REFERENCES "brands"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "brand_opportunities_brand_id_created_at_idx" ON "brand_opportunities" USING btree ("brand_id","created_at");

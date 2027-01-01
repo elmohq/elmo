@@ -116,7 +116,7 @@ against that package:
 
 ```bash
 # Generate a new migration after schema changes
-pnpm --filter @workspace/lib exec drizzle-kit generate
+pnpm --filter @workspace/lib db:generate
 
 # Run pending migrations
 pnpm --filter @workspace/lib exec drizzle-kit migrate

@@ -1,7 +1,7 @@
 import * as Sentry from "@sentry/node";
 import { parseScrapeTargets } from "@workspace/config/scrape-targets";
 import { getDefaultDelayHours } from "@workspace/lib/constants";
-import { db } from "@workspace/lib/db/db";
+import { db, pgbossSchema } from "@workspace/lib/db/db";
 import { brands, promptRuns, prompts, reports } from "@workspace/lib/db/schema";
 import { getOrgEntitlementsMap } from "@workspace/lib/entitlements";
 import {
@@ -199,7 +199,10 @@ async function expediteJobs(jobIds: string[]): Promise<void> {
 			jobIds.map((id) => sql`${id}::uuid`),
 			sql`, `,
 		);
-		await db.execute(sql`UPDATE pgboss.job SET start_after = now() WHERE id IN (${inList}) AND state = 'created'`);
+		const bossSchema = sql.raw(`"${pgbossSchema()}"`);
+		await db.execute(
+			sql`UPDATE ${bossSchema}.job SET start_after = now() WHERE id IN (${inList}) AND state = 'created'`,
+		);
 		console.log(`[schedule-maintenance] Expedited ${jobIds.length} future jobs to run now`);
 	} catch (error) {
 		console.error(`[schedule-maintenance] Failed to expedite jobs:`, error);
@@ -323,10 +326,11 @@ interface PendingJobInfo {
 
 /** At most one job per prompt, the most active one. */
 async function getPendingJobMap(): Promise<Map<string, PendingJobInfo>> {
+	const bossSchema = sql.raw(`"${pgbossSchema()}"`);
 	const result = await db.execute(sql`
 		SELECT id, data->>'promptId' as prompt_id, state,
 		       COALESCE((data->>'consecutiveFailures')::int, 0) as consecutive_failures
-		FROM pgboss.job
+		FROM ${bossSchema}.job
 		WHERE name = ${PROCESS_PROMPT_QUEUE}
 		  AND state IN ('created', 'active', 'retry')
 		  AND data->>'promptId' IS NOT NULL

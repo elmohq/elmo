@@ -1,3 +1,4 @@
+import { pgbossSchema } from "@workspace/lib/db/schema-config";
 import type { PoolConfig } from "pg";
 import { PgBoss } from "pg-boss";
 
@@ -16,7 +17,7 @@ export function getBoss(): PgBoss {
 	boss ??= new PgBoss({
 		...poolOptions,
 		connectionString: process.env.DATABASE_URL,
-		schema: "pgboss",
+		schema: pgbossSchema(),
 		maintenanceIntervalSeconds: 30,
 	});
 	return boss;
