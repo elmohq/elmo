@@ -115,6 +115,11 @@ describe("mentionOffsets", () => {
 		expect(mentionOffsets(text, repeated)).toHaveLength(2000);
 	});
 
+	it("finds a name that starts with a Turkish dotted İ", () => {
+		const istikbal = { name: "İstikbal", aliases: ["İSTİKBAL"], domains: [] };
+		expect(mentionOffsets("İstikbal leads. Then İSTİKBAL again.", istikbal)).toEqual([0, 21]);
+	});
+
 	it("counts a name once when an alias is part of it", () => {
 		const santander = { name: "Banco Santander", aliases: ["Santander"], domains: ["santander.com"] };
 		const text = "Banco Santander leads. Santander is cheap, see santander.com.";

@@ -104,9 +104,15 @@ const digest = (value: unknown) => createHash("sha256").update(JSON.stringify(va
  */
 const WORD_CHAR = String.raw`[[\p{L}\p{N}]--[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]]`;
 
+/**
+ * "i", "I" or the Turkish "İ". Regex case-folding pairs "İ" with nothing, not even its own
+ * lowercase form, which is two characters.
+ */
+const ANY_I = String.raw`(?:i\u0307|[i\u0130])`;
+
 /** A term inside a longer word ("ace" in "place") is never the subject, so only whole words match. */
 export function wholeWordPattern(term: string): RegExp {
-	const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+	const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(new RegExp(ANY_I, "gi"), ANY_I);
 	return new RegExp(`(?<!${WORD_CHAR})${escaped}(?!${WORD_CHAR})`, "giv");
 }
 

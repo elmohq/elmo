@@ -16,6 +16,15 @@ describe("wholeWordPattern", () => {
 		expect(names("Elmo", "Elmoは無料です")).toBe(true);
 		expect(names("Elmo", "Elmo는 무료입니다")).toBe(true);
 	});
+
+	it("matches a name with a Turkish dotted İ in any letter case", () => {
+		for (const term of ["İstikbal", "istikbal", "İstikbal".toLowerCase()]) {
+			for (const text of ["İstikbal", "İSTİKBAL", "istikbal", "ISTIKBAL", "İstikbal".toLowerCase()]) {
+				expect(names(term, `Try ${text}'s sofas`), `${term} in ${text}`).toBe(true);
+			}
+			expect(names(term, "İstikballer")).toBe(false);
+		}
+	});
 });
 
 describe("normalizeDomain", () => {
