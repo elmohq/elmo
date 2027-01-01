@@ -1143,7 +1143,7 @@ export const productFeatures: ProductFeature[] = [
 		],
 		docs: { title: "Using citation data", href: "/docs/user-guide/citations" },
 		guides: [
-			{ kind: "Guide", title: "Off-site AEO", href: "/off-site-aeo" },
+			{ kind: "Blog", title: "Where AI citations come from", href: "/blog/where-ai-citations-come-from" },
 			{ kind: "Blog", title: "How long does it take to get cited by AI?", href: "/blog/how-long-to-get-cited-by-ai" },
 			{
 				kind: "Blog",
