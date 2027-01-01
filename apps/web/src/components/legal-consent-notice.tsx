@@ -11,7 +11,19 @@ import { m } from "@/paraglide/messages";
  * Elmo Cloud only: a self-hosted instance creates no agreement with us, and a
  * whitelabel one runs under its operator's agreements.
  */
-export function LegalConsentNotice({ action, className }: { action: string; className?: string }) {
+const CONSENT_MESSAGES = {
+	google: m.consent_continuing_with_google,
+	register: m.consent_creating_account,
+	subscribe: m.consent_subscribing,
+};
+
+export function LegalConsentNotice({
+	action,
+	className,
+}: {
+	action: keyof typeof CONSENT_MESSAGES;
+	className?: string;
+}) {
 	const context = useRouteContext({ strict: false }) as { clientConfig?: ClientConfig };
 	if (context.clientConfig?.mode !== "cloud") return null;
 
@@ -20,8 +32,7 @@ export function LegalConsentNotice({ action, className }: { action: string; clas
 	return (
 		<p className={cn("text-center text-xs text-muted-foreground", className)}>
 			<RichMessage
-				message={m.legal_consent}
-				inputs={{ action }}
+				message={CONSENT_MESSAGES[action]}
 				tags={{
 					terms: (children) => (
 						<a href={legalUrl("terms")} target="_blank" rel="noreferrer" className={linkClass}>

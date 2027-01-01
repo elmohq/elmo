@@ -288,7 +288,7 @@ export function EmailPasswordLogin({
 						{m.continue_with_google()}
 						{lastLoginMethod === "google" && <LastUsedBadge />}
 					</Button>
-					<LegalConsentNotice action="continuing with Google" />
+					<LegalConsentNotice action="google" />
 					<div className="flex items-center gap-3">
 						<Separator className="flex-1" />
 						<span className="text-xs text-muted-foreground">{m.or_divider()}</span>

@@ -25,6 +25,7 @@ import { initCrisp } from "@/lib/crisp";
 import { initAnalytics } from "@/lib/posthog";
 import { m } from "@/paraglide/messages";
 import { getLocale, type Locale } from "@/paraglide/runtime";
+import "@/lib/locale-client";
 import type { PublicClientConfig } from "@/server/config";
 import appCss from "../styles.css?url";
 
@@ -46,7 +47,7 @@ interface RouterContext {
 // rest of the app's URLs name customers' organizations and brands.
 const CLOUD_AD_PAGE_VIEW_PATHS = new Set(["/auth/register", "/choose-plan"]);
 
-const OG_LOCALES: Record<Locale, string> = { en: "en_US" };
+const OG_LOCALES: Record<Locale, string> = { en: "en_US", de: "de_DE", "de-CH": "de_CH" };
 
 export const Route = createRootRouteWithContext<RouterContext>()({
 	notFoundComponent: NotFoundPage,
