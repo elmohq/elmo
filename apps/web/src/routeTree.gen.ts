@@ -77,6 +77,7 @@ import { Route as AuthedAppOrgOrgSettingsMcpRouteImport } from './routes/_authed
 import { Route as AuthedAppOrgOrgSettingsMembersRouteImport } from './routes/_authed/app/org/$org/settings/members'
 import { Route as AuthedAppOrgOrgSettingsSkillRouteImport } from './routes/_authed/app/org/$org/settings/skill'
 import { Route as ApiV1BrandsBrandIdCitationsDomainsRouteImport } from './routes/api/v1/brands/$brandId/citations/domains'
+import { Route as ApiV1BrandsBrandIdCitationsGapsRouteImport } from './routes/api/v1/brands/$brandId/citations/gaps'
 import { Route as ApiV1BrandsBrandIdCitationsUrlsRouteImport } from './routes/api/v1/brands/$brandId/citations/urls'
 import { Route as ApiV1BrandsBrandIdTagsIndexRouteImport } from './routes/api/v1/brands/$brandId/tags/index'
 import { Route as ApiV1PromptsPromptIdRunsIndexRouteImport } from './routes/api/v1/prompts/$promptId/runs/index'
@@ -463,6 +464,12 @@ const ApiV1BrandsBrandIdCitationsDomainsRoute =
     path: '/citations/domains',
     getParentRoute: () => ApiV1BrandsBrandIdRoute,
   } as any)
+const ApiV1BrandsBrandIdCitationsGapsRoute =
+  ApiV1BrandsBrandIdCitationsGapsRouteImport.update({
+    id: '/citations/gaps',
+    path: '/citations/gaps',
+    getParentRoute: () => ApiV1BrandsBrandIdRoute,
+  } as any)
 const ApiV1BrandsBrandIdCitationsUrlsRoute =
   ApiV1BrandsBrandIdCitationsUrlsRouteImport.update({
     id: '/citations/urls',
@@ -657,6 +664,7 @@ export interface FileRoutesByFullPath {
   '/app/org/$org/settings/members': typeof AuthedAppOrgOrgSettingsMembersRoute
   '/app/org/$org/settings/skill': typeof AuthedAppOrgOrgSettingsSkillRoute
   '/api/v1/brands/$brandId/citations/domains': typeof ApiV1BrandsBrandIdCitationsDomainsRoute
+  '/api/v1/brands/$brandId/citations/gaps': typeof ApiV1BrandsBrandIdCitationsGapsRoute
   '/api/v1/brands/$brandId/citations/urls': typeof ApiV1BrandsBrandIdCitationsUrlsRoute
   '/api/v1/prompts/$promptId/runs/$runId': typeof ApiV1PromptsPromptIdRunsRunIdRoute
   '/app/org/$org/settings/': typeof AuthedAppOrgOrgSettingsIndexRoute
@@ -741,6 +749,7 @@ export interface FileRoutesByTo {
   '/app/org/$org/settings/members': typeof AuthedAppOrgOrgSettingsMembersRoute
   '/app/org/$org/settings/skill': typeof AuthedAppOrgOrgSettingsSkillRoute
   '/api/v1/brands/$brandId/citations/domains': typeof ApiV1BrandsBrandIdCitationsDomainsRoute
+  '/api/v1/brands/$brandId/citations/gaps': typeof ApiV1BrandsBrandIdCitationsGapsRoute
   '/api/v1/brands/$brandId/citations/urls': typeof ApiV1BrandsBrandIdCitationsUrlsRoute
   '/api/v1/prompts/$promptId/runs/$runId': typeof ApiV1PromptsPromptIdRunsRunIdRoute
   '/app/org/$org/settings': typeof AuthedAppOrgOrgSettingsIndexRoute
@@ -833,6 +842,7 @@ export interface FileRoutesById {
   '/_authed/app/org/$org/settings/members': typeof AuthedAppOrgOrgSettingsMembersRoute
   '/_authed/app/org/$org/settings/skill': typeof AuthedAppOrgOrgSettingsSkillRoute
   '/api/v1/brands/$brandId/citations/domains': typeof ApiV1BrandsBrandIdCitationsDomainsRoute
+  '/api/v1/brands/$brandId/citations/gaps': typeof ApiV1BrandsBrandIdCitationsGapsRoute
   '/api/v1/brands/$brandId/citations/urls': typeof ApiV1BrandsBrandIdCitationsUrlsRoute
   '/api/v1/prompts/$promptId/runs/$runId': typeof ApiV1PromptsPromptIdRunsRunIdRoute
   '/_authed/app/org/$org/settings/': typeof AuthedAppOrgOrgSettingsIndexRoute
@@ -925,6 +935,7 @@ export interface FileRouteTypes {
     | '/app/org/$org/settings/members'
     | '/app/org/$org/settings/skill'
     | '/api/v1/brands/$brandId/citations/domains'
+    | '/api/v1/brands/$brandId/citations/gaps'
     | '/api/v1/brands/$brandId/citations/urls'
     | '/api/v1/prompts/$promptId/runs/$runId'
     | '/app/org/$org/settings/'
@@ -1009,6 +1020,7 @@ export interface FileRouteTypes {
     | '/app/org/$org/settings/members'
     | '/app/org/$org/settings/skill'
     | '/api/v1/brands/$brandId/citations/domains'
+    | '/api/v1/brands/$brandId/citations/gaps'
     | '/api/v1/brands/$brandId/citations/urls'
     | '/api/v1/prompts/$promptId/runs/$runId'
     | '/app/org/$org/settings'
@@ -1100,6 +1112,7 @@ export interface FileRouteTypes {
     | '/_authed/app/org/$org/settings/members'
     | '/_authed/app/org/$org/settings/skill'
     | '/api/v1/brands/$brandId/citations/domains'
+    | '/api/v1/brands/$brandId/citations/gaps'
     | '/api/v1/brands/$brandId/citations/urls'
     | '/api/v1/prompts/$promptId/runs/$runId'
     | '/_authed/app/org/$org/settings/'
@@ -1639,6 +1652,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiV1BrandsBrandIdCitationsDomainsRouteImport
       parentRoute: typeof ApiV1BrandsBrandIdRoute
     }
+    '/api/v1/brands/$brandId/citations/gaps': {
+      id: '/api/v1/brands/$brandId/citations/gaps'
+      path: '/citations/gaps'
+      fullPath: '/api/v1/brands/$brandId/citations/gaps'
+      preLoaderRoute: typeof ApiV1BrandsBrandIdCitationsGapsRouteImport
+      parentRoute: typeof ApiV1BrandsBrandIdRoute
+    }
     '/api/v1/brands/$brandId/citations/urls': {
       id: '/api/v1/brands/$brandId/citations/urls'
       path: '/citations/urls'
@@ -1972,6 +1992,7 @@ interface ApiV1BrandsBrandIdRouteChildren {
   ApiV1BrandsBrandIdPromptPerformanceRoute: typeof ApiV1BrandsBrandIdPromptPerformanceRoute
   ApiV1BrandsBrandIdQueryFanoutRoute: typeof ApiV1BrandsBrandIdQueryFanoutRoute
   ApiV1BrandsBrandIdCitationsDomainsRoute: typeof ApiV1BrandsBrandIdCitationsDomainsRoute
+  ApiV1BrandsBrandIdCitationsGapsRoute: typeof ApiV1BrandsBrandIdCitationsGapsRoute
   ApiV1BrandsBrandIdCitationsUrlsRoute: typeof ApiV1BrandsBrandIdCitationsUrlsRoute
   ApiV1BrandsBrandIdTagsIndexRoute: typeof ApiV1BrandsBrandIdTagsIndexRoute
 }
@@ -1984,6 +2005,7 @@ const ApiV1BrandsBrandIdRouteChildren: ApiV1BrandsBrandIdRouteChildren = {
   ApiV1BrandsBrandIdQueryFanoutRoute: ApiV1BrandsBrandIdQueryFanoutRoute,
   ApiV1BrandsBrandIdCitationsDomainsRoute:
     ApiV1BrandsBrandIdCitationsDomainsRoute,
+  ApiV1BrandsBrandIdCitationsGapsRoute: ApiV1BrandsBrandIdCitationsGapsRoute,
   ApiV1BrandsBrandIdCitationsUrlsRoute: ApiV1BrandsBrandIdCitationsUrlsRoute,
   ApiV1BrandsBrandIdTagsIndexRoute: ApiV1BrandsBrandIdTagsIndexRoute,
 }
