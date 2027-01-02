@@ -1,5 +1,6 @@
 import { PLAN_KEYS, PLANS, type PlanDefinition, PREMIUM_MODELS, sellsPremium } from "@workspace/config/plans";
-import { featurePhrase, formatList } from "./directory";
+import type { FaqItem } from "@/lib/faqs";
+import { featurePhrase, formatList, getFeatureFaqs } from "./directory";
 import {
 	type Competitor,
 	ELMO_FEATURES,
@@ -188,7 +189,6 @@ export function getElmoFeatureCard(key: FeatureKey): ElmoFeatureCard {
 }
 
 function getFeatureListHeading(key: FeatureKey, toolCount: number): string {
-	if (key === "multiLlmTracking") return `Best LLM Visibility Tracking Tools (2026): ${toolCount} Compared`;
 	const term = getFeatureSearchTerm(key);
 	if (!term) return `AI Visibility Tools with ${getFeatureLabel(key)}`;
 	return toolCount <= 25 ? `${toolCount} Best ${term} (2026)` : `${term} Compared: ${toolCount} Tools (2026)`;
@@ -245,6 +245,7 @@ export interface FeaturePageCopy {
 	lead?: string;
 	introSections?: { heading: string; blocks: ExplainerBlock[] }[];
 	topPicksHeading: string;
+	afterTopPicksSections?: { heading: string; blocks: ExplainerBlock[] }[];
 	toolListHeading: string;
 	ctaFollowUp?: string;
 }
@@ -308,12 +309,88 @@ function perplexityPageCopy(tools: Competitor[]): FeaturePageCopy {
 	};
 }
 
+const LINKED_PLATFORMS = new Set(["Profound", "Peec AI"]);
+
+function multiLlmPageCopy(tools: Competitor[]): FeaturePageCopy {
+	const key: FeatureKey = "multiLlmTracking";
+	const count = tools.length;
+	const elmoPrice = elmoStartingPlan(key).monthlyPriceUsd;
+	const picks = getTopPicks(key, tools);
+	const leaders = formatList(
+		tools.map((t) => t.name),
+		5,
+		false,
+	);
+	const platformRows = picks.map((pick) => {
+		if (!pick.competitor) {
+			return [pick.name, pick.price, "Open-source tracking you can self-host or run on Elmo Cloud"];
+		}
+		const name = LINKED_PLATFORMS.has(pick.name) ? `[${pick.name}](${pick.competitor.url})` : pick.name;
+		return [name, pick.price, pick.fit];
+	});
+	return {
+		heading: `Best LLM Tracking Tools (2026): ${count} Visibility Trackers Compared`,
+		metaTitle: `Best LLM Tracking Tools & Visibility Trackers: ${count} Compared (2026)`,
+		metaDescription: `${count} of the best LLM tracking tools compared on engine coverage, pricing, and accuracy, including Elmo, the open-source option you can self-host.`,
+		lead: `The best LLM tracking tools are ${leaders}, with Elmo first if you want an open-source option you can self-host free or run on Elmo Cloud from $${elmoPrice}/mo. All ${count} tools compared on this page offer multi-LLM tracking, so you can watch how ChatGPT, Claude, Gemini, Perplexity, and other engines describe your brand. Below you'll find a Top ${picks.length} shortlist, a comparison of the leading platforms, notes on LLMO tools, enterprise tracking, and how accurate LLM tracking really is, followed by the full ${count}-tool directory.`,
+		topPicksHeading: `Top ${picks.length} LLM Tracking Tools, Compared`,
+		afterTopPicksSections: [
+			{
+				heading: "LLMO Tools: How They Differ",
+				blocks: [
+					"LLMO stands for large language model optimization: getting your brand mentioned, cited, and described accurately in answers from ChatGPT, Gemini, Claude, and other LLMs. If that term brought you here, the tools on this page are LLMO tools in practice, and [what is LLMO](/glossary/llmo) explains the term in more depth.",
+					"What separates them is how they measure. Promptwatch collects answers from the live consumer apps rather than the API. Qwairy distinguishes API from UI results per engine, so you can see both sides. Sellm takes repeated samples of the same prompts and pairs the tracking with SEO and AI SEO scores. Pick the method that matches how your customers actually meet AI answers.",
+				],
+			},
+			{
+				heading: "Compare LLM Tracking Platforms",
+				blocks: [
+					"Short on time? This is the same comparison as the table above, focused on what buyers weigh first: starting price and fit.",
+					{ columns: ["Platform", "Starting Price", "Best For"], rows: platformRows },
+					"Prices are each platform's published starting price. For a deeper checklist before you commit, see [how to choose an AI visibility tool](/blog/how-to-choose-an-ai-visibility-tool).",
+				],
+			},
+			{
+				heading: "Enterprise LLM Visibility Tracking",
+				blocks: [
+					"Enterprise buyers need three things most self-serve tools price out of reach: custom contracts, managed service, and data access. On this list, Profound, Brandlight, and Bluefish quote custom pricing and add managed or agency-style modules. For data access, DataForSEO AEO sells AI search tracking endpoints pay-as-you-go with no subscription, and Elmo exposes an API, SDK, and MCP server. If your security or budget rules favor running software yourself, Elmo's open-source, self-hosted deployment avoids vendor lock-in entirely. For a fuller treatment, see [enterprise AI visibility platforms](/aeo-for/enterprise).",
+				],
+			},
+			{
+				heading: "How Accurate Is LLM Tracking?",
+				blocks: [
+					"No two tools will give your brand the same score, because they measure differently. These differences come from how specific tools on this page describe their own methods:",
+					[
+						"**Where the answers come from.** Promptwatch collects answers from the live consumer apps. Qwairy distinguishes API from UI results per engine, because an API answer and a UI answer for the same prompt can differ. Ask each vendor you consider which side it measures.",
+						"**How often it samples.** AI answers change run to run. Sellm takes repeated samples of the same prompts, which smooths out single-run noise. A tool that asks once is showing you one answer, not a trend.",
+						"**What it counts.** Some tools count mentions, some count citations, and some track whether an answer is factually wrong about you. GEO Metrics, for example, monitors inaccurate answers explicitly.",
+					],
+					"When you compare tools, ask each vendor which engines it queries, through the API or the live apps, how many samples per prompt, and what its score actually counts.",
+				],
+			},
+		],
+		toolListHeading: `All ${count} LLM Visibility Tracking Tools`,
+	};
+}
+
 export function getFeaturePageCopy(key: FeatureKey, tools: Competitor[]): FeaturePageCopy {
 	if (key === "googleAiOverviews") return aiOverviewsPageCopy(tools);
 	if (key === "perplexity") return perplexityPageCopy(tools);
+	if (key === "multiLlmTracking") return multiLlmPageCopy(tools);
 	return {
 		heading: getFeatureListHeading(key, tools.length),
 		topPicksHeading: `Top ${getTopPicks(key, tools).length} Picks`,
 		toolListHeading: "Tools That Offer This Feature",
 	};
+}
+
+export function getFeaturePageFaqs(key: FeatureKey, tools: Competitor[]): FaqItem[] {
+	const faqs = getFeatureFaqs(key, tools);
+	if (key !== "multiLlmTracking") return faqs;
+	const [first, ...rest] = faqs;
+	const answer = `${formatList(
+		tools.map((t) => t.name),
+		5,
+	)} all offer ${featurePhrase(key)}. If you are shopping for the best LLM tracking tools, the Top ${getTopPicks(key, tools).length} table above is the shortlist to start from, and the full feature matrix on this page shows how each one compares.`;
+	return [{ ...first, answer }, ...rest];
 }

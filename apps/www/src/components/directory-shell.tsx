@@ -3,7 +3,13 @@ import { cloudAppUrl } from "@workspace/config/referrals";
 import { buttonVariants } from "@workspace/ui/components/button";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
-import type { CompareExplainer, ElmoFeatureCard, ExplainerBlock, FeatureExplainer } from "@/lib/competitors";
+import type {
+	CompareExplainer,
+	ElmoFeatureCard,
+	ExplainerBlock,
+	ExplainerTable,
+	FeatureExplainer,
+} from "@/lib/competitors";
 import { SELF_HOST_LINK } from "@/lib/self-host-link";
 
 const CLOUD_URL = cloudAppUrl("marketing-directory-card");
@@ -234,22 +240,60 @@ export function CompareExplainerSection({
 	);
 }
 
-export function ExplainerBlocks({ blocks }: { blocks: ExplainerBlock[] }) {
-	return blocks.map((block) =>
-		typeof block === "string" ? (
-			<p key={block} className="mt-4 leading-relaxed text-zinc-600">
-				<LinkedText text={block} />
-			</p>
-		) : (
-			<ul key={block.join()} className="mt-4 list-disc space-y-2 pl-5 leading-relaxed text-zinc-600">
-				{block.map((item) => (
-					<li key={item}>
-						<LinkedText text={item} />
-					</li>
-				))}
-			</ul>
-		),
+function ExplainerTableBlock({ table }: { table: ExplainerTable }) {
+	return (
+		<div className="mt-4 overflow-x-auto rounded-md border border-zinc-200">
+			<table className="w-full text-left text-sm">
+				<thead className="bg-zinc-50 text-zinc-950">
+					<tr>
+						{table.columns.map((column) => (
+							<th key={column} scope="col" className="px-4 py-3 font-semibold">
+								{column}
+							</th>
+						))}
+					</tr>
+				</thead>
+				<tbody className="divide-y divide-zinc-200">
+					{table.rows.map((row) => (
+						<tr key={row.join()}>
+							{row.map((cell, index) => (
+								<td
+									key={table.columns[index]}
+									className={index === 0 ? "px-4 py-3 font-medium text-zinc-950" : "px-4 py-3 text-zinc-600"}
+								>
+									<LinkedText text={cell} />
+								</td>
+							))}
+						</tr>
+					))}
+				</tbody>
+			</table>
+		</div>
 	);
+}
+
+export function ExplainerBlocks({ blocks }: { blocks: ExplainerBlock[] }) {
+	return blocks.map((block) => {
+		if (typeof block === "string") {
+			return (
+				<p key={block} className="mt-4 leading-relaxed text-zinc-600">
+					<LinkedText text={block} />
+				</p>
+			);
+		}
+		if (Array.isArray(block)) {
+			return (
+				<ul key={block.join()} className="mt-4 list-disc space-y-2 pl-5 leading-relaxed text-zinc-600">
+					{block.map((item) => (
+						<li key={item}>
+							<LinkedText text={item} />
+						</li>
+					))}
+				</ul>
+			);
+		}
+		return <ExplainerTableBlock key={block.columns.join()} table={block} />;
+	});
 }
 
 export function FeatureExplainerSections({ explainer }: { explainer: FeatureExplainer }) {

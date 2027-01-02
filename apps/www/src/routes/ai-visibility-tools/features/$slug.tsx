@@ -21,16 +21,17 @@ import {
 	featurePhrase,
 	getElmoFeatureCard,
 	getFeatureExplainer,
-	getFeatureFaqs,
 	getFeatureKeyBySlug,
 	getFeatureLabel,
 	getFeaturePageCopy,
+	getFeaturePageFaqs,
 	getFeatureVerdict,
 	getTopPicks,
 	headingId,
 	MIN_TOOLS_FOR_FEATURE_PAGE,
 	toolsWithFeature,
 } from "@/lib/competitors";
+import type { FaqItem } from "@/lib/faqs";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, ogMeta } from "@/lib/seo";
 
 const TITLE_MAX_LENGTH = 60;
@@ -47,7 +48,7 @@ export const Route = createFileRoute("/ai-visibility-tools/features/$slug")({
 			label: getFeatureLabel(key),
 			phrase: featurePhrase(key),
 			copy: getFeaturePageCopy(key, tools),
-			faqs: getFeatureFaqs(key, tools),
+			faqs: getFeaturePageFaqs(key, tools),
 		};
 	},
 	head: ({ params, loaderData }) => {
@@ -77,10 +78,11 @@ export const Route = createFileRoute("/ai-visibility-tools/features/$slug")({
 });
 
 function FeaturePage() {
-	const { featureKey, tools, copy } = Route.useLoaderData() as {
+	const { featureKey, tools, copy, faqs } = Route.useLoaderData() as {
 		featureKey: FeatureKey;
 		tools: Competitor[];
 		copy: FeaturePageCopy;
+		faqs: FaqItem[];
 	};
 	const explainer = getFeatureExplainer(featureKey, tools);
 	const picks = getTopPicks(featureKey, tools);
@@ -112,11 +114,14 @@ function FeaturePage() {
 				<DirectorySection title={copy.topPicksHeading} id={headingId(copy.topPicksHeading)}>
 					<TopPicksTable picks={picks} />
 				</DirectorySection>
+				{copy.afterTopPicksSections ? (
+					<FeatureExplainerSections explainer={{ sections: copy.afterTopPicksSections, faqs: [] }} />
+				) : null}
 				{explainer?.sections.length ? <FeatureExplainerSections explainer={explainer} /> : null}
 				<DirectorySection title={copy.toolListHeading} id={headingId(copy.toolListHeading)}>
 					<ToolGrid competitors={tools} />
 				</DirectorySection>
-				<Faq items={getFeatureFaqs(featureKey, tools)} />
+				<Faq items={faqs} />
 				<ElmoCta followUp={copy.ctaFollowUp} />
 			</main>
 			<Footer />
