@@ -2,7 +2,13 @@ import { DEFAULT_MARKET } from "@workspace/config/markets";
 import { getCredential } from "../../secrets";
 import { type Citation, cloroAnswer, extractCitationsFromCloro } from "../../text-extraction";
 import { configuredWhen, reportedWebQueries } from "../config";
-import type { ModelConfig, Provider, ProviderOptions, ScrapeResult } from "../types";
+import {
+	type ModelConfig,
+	type Provider,
+	type ProviderOptions,
+	type ScrapeResult,
+	UnbilledProviderError,
+} from "../types";
 import { pollTask, type TaskState } from "./poll-task";
 import { failureDetails, isTransientStatus, queriesFromKeys, responseError } from "./scrape-shared";
 
@@ -58,6 +64,7 @@ interface CloroTask {
 }
 
 interface CloroTaskResponse {
+	credits?: { creditsCharged?: number | null };
 	task?: CloroTask;
 	response?: Record<string, any>;
 }
@@ -77,7 +84,8 @@ async function submitTask(taskType: string, payload: Record<string, any>): Promi
 	});
 
 	if (!res.ok) {
-		throw new Error(`Cloro task submission failed (${await responseError(res)})`);
+		const Failure = res.status < 500 ? UnbilledProviderError : Error;
+		throw new Failure(`Cloro task submission failed (${await responseError(res)})`);
 	}
 
 	const body = (await res.json()) as { task?: CloroTask };
@@ -106,21 +114,20 @@ function cloroTaskState(payload: CloroTaskResponse): TaskState {
 	return "running";
 }
 
-async function runAsyncTask(taskType: string, payload: Record<string, any>): Promise<Record<string, any>> {
+async function runAsyncTask(taskType: string, payload: Record<string, any>): Promise<CloroTaskResponse> {
 	const submitted = await submitTask(taskType, payload);
 	const taskId = submitted.id!;
 
-	const settled = await pollTask<CloroTaskResponse>({
+	return pollTask<CloroTaskResponse>({
 		describe: `Cloro task ${taskId}`,
 		initial: { task: submitted },
 		poll: () => getTask(taskId),
+		failureError: UnbilledProviderError,
 		classify: cloroTaskState,
 		describeFailure: (latest) => failureDetails(latest.response?.error ?? latest.task?.error),
 		describeStatus: (latest) => latest?.task?.status?.toUpperCase() ?? "unknown",
 		totalTimeoutMs: CLORO_DELIVERY_MINUTES * 60 * 1000,
 	});
-
-	return settled?.response ?? {};
 }
 
 // Meta's `searchSteps` is left out: it holds the labels shown to the user, not the queries that ran.
@@ -162,7 +169,8 @@ export const cloro: Provider = {
 			...task.params,
 		};
 
-		const response = await runAsyncTask(task.taskType, payload);
+		const settled = await runAsyncTask(task.taskType, payload);
+		const response = settled.response ?? {};
 		const answer = cloroAnswer(response) ?? {};
 
 		const citations: Citation[] = extractCitationsFromCloro(response);
@@ -175,6 +183,7 @@ export const cloro: Provider = {
 			// happened but no query strings came back.
 			webQueries: reportedWebQueries(webQueries, { searchProven: citations.length > 0 }),
 			modelVersion: typeof answer.model === "string" ? answer.model : undefined,
+			billedCredits: settled.credits?.creditsCharged ?? undefined,
 		};
 	},
 };

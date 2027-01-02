@@ -54,6 +54,27 @@ export function estimateRunCostUsd(provider: string | null, webSearchEnabled: bo
 	return base;
 }
 
+// A value outside numeric(12, 6) would lose the entire usage event.
+function validCost(cost: number | undefined): cost is number {
+	return typeof cost === "number" && cost >= 0 && cost <= 999999.999999;
+}
+
+export function runCostUsd(input: {
+	provider: string | null;
+	webSearchEnabled: boolean;
+	billedUsd?: number;
+	billedCredits?: number;
+}): number | null {
+	if (validCost(input.billedUsd)) return input.billedUsd;
+	if (input.provider === "cloro" && typeof input.billedCredits === "number" && input.billedCredits >= 0) {
+		if (input.billedCredits === 0) return 0;
+		const rate = Number(process.env.CLORO_USD_PER_CREDIT?.trim() || undefined);
+		const cost = input.billedCredits * rate;
+		if (validCost(cost)) return cost;
+	}
+	return estimateRunCostUsd(input.provider, input.webSearchEnabled);
+}
+
 export const PROJECTION_DAYS_PER_MONTH = 30;
 
 /** Self-hosted only, and as coarse as the estimates above, so present it as an estimate. */

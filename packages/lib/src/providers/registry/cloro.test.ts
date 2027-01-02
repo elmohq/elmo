@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { extractRun } from "../../text-extraction";
+import { UnbilledProviderError } from "../types";
 import { cloro } from "./cloro";
 
 /** What a run stores: extraction reads the payload, so a provider is right only if its payload yields this. */
@@ -140,6 +141,47 @@ describe("cloro provider", () => {
 		expect(stored(result).citations.map((c) => c.domain)).toEqual(["whathifi.com", "techradar.com"]);
 		expect(result.webQueries).toEqual(["recent speaker reviews"]);
 		expect(result.modelVersion).toBe("gpt-5-3-mini");
+	});
+
+	it.each([7, 0, null])("reports only the final Cloro charge of %s credits", async (creditsCharged) => {
+		vi.useFakeTimers();
+		vi.stubGlobal(
+			"fetch",
+			vi
+				.fn()
+				.mockResolvedValueOnce(
+					jsonResponse({ task: { id: "task-c", status: "QUEUED" }, credits: { creditsToCharge: 9 } }),
+				)
+				.mockResolvedValueOnce(
+					jsonResponse({
+						task: { id: "task-c", status: "COMPLETED" },
+						credits: { creditsToCharge: 9, creditsCharged },
+						response: CHATGPT_RESPONSE,
+					}),
+				),
+		);
+
+		const promise = cloro.run("chatgpt", "What is a well-reviewed speaker?");
+		await vi.runAllTimersAsync();
+
+		expect((await promise).billedCredits).toBe(creditsCharged ?? undefined);
+	});
+
+	it("leaves the charge unknown when the status lookup fails after submission", async () => {
+		vi.useFakeTimers();
+		vi.stubGlobal(
+			"fetch",
+			vi
+				.fn()
+				.mockResolvedValueOnce(jsonResponse({ task: { id: "task-c", status: "QUEUED" } }))
+				.mockResolvedValueOnce(jsonResponse({ error: "access denied" }, 403)),
+		);
+
+		const promise = cloro.run("chatgpt", "What is a well-reviewed speaker?");
+		const assertion = expect(promise).rejects.toThrow("Cloro task status request failed");
+		await vi.runAllTimersAsync();
+		await assertion;
+		await expect(promise).rejects.not.toBeInstanceOf(UnbilledProviderError);
 	});
 
 	it("maps Google AI Overview onto the Google Search task and unwraps the overview", async () => {
@@ -294,6 +336,7 @@ describe("cloro provider", () => {
 		);
 		await vi.runAllTimersAsync();
 		await assertion;
+		await expect(promise).rejects.toBeInstanceOf(UnbilledProviderError);
 	});
 
 	// Bing AI Mode answers some prompts with a list of results and no written

@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { estimateRunCostUsd, projectMonthlyTargetCostUsd } from "./cost";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { estimateRunCostUsd, projectMonthlyTargetCostUsd, runCostUsd } from "./cost";
 
 describe("estimateRunCostUsd", () => {
 	it("prices a run by provider", () => {
@@ -48,5 +48,49 @@ describe("projectMonthlyTargetCostUsd", () => {
 		expect(
 			projectMonthlyTargetCostUsd({ costPerRunUsd: null, enabledPrompts: 10, runsPerDay: 4, replication: 5 }),
 		).toBeNull();
+	});
+});
+
+describe("runCostUsd", () => {
+	afterEach(() => {
+		vi.unstubAllEnvs();
+	});
+
+	it("uses the dollars the provider billed over any estimate", () => {
+		expect(runCostUsd({ provider: "openrouter", webSearchEnabled: false, billedUsd: 0.0006 })).toBe(0.0006);
+	});
+
+	it("converts billed credits to dollars at the configured rate", () => {
+		vi.stubEnv("CLORO_USD_PER_CREDIT", "0.002");
+		expect(runCostUsd({ provider: "cloro", webSearchEnabled: true, billedCredits: 7 })).toBeCloseTo(0.014, 9);
+	});
+
+	it.each(["", "  ", "unknown", "-1", "Infinity", "1e6"])(
+		"keeps the estimate for an unusable credit rate %j",
+		(rate) => {
+			vi.stubEnv("CLORO_USD_PER_CREDIT", rate);
+			expect(runCostUsd({ provider: "cloro", webSearchEnabled: true, billedCredits: 7 })).toBe(
+				estimateRunCostUsd("cloro", true),
+			);
+		},
+	);
+
+	it("keeps a reported zero even without a credit rate", () => {
+		vi.stubEnv("CLORO_USD_PER_CREDIT", "");
+		expect(runCostUsd({ provider: "cloro", webSearchEnabled: true, billedCredits: 0 })).toBe(0);
+		expect(runCostUsd({ provider: "openrouter", webSearchEnabled: false, billedUsd: 0 })).toBe(0);
+	});
+
+	it.each([undefined, -1, Number.NaN, Number.POSITIVE_INFINITY, 1e6])(
+		"keeps the estimate when the reported cost is missing or invalid (%s)",
+		(billedUsd) => {
+			expect(runCostUsd({ provider: "openrouter", webSearchEnabled: false, billedUsd })).toBe(
+				estimateRunCostUsd("openrouter", false),
+			);
+		},
+	);
+
+	it("falls back to the flat estimate when the provider reported nothing", () => {
+		expect(runCostUsd({ provider: "brightdata", webSearchEnabled: true })).toBe(estimateRunCostUsd("brightdata", true));
 	});
 });

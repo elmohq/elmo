@@ -8,7 +8,12 @@ export interface ScrapeResult {
 	rawOutput: unknown;
 	webQueries: string[];
 	modelVersion?: string;
+	billedUsd?: number;
+	/** In the provider's own credits, not dollars. */
+	billedCredits?: number;
 }
+
+export class UnbilledProviderError extends Error {}
 
 export interface ProviderOptions {
 	webSearch?: boolean;

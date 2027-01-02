@@ -27,6 +27,7 @@ export type {
 	StructuredResearchResult,
 	TestResult,
 } from "./types";
+export { UnbilledProviderError } from "./types";
 
 const providerMap: Record<string, Provider> = {
 	searchapi,
