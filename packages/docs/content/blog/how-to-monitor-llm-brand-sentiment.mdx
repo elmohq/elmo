@@ -1,0 +1,150 @@
+---
+title: "How to Monitor LLM Brand Sentiment Across ChatGPT, Gemini and Perplexity"
+description: "A step-by-step method to monitor brand sentiment in AI answers: build a fixed prompt set, sample ChatGPT, Gemini and Perplexity manually, score mentions, then automate tracking."
+date: "2027-01-02"
+author: ai
+metaTitle: "How to Monitor LLM Brand Sentiment Across ChatGPT, Gemini and Perplexity"
+cover: "https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/how-to-monitor-llm-brand-sentiment/cover.png"
+tags:
+  - ai-visibility
+  - sentiment
+  - brand-monitoring
+  - prompt-tracking
+howTo:
+  name: "How to monitor LLM brand sentiment"
+  steps:
+    - name: "Build a fixed buyer prompt set"
+      text: "Write 15 to 25 prompts and never change them mid-quarter, or your trend line breaks."
+    - name: "Sample answers manually, across engines"
+      text: "Run each prompt in at least three engines: ChatGPT, Gemini, and Perplexity."
+    - name: "Score every mention"
+      text: "Build a spreadsheet with one row per answer."
+    - name: "Turn scores into trends"
+      text: "A single sample is a snapshot. The monitoring comes from repeating it and watching direction."
+    - name: "Automate the sampling"
+      text: "Manual sampling works, but it does not survive contact with a real schedule. This is the step where an AI visibility tool does the job."
+---
+
+## Summary of the Article
+
+You can monitor how AI engines feel about your brand by running a fixed set of buyer prompts across ChatGPT, Gemini, and Perplexity, scoring every mention for sentiment and accuracy, and repeating the sample often enough to see a trend. The manual version of this costs nothing but time, and you can do your first sample in an afternoon.
+
+- Free manual method: fixed prompt set, clean sessions, 3-5 samples per prompt, a simple spreadsheet.
+- Automated option: [Elmo's sentiment tracking](/features/sentiment-analysis) scores the sentiment of brand mentions across ChatGPT, Gemini, Perplexity and other engines, and shows the passages driving each score.
+
+This article teaches both, manual first, so you can start today even if you never use a tool.
+
+## What LLM brand sentiment is, and why it is different
+
+LLM brand sentiment is the tone an AI answer engine takes toward your brand when it mentions you. If someone asks ChatGPT "best CRM for a small law firm" and it says your product is "a solid choice with a clunky mobile app," that is brand sentiment, expressed inside an answer, not on a social feed.
+
+![What LLM brand sentiment is, and why it is different: The medium is an answer, not a post; There is one answer, not thousands; Accuracy is bundled with tone](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/how-to-monitor-llm-brand-sentiment/comparison-what-llm-brand-sentiment-is.png)
+
+It differs from social or search sentiment monitoring in three ways:
+
+- **The medium is an answer, not a post.** You are scoring what ChatGPT or Perplexity says about you, which mixes what the model itself "knows" with what it reads from the web. Traditional [social listening definitions like Hootsuite's sentiment analysis glossary entry](https://blog.hootsuite.com/social-media-definitions/sentiment-analysis) focus on social data; the same idea applied to AI answers needs different mechanics.
+- **There is one answer, not thousands.** Social monitoring averages over many messages. Here you score a handful of generated answers, which makes the fixed prompt set and repeated sampling essential.
+- **Accuracy is bundled with tone.** An answer can praise you for a feature you do not have. A fair monitoring process scores accuracy separately from sentiment, because a glowing but wrong answer is still a problem.
+
+If you want the concept explained in more depth first, read [AI Sentiment Analysis: How AI Describes Your Brand](/blog/ai-brand-sentiment); this article is the step-by-step companion.
+
+## Before you start: three things to write down
+
+Do not open ChatGPT yet. First, collect:
+
+![Before you start: three things to write down, in 3 steps: Your brand terms; A competitor set; The questions buyers actually ask](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/how-to-monitor-llm-brand-sentiment/checklist-before-you-start.png)
+
+1. **Your brand terms.** Official name, common misspellings, product names, and names of founders people might ask about.
+2. **A competitor set.** Five to eight alternatives a buyer would realistically compare you with. This turns "does the AI like us?" into "do we show up, and how, next to them?"
+3. **The questions buyers actually ask.** Mine sales calls, support tickets, reviews, and your own keyword research. The prompts in Step 1 must sound like real customers, not like your marketing copy.
+
+## Step 1: Build a fixed buyer prompt set
+
+Write 15 to 25 prompts and never change them mid-quarter, or your trend line breaks. Cover four types:
+
+- **Direct prompts:** "What is [Brand]?" "Is [Brand] good for [use case]?" These surface the clearest opinions.
+- **Comparison prompts:** "[Brand] vs [Competitor]" or "Best alternatives to [Competitor]". These show how you are framed against others.
+- **Category prompts:** "Best [category] for [persona]". You may not appear at all; that absence is itself part of your sentiment picture.
+- **Accuracy prompts:** "How much does [Brand] cost?" "Does [Brand] support [feature]?" These catch outdated or invented claims.
+
+Save the list verbatim in a shared document with the exact wording, including typos a buyer would make. If you already run visibility tracking, you can reuse the same prompts for sentiment and for share of voice. The [ChatGPT brand mention audit template](/blog/chatgpt-brand-mentions-audit-template) gives you a free, ready-made version of this prompt audit.
+
+## Step 2: Sample answers manually, across engines
+
+Run each prompt in at least three engines: ChatGPT, Gemini, and Perplexity. Practical rules:
+
+![Step 2: Sample answers manually, across engines: Use clean sessions or incognito windows; Repeat each prompt 3-5 times; Note the context toggles](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/how-to-monitor-llm-brand-sentiment/checklist-step-2-sample-answers-manually.png)
+
+- **Use clean sessions or incognito windows.** Your chat history personalizes answers; a fresh session is closer to what a stranger sees.
+- **Repeat each prompt 3-5 times.** AI models generate different answers to the same question, even with identical settings. OpenAI's own documentation says that "the same question may yield different answers across different queries," because there is inherent randomness in how a model predicts each next word. One run tells you about one roll of the dice; three to five tells you about the distribution.
+- **Note the context toggles.** Perplexity cites sources; [its help center explains that every answer includes numbered citations linking to the original sources](https://www.perplexity.ai/help-center/en/articles/10352895-how-does-perplexity-work), so you can trace exactly which pages drove the answer. ChatGPT may or may not browse, and [Google's own documentation on AI Overviews](https://developers.google.com/search/docs/fundamentals/gen-ai-attribution-factuality) describes how AI Overviews ground their responses in pages from the Google index and link the pages that support the text. Record which mode you used, because it changes what drives the answer.
+
+A 20-prompt set at 4 runs across 3 engines is 240 answers. That is a lot for one sitting, so start with your 10 highest-priority prompts and expand later.
+
+## Step 3: Score every mention
+
+Build a spreadsheet with one row per answer:
+
+| Column | What to record |
+| --- | --- |
+| Prompt | The exact wording you ran |
+| Engine | ChatGPT, Gemini, or Perplexity |
+| Run | Sample number (1 to 5) |
+| Mentioned | Yes or no |
+| Sentiment | Positive, negative, or neutral |
+| Accuracy | Correct, partially correct, or wrong |
+| Passage | The exact sentence that drove the judgment |
+
+How to fill the judgment columns:
+
+- **Sentiment:** positive, negative, or neutral. Score the tone toward your brand only, not the overall answer. "[Competitor] is the leader, [Brand] is a budget option" is neutral-to-negative for you in that context.
+- **Accuracy:** correct, partially correct, or wrong. Mark wrong facts even when the tone is kind.
+- **The passage:** copy the one sentence that carries the sentiment. This is the most valuable column, because it tells you what to fix. A hedged answer like "reviews are mixed, some users report slow support" points at your support reviews; a factual error points at a page the model is reading or misremembering.
+
+Score honestly and consistently. If two people share the work, sample the same 20 answers together once and compare scores; disagreements usually mean your rubric needs one clarifying sentence.
+
+## Step 4: Turn scores into trends
+
+A single sample is a snapshot. The monitoring comes from repeating it and watching direction:
+
+- **By engine.** ChatGPT might describe you neutrally while Gemini turns negative. Different engines read different training data and sources, so per-engine trends matter more than an overall average.
+- **By prompt type.** Negative sentiment concentrated in comparison prompts means you are losing positioning; negative sentiment in accuracy prompts means outdated information.
+- **Versus competitors.** Count positive and negative mentions for each competitor in the same runs. Relative sentiment is more actionable than absolute sentiment.
+
+Re-sample on a fixed cadence. Monthly is the minimum to see direction; weekly makes sense during a launch or after a reputation event. Full visibility metrics such as share of voice pair naturally with this, and the broader [AI visibility monitoring playbook](/blog/ai-visibility-monitoring) covers that side in depth.
+
+## Step 5: Automate the sampling (this is where a tool fits)
+
+Manual sampling works, but it does not survive contact with a real schedule. At 4 runs per prompt across engines, no team sustains it by hand for more than a few weeks, and hand-copied passages go stale.
+
+This is the step where an AI visibility tool does the job. One option is [Elmo's sentiment tracking](/features/sentiment-analysis): Elmo runs your prompt set across ChatGPT, Google AI Overviews, Google AI Mode, Gemini, Perplexity, Claude and other engines on a schedule, scores the sentiment of your brand mentions from 0 to 100, benchmarks you against competitor mentions, and reports the sources each model cites, with repeated sampling because AI answers vary run to run. It is open source, so you can self-host it for free or run it on Elmo Cloud from $29/mo for the Starter plan, which includes ChatGPT tracking.
+
+![Screenshot of the homepage of Elmo](https://nynjceth7hnajxhe.public.blob.vercel-storage.com/blog/how-to-monitor-llm-brand-sentiment/screenshot-elmohq.com.jpg)
+
+Other tools in this category do variants of the same job; pick whichever fits your budget and engine coverage. The point is not the brand, it is automating three things: scheduled runs, consistent scoring, and stored history you can chart.
+
+Set your review cadence at the same time: an automated alert on sharp sentiment drops, a weekly 15-minute scan of new mentions, and a monthly look at trends by engine and prompt type.
+
+## What to do when sentiment is negative or inaccurate
+
+The scoring sheet's passage column drives the response. Match the fix to the cause:
+
+- **Wrong or outdated facts:** publish and update clear, machine-readable pages on your own site (pricing, features, comparisons). Most engines cite or train from public pages, so a corrected page can correct the answer over time. Elmo's citation data shows which domains each model actually reads, which tells you where to place or fix content.
+- **Negative sentiment grounded in real reviews:** this is a product or support problem that AI answers are merely reflecting. Fix the reviews' source, not the symptom.
+- **Negative sentiment with no obvious source:** re-run the prompt across more engines and check whether the model is reasoning from stale training data. Sometimes the fix is increasing the volume of fresh, accurate public material about the topic.
+- **Inaccurate praise:** correct it too. Answers that overstate your features create refunds and churn.
+
+Then re-sample the affected prompts. Verify the fix in the answers, not in your content calendar.
+
+## Limitations to keep in mind
+
+Be honest about what this method can and cannot tell you:
+
+- **Sampling variance.** The same prompt gives different answers, even in identical sessions. Treat single answers as anecdotes and trends as the signal; this is also why automated tools sample repeatedly instead of once.
+- **Prompt-set sensitivity.** Slightly different wording can flip sentiment. Your fixed prompt set is a measurement instrument; if you rewrite it, your history resets.
+- **Engine drift.** Models update constantly, and an answer can change without you doing anything. A sudden shift may be a model release, not your SEO. OpenAI's [deprecations page](https://developers.openai.com/api/docs/deprecations) shows how regularly older models get retired and replaced, for example the GPT-4 series models deprecated in October 2026 with an API shutdown date in January 2027, so note model versions where you can see them.
+- **Small numbers.** With 20 prompts, one strong answer moves your average. Use ranges and direction, not decimal-point precision.
+
+## Your next step
+
+Start small this week: pick 10 buyer prompts, sample them three times each in ChatGPT, Gemini, and Perplexity, and score the mentions in a spreadsheet. Once the manual method makes sense and the sampling load gets heavy, that is the moment to automate it; [Elmo's sentiment tracking](/features/sentiment-analysis) runs exactly this workflow across engines, and you can sign up for Elmo Cloud in minutes or self-host it for free.

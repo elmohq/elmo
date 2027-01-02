@@ -373,10 +373,67 @@ function multiLlmPageCopy(tools: Competitor[]): FeaturePageCopy {
 	};
 }
 
+function sentimentPageCopy(tools: Competitor[]): FeaturePageCopy {
+	const key: FeatureKey = "sentimentAnalysis";
+	const count = tools.length;
+	const elmoPrice = elmoStartingPlan(key).monthlyPriceUsd;
+	const startingPrice = (name: string) => {
+		const price = tools.find((t) => t.name === name)?.pricing?.startingPrice;
+		if (!price) throw new Error(`No starting price for ${name}`);
+		return price;
+	};
+	return {
+		heading: `LLM Brand Sentiment Monitoring: ${count} AI Visibility Tools Compared (2026)`,
+		metaDescription: `${count} AI visibility tools with LLM brand sentiment monitoring, compared on scoring detail, real-time tracking, engine coverage, and pricing, including Elmo, the open-source option.`,
+		summary: {
+			heading: "Summary of the Article",
+			blocks: [
+				"LLM brand sentiment monitoring means tracking how AI answers like ChatGPT, Claude, and Google AI Overviews talk about your brand, and whether those mentions are positive or negative. Most AI visibility tools score each answer that names you. The differences are in the scoring detail, engine coverage, and price.",
+				[
+					`Best for open-source, self-hosted tracking: [Elmo](/features/sentiment-analysis) - scores every answer that names you and shows the passages behind each score; Elmo Cloud from $${elmoPrice}/mo, or free to self-host.`,
+					"Best for enterprise AI marketing suites: [Profound](https://www.tryprofound.com/) - answer engine tracking with prompt volumes and agents; custom pricing.",
+					`Best for actions and reporting: [Peec AI](https://peec.ai/) - Berlin-based tracker with actions, an agent, and a Data Studio connector; from ${startingPrice("Peec AI")}.`,
+					`Best for budget self-serve tracking: [OtterlyAI](https://otterly.ai/) - credit-based monitoring on engines you pick from 12; from ${startingPrice("OtterlyAI")}.`,
+				],
+			],
+		},
+		lead: `${count} of the AI visibility tools we track offer sentiment analysis, including ${formatList(tools.map((t) => t.name))}. LLM brand sentiment monitoring is what they all share: running prompts across AI engines, spotting the answers that name your brand, and scoring how each one talks about you. Elmo includes it too, as an open-source tool you can self-host for free.`,
+		introSections: [
+			{
+				heading: "AI Brand Sentiment Analysis Tools: How They Compare",
+				blocks: [
+					"Sentiment analysis in these tools is not one thing. It differs in three ways, based on what each entry on this page describes.",
+					[
+						"Scoring detail: some tools give a single score per answer, while others show the specific passages behind the score. Elmo scores every answer that names your brand and shows those passages, so you can see what drove a positive or negative reading.",
+						"Coverage: some tools track sentiment across a broad set of engines. Others concentrate on a few, like [Rankscale](https://rankscale.ai/) with seventeen engines or [Knowatoa](https://knowatoa.com/) with eight.",
+						"Framing: tools like [Gumshoe](https://www.gumshoe.ai/) fold sentiment into persona-based audits, while [Genrank](https://genrank.io/) pairs ChatGPT tracking with off-site sentiment.",
+					],
+				],
+			},
+			{
+				heading: "Real-Time AI Brand Sentiment Tracking",
+				blocks: [
+					"Real-time AI brand sentiment tracking means you see sentiment shifts in AI answers as they happen, rather than in a monthly report. In practice, freshness comes down to two things: how often a tool re-runs its prompts, and whether it alerts you when sentiment moves.",
+					"Mention tracking and sentiment analysis go together here. A tool first finds the AI answers that mention your brand, then scores how each mention reads. Among the tools compared on this page, [Promptwatch](https://promptwatch.com/) collects answers from the live consumer apps, and several others include [email alerts](/ai-visibility-tools/features/email-alerts) for fast-moving changes. Elmo scores each new answer that names you, with the passages behind every score; see Elmo's [AI brand sentiment tracking](/features/sentiment-analysis) for how that works in detail.",
+				],
+			},
+			{
+				heading: "AI Search Sentiment: What It Is",
+				blocks: [
+					'AI search sentiment is the tone AI engines use when they talk about your brand. If ChatGPT calls your product "reliable" and Perplexity lists known complaints, those are two different sentiment readings, and both shape what buyers believe before they ever reach your site. For a plain definition of [what AI brand sentiment is](/glossary/ai-brand-sentiment), see the glossary, or read [how AI sentiment analysis works](/blog/ai-brand-sentiment) step by step. If your need is broader than sentiment, the guide to the [best AI brand monitoring tools](/blog/best-ai-brand-monitoring-tools) covers the wider tool landscape.',
+				],
+			},
+		],
+		topPicksHeading: `Top ${getTopPicks(key, tools).length} LLM Brand Sentiment Monitoring Tools`,
+		toolListHeading: "Tools That Offer This Feature",
+	};
+}
+
 export function getFeaturePageCopy(key: FeatureKey, tools: Competitor[]): FeaturePageCopy {
 	if (key === "googleAiOverviews") return aiOverviewsPageCopy(tools);
 	if (key === "perplexity") return perplexityPageCopy(tools);
 	if (key === "multiLlmTracking") return multiLlmPageCopy(tools);
+	if (key === "sentimentAnalysis") return sentimentPageCopy(tools);
 	return {
 		heading: getFeatureListHeading(key, tools.length),
 		topPicksHeading: `Top ${getTopPicks(key, tools).length} Picks`,
@@ -384,7 +441,34 @@ export function getFeaturePageCopy(key: FeatureKey, tools: Competitor[]): Featur
 	};
 }
 
+function sentimentPageFaqs(tools: Competitor[]): FaqItem[] {
+	const [which, what, ...rest] = getFeatureFaqs("sentimentAnalysis", tools);
+	const elmoPrice = elmoStartingPlan("sentimentAnalysis").monthlyPriceUsd;
+	const leaders = 5;
+	return [
+		which,
+		{
+			...what,
+			answer: `${what.answer} The tools on this page score each AI answer that mentions your brand as positive, negative, or neutral.`,
+		},
+		{
+			question: "How do I monitor LLM brand sentiment?",
+			answer: `Pick a tool that runs your prompts across the AI engines you care about, scores every answer that names your brand, and shows the wording behind each score. Elmo does this as an open-source tool you can self-host for free or run on Elmo Cloud from $${elmoPrice}/mo; Profound, Peec AI, and AirOps are the leading paid options on this page.`,
+		},
+		{
+			question: "Which AI visibility tool measures sentiment?",
+			answer: `${formatList(
+				tools.map((t) => t.name),
+				leaders,
+				false,
+			)} all measure sentiment, plus ${tools.length - leaders} more listed on this page. Elmo measures it too, and shows the passages behind each score so you can check the reading yourself.`,
+		},
+		...rest,
+	];
+}
+
 export function getFeaturePageFaqs(key: FeatureKey, tools: Competitor[]): FaqItem[] {
+	if (key === "sentimentAnalysis") return sentimentPageFaqs(tools);
 	const faqs = getFeatureFaqs(key, tools);
 	if (key !== "multiLlmTracking") return faqs;
 	const [first, ...rest] = faqs;
