@@ -1,7 +1,7 @@
 ---
 title: Telemetry
 description: What Elmo's CLI and local deployment collect, how it is identified, and how to disable it.
-updated: 2026-08-26
+updated: 2026-12-29
 ---
 
 Elmo collects a small amount of usage data to help us understand which
@@ -30,6 +30,9 @@ combination of:
   providers are configured)
 - **Feature counts** from the web app — e.g. number of prompts edited,
   brands created, reports run. Counts only, never the names or text.
+- **Web app analytics** — things like page views, clicks,
+  performance, and browser details, using a random browser ID stored in
+  cookies and local storage.
 - **IP address** — PostHog records the request IP on each event and uses
   it for approximate geolocation.
 
@@ -50,6 +53,8 @@ intent; the event still goes to the same PostHog project.
 - API keys, `.env` contents, or any secrets
 - Brand names, prompt text, or scraped responses
 - File paths, repo paths, or hostnames
+- Names or emails of people who sign in to your deployment
+- Page URLs, page titles, or the text on a page
 - Logs or stack traces
 
 ## How to disable it

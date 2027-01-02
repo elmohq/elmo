@@ -28,6 +28,8 @@ export interface AnalyticsConfig {
 	plausibleDomain?: string;
 	clarityProjectId?: string;
 	posthogKey?: string;
+	/** Set on deployments we don't operate, where analytics must not identify people or brands. */
+	selfHosted?: { deploymentId?: string };
 	/** Only set on deployments we operate (cloud and demo). */
 	crispWebsiteId?: string;
 }

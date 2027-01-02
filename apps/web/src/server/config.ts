@@ -4,6 +4,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { CRISP_WEBSITE_ID } from "@workspace/config/constants";
 import { getDeploymentModeFromEnv, getEnvValidationState } from "@workspace/config/env";
+import { isElmoHosted } from "@workspace/config/legal";
 import type { ClientConfig } from "@workspace/config/types";
 import { getDeployment } from "@workspace/deployment";
 import { getDefaultDelayHours } from "@workspace/lib/constants";
@@ -28,6 +29,12 @@ const POSTHOG_PUBLIC_KEY = "phc_Jhx9LnI9cTDFHpQmpOzJSDTW127qD9pFU65KRnYym6z";
 function resolvePosthogKey(): string | undefined {
 	if (process.env.DISABLE_TELEMETRY) return undefined;
 	return process.env.VITE_POSTHOG_KEY ?? POSTHOG_PUBLIC_KEY;
+}
+
+// Read from the env because READ_ONLY makes a self-hosted install resolve to mode "demo".
+export function resolveSelfHosted(): { deploymentId?: string } | undefined {
+	if (isElmoHosted(getDeploymentModeFromEnv())) return undefined;
+	return { deploymentId: process.env.DEPLOYMENT_ID || undefined };
 }
 
 export function resolveCrispWebsiteId(): string | undefined {
@@ -56,6 +63,7 @@ export const getClientConfig = createServerFn({ method: "GET" }).handler(async (
 			plausibleDomain: process.env.VITE_PLAUSIBLE_DOMAIN,
 			clarityProjectId: process.env.VITE_CLARITY_PROJECT_ID,
 			posthogKey: resolvePosthogKey(),
+			selfHosted: resolveSelfHosted(),
 			crispWebsiteId: resolveCrispWebsiteId(),
 		},
 		defaultDelayHours: getDefaultDelayHours(),

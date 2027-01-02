@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { resolveCrispWebsiteId } from "../config";
+import { resolveCrispWebsiteId, resolveSelfHosted } from "../config";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -22,5 +22,21 @@ describe("resolveCrispWebsiteId", () => {
 		vi.stubEnv("READ_ONLY", "true");
 
 		expect(resolveCrispWebsiteId()).toBeUndefined();
+	});
+});
+
+describe("resolveSelfHosted", () => {
+	it.each(["cloud", "demo"])("is unset in %s mode", (mode) => {
+		vi.stubEnv("DEPLOYMENT_MODE", mode);
+
+		expect(resolveSelfHosted()).toBeUndefined();
+	});
+
+	it.each(["local", "whitelabel"])("returns the deployment ID in %s mode, even when read-only", (mode) => {
+		vi.stubEnv("DEPLOYMENT_MODE", mode);
+		vi.stubEnv("READ_ONLY", "true");
+		vi.stubEnv("DEPLOYMENT_ID", "install-id");
+
+		expect(resolveSelfHosted()).toEqual({ deploymentId: "install-id" });
 	});
 });

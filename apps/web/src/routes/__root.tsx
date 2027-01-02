@@ -154,6 +154,7 @@ function RootComponent() {
 	const { envValidation, clientConfig, consentRegion } = Route.useRouteContext();
 	const clarityProjectId = clientConfig?.analytics?.clarityProjectId;
 	const posthogKey = clientConfig?.analytics?.posthogKey;
+	const selfHosted = Boolean(clientConfig?.analytics?.selfHosted);
 	const mode = clientConfig?.mode;
 	const asksForConsent = isElmoHosted(mode);
 	// Null until the browser resolves it — the time-zone fallback would read the
@@ -165,14 +166,14 @@ function RootComponent() {
 		if (asksForConsent) setConsentRequired(required);
 
 		const stops = [
-			posthogKey ? initAnalytics(posthogKey, required) : undefined,
+			posthogKey ? initAnalytics(posthogKey, required, selfHosted) : undefined,
 			clarityProjectId ? initClarity(clarityProjectId, required) : undefined,
 			asksForConsent ? initAdTags(required) : undefined,
 		];
 		return () => {
 			for (const stop of stops) stop?.();
 		};
-	}, [posthogKey, clarityProjectId, asksForConsent, consentRegion]);
+	}, [posthogKey, selfHosted, clarityProjectId, asksForConsent, consentRegion]);
 
 	const pathname = useLocation({ select: (location) => location.pathname });
 	useEffect(() => {

@@ -1,5 +1,5 @@
 import { onAnalyticsConsent } from "@workspace/ui/lib/cookie-consent";
-import type { PostHog } from "posthog-js";
+import type { CaptureResult, PostHog, PostHogConfig } from "posthog-js";
 
 const POSTHOG_HOST = "https://var.elmohq.com";
 
@@ -26,7 +26,37 @@ function send(call: (posthog: PostHog) => void): void {
 	else if (loading && allowed) queuedEvents.push(call);
 }
 
-function load(apiKey: string): Promise<void> {
+/** Removes the hostname, query string, and organization and brand slugs from every URL in an event. */
+export function redactUrls(event: CaptureResult | null): CaptureResult | null {
+	if (!event) return null;
+	const properties = JSON.stringify(event.properties)
+		.replace(/\?[^"\\]*/g, "")
+		.replace(/\/org\/[^/"\\]+/g, () => "/org/$org")
+		.replace(/\/brand\/[^/"\\]+/g, () => "/brand/$brand")
+		.replaceAll(`//${window.location.host}`, "//self-hosted");
+	return { ...event, properties: JSON.parse(properties), $set_once: undefined };
+}
+
+const SELF_HOSTED_OPTIONS: Partial<PostHogConfig> = {
+	mask_all_text: true,
+	mask_all_element_attributes: true,
+	capture_exceptions: false,
+	// Flag requests bypass before_send.
+	advanced_disable_feature_flags: true,
+	property_denylist: [
+		"title",
+		"$host",
+		"$referrer",
+		"$referring_domain",
+		"$session_entry_host",
+		"$session_entry_referrer",
+		"$session_entry_referring_domain",
+		"$external_click_url",
+	],
+	before_send: redactUrls,
+};
+
+function load(apiKey: string, selfHosted: boolean): Promise<void> {
 	loading ??= import("posthog-js").then(({ default: posthog }) => {
 		posthog.init(apiKey, {
 			api_host: POSTHOG_HOST,
@@ -39,6 +69,7 @@ function load(apiKey: string): Promise<void> {
 			// Opting out then also deletes PostHog's cookie and localStorage
 			// entries, rather than leaving the identifier behind.
 			opt_out_persistence_by_default: true,
+			...(selfHosted && SELF_HOSTED_OPTIONS),
 		});
 		instance = posthog;
 	});
@@ -71,11 +102,11 @@ function sync(): void {
  * Start analytics if the visitor's consent allows it, and keep following that
  * answer for the rest of the session. Returns an unsubscribe.
  */
-export function initAnalytics(apiKey: string, consentRequired: boolean): () => void {
+export function initAnalytics(apiKey: string, consentRequired: boolean, selfHosted: boolean): () => void {
 	return onAnalyticsConsent(consentRequired, (answer) => {
 		allowed = answer;
 		if (answer) {
-			void load(apiKey).then(sync);
+			void load(apiKey, selfHosted).then(sync);
 		} else {
 			queuedEvents.length = 0;
 			sync();

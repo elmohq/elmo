@@ -52,16 +52,16 @@ function AuthedLayout() {
 		if (!user || impersonating || identifiedRef.current === user.id) return;
 		identifiedRef.current = user.id;
 
-		identifyUser(user.id, {
-			email: user.email,
-			name: user.name,
+		const selfHosted = context.clientConfig?.analytics?.selfHosted;
+		identifyUser(selfHosted?.deploymentId ?? user.id, {
+			...(!selfHosted && { email: user.email, name: user.name }),
 			deployment_mode: context.clientConfig?.mode,
 		});
 		setPersonProperties({
 			deployment_mode: context.clientConfig?.mode,
 		});
 		identifyCrispUser({ id: user.id, email: user.email, name: user.name });
-	}, [context.session?.user, context.clientConfig?.mode, impersonating]);
+	}, [context.session?.user, context.clientConfig, impersonating]);
 
 	return <Shell />;
 }
