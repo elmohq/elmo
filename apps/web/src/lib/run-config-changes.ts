@@ -4,8 +4,7 @@
  * A platform or premium model that was just added has no run history, so its
  * target is due the moment it is saved — waiting out the cadence leaves the
  * customer looking at a setting that hasn't taken effect. Dropping one, or
- * saving with nothing changed, earns nothing: the cycle it would trigger is
- * paid provider calls for answers already on file.
+ * saving with nothing changed, earns nothing.
  */
 
 /**
@@ -18,9 +17,7 @@ export function addedPlatforms(previous: string[] | null, next: string[] | null,
 }
 
 /**
- * Prompts that gained a premium model in a save. Prompts created by the same
- * save are excluded — their chain starts immediately anyway, and expediting a
- * job that doesn't exist yet would race it.
+ * Existing prompts that gained a premium model in a save.
  */
 export function promptsGainingPremium(
 	before: Map<string, { premiumModels: string[] }>,

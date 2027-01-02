@@ -13,6 +13,14 @@ export function getRunsPerPrompt(): number {
 	return parsed;
 }
 
+const PROVIDER_CONCURRENCY_FALLBACK = 30;
+
+/** How many prompt and model pairs may be out with one provider at once, across every worker. */
+export function getProviderConcurrency(): number {
+	const parsed = Number(process.env.PROVIDER_CONCURRENCY);
+	return Number.isInteger(parsed) && parsed >= 1 ? parsed : PROVIDER_CONCURRENCY_FALLBACK;
+}
+
 export const DEFAULT_DELAY_HOURS_FALLBACK = 24;
 
 /** Server-only; client code reads clientConfig.defaultDelayHours. */

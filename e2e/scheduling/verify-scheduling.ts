@@ -20,8 +20,15 @@ const boss = new PgBoss(DATABASE_URL);
 boss.on("error", () => {});
 await boss.start();
 
-async function sendJob(promptId: string) {
-  await boss.send("process-prompt", { promptId }, { retryLimit: 0, expireInSeconds: 900 });
+/** The pass that also runs every minute by itself. */
+async function schedulePrompts() {
+  await boss.send("schedule-prompts", {});
+}
+
+/** `run_requested_at` is what the admin page's Run Now sets. */
+async function requestRuns(promptId: string) {
+  await client.query("UPDATE prompt_target_attempts SET run_requested_at = now() WHERE prompt_id = $1", [promptId]);
+  await schedulePrompts();
 }
 
 async function runCount(promptId: string): Promise<number> {
@@ -53,7 +60,7 @@ if (scenario === "local") {
     "INSERT INTO prompts (brand_id, value, enabled) VALUES ('default', 'scheduling e2e — local volume', true) RETURNING id",
   );
   try {
-    await sendJob(prompt.id);
+    await schedulePrompts();
     await waitFor(async () => (await runCount(prompt.id)) > 0, 120000, "first runs");
     await new Promise((r) => setTimeout(r, 5000));
     const count = await runCount(prompt.id);
@@ -62,15 +69,20 @@ if (scenario === "local") {
       "SELECT DISTINCT model, version FROM prompt_runs WHERE prompt_id = $1", [prompt.id]);
     assert(rows.length === 1 && rows[0].model === "stub" && rows[0].version === "stub", "runs carry the stub target");
 
-    await sendJob(prompt.id);
+    await schedulePrompts();
     await new Promise((r) => setTimeout(r, 8000));
     const after = await runCount(prompt.id);
-    assert(after === RUNS_PER_PROMPT, `cadence enforcement: an immediate duplicate adds no runs (got ${after})`);
+    assert(after === RUNS_PER_PROMPT, `cadence enforcement: another pass adds no runs (got ${after})`);
 
-    const { rows: pending } = await client.query(
-      "SELECT COUNT(*)::int AS n FROM pgboss.job WHERE name='process-prompt' AND state='created' AND data->>'promptId' = $1",
-      [prompt.id]);
-    assert(pending[0].n >= 1, "chain alive: a future job is scheduled");
+    await requestRuns(prompt.id);
+    await waitFor(async () => (await runCount(prompt.id)) > RUNS_PER_PROMPT, 120000, "requested runs");
+    await new Promise((r) => setTimeout(r, 5000));
+    const requested = await runCount(prompt.id);
+    assert(requested === 2 * RUNS_PER_PROMPT, `run now: a requested run happens once, mid-cadence (got ${requested})`);
+
+    const { rows: [{ legacy }] } = await client.query(
+      "SELECT COUNT(*)::int AS legacy FROM pgboss.queue WHERE name = 'process-prompt'");
+    assert(legacy === 0, "upgrade: the queue older workers rescheduled themselves through is gone");
   } finally {
     await client.query("DELETE FROM usage_events WHERE prompt_id = $1", [prompt.id]);
     await client.query("DELETE FROM prompt_runs WHERE prompt_id = $1", [prompt.id]);
@@ -96,7 +108,7 @@ if (scenario === "local") {
   const { rows: [prompt] } = await client.query(
     "INSERT INTO prompts (brand_id, value, enabled, premium_models) VALUES ('cloudbrand-1', 'scheduling e2e — cloud policy', true, '{claude}') RETURNING id");
 
-  await sendJob(prompt.id);
+  await schedulePrompts();
   await waitFor(async () => (await runCount(prompt.id)) > 0, 120000, "cloud runs");
   await new Promise((r) => setTimeout(r, 5000));
   const { rows: runs } = await client.query(
@@ -113,9 +125,9 @@ if (scenario === "local") {
     [prompt.id]);
   assert(usage.n === 3, `usage metering: one attributable event per provider call (got ${usage.n})`);
 
-  await sendJob(prompt.id);
+  await schedulePrompts();
   await new Promise((r) => setTimeout(r, 8000));
-  assert((await runCount(prompt.id)) === 3, "cloud cadence: an immediate duplicate adds nothing");
+  assert((await runCount(prompt.id)) === 3, "cloud cadence: another pass adds nothing");
 
   await client.query("UPDATE subscription SET status = 'canceled' WHERE id = 'sub-verify-1'");
   // prompt_runs is append-only (a trigger rejects updates); a replica session skips
@@ -124,16 +136,18 @@ if (scenario === "local") {
   await client.query("SET LOCAL session_replication_role = replica");
   await client.query("UPDATE prompt_runs SET created_at = created_at - interval '2 days' WHERE prompt_id = $1", [prompt.id]);
   await client.query("COMMIT");
-  await sendJob(prompt.id);
+  await client.query(
+    "UPDATE prompt_target_attempts SET last_attempt_at = last_attempt_at - interval '2 days' WHERE prompt_id = $1", [prompt.id]);
+  await schedulePrompts();
   await new Promise((r) => setTimeout(r, 8000));
   assert((await runCount(prompt.id)) === 3, "canceled org: due targets do not run");
 
   await client.query("UPDATE subscription SET status = 'active' WHERE id = 'sub-verify-1'");
-  await boss.send("schedule-maintenance", { source: "verify" }, { retryLimit: 0 });
+  await schedulePrompts();
   await waitFor(async () => (await runCount(prompt.id)) >= 6, 120000, "revival runs");
   await new Promise((r) => setTimeout(r, 5000));
   const revived = await runCount(prompt.id);
-  assert(revived === 6, `resubscribe: maintenance revives the chain and due targets run (got ${revived})`);
+  assert(revived === 6, `resubscribe: due targets run again (got ${revived})`);
 } else {
   console.error("scenario must be local or cloud");
   process.exit(2);

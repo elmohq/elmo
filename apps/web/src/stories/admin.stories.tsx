@@ -6,7 +6,12 @@ import { BrandDetail } from "@/components/admin/brand-detail";
 import { SearchBox } from "@/components/admin/brand-filters";
 import { DelayOverrideDialog } from "@/components/admin/delay-override-dialog";
 import { Route } from "@/routes/_authed/admin/index";
-import { setMockAdminBrandDetail, setMockLastCheckAt, updateDelayOverrideFn } from "./_mocks/server-admin";
+import {
+	runPromptNowFn,
+	setMockAdminBrandDetail,
+	setMockLastCheckAt,
+	updateDelayOverrideFn,
+} from "./_mocks/server-admin";
 
 const meta = { title: "Pages/Admin" } satisfies Meta;
 
@@ -14,16 +19,22 @@ export default meta;
 
 const hoursFromNow = (hours: number) => new Date(Date.now() + hours * 3_600_000).toISOString();
 
-const failingPrompt = (failedCycles: number) => ({
+const failingPrompt = (failures: number) => ({
 	platformError: null,
-	targetColumns: [{ key: "chatgpt", label: "ChatGPT" }],
+	targetColumns: [
+		{ key: "chatgpt", label: "ChatGPT" },
+		{ key: "claude", label: "Claude" },
+	],
 	prompts: [
 		{
 			id: "prompt-1",
 			value: "best running shoes",
 			enabled: true,
-			targets: { chatgpt: { lastRunAt: hoursFromNow(-30), isLate: true } },
-			job: { state: "created" as const, startAfter: hoursFromNow(1), isDue: false, failedCycles },
+			targets: {
+				chatgpt: { lastRunAt: hoursFromNow(-30), isLate: true },
+				claude: { lastRunAt: hoursFromNow(-1), isLate: false },
+			},
+			nextRun: { state: "scheduled" as const, at: hoursFromNow(1), failures },
 		},
 	],
 });
@@ -51,12 +62,13 @@ export const RunNowAgainAfterAFailure: StoryObj = {
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await userEvent.click(await canvas.findByRole("button", { name: "Run Now" }));
+		await userEvent.click(await canvas.findByRole("button", { name: "Run Late Models" }));
 		await expect(await canvas.findByRole("button", { name: "Queued" })).toBeDisabled();
+		await expect(runPromptNowFn).toHaveBeenLastCalledWith({ data: { promptId: "prompt-1", targetKeys: ["chatgpt"] } });
 
 		setMockAdminBrandDetail(failingPrompt(2));
 		await userEvent.click(canvas.getByRole("button", { name: "Refresh" }));
-		await expect(await canvas.findByRole("button", { name: "Run Now" })).toBeEnabled();
+		await expect(await canvas.findByRole("button", { name: "Run Late Models" })).toBeEnabled();
 	},
 };
 

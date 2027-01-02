@@ -2,21 +2,26 @@ import type { Entitlements } from "@workspace/config/entitlements";
 import { getModelMeta } from "@workspace/config/models";
 import { parseScrapeTargets } from "@workspace/config/scrape-targets";
 import { getDefaultDelayHours } from "@workspace/lib/constants";
+import { orgsOverDailyCeiling } from "@workspace/lib/daily-ceiling";
 import { db } from "@workspace/lib/db/db";
 import { brands, organization, promptRuns, prompts, rollupPromptRuns, usageEvents } from "@workspace/lib/db/schema";
 import { getOrgBillingStates, getOrgEntitlements, type OrgBillingState } from "@workspace/lib/entitlements";
-import { PROCESS_PROMPT_QUEUE } from "@workspace/lib/queues/prompt-jobs";
+import { RUN_TARGET_QUEUE, SCHEDULE_PROMPTS_QUEUE } from "@workspace/lib/queues/target-jobs";
 import {
 	computePoolPositions,
+	isDue,
 	lastRunQueryWindowMs,
+	nextAttemptAt,
 	OVERDUE_ALERT_GRACE_MS,
 	type PromptRunPlan,
 	resolveBrandPromptRunPlans,
 	slowestIntervalHours,
+	type TargetAttempt,
 	type TargetPlan,
 	targetKey,
 	targetOverdueStatus,
 } from "@workspace/lib/run-policy";
+import { loadAttempts, loadEnabledPromptAttempts, requestRuns } from "@workspace/lib/target-attempts";
 import { and, eq, gt, inArray, max, min, type SQL, sql } from "drizzle-orm";
 import {
 	ADMIN_BRAND_STATUSES,
@@ -30,8 +35,10 @@ import {
 	statusGroup,
 } from "@/lib/admin/brand-status";
 import { adminDayWindow, condenseDays, type DayWindow, trendStepDays } from "@/lib/admin/trends";
+import { wakeScheduler } from "@/lib/job-scheduler";
 import type { LookbackPeriod } from "@/lib/lookback";
 import { m } from "@/paraglide/messages";
+import { hasQueueTables, loadRunningTargets } from "@/server/queue-state";
 
 async function rowsOf<T>(query: SQL): Promise<T[]> {
 	return (await db.execute(query)).rows as T[];
@@ -150,7 +157,7 @@ async function loadBrandHealth(
 		}
 	}
 
-	const [lastRuns, failing] = await Promise.all([loadRecentRuns(plans), loadFailingPrompts()]);
+	const [lastRuns, failing] = await Promise.all([loadRecentRuns(plans), loadFailingPrompts(plans)]);
 	const now = Date.now();
 	return new Map(
 		running.map(({ id }) => {
@@ -453,28 +460,22 @@ export interface AdminProviderHealth {
 
 export interface AdminSystemHealth {
 	lastCheckAt: string | null;
-	queue: { waiting: number; running: number; scheduled: number } | null;
+	queue: { waiting: number; running: number } | null;
 	providers: AdminProviderHealth[];
-}
-
-async function hasQueueTables(): Promise<boolean> {
-	const [row] = await rowsOf<{ exists: boolean }>(sql`SELECT to_regclass('pgboss.job') IS NOT NULL AS exists`);
-	return row?.exists ?? false;
 }
 
 async function loadQueue(): Promise<Pick<AdminSystemHealth, "lastCheckAt" | "queue">> {
 	if (!(await hasQueueTables())) return { lastCheckAt: null, queue: null };
 	const [[queue], [check]] = await Promise.all([
-		rowsOf<{ waiting: number; running: number; scheduled: number }>(sql`
+		rowsOf<{ waiting: number; running: number }>(sql`
 			SELECT
-				(count(*) FILTER (WHERE state IN ('created', 'retry') AND start_after <= now()))::int AS waiting,
-				(count(*) FILTER (WHERE state = 'active'))::int AS running,
-				(count(*) FILTER (WHERE state IN ('created', 'retry') AND start_after > now()))::int AS scheduled
+				(count(*) FILTER (WHERE state IN ('created', 'retry')))::int AS waiting,
+				(count(*) FILTER (WHERE state = 'active'))::int AS running
 			FROM pgboss.job
-			WHERE name = ${PROCESS_PROMPT_QUEUE} AND state IN ('created', 'retry', 'active')
+			WHERE name = ${RUN_TARGET_QUEUE} AND state IN ('created', 'retry', 'active')
 		`),
 		rowsOf<{ at: Date | string | null }>(sql`
-			SELECT max(completed_on) AS at FROM pgboss.job WHERE name = 'schedule-maintenance' AND state = 'completed'
+			SELECT max(completed_on) AS at FROM pgboss.job WHERE name = ${SCHEDULE_PROMPTS_QUEUE} AND state = 'completed'
 		`),
 	]);
 	return {
@@ -520,12 +521,19 @@ export interface AdminTargetStatus {
 	isLate: boolean;
 }
 
+interface AdminNextRun {
+	/** `held` is due but waiting for the organization to drop below its daily run ceiling. */
+	state: "running" | "queued" | "scheduled" | "held";
+	at: string;
+	failures: number;
+}
+
 export interface AdminPromptStatus {
 	id: string;
 	value: string;
 	enabled: boolean;
 	targets: Record<string, AdminTargetStatus>;
-	job: { state: "created" | "active" | "retry"; startAfter: string; isDue: boolean; failedCycles: number } | null;
+	nextRun: AdminNextRun | null;
 }
 
 export interface AdminBrandDetail {
@@ -534,42 +542,54 @@ export interface AdminBrandDetail {
 	platformError: string | null;
 }
 
-interface PendingJob {
-	id: string;
-	prompt_id: string;
-	state: "created" | "active" | "retry";
-	start_after: Date | string;
-	is_due: boolean;
-	failed_cycles: number;
+/** An attempt under way counts toward `attemptsSinceSuccess` but hasn't failed yet. */
+const failuresOf = (attempt: TargetAttempt | undefined, isRunning: boolean) =>
+	Math.max(0, (attempt?.attemptsSinceSuccess ?? 0) - (isRunning ? 1 : 0));
+
+function describeNextRun(
+	targets: TargetPlan[],
+	attempts: Map<string, TargetAttempt> | undefined,
+	running: Set<string> | undefined,
+	isOverCeiling: boolean,
+	now: Date,
+): AdminNextRun | null {
+	if (targets.length === 0) return null;
+	const upcoming = targets.map((target) => {
+		const key = targetKey(target.config);
+		const attempt = attempts?.get(key);
+		return {
+			at: nextAttemptAt(target, attempt) ?? now,
+			isDue: isDue(target, attempt, now),
+			isRunning: running?.has(key) ?? false,
+			failures: failuresOf(attempt, running?.has(key) ?? false),
+		};
+	});
+	const whenDue = isOverCeiling ? "held" : "queued";
+	const soonest = upcoming.reduce((a, b) => (b.at < a.at ? b : a));
+	return {
+		state: upcoming.some((target) => target.isRunning)
+			? "running"
+			: upcoming.some((target) => target.isDue)
+				? whenDue
+				: "scheduled",
+		at: soonest.at.toISOString(),
+		failures: Math.max(...upcoming.map((target) => target.failures)),
+	};
 }
 
-async function loadPendingJobs(promptIds: string[]): Promise<Map<string, PendingJob>> {
-	if (promptIds.length === 0 || !(await hasQueueTables())) return new Map();
-	const rows = await rowsOf<PendingJob>(sql`
-		SELECT DISTINCT ON (data->>'promptId')
-			id, data->>'promptId' AS prompt_id, state, start_after, start_after <= now() AS is_due,
-			coalesce((data->>'consecutiveFailures')::int, 0) AS failed_cycles
-		FROM pgboss.job
-		WHERE name = ${PROCESS_PROMPT_QUEUE}
-			AND state IN ('created', 'retry', 'active')
-			AND data->>'promptId' IN (${sql.join(
-				promptIds.map((id) => sql`${id}`),
-				sql`, `,
-			)})
-		ORDER BY data->>'promptId', state DESC, start_after
-	`);
-	return new Map(rows.map((row) => [row.prompt_id, row]));
-}
-
-async function loadFailingPrompts(): Promise<Set<string>> {
-	if (!(await hasQueueTables())) return new Set();
-	const rows = await rowsOf<{ id: string }>(sql`
-		SELECT data->>'promptId' AS id FROM pgboss.job
-		WHERE name = ${PROCESS_PROMPT_QUEUE}
-			AND state IN ('created', 'retry', 'active')
-			AND (data->>'consecutiveFailures')::int > 0
-	`);
-	return new Set(rows.map((row) => row.id));
+async function loadFailingPrompts(plans: Map<string, PromptRunPlan>): Promise<Set<string>> {
+	const planned = [...plans].filter(([, plan]) => plan.targets.length > 0);
+	const [attempts, running] = await Promise.all([loadEnabledPromptAttempts(db), loadRunningTargets()]);
+	return new Set(
+		planned.flatMap(([id, plan]) =>
+			plan.targets.some(({ config }) => {
+				const key = targetKey(config);
+				return failuresOf(attempts.get(id)?.get(key), running.get(id)?.has(key) ?? false) > 0;
+			})
+				? [id]
+				: [],
+		),
+	);
 }
 
 const lastRunKey = (promptId: string, target: string) => `${promptId}|${target}`;
@@ -688,6 +708,7 @@ export async function loadAdminBrandDetail(brandId: string): Promise<AdminBrandD
 				brandId: prompts.brandId,
 				value: prompts.value,
 				enabled: prompts.enabled,
+				brandEnabled: brands.enabled,
 				createdAt: prompts.createdAt,
 				premiumModels: prompts.premiumModels,
 			})
@@ -702,15 +723,18 @@ export async function loadAdminBrandDetail(brandId: string): Promise<AdminBrandD
 		plans = resolvePlans(
 			brand,
 			entitlements,
-			orgPrompts.filter((prompt) => prompt.enabled),
+			orgPrompts.filter((prompt) => prompt.enabled && prompt.brandEnabled),
 			brandPrompts.filter((prompt) => prompt.enabled),
 		);
 	} catch (error) {
 		platformError = error instanceof Error ? error.message : String(error);
 	}
-	const [lastRuns, jobs] = await Promise.all([
+	const promptIds = brandPrompts.map((prompt) => prompt.id);
+	const [lastRuns, attempts, running, overCeiling] = await Promise.all([
 		loadLastRuns(plans),
-		loadPendingJobs(brandPrompts.map((prompt) => prompt.id)),
+		loadAttempts(db, promptIds),
+		loadRunningTargets(),
+		orgsOverDailyCeiling(new Map([[brand.organizationId, entitlements]])),
 	]);
 
 	const now = Date.now();
@@ -720,20 +744,19 @@ export async function loadAdminBrandDetail(brandId: string): Promise<AdminBrandD
 		targetColumns: targetColumns(plans.values()),
 		prompts: brandPrompts
 			.map((prompt): AdminPromptStatus => {
-				const job = jobs.get(prompt.id);
+				const targets = plans.get(prompt.id)?.targets ?? [];
 				return {
 					id: prompt.id,
 					value: prompt.value,
 					enabled: prompt.enabled,
-					targets: targetStatuses(prompt, plans.get(prompt.id)?.targets ?? [], lastRuns, now),
-					job: job
-						? {
-								state: job.state,
-								startAfter: new Date(job.start_after).toISOString(),
-								isDue: job.is_due,
-								failedCycles: job.failed_cycles,
-							}
-						: null,
+					targets: targetStatuses(prompt, targets, lastRuns, now),
+					nextRun: describeNextRun(
+						targets,
+						attempts.get(prompt.id),
+						running.get(prompt.id),
+						overCeiling.has(brand.organizationId),
+						new Date(now),
+					),
 				};
 			})
 			.sort(
@@ -745,32 +768,22 @@ export async function loadAdminBrandDetail(brandId: string): Promise<AdminBrandD
 	};
 }
 
-/**
- * A second job would leave the prompt rescheduling itself twice. Keeping
- * `singleton_on` would make pg-boss drop the run queued after this one.
- */
-export async function expeditePendingJob(promptId: string): Promise<boolean> {
-	for (let attempt = 0; attempt < 3; attempt++) {
-		const job = (await loadPendingJobs([promptId])).get(promptId);
-		if (!job) return false;
-		if (job.state === "active") break;
-		const updated = await db.execute(
-			sql`UPDATE pgboss.job SET start_after = now(), singleton_on = NULL
-				WHERE name = ${PROCESS_PROMPT_QUEUE} AND id = ${job.id}::uuid AND state IN ('created', 'retry')`,
-		);
-		if ((updated.rowCount ?? 0) > 0) return true;
-	}
-	throw new Error(m.prompt_already_running());
+export async function runTargetsNow(promptId: string, targetKeys: string[]): Promise<void> {
+	await requestRuns(db, promptId, targetKeys);
+	await wakeScheduler();
 }
 
-export async function findLastFinishedJob(promptId: string): Promise<Record<string, unknown> | null> {
-	if (!(await hasQueueTables())) return null;
-	const [job] = await rowsOf<Record<string, unknown>>(sql`
-		SELECT id, name, data, state, output, retry_count, created_on, started_on, completed_on
-		FROM pgboss.job
-		WHERE name = ${PROCESS_PROMPT_QUEUE} AND completed_on IS NOT NULL AND data->>'promptId' = ${promptId}
+/** The newest finished job for each of the prompt's targets, latest first. */
+export async function findLastFinishedJobs(promptId: string): Promise<Record<string, unknown>[]> {
+	if (!(await hasQueueTables())) return [];
+	return rowsOf<Record<string, unknown>>(sql`
+		SELECT * FROM (
+			SELECT DISTINCT ON (data->>'targetKey')
+				id, name, data, state, output, retry_count, created_on, started_on, completed_on
+			FROM pgboss.job
+			WHERE name = ${RUN_TARGET_QUEUE} AND completed_on IS NOT NULL AND data->>'promptId' = ${promptId}
+			ORDER BY data->>'targetKey', completed_on DESC
+		) latest
 		ORDER BY completed_on DESC
-		LIMIT 1
 	`);
-	return job ?? null;
 }

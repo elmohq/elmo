@@ -5,10 +5,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createPrompts, deletePrompt, listPrompts, PromptParentError, updatePrompt } from "@/server/prompts-core";
 import { createBrand, deleteBrand } from "@/test/integration/stats-fixtures";
 
-vi.mock("@/lib/job-scheduler", () => ({
-	createPromptJobScheduler: vi.fn(),
-	removePromptJobScheduler: vi.fn(),
-}));
+vi.mock("@/lib/job-scheduler", () => ({ wakeScheduler: vi.fn() }));
 
 const brandOf = (id: string) => ({ id, name: "Acme", website: "https://acme.example", organizationId: id });
 

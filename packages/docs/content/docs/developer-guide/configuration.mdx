@@ -31,6 +31,7 @@ When you run `elmo init`, the CLI generates a `.env` file in your config directo
 | `DISABLE_TELEMETRY` | Set to `1` to disable all telemetry. See [Telemetry](/docs/developer-guide/telemetry). | — |
 | `DEFAULT_DELAY_HOURS` | How often each enabled prompt is re-run against the AI models, in hours. | `24` |
 | `RUNS_PER_PROMPT` | How many times each run samples every tracked platform. Answers vary between identical calls, so several samples make a mention rate a measurement rather than an anecdote — but each one is a provider call you pay for. | `5` |
+| `PROVIDER_CONCURRENCY` | How many prompt and model pairs can be waiting on one provider at once, across all workers. Each one makes `RUNS_PER_PROMPT` calls, so lower it if a provider rate-limits you. One worker runs at most 40 pairs at a time across all providers. | `30` |
 
 <Callout type="warn">
 	Back up `ELMO_ENCRYPTION_KEY` alongside your database. Credentials stored in the database are encrypted with it and nothing else — if you lose the key, or restore a database backup onto a deployment that generated a different one, those credentials cannot be recovered and have to be entered again. Elmo logs an error and falls back to the provider keys in your `.env` when a stored credential will not decrypt.
@@ -53,8 +54,8 @@ New values are encrypted under the new key while anything saved under a retired 
 	default, so a typo cannot silently stop tracking or inflate the bill.
 </Callout>
 
-<Callout type="warn">
-	`DEFAULT_DELAY_HOURS` only takes effect for prompts scheduled **after** you change it. Prompts that are already scheduled keep the cadence they were created with, even after a restart. To apply a new cadence to an existing prompt, disable it and then re-enable it under **Settings → Prompts** — re-enabling reschedules it at the current `DEFAULT_DELAY_HOURS`.
+<Callout type="info">
+	A changed `DEFAULT_DELAY_HOURS` applies to every prompt within a minute of the restart, measured from each prompt's last run. Shortening it makes prompts past the new interval due at once, so expect a burst of provider calls.
 </Callout>
 
 ### AI Provider Keys

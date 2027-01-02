@@ -28,7 +28,7 @@ import {
 	requireOrgAccess,
 	requirePlatformPicksEditable,
 } from "@/lib/auth/helpers";
-import { expeditePromptRuns } from "@/lib/expedite-prompts";
+import { wakeScheduler } from "@/lib/job-scheduler";
 import { addedPlatforms } from "@/lib/run-config-changes";
 
 export type PlatformOption = {
@@ -264,20 +264,12 @@ export const updateEnabledModelsFn = createServerFn({ method: "POST" })
 			.returning({ id: brands.id, enabledModels: brands.enabledModels });
 		if (!updated) throw new Error("Brand not found");
 
-		// A newly picked platform has no run history, so do not make it wait for
-		// each prompt's already-scheduled next job.
 		const added = addedPlatforms(
 			brand.enabledModels,
 			models,
 			configs.map((config) => config.model),
 		);
-		if (added.length > 0) {
-			const enabled = await db
-				.select({ id: prompts.id })
-				.from(prompts)
-				.where(and(eq(prompts.brandId, data.brandId), eq(prompts.enabled, true)));
-			await expeditePromptRuns(enabled.map((prompt) => prompt.id));
-		}
+		if (added.length > 0) await wakeScheduler();
 
 		return updated;
 	});

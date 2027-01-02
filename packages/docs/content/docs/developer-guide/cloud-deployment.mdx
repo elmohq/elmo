@@ -219,11 +219,11 @@ Three layers, all resolving through `getOrgEntitlements(orgId)`:
 
 1. **Write time** — brand count, the org-wide tracked-prompt pool, platform picks, and premium
    assignments are checked in the web server functions and `/api/v1` before any insert.
-2. **Schedule time** — every `process-prompt` firing re-resolves the org's entitlements and runs
+2. **Schedule time** — every minute, `schedule-prompts` resolves each org's entitlements and queues
    only targets that are due at their plan cadence (standard platforms at the plan's samples/day,
-   premium targets once daily), metered against actual `prompt_runs` history. Canceled or paused orgs stop
-   running; `schedule-maintenance` revives tracking within minutes of reactivation. A per-org daily
-   run ceiling derived from plan limits caps runaway spend.
+   premium targets once daily), measured from their last attempt. Each `run-target` job checks again
+   before it pays a provider. Canceled or paused orgs stop running, and resume within a minute of
+   reactivation. A per-org daily run ceiling derived from plan limits caps runaway spend.
 3. **Downgrades** — nothing is deleted. Resources beyond the new limits simply stop running,
    oldest-first wins, and the billing page shows the overage.
 
@@ -263,9 +263,8 @@ worker's run policy short-circuit and behavior is unchanged. `subscription`,
 `organization_settings` and `prompts.premium_models` sit empty or unused.
 
 Two deliberate improvements come along for the ride: the LLMs settings page edits
-`brands.enabledModels` directly, and a prompt re-fired early (e.g. by the self-healing scheduler
-after a provider outage) re-runs only the targets that are actually stale instead of re-sampling
-every model.
+`brands.enabledModels` directly, and each target of a prompt is scheduled on its own, so one that
+failed is retried without re-sampling every model.
 
 Two things do change for every install. `usage_events` is written in all modes — one row per
 provider call, success or failure — because it is the per-run attribution and provider failure-rate

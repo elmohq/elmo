@@ -9,7 +9,7 @@ import { QueryError, RowSkeletons } from "@/components/admin/query-state";
 import { formatRelativeShort } from "@/lib/admin/format";
 import { useWriteErrorMessage } from "@/lib/write-errors";
 import { m } from "@/paraglide/messages";
-import { getAdminBrandDetailFn, getLastPromptJobFn, runPromptNowFn } from "@/server/admin";
+import { getAdminBrandDetailFn, getLastPromptJobsFn, runPromptNowFn } from "@/server/admin";
 import type { AdminPromptStatus, AdminTargetStatus } from "@/server/admin-core";
 
 const REFRESH_MS = 30_000;
@@ -60,7 +60,7 @@ export function BrandDetail({ brandId }: { brandId: string }) {
 								<TableCell className="text-xs text-muted-foreground">{nextRunText(prompt, dataUpdatedAt)}</TableCell>
 								<TableCell>
 									<div className="flex items-center justify-end gap-1">
-										<LastJobDialog promptId={prompt.id} />
+										<LastJobsDialog promptId={prompt.id} />
 										<RunNowButton prompt={prompt} brandId={brandId} />
 									</div>
 								</TableCell>
@@ -83,25 +83,28 @@ function TargetCell({ target, now }: { target?: AdminTargetStatus; now: number }
 	);
 }
 
-function nextRunText({ enabled, targets, job }: AdminPromptStatus, now: number): string {
+function nextRunText({ enabled, nextRun }: AdminPromptStatus, now: number): string {
 	if (!enabled) return m.disabled();
-	if (Object.keys(targets).length === 0) return m.not_scheduled();
-	if (!job) return m.nothing_queued();
-	if (job.state === "active") return m.running_now();
-	const when = job.isDue ? m.waiting_in_queue() : formatRelativeShort(job.startAfter, now);
-	return job.failedCycles > 0 ? `${when} · ${m.failed_cycles({ count: job.failedCycles })}` : when;
+	if (!nextRun) return m.not_scheduled();
+	if (nextRun.state === "running") return m.running_now();
+	if (nextRun.state === "held") return m.at_daily_run_limit();
+	const when = nextRun.state === "queued" ? m.waiting_in_queue() : formatRelativeShort(nextRun.at, now);
+	return nextRun.failures > 0 ? `${when} · ${m.failed_cycles({ count: nextRun.failures })}` : when;
 }
 
+/** A late prompt reruns only what's late, since every target is a paid call. */
 function RunNowButton({ prompt, brandId }: { prompt: AdminPromptStatus; brandId: string }) {
 	const queryClient = useQueryClient();
 	const writeError = useWriteErrorMessage();
+	const targetKeys = Object.keys(prompt.targets);
+	const lateKeys = targetKeys.filter((key) => prompt.targets[key].isLate);
 	const run = useMutation({
-		mutationFn: () => runPromptNowFn({ data: { promptId: prompt.id } }),
+		mutationFn: () =>
+			runPromptNowFn({ data: { promptId: prompt.id, targetKeys: lateKeys.length > 0 ? lateKeys : targetKeys } }),
 		onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin", "brand", brandId] }),
 	});
-	const isLate = Object.values(prompt.targets).some((target) => target.isLate);
-	if (!isLate || prompt.job?.state === "active") return null;
-	const isQueued = prompt.job?.isDue ?? false;
+	if (!prompt.nextRun || prompt.nextRun.state === "running" || prompt.nextRun.state === "held") return null;
+	const isQueued = prompt.nextRun.state === "queued";
 	return (
 		<>
 			{run.error && (
@@ -117,36 +120,36 @@ function RunNowButton({ prompt, brandId }: { prompt: AdminPromptStatus; brandId:
 				className="cursor-pointer"
 			>
 				{run.isPending ? <Spinner /> : <Play />}
-				{isQueued ? m.queued() : m.run_now()}
+				{isQueued ? m.queued() : lateKeys.length > 0 ? m.run_late_models() : m.run_now()}
 			</Button>
 		</>
 	);
 }
 
-function LastJobDialog({ promptId }: { promptId: string }) {
+function LastJobsDialog({ promptId }: { promptId: string }) {
 	const [open, setOpen] = useState(false);
 	const { data, error, isPending } = useQuery({
-		queryKey: ["admin", "last-job", promptId],
-		queryFn: () => getLastPromptJobFn({ data: { promptId } }),
+		queryKey: ["admin", "last-jobs", promptId],
+		queryFn: () => getLastPromptJobsFn({ data: { promptId } }),
 		enabled: open,
 		staleTime: 0,
 	});
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogTrigger render={<Button variant="ghost" size="sm" className="cursor-pointer" />}>
-				{m.last_job()}
+				{m.last_jobs()}
 			</DialogTrigger>
 			<DialogContent className="sm:max-w-2xl">
 				<DialogHeader>
-					<DialogTitle>{m.last_job_for_prompt()}</DialogTitle>
+					<DialogTitle>{m.last_job_on_each_model()}</DialogTitle>
 				</DialogHeader>
 				{error ? (
 					<QueryError error={error} />
 				) : isPending ? (
 					<Spinner />
-				) : data ? (
+				) : data.length > 0 ? (
 					<pre className="max-h-80 overflow-auto rounded bg-muted p-3 text-xs whitespace-pre-wrap">
-						{data.join("\n")}
+						{data.map((lines) => lines.join("\n")).join("\n\n")}
 					</pre>
 				) : (
 					<p className="text-sm text-muted-foreground">{m.no_finished_job()}</p>

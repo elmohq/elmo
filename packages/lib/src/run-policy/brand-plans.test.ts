@@ -64,9 +64,8 @@ describe("resolveBrandPromptRunPlans", () => {
 
 		expect(plans.get("p1")?.targets).toHaveLength(1);
 		expect(plans.get("p2")?.targets).toHaveLength(1);
-		// Newest loses: no targets and no next run queued, so the prompt stops.
+		// Newest loses.
 		expect(plans.get("p3")?.targets).toEqual([]);
-		expect(plans.get("p3")?.rescheduleHours).toBeNull();
 	});
 
 	it("fills the premium pool oldest-first across the org, not per brand", () => {

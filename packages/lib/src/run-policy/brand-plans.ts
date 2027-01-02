@@ -1,7 +1,7 @@
 /**
  * Pool positions plus a fresh run plan for every prompt of one brand — the
- * shared shape behind process-prompt (a single prompt per firing) and
- * schedule-maintenance (every prompt of every brand per tick).
+ * shared shape behind run-target (a single prompt per job) and
+ * schedule-prompts (every prompt of every brand per tick).
  *
  * Pool membership is decided across the whole org while run plans resolve per
  * brand, so callers pass both: `orgPrompts` orders the org-wide pools and
@@ -10,8 +10,8 @@
 
 import type { Entitlements } from "@workspace/config/entitlements";
 import type { ModelConfig } from "@workspace/config/scrape-targets";
-import { computePoolPositions } from "./maintenance";
 import { type PromptRunPlan, resolvePromptRunPlan } from "./policy";
+import { computePoolPositions } from "./pools";
 
 export interface ResolveBrandPromptRunPlansInput {
 	scrapeTargets: ModelConfig[];

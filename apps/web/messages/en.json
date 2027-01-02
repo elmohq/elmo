@@ -1455,7 +1455,7 @@
 	"admin_dashboard_subtitle": "Growth, run health, and every brand on this instance.",
 	"worker_never_checked": "The worker hasn't checked in",
 	"worker_check_stale": "The worker last checked schedules {ago}",
-	"worker_check_stale_detail": "It normally checks every 5 minutes. Until it does again, late runs aren't restarted.",
+	"worker_check_stale_detail": "It normally checks every minute. Until it does again, no new runs are queued.",
 	"needs_attention": "Needs Attention",
 	"not_running": "Not Running",
 	"on_track": "On Track",
@@ -1510,10 +1510,11 @@
 	"show_prompts_for": "Show prompts for {brandName}",
 	"next_run": "Next Run",
 	"run_now": "Run Now",
+	"run_late_models": "Run Late Models",
 	"queued": "Queued",
 	"running_now": "Running Now",
+	"at_daily_run_limit": "At Daily Run Limit",
 	"waiting_in_queue": "Waiting in Queue",
-	"nothing_queued": "Nothing Queued",
 	"failed_cycles": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -1524,8 +1525,8 @@
 			}
 		}
 	],
-	"last_job": "Last Job",
-	"last_job_for_prompt": "Last Job for This Prompt",
+	"last_jobs": "Last Jobs",
+	"last_job_on_each_model": "Last Job on Each Model",
 	"no_finished_job": "No finished job is still on record for this prompt.",
 	"could_not_run_prompt": "Couldn't run this prompt",
 	"not_scheduled": "Not Scheduled",
@@ -1533,7 +1534,7 @@
 	"runs_per_day": "Runs per day",
 	"each_bar_covers_days": "Each bar covers {days} days",
 	"run_health": "Run Health",
-	"queue_summary": "{waiting} waiting, {running} running, {scheduled} scheduled",
+	"queue_summary": "{waiting} waiting, {running} running",
 	"percent_failed": "{percent}% failed",
 	"under_one_percent_failed": "<1% failed",
 	"provider_calls_today": [
@@ -1568,7 +1569,6 @@
 	"brand_status_no_platforms_detail": "The brand has no platforms selected, so there is nothing to run.",
 	"prompts_tracked_of_enabled": "{tracked} of {enabled} prompts scheduled",
 	"platforms_cannot_run": "This brand's platforms can't be run: {error}",
-	"prompt_already_running": "This prompt is already running",
 	"prompt_no_longer_exists": "This prompt no longer exists",
 	"prompt_is_disabled": "This prompt is disabled"
 }

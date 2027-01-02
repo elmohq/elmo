@@ -1,10 +1,23 @@
+import { randomUUID } from "node:crypto";
 import { db } from "@workspace/lib/db/db";
-import { brands, prompts, subscription } from "@workspace/lib/db/schema";
-import { PROCESS_PROMPT_QUEUE, promptSingletonKey } from "@workspace/lib/queues/prompt-jobs";
+import { brands, prompts, promptTargetAttempts, subscription } from "@workspace/lib/db/schema";
+import {
+	RUN_TARGET_QUEUE,
+	RUN_TARGET_QUEUE_OPTIONS,
+	SCHEDULE_PROMPTS_QUEUE,
+	SCHEDULE_PROMPTS_QUEUE_OPTIONS,
+} from "@workspace/lib/queues/target-jobs";
 import { eq, inArray, like, sql } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { getBoss } from "@/lib/boss-client";
-import { expeditePendingJob, listAdminBrands, loadAdminBrandDetail, loadAdminTrends } from "@/server/admin-core";
+import {
+	findLastFinishedJobs,
+	listAdminBrands,
+	loadAdminBrandDetail,
+	loadAdminTrends,
+	runTargetsNow,
+} from "@/server/admin-core";
+import { loadNextRunAt } from "@/server/next-run";
 import { deletePrompt } from "@/server/prompts-core";
 import { createBrand, createPrompt, createRun, deleteBrand, rebuildRollups } from "@/test/integration/stats-fixtures";
 
@@ -151,12 +164,32 @@ describe("listAdminBrands", () => {
 	});
 
 	it("counts late prompts whose last cycle failed at the provider", async () => {
-		const boss = await getBoss();
-		await boss.send(PROCESS_PROMPT_QUEUE, { promptId: latePrompt, consecutiveFailures: 2 }, { startAfter: 3600 });
+		await db.insert(promptTargetAttempts).values({
+			promptId: latePrompt,
+			targetKey: "chatgpt::brightdata::web",
+			lastAttemptAt: new Date(),
+			attemptsSinceSuccess: 2,
+		});
 		try {
 			expect(await row(late)).toMatchObject({ latePrompts: 1, failingPrompts: 1 });
 		} finally {
-			await db.execute(sql`DELETE FROM pgboss.job WHERE data->>'promptId' = ${latePrompt}`);
+			await db.delete(promptTargetAttempts).where(eq(promptTargetAttempts.promptId, latePrompt));
+		}
+	});
+
+	it("says a due prompt is held while its organization is at the daily run ceiling", async () => {
+		vi.stubEnv("DEPLOYMENT_MODE", "cloud");
+		vi.stubEnv("SCRAPE_TARGETS", "chatgpt:brightdata");
+		const state = async () =>
+			(await loadAdminBrandDetail(late)).prompts.find(({ id }) => id === latePrompt)?.nextRun?.state;
+		expect(await state()).toBe("queued");
+		await db.execute(sql`
+			INSERT INTO usage_events (organization_id, brand_id, event_type)
+			SELECT ${late}, ${late}, 'prompt_run' FROM generate_series(1, 20000)`);
+		try {
+			expect(await state()).toBe("held");
+		} finally {
+			await db.execute(sql`DELETE FROM usage_events WHERE organization_id = ${late}`);
 		}
 	});
 
@@ -245,36 +278,74 @@ describe("deletePrompt", () => {
 	});
 });
 
-describe("expeditePendingJob", () => {
-	const nextRun = { startAfter: 3600, singletonKey: "", singletonSeconds: 10 * 365 * 86_400 };
-	const jobs = () =>
-		db.execute(sql`SELECT state, start_after <= now() AS due FROM pgboss.job WHERE data->>'promptId' = ${latePrompt}`);
-
-	beforeAll(async () => {
-		nextRun.singletonKey = promptSingletonKey(latePrompt);
+describe("a prompt's run-target jobs", () => {
+	const chatgpt = "chatgpt::brightdata::web";
+	const addJob = async (targetKey: string, state: "active" | "completed", completedOn: Date | null) => {
 		const boss = await getBoss();
-		await boss.send(PROCESS_PROMPT_QUEUE, { promptId: latePrompt }, nextRun);
-	});
+		await boss.createQueue(RUN_TARGET_QUEUE, RUN_TARGET_QUEUE_OPTIONS);
+		const id = await boss.send(RUN_TARGET_QUEUE, { promptId: latePrompt, targetKey }, { singletonKey: randomUUID() });
+		await db.execute(sql`
+			UPDATE pgboss.job SET state = ${state}::pgboss.job_state, completed_on = ${completedOn?.toISOString() ?? null}::timestamptz
+			WHERE id = ${id}::uuid`);
+	};
 
-	afterAll(async () => {
+	afterEach(async () => {
 		await db.execute(sql`DELETE FROM pgboss.job WHERE data->>'promptId' = ${latePrompt}`);
+		await db.delete(promptTargetAttempts).where(eq(promptTargetAttempts.promptId, latePrompt));
 	});
 
-	it("moves up the job a prompt already has, and refuses while it runs", async () => {
-		expect((await jobs()).rows).toEqual([{ state: "created", due: false }]);
-		expect(await expeditePendingJob(latePrompt)).toBe(true);
-		expect((await jobs()).rows).toEqual([{ state: "created", due: true }]);
-		expect((await loadAdminBrandDetail(late)).prompts.find(({ id }) => id === latePrompt)?.job).toMatchObject({
-			isDue: true,
+	it("doesn't count a run under way as a failure, or give a next run until it ends", async () => {
+		await db
+			.insert(promptTargetAttempts)
+			.values({ promptId: latePrompt, targetKey: chatgpt, lastAttemptAt: new Date(), attemptsSinceSuccess: 1 });
+		const [prompt, brand] = await Promise.all([
+			db.query.prompts.findFirst({ where: eq(prompts.id, latePrompt) }),
+			db.query.brands.findFirst({ where: eq(brands.id, late) }),
+		]);
+		if (!prompt || !brand) throw new Error("fixture missing");
+		expect(await loadNextRunAt(prompt, brand)).not.toBeNull();
+
+		await addJob(chatgpt, "active", null);
+		expect(await loadNextRunAt(prompt, brand)).toBeNull();
+		const detail = await loadAdminBrandDetail(late);
+		expect(detail.prompts.find(({ id }) => id === latePrompt)?.nextRun).toMatchObject({
+			state: "running",
+			failures: 0,
 		});
+		expect(await row(late)).toMatchObject({ failingPrompts: 0 });
+	});
 
-		await db.execute(sql`UPDATE pgboss.job SET state = 'active' WHERE data->>'promptId' = ${latePrompt}`);
-		await expect(expeditePendingJob(latePrompt)).rejects.toThrow();
+	it("shows each model's latest finished job, so one model's success can't hide another's failure", async () => {
+		await addJob(chatgpt, "completed", new Date("2026-03-01"));
+		await addJob("claude::stub::web", "completed", new Date("2026-03-02"));
+		await addJob(chatgpt, "completed", new Date("2026-03-03"));
+		const jobs = await findLastFinishedJobs(latePrompt);
+		expect(jobs.map((job) => (job.data as { targetKey: string }).targetKey)).toEqual([chatgpt, "claude::stub::web"]);
+	});
+});
 
-		await db.execute(sql`UPDATE pgboss.job SET state = 'completed' WHERE data->>'promptId' = ${latePrompt}`);
-		expect(await expeditePendingJob(latePrompt)).toBe(false);
+describe("runTargetsNow", () => {
+	beforeEach(async () => {
+		await (await getBoss()).createQueue(SCHEDULE_PROMPTS_QUEUE, SCHEDULE_PROMPTS_QUEUE_OPTIONS);
+		await db.execute(sql`DELETE FROM pgboss.job WHERE name = ${SCHEDULE_PROMPTS_QUEUE}`);
+	});
 
-		const boss = await getBoss();
-		expect(await boss.send(PROCESS_PROMPT_QUEUE, { promptId: latePrompt }, nextRun)).not.toBeNull();
+	it("moves up a target that is waiting out a backoff, and wakes the scheduler", async () => {
+		const targetKey = "chatgpt::brightdata::web";
+		const nextRun = async () => (await loadAdminBrandDetail(late)).prompts.find(({ id }) => id === latePrompt)?.nextRun;
+		await db
+			.insert(promptTargetAttempts)
+			.values({ promptId: latePrompt, targetKey, lastAttemptAt: new Date(), attemptsSinceSuccess: 3 });
+		try {
+			expect(await nextRun()).toMatchObject({ state: "scheduled", failures: 3 });
+			await runTargetsNow(latePrompt, [targetKey]);
+			expect(await nextRun()).toMatchObject({ state: "queued", failures: 3 });
+			const { rows } = await db.execute(
+				sql`SELECT 1 FROM pgboss.job WHERE name = ${SCHEDULE_PROMPTS_QUEUE} AND state = 'created'`,
+			);
+			expect(rows).toHaveLength(1);
+		} finally {
+			await db.delete(promptTargetAttempts).where(eq(promptTargetAttempts.promptId, latePrompt));
+		}
 	});
 });

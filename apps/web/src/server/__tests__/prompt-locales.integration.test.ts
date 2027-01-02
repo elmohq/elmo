@@ -1,17 +1,14 @@
 import { db } from "@workspace/lib/db/db";
 import { brands, prompts } from "@workspace/lib/db/schema";
 import { eq } from "drizzle-orm";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { wakeScheduler } from "@/lib/job-scheduler";
 import { saveWizardOnboarding } from "@/server/onboarding-core";
 import { resolveFilteredPrompts } from "@/server/prompt-resolution";
 import { createPrompts, listPrompts, updatePrompt } from "@/server/prompts-core";
 import { createBrand, deleteBrand } from "@/test/integration/stats-fixtures";
 
-vi.mock("@/lib/job-scheduler", () => ({
-	createPromptJobScheduler: vi.fn(),
-	createMultiplePromptJobSchedulers: vi.fn(),
-	removePromptJobScheduler: vi.fn(),
-}));
+vi.mock("@/lib/job-scheduler", () => ({ wakeScheduler: vi.fn() }));
 
 let brandId: string;
 let follows: string;
@@ -163,5 +160,39 @@ describe("detecting a prompt's language on save", () => {
 
 		const set = await updatePrompt(english, plain.id, { language: "de" });
 		expect(set.language).toBe("de");
+	});
+});
+
+describe("waking the scheduler", () => {
+	const wake = vi.mocked(wakeScheduler);
+	let brand: { id: string; name: string; website: string; organizationId: string };
+
+	beforeAll(async () => {
+		vi.stubEnv("DEPLOYMENT_MODE", "local");
+		vi.stubEnv("SCRAPE_TARGETS", "chatgpt:stub,claude:anthropic-api:claude-sonnet-5:online");
+		const id = await createBrand();
+		brand = { id, name: "Acme", website: "https://acme.example", organizationId: id };
+	});
+
+	beforeEach(() => wake.mockClear());
+
+	afterAll(async () => {
+		await deleteBrand(brand.id);
+		vi.unstubAllEnvs();
+	});
+
+	it("happens when a change gives a prompt something to run, and not otherwise", async () => {
+		const [prompt] = await createPrompts(brand, { prompts: [{ value: "best crm", enabled: false }] });
+		expect(wake).not.toHaveBeenCalled();
+
+		await updatePrompt(brand, prompt.id, { enabled: true });
+		expect(wake).toHaveBeenCalledTimes(1);
+		await updatePrompt(brand, prompt.id, { tags: ["crm"] });
+		expect(wake).toHaveBeenCalledTimes(1);
+		await updatePrompt(brand, prompt.id, { enabled: false });
+		expect(wake).toHaveBeenCalledTimes(1);
+
+		await createPrompts(brand, { prompts: [{ value: "best crm for startups" }] });
+		expect(wake).toHaveBeenCalledTimes(2);
 	});
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FAILURE_BACKOFF_HOURS, failureBackoffHours } from "./run-backoff";
+import { FAILURE_BACKOFF_HOURS, failureBackoffHours } from "./backoff";
 
 describe("failureBackoffHours", () => {
 	it("puts a prompt back on its cadence once a cycle produces runs", () => {

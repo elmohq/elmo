@@ -12,16 +12,15 @@ import {
 	ADMIN_STATUS_GROUPS,
 } from "@/lib/admin/brand-status";
 import { isAdmin, requireAuthSession } from "@/lib/auth/helpers";
-import { sendImmediatePromptJob } from "@/lib/job-scheduler";
 import { lookbackSchema } from "@/lib/lookback";
 import { m } from "@/paraglide/messages";
 import {
-	expeditePendingJob,
-	findLastFinishedJob,
+	findLastFinishedJobs,
 	listAdminBrands,
 	loadAdminBrandDetail,
 	loadAdminSystemHealth,
 	loadAdminTrends,
+	runTargetsNow,
 } from "@/server/admin-core";
 
 async function requireAdmin() {
@@ -172,14 +171,13 @@ export const adminAnalyzeBrandFn = createServerFn({ method: "POST" })
 	});
 
 export const runPromptNowFn = createServerFn({ method: "POST" })
-	.validator(z.object({ promptId: z.uuid() }))
+	.validator(z.object({ promptId: z.uuid(), targetKeys: z.array(z.string()).min(1).max(50) }))
 	.handler(async ({ data }) => {
 		await requireAdmin();
 		const prompt = await db.query.prompts.findFirst({ where: eq(prompts.id, data.promptId) });
 		if (!prompt) throw new Error(m.prompt_no_longer_exists());
 		if (!prompt.enabled) throw new Error(m.prompt_is_disabled());
-		if (await expeditePendingJob(prompt.id)) return;
-		if (!(await sendImmediatePromptJob(prompt.id))) throw new Error(m.could_not_run_prompt());
+		await runTargetsNow(prompt.id, data.targetKeys);
 	});
 
 function formatJobLogs(job: Record<string, any>): string[] {
@@ -208,10 +206,9 @@ function formatJobLogs(job: Record<string, any>): string[] {
 	];
 }
 
-export const getLastPromptJobFn = createServerFn({ method: "GET" })
+export const getLastPromptJobsFn = createServerFn({ method: "GET" })
 	.validator(z.object({ promptId: z.uuid() }))
-	.handler(async ({ data }): Promise<string[] | null> => {
+	.handler(async ({ data }): Promise<string[][]> => {
 		await requireAdmin();
-		const job = await findLastFinishedJob(data.promptId);
-		return job && formatJobLogs(job);
+		return (await findLastFinishedJobs(data.promptId)).map(formatJobLogs);
 	});

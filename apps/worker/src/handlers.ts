@@ -1,14 +1,15 @@
 import * as Sentry from "@sentry/node";
 import { getDeploymentFeatures } from "@workspace/deployment";
+import { getProviderConcurrency } from "@workspace/lib/constants";
 import type { OnboardingSuggestion } from "@workspace/lib/onboarding";
-import { PROCESS_PROMPT_QUEUE } from "@workspace/lib/queues/prompt-jobs";
 import { GENERATE_REPORT_QUEUE } from "@workspace/lib/queues/report-jobs";
+import { RUN_TARGET_QUEUE, type RunTargetData, SCHEDULE_PROMPTS_QUEUE } from "@workspace/lib/queues/target-jobs";
 import { REFRESH_ROLLUPS_QUEUE, ROLLUP_CATCH_UP_QUEUE } from "@workspace/lib/rollups/constants";
 import type { Job, PgBoss } from "pg-boss";
+import { BACKFILL_QUEUE, type BackfillData, backfillJob } from "./backfills";
 import { type AnalyzeBrandData, analyzeBrandJob } from "./jobs/analyze-brand";
 import { DERIVE_RUNS_QUEUE, type DeriveRunsData, deriveRunsJob } from "./jobs/derive-runs";
 import { type GenerateReportData, generateReportJob } from "./jobs/generate-report";
-import { type ProcessPromptData, processPromptJob } from "./jobs/process-prompt";
 import { type RefreshRollupsData, refreshRollupsJob } from "./jobs/refresh-rollups";
 import {
 	REPROCESS_QUEUE,
@@ -18,7 +19,9 @@ import {
 	requestReprocessesJob,
 } from "./jobs/reprocess";
 import { type RollupCatchUpData, rollupCatchUpJob } from "./jobs/rollup-catch-up";
+import { type RunTargetResult, runTargetJob } from "./jobs/run-target";
 import { MAINTENANCE_CRON, type ScheduleMaintenanceData, scheduleMaintenanceJob } from "./jobs/schedule-maintenance";
+import { schedulePromptsJob } from "./jobs/schedule-prompts";
 import { type SuggestPromptsData, type SuggestPromptsResult, suggestPromptsJob } from "./jobs/suggest-prompts";
 import { type SyncAuth0MembershipsData, syncAuth0MembershipsJob } from "./jobs/sync-auth0-memberships";
 import { mentionAnalyzer } from "./mention-judge";
@@ -84,13 +87,31 @@ const MAINTENANCE_MONITOR = {
 	},
 } satisfies JobTracing["monitor"];
 
+/** Nearly all of a run is spent waiting on the provider. Above the per-provider limit, so one stuck provider can't take every slot. */
+const RUN_TARGET_CONCURRENCY = 40;
+
 export async function registerHandlers(boss: PgBoss): Promise<void> {
-	await boss.work<ProcessPromptData>(
-		PROCESS_PROMPT_QUEUE,
-		{ localConcurrency: 10 },
-		withSentry(PROCESS_PROMPT_QUEUE, processPromptJob),
+	await boss.work(
+		SCHEDULE_PROMPTS_QUEUE,
+		withSentry(SCHEDULE_PROMPTS_QUEUE, schedulePromptsJob, { sampleRate: JOB_TRACE_RATE.cron }),
 	);
-	console.log(`Registered handler: ${PROCESS_PROMPT_QUEUE}`);
+	console.log(`Registered handler: ${SCHEDULE_PROMPTS_QUEUE}`);
+
+	await boss.work<RunTargetData, RunTargetResult>(
+		RUN_TARGET_QUEUE,
+		{
+			batchSize: 1,
+			localConcurrency: RUN_TARGET_CONCURRENCY,
+			groupConcurrency: getProviderConcurrency(),
+			// Jobs appear once a minute, and a worker that finishes one looks for the next straight away.
+			pollingIntervalSeconds: 5,
+		},
+		withSentry(RUN_TARGET_QUEUE, runTargetJob),
+	);
+	console.log(`Registered handler: ${RUN_TARGET_QUEUE}`);
+
+	await boss.work<BackfillData>(BACKFILL_QUEUE, withSentry(BACKFILL_QUEUE, backfillJob));
+	console.log(`Registered handler: ${BACKFILL_QUEUE}`);
 
 	if (getDeploymentFeatures().reportGeneration) {
 		await boss.work<GenerateReportData>(

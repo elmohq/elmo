@@ -8,13 +8,13 @@ export function setMockAdminBrandDetail(next: AdminBrandDetail) {
 }
 
 export const getAdminBrandDetailFn = async () => structuredClone(detail);
-export const getLastPromptJobFn = async () => null;
+export const getLastPromptJobsFn = async () => [];
 export const updateDelayOverrideFn = fn(async () => ({}));
-export const runPromptNowFn = async () => {
-	for (const { job } of detail.prompts) {
-		if (job) job.isDue = true;
+export const runPromptNowFn = fn(async () => {
+	for (const { nextRun } of detail.prompts) {
+		if (nextRun) nextRun.state = "queued";
 	}
-};
+});
 
 let lastCheckAt: string | null = null;
 
@@ -24,7 +24,7 @@ export function setMockLastCheckAt(at: string) {
 
 export const getAdminSystemHealthFn = async (): Promise<AdminSystemHealth> => ({
 	lastCheckAt,
-	queue: { waiting: 0, running: 0, scheduled: 0 },
+	queue: { waiting: 0, running: 0 },
 	providers: [],
 });
 export const getAdminTrendsFn = async (): Promise<AdminTrends> => ({
