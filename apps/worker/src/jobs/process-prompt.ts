@@ -41,22 +41,36 @@ interface PromptContext {
 	brand: Brand;
 }
 
-async function scheduleNextRun(promptId: string, delayHours: number, consecutiveFailures: number): Promise<void> {
-	const startAfterSeconds = Math.round(delayHours * 60 * 60);
+export async function scheduleNextRun(
+	promptId: string,
+	delayHours: number,
+	consecutiveFailures: number,
+): Promise<void> {
+	const startAfter = Math.round(delayHours * 60 * 60);
+	const singletonKey = promptSingletonKey(promptId);
+	const data = { promptId, consecutiveFailures };
 
 	try {
-		await getBoss().send(
-			PROCESS_PROMPT_QUEUE,
-			{ promptId, consecutiveFailures },
-			{
-				singletonKey: promptSingletonKey(promptId),
-				singletonSeconds: startAfterSeconds, // Prevent duplicates until the next attempt is due
-				startAfter: startAfterSeconds,
+		if (consecutiveFailures > 0) {
+			// A singletonSeconds slot stays held by finished jobs, so it could drop this retry and its streak.
+			await getBoss().upsert(PROCESS_PROMPT_QUEUE, data, {
+				singletonKey: `${singletonKey}-retry`,
+				startAfter,
 				...PROMPT_JOB_OPTIONS,
-			},
-		);
-		const reason = consecutiveFailures > 0 ? ` (backing off after ${consecutiveFailures} failed cycle(s))` : "";
-		console.log(`Scheduled next run for prompt ${promptId} in ${delayHours}h${reason}`);
+			});
+			console.log(
+				`Scheduled next run for prompt ${promptId} in ${delayHours}h (backing off after ${consecutiveFailures} failed cycle(s))`,
+			);
+			return;
+		}
+
+		const jobId = await getBoss().send(PROCESS_PROMPT_QUEUE, data, {
+			singletonKey,
+			singletonSeconds: startAfter, // Prevent duplicates until the next attempt is due
+			startAfter,
+			...PROMPT_JOB_OPTIONS,
+		});
+		if (jobId) console.log(`Scheduled next run for prompt ${promptId} in ${delayHours}h`);
 	} catch (error) {
 		console.error(`Failed to schedule next run for prompt ${promptId}:`, error);
 		// The cycle's runs are already saved; a failed reschedule shouldn't fail the job.
