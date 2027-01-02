@@ -224,8 +224,12 @@ export interface WebQueryInsight {
 export function findContentGaps(runs: FullPromptRun[], maxResults: number = 5): ContentGap[] {
 	const byPrompt = new Map<string, FullPromptRun[]>();
 	for (const run of runs) {
-		if (!byPrompt.has(run.promptId)) byPrompt.set(run.promptId, []);
-		byPrompt.get(run.promptId)!.push(run);
+		let promptRuns = byPrompt.get(run.promptId);
+		if (!promptRuns) {
+			promptRuns = [];
+			byPrompt.set(run.promptId, promptRuns);
+		}
+		promptRuns.push(run);
 	}
 
 	const gaps: ContentGap[] = [];
@@ -262,10 +266,11 @@ export function analyzeWebQueries(runs: FullPromptRun[], maxResults: number = 10
 		for (const query of run.webQueries) {
 			const normalized = query.toLowerCase().trim();
 			if (!normalized || normalized.length < 3) continue;
-			if (!queryStats.has(normalized)) {
-				queryStats.set(normalized, { count: 0, brandMentions: 0 });
+			let stats = queryStats.get(normalized);
+			if (!stats) {
+				stats = { count: 0, brandMentions: 0 };
+				queryStats.set(normalized, stats);
 			}
-			const stats = queryStats.get(normalized)!;
 			stats.count++;
 			if (run.brandMentioned) stats.brandMentions++;
 		}
@@ -322,8 +327,11 @@ export function analyzeByEngine(
 
 	for (const run of runs) {
 		const engine = run.model;
-		if (!engineStats.has(engine)) engineStats.set(engine, { total: 0, mentions: 0 });
-		const stats = engineStats.get(engine)!;
+		let stats = engineStats.get(engine);
+		if (!stats) {
+			stats = { total: 0, mentions: 0 };
+			engineStats.set(engine, stats);
+		}
 		stats.total++;
 		if (run.brandMentioned) stats.mentions++;
 	}
@@ -403,8 +411,12 @@ export function computeReportUnstableStats(raw: ReportRawPromptRuns): ReportUnst
 			totalPromptRuns++;
 			if (run.brandMentioned) promptHasBrand = true;
 			for (const comp of run.competitorsMentioned) {
-				if (!competitorPrompts.has(comp)) competitorPrompts.set(comp, new Set());
-				competitorPrompts.get(comp)!.add(promptIndex);
+				let prompts = competitorPrompts.get(comp);
+				if (!prompts) {
+					prompts = new Set();
+					competitorPrompts.set(comp, prompts);
+				}
+				prompts.add(promptIndex);
 				competitorRunCounts.set(comp, (competitorRunCounts.get(comp) || 0) + 1);
 			}
 		}
