@@ -12,6 +12,7 @@ import {
 import type { CitationData } from "@/components/citations/types";
 import type { ChannelMix } from "@/lib/citation-channels";
 import { type CitationFlowRow, matchesDomain } from "@/lib/citation-flow";
+import type { OutreachTargetItem } from "@/server/citations";
 
 export const MODELS = ["chatgpt", "perplexity", "google-ai-mode", "gemini", "claude"];
 
@@ -338,5 +339,22 @@ export const CHANNEL_MIX: ChannelMix = {
 		channelRow("reference", 40, [8, 22, 4, 20, 2, 3, 1, 1]),
 	],
 };
+
+const outreachTarget = (
+	domain: string,
+	category: CitationCategory,
+	citations: number,
+	competitors: string[],
+	promptCount: number,
+	modelCount: number,
+): OutreachTargetItem => ({ domain, category, citations, competitors, promptCount, modelCount });
+
+export const OUTREACH_TARGETS: OutreachTargetItem[] = [
+	outreachTarget("crmweekly.example", "editorial", 14, ["HubSpot", "Salesforce", "Zoho"], 6, 4),
+	outreachTarget("startupstack.example", "other", 9, ["HubSpot"], 4, 3),
+	outreachTarget("salesforum.example", "social", 5, ["Pipedrive", "HubSpot"], 2, 2),
+	outreachTarget("toolreviews.example", "reviews", 2, ["Pipedrive"], 1, 1),
+	outreachTarget("smallbizblog.example", "other", 1, ["HubSpot"], 1, 1),
+];
 
 export const mockCitationData = buildCitationData();

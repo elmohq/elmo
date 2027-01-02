@@ -8,9 +8,10 @@ import {
 	setMockCitationFlowRows,
 	setMockCitations,
 	setMockCitationUrls,
+	setMockOutreachTargets,
 } from "./_mocks/server-citations";
 import { setMockBrand } from "./_mocks/use-brands";
-import { ALL_FLOW_ROWS, CHANNEL_MIX, MODELS, mockCitationData } from "./citation-fixtures";
+import { ALL_FLOW_ROWS, CHANNEL_MIX, MODELS, mockCitationData, OUTREACH_TARGETS } from "./citation-fixtures";
 
 // The route file exports only `Route`; render its component via the route options.
 const CitationsPage = (Route as unknown as { options: { component: ComponentType } }).options.component;
@@ -57,6 +58,7 @@ const meta = {
 			setMockCitationDomains(domainDistribution);
 			setMockCitationUrls(specificUrls);
 			setMockCitationChannels(CHANNEL_MIX);
+			setMockOutreachTargets(OUTREACH_TARGETS);
 			setMockCitationFlowRows(ALL_FLOW_ROWS);
 			return (
 				<Shell>

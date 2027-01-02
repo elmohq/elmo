@@ -39,6 +39,7 @@ import {
 	getCitationFlowRows,
 	getCitationSummary,
 	getCitationUrlPage,
+	getDomainReach,
 	type OwnedDomains,
 } from "@/lib/citation-read";
 import {
@@ -49,6 +50,12 @@ import {
 	pageGoogleList,
 } from "@/lib/google-module";
 import { customRangeEnd, lookbackSchema } from "@/lib/lookback";
+import {
+	DEFAULT_MINIMUM_CITATIONS,
+	findOutreachTargets,
+	type OutreachTarget,
+	type OutreachTargets,
+} from "@/lib/outreach-targets";
 import { localeFilter, promptScopeFields } from "@/lib/prompt-scope";
 import {
 	getPerPromptCitationDomains,
@@ -541,4 +548,39 @@ export const getCitationFlowFn = createServerFn({ method: "GET" })
 		const { scope } = await resolveCitationScope(data);
 		if (scope.promptIds.length === 0 || !domain) return [];
 		return getCitationFlowRows(scope, domain);
+	});
+
+export type OutreachTargetItem = OutreachTarget & {
+	category: CitationCategory;
+	promptCount: number;
+	modelCount: number;
+};
+
+export const getOutreachTargetsFn = createServerFn({ method: "GET" })
+	.validator(citationFiltersSchema.extend({ minCitations: z.number().int().min(1).default(DEFAULT_MINIMUM_CITATIONS) }))
+	.handler(async ({ data }): Promise<OutreachTargets<OutreachTargetItem>> => {
+		await requireBrandSession(data.brandId);
+		const { scope, brandDomains, competitorDomains, competitorsList } = await resolveCitationScope(data);
+		const hasAnswers = scope.promptIds.length > 0 && competitorsList.length > 0;
+
+		const found = findOutreachTargets({
+			rows: hasAnswers ? await getCitationChannelRows(scope) : { domains: [], competitors: [] },
+			brandDomains,
+			competitorDomains,
+			competitorNames: competitorsList.map((c) => c.name),
+			minCitations: data.minCitations,
+		});
+		const reach = await getDomainReach(
+			scope,
+			found.targets.map((target) => target.domain),
+		);
+		return {
+			...found,
+			targets: found.targets.map((target) => ({
+				...target,
+				category: categorizeDomainShared(target.domain, brandDomains, competitorDomains),
+				promptCount: reach.get(target.domain)?.prompts ?? 0,
+				modelCount: reach.get(target.domain)?.models ?? 0,
+			})),
+		};
 	});
