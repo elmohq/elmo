@@ -44,6 +44,7 @@ const DEFAULT_OPENROUTER_MODEL = "anthropic/claude-haiku-5.5";
 const DEFAULT_MISTRAL_MODEL = "mistral-medium-latest";
 const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
 const DEFAULT_ZAI_MODEL = "glm-5.2";
+const DEFAULT_XAI_MODEL = "grok-4.7";
 
 type Credential = {
 	envKey: string;
@@ -159,6 +160,17 @@ export const PROVIDER_PROMPTS: ProviderSpec[] = [
 		model: { message: "GLM model", default: DEFAULT_ZAI_MODEL },
 		webSearch: true,
 		target: { model: "glm", provider: "zai-api" },
+	},
+	{
+		id: "xai",
+		kind: "direct",
+		label: providerLabel("xai-api"),
+		costHint: "direct Grok models with Live Search",
+		confirmDefault: false,
+		credentials: [{ envKey: "XAI_API_KEY", message: "xAI API key", secret: true, validate: required }],
+		model: { message: "Grok model", default: DEFAULT_XAI_MODEL },
+		webSearch: true,
+		target: { model: "grok", provider: "xai-api" },
 	},
 	{
 		id: "cloro",
@@ -314,6 +326,7 @@ export function hasDirectApiConfigured(env: EnvMap): boolean {
 			env.OPENAI_API_KEY ||
 			env.MISTRAL_API_KEY ||
 			env.ZAI_API_KEY ||
+			env.XAI_API_KEY ||
 			env.GEMINI_API_KEY ||
 			env.OPENROUTER_API_KEY,
 	);

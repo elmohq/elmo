@@ -16,6 +16,8 @@ const PROVIDER_COST_ESTIMATES_USD: Record<string, number> = {
 	"mistral-api": 0.005,
 	"gemini-api": 0.005,
 	"zai-api": 0.005,
+	// xAI bills Live Search in tokens rather than per search, so there is no surcharge below.
+	"xai-api": 0.005,
 	openrouter: 0.005,
 	stub: 0,
 };

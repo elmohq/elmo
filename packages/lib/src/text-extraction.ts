@@ -197,6 +197,10 @@ export function extractTextFromZai(rawOutput: any): string {
 	]);
 }
 
+export function extractTextFromXai(rawOutput: any): string {
+	return firstText("No text content found in xAI output.", [() => openAiOutputText(rawOutput?.output)]);
+}
+
 export function extractTextFromOlostep(rawOutput: any): string {
 	return firstText("No text content found in Olostep output.", [
 		() => {
@@ -570,6 +574,16 @@ export function extractCitationsFromZai(rawOutput: any): Citation[] {
 	});
 }
 
+export function extractCitationsFromXai(rawOutput: any): Citation[] {
+	return collectCitations((add) => {
+		// The Responses API lists the pages it read; entries are URLs or {url, title}.
+		for (const citation of asArray(rawOutput?.citations)) {
+			if (typeof citation === "string") add(citation);
+			else add(citation?.url, citation?.title);
+		}
+	});
+}
+
 export function extractCitationsFromOlostep(rawOutput: any): Citation[] {
 	return collectCitations((add) => {
 		const jsonStr = rawOutput?.json_content ?? rawOutput?.result?.json_content;
@@ -703,6 +717,7 @@ const EXTRACTORS: Record<string, Extractor> = {
 	"mistral-api": { text: extractTextFromMistral, citations: extractCitationsFromMistral },
 	"gemini-api": { text: extractTextFromGemini, citations: extractCitationsFromGemini },
 	"zai-api": { text: extractTextFromZai, citations: extractCitationsFromZai },
+	"xai-api": { text: extractTextFromXai, citations: extractCitationsFromXai },
 	dataforseo: DATAFORSEO,
 	google: DATAFORSEO,
 	"google-ai-mode": DATAFORSEO,

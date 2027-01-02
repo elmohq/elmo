@@ -24,6 +24,8 @@
     "GEMINI_API_KEY",
     "ZAI_API_KEY",
     "ZAI_BASE_URL",
+    "XAI_API_KEY",
+    "XAI_BASE_URL",
     "SCRAPE_TARGETS",
     "SEARCHAPI_API_KEY",
     "OLOSTEP_API_KEY",

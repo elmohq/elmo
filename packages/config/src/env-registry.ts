@@ -164,6 +164,19 @@ export const ENV_REGISTRY: EnvVarSpec[] = [
 		description: "Z.ai (Zhipu GLM) API key.",
 	},
 	{
+		name: "XAI_API_KEY",
+		scope: "server",
+		requiredBy: "dynamic-scrape-targets",
+		provider: "xai-api",
+		description: "xAI API key (console.x.ai) for Grok models.",
+	},
+	{
+		name: "XAI_BASE_URL",
+		scope: "server",
+		requiredBy: "optional",
+		description: "xAI API base URL. Defaults to https://api.grok.com/v1.",
+	},
+	{
 		name: "ZAI_BASE_URL",
 		scope: "server",
 		requiredBy: "optional",
@@ -505,6 +518,7 @@ export const RESEARCH_PROVIDER_PREFERENCE = [
 	"anthropic-api",
 	"mistral-api",
 	"zai-api",
+	"xai-api",
 	"gemini-api",
 ] as const;
 
