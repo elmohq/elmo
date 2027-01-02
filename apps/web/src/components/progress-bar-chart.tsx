@@ -8,15 +8,11 @@ export type ProgressBarItem = {
 	/** Rendered before the label — a `SiteIcon`, on the charts that name brands or domains. */
 	icon?: React.ReactNode;
 	count: number;
-	subtitle?: string;
 	suffix?: React.ReactNode;
 	category?: string;
-	/** Overrides the category color. */
-	color?: string;
 	onClick?: () => void;
 	tooltip?: string;
 	action?: React.ReactNode;
-	metadata?: Record<string, any>;
 };
 
 type ColorMapping = {
@@ -27,17 +23,11 @@ export type ProgressBarChartProps = {
 	items: ProgressBarItem[];
 	colorMapping?: ColorMapping;
 	defaultColor?: string;
-	trackColor?: string;
-	barHeight?: string;
 	/** Scale bars against the largest item or the sum of all items. */
 	percentageMode?: "max" | "total";
 	/** Overrides the denominator selected by `percentageMode`. */
 	customTotal?: number;
-	spacing?: string;
 	highlightLabel?: string;
-	className?: string;
-	truncateLabels?: boolean;
-	fillHeight?: boolean;
 };
 
 function ItemLabel({
@@ -66,15 +56,9 @@ export function ProgressBarChart({
 	items,
 	colorMapping = {},
 	defaultColor = "#3b82f6",
-	trackColor = "bg-primary/10",
-	barHeight = "h-2",
 	percentageMode = "max",
 	customTotal,
-	spacing = "space-y-4",
 	highlightLabel,
-	className,
-	truncateLabels = true,
-	fillHeight = false,
 }: ProgressBarChartProps) {
 	const total = React.useMemo(() => {
 		if (customTotal !== undefined) {
@@ -89,10 +73,6 @@ export function ProgressBarChart({
 	}, [items, percentageMode, customTotal]);
 
 	const getItemColor = (item: ProgressBarItem): string => {
-		if (item.color) {
-			return item.color;
-		}
-
 		if (item.category && colorMapping[item.category]) {
 			return colorMapping[item.category];
 		}
@@ -106,7 +86,7 @@ export function ProgressBarChart({
 	};
 
 	return (
-		<div className={cn(fillHeight ? "flex flex-col justify-between h-full" : spacing, className)}>
+		<div className="space-y-4">
 			{items.map((item) => {
 				const percentage = calculatePercentage(item.count);
 				const color = getItemColor(item);
@@ -122,7 +102,7 @@ export function ProgressBarChart({
 										<TooltipTrigger
 											render={
 												<ItemLabel
-													className={cn("cursor-default", truncateLabels && "truncate")}
+													className="cursor-default truncate"
 													bold={Boolean(isHighlighted)}
 													onClick={item.onClick}
 												/>
@@ -134,7 +114,7 @@ export function ProgressBarChart({
 									</Tooltip>
 								) : (
 									<ItemLabel
-										className={cn(truncateLabels && "truncate")}
+										className="truncate"
 										bold={Boolean(isHighlighted)}
 										onClick={item.onClick}
 									>
@@ -148,8 +128,7 @@ export function ProgressBarChart({
 								{item.suffix}
 							</div>
 						</div>
-						{item.subtitle && <p className="text-xs text-muted-foreground truncate -mt-1">{item.subtitle}</p>}
-						<div className={cn("relative w-full overflow-hidden rounded-full", trackColor, barHeight)}>
+						<div className="relative w-full overflow-hidden rounded-full bg-primary/10 h-2">
 							<div
 								className="h-full transition-all rounded-full"
 								style={{
