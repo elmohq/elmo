@@ -456,6 +456,7 @@ function PlanPicker({
 					/>
 				))}
 			</div>
+			<p className="text-xs text-muted-foreground">{m.plus_tax_where_applicable()}</p>
 			<Collapsible>
 				<CollapsibleTrigger
 					className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "group -ml-2 text-muted-foreground")}

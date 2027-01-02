@@ -49,22 +49,22 @@ export function PlanComparison({
 }: PlanComparisonProps) {
 	return (
 		<div className="space-y-8">
-			<div
-				className={cn(
-					"grid gap-3 sm:grid-cols-2 lg:grid-cols-4",
-					align === "center" ? "mx-auto max-w-3xl" : "max-w-4xl",
-				)}
-			>
-				{PLAN_KEYS.map((key) => (
-					<PlanHeaderCard
-						key={key}
-						plan={PLANS[key]}
-						annual={annual}
-						active={activePlan === key}
-						highlighted={activePlan == null && highlightPlan === key}
-						action={renderAction?.(PLANS[key])}
-					/>
-				))}
+			<div className={align === "center" ? "mx-auto max-w-3xl" : "max-w-4xl"}>
+				<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+					{PLAN_KEYS.map((key) => (
+						<PlanHeaderCard
+							key={key}
+							plan={PLANS[key]}
+							annual={annual}
+							active={activePlan === key}
+							highlighted={activePlan == null && highlightPlan === key}
+							action={renderAction?.(PLANS[key])}
+						/>
+					))}
+				</div>
+				<p className={cn("mt-3 text-xs text-muted-foreground", align === "center" && "text-center")}>
+					{m.plus_tax_where_applicable()}
+				</p>
 			</div>
 
 			<PlanFeatureTable />
