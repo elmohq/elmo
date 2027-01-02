@@ -188,7 +188,7 @@ export function getElmoFeatureCard(key: FeatureKey): ElmoFeatureCard {
 	return { heading: "Looking for an Open-Source Option?", pitch, monthlyPriceUsd, link };
 }
 
-export function getFeatureListHeading(key: FeatureKey, toolCount: number): string {
+function getFeatureListHeading(key: FeatureKey, toolCount: number): string {
 	const term = getFeatureSearchTerm(key);
 	if (!term) return `AI Visibility Tools with ${getFeatureLabel(key)}`;
 	return toolCount <= 25 ? `${toolCount} Best ${term} (2026)` : `${term} Compared: ${toolCount} Tools (2026)`;
