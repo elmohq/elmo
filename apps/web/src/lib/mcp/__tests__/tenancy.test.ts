@@ -85,7 +85,7 @@ const CALLS: Record<string, Record<string, unknown>> = {
 	get_run: { promptId: "prompt_1", runId: "run_1" },
 };
 
-const NO_TENANT_DATA = ["whoami", "list_models"];
+const NO_TENANT_DATA = ["whoami", "list_models", "send_feedback"];
 
 beforeEach(() => {
 	vi.stubEnv("DEPLOYMENT_MODE", "local");
@@ -107,6 +107,7 @@ describe("tenancy", () => {
 			const admin = {
 				auth: { kind: "admin", scopes: null, organizationId: null },
 				toolNames: [],
+				userAgent: null,
 			} as const;
 			await expect(tool.run(admin, CALLS[tool.name])).rejects.toThrow();
 			// Refused *because it asked*, not for some other reason.

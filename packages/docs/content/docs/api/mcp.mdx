@@ -1,7 +1,7 @@
 ---
 title: MCP
 description: Connect Claude, ChatGPT, Claude Code, Codex, Cursor, VS Code, or another AI client to Elmo.
-updated: 2026-10-26
+updated: 2026-12-22
 ---
 
 Elmo serves a [Model Context Protocol](https://modelcontextprotocol.io) endpoint at `/api/mcp`, so an
@@ -321,7 +321,7 @@ would then be refused:
 
 | Scope | MCP tool |
 | --- | --- |
-| *(none)* | `whoami`, `list_models` |
+| *(none)* | `whoami`, `list_models`, `send_feedback` |
 | `read` | `list_brands`, `get_brand`, `list_competitors`, `list_prompts`, `list_prompt_tags`, `get_analytics`, `get_prompt_performance`, `get_citations`, `get_query_fanout`, `get_opportunities`, `list_runs`, `get_run`, `get_billing` |
 | `write` | `create_prompts`, `update_prompt` |
 
@@ -330,3 +330,13 @@ billing — those are [REST API](/docs/api) concerns or reserved for an instance
 
 A connection you signed in from acts as you and reaches everything you can, so scopes are a property
 of a key rather than of the sign-in.
+
+## Feedback
+
+Agents can tell us what the server is missing: `send_feedback` reports a missing capability, a problem,
+or a suggestion. Agents are asked to use it on their own initiative, and to leave out names, emails,
+and credentials.
+
+Each report is stored with the account and client that sent it. On a self-hosted instance it stays in
+your own database, in `mcp_feedback`, and is never sent to us. A read-only deployment doesn't offer
+the tool.

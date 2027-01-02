@@ -51,6 +51,7 @@ as `Authorization: Bearer elmo_...`. A key can be read-only and narrowed to sele
 | `list_runs`, `get_run` | Recorded answers for a prompt, and one answer's full text and citations |
 | `get_billing` | Plan and usage |
 | `create_prompts`, `update_prompt` | Add and edit tracked prompts (needs write access) |
+| `send_feedback` | Report a missing capability, a problem, or a suggestion |
 
 A connection only sees the tools it's allowed to call.
 

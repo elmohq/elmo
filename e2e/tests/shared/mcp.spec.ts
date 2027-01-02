@@ -74,7 +74,8 @@ test.describe("MCP", () => {
     if (testInfo.project.name === "demo") expect([...readOnlyNames].sort()).toEqual([...fullNames].sort());
     else expect(readOnlyNames.length).toBeLessThan(fullNames.length);
 
-    expect((await namesOf(scopeless)).sort()).toEqual(["list_models", "whoami"]);
+    const unscoped = testInfo.project.name === "demo" ? ["list_models", "whoami"] : ["list_models", "send_feedback", "whoami"];
+    expect((await namesOf(scopeless)).sort()).toEqual(unscoped);
 
     await Promise.all([full.close(), readOnly.close(), scopeless.close()]);
   });

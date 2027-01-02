@@ -9,7 +9,8 @@ import type { AdminAuth, OrganizationAuth, UserAuth } from "@/lib/auth/api-auth"
 import { MCP_TOOLS, toolsFor } from "../tools";
 
 const WRITE_TOOLS = ["create_prompts", "update_prompt"];
-const UNSCOPED_TOOLS = ["whoami", "list_models"];
+const FEEDBACK_TOOL = "send_feedback";
+const UNSCOPED_TOOLS = ["whoami", "list_models", FEEDBACK_TOOL];
 
 const adminKey: AdminAuth = { kind: "admin", scopes: null, organizationId: null };
 
@@ -71,7 +72,7 @@ describe("the tool registry", () => {
 
 	it("writes from exactly the tools that say they do", () => {
 		const writers = MCP_TOOLS.filter((tool) => !tool.readOnly).map((tool) => tool.name);
-		expect(writers.sort()).toEqual([...WRITE_TOOLS].sort());
+		expect(writers.sort()).toEqual([...WRITE_TOOLS, FEEDBACK_TOOL].sort());
 	});
 
 	it("offers nothing that deletes and nothing that creates a brand or workspace", () => {
@@ -96,7 +97,7 @@ describe("which tools a connection is offered", () => {
 		expect(names(orgKey([])).sort()).toEqual([...UNSCOPED_TOOLS].sort());
 	});
 
-	it("offers every reader, and no writer, to a read-only key", () => {
+	it("offers every reader, and nothing that edits a workspace, to a read-only key", () => {
 		const offered = names(orgKey(["read"]));
 		for (const write of WRITE_TOOLS) expect(offered).not.toContain(write);
 		for (const read of ["list_prompts", "get_analytics", "get_citations", "get_billing", "list_runs"]) {
@@ -108,6 +109,7 @@ describe("which tools a connection is offered", () => {
 		setMode("demo");
 		const offered = names(orgKey([...API_SCOPES]));
 		for (const write of WRITE_TOOLS) expect(offered).not.toContain(write);
+		expect(offered).not.toContain(FEEDBACK_TOOL);
 		expect(offered).toContain("get_analytics");
 		expect(offered).toContain("list_prompts");
 	});
