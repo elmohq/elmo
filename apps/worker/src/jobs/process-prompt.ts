@@ -7,7 +7,7 @@ import { db } from "@workspace/lib/db/db";
 import { type Brand, brands, promptRuns, prompts, usageEvents } from "@workspace/lib/db/schema";
 import { getOrgEntitlements } from "@workspace/lib/entitlements";
 import { countryToSend, getProvider, type ModelConfig, type Provider, sentCountry } from "@workspace/lib/providers";
-import { PROCESS_PROMPT_QUEUE, PROMPT_JOB_OPTIONS, promptSingletonKey } from "@workspace/lib/queues/prompt-jobs";
+import { PROCESS_PROMPT_QUEUE, promptJobSendOptions } from "@workspace/lib/queues/prompt-jobs";
 import {
 	afterPromptCycle,
 	dailyRunCeiling,
@@ -48,12 +48,7 @@ async function scheduleNextRun(promptId: string, delayHours: number, consecutive
 		await getBoss().send(
 			PROCESS_PROMPT_QUEUE,
 			{ promptId, consecutiveFailures },
-			{
-				singletonKey: promptSingletonKey(promptId),
-				singletonSeconds: startAfterSeconds, // Prevent duplicates until the next attempt is due
-				startAfter: startAfterSeconds,
-				...PROMPT_JOB_OPTIONS,
-			},
+			promptJobSendOptions(promptId, { singletonSeconds: startAfterSeconds, startAfter: startAfterSeconds }),
 		);
 		const reason = consecutiveFailures > 0 ? ` (backing off after ${consecutiveFailures} failed cycle(s))` : "";
 		console.log(`Scheduled next run for prompt ${promptId} in ${delayHours}h${reason}`);
