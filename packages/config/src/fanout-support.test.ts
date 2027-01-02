@@ -16,8 +16,11 @@ describe("getFanoutSupport", () => {
 		expect(support("gemini:dataforseo:online").status).toBe("never");
 	});
 
-	it("covers every model on a provider that never returns queries", () => {
-		expect(support("deepseek:openrouter:deepseek/deepseek-v3.2:online").status).toBe("never");
+	it("uses the OpenRouter slug to identify models that keep their searches private", () => {
+		expect(support("deepseek:openrouter:deepseek/deepseek-v3.2:online").status).toBe("supported");
+		expect(support("perplexity:openrouter:perplexity/sonar:online").status).toBe("never");
+		expect(support("claude:openrouter:perplexity/sonar:online").status).toBe("never");
+		expect(support("perplexity:openrouter:openai/gpt-5-mini:online").status).toBe("supported");
 	});
 
 	it("doesn't guess for a target nobody has checked", () => {

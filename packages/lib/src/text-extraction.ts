@@ -184,10 +184,41 @@ export function extractTextFromGemini(rawOutput: any): string {
 	]);
 }
 
+export function isOpenRouterWebSearch(type: unknown): boolean {
+	return type === "web_search_call" || type === "openrouter:web_search";
+}
+
+function openRouterAnswerMessages(output: unknown): any[] {
+	// Some models send an unlabeled preamble before searching. Keep the last group of answer messages.
+	const items = asArray(output);
+	const messages: any[] = [];
+	for (let i = items.length - 1; i >= 0; i--) {
+		const item = items[i];
+		if (messages.length && isOpenRouterWebSearch(item?.type)) break;
+		if (item?.type === "message" && item.phase !== "commentary" && item.status !== "in_progress") messages.push(item);
+	}
+	const final = messages.filter((item) => item.phase === "final_answer");
+	return (final.length ? final : messages).reverse();
+}
+
+export function openRouterResponseText(rawOutput: any): string | null {
+	const messages = openRouterAnswerMessages(rawOutput?.output);
+	if (rawOutput?.incomplete_details?.reason === "content_filter") {
+		return joinText(byType(pluck(messages, "content"), "refusal").map((part) => part.refusal));
+	}
+	return joinText(
+		messages.map((message) =>
+			byType(asArray(message.content), "output_text")
+				.map((part) => (typeof part.text === "string" ? part.text : ""))
+				.join(""),
+		),
+	);
+}
+
 export function extractTextFromOpenRouter(rawOutput: any): string {
 	return firstText("No text content found in OpenRouter output.", [
 		() => textOrNull(rawOutput?.choices?.[0]?.message?.content),
-		() => openAiOutputText(rawOutput?.output),
+		() => openRouterResponseText(rawOutput),
 	]);
 }
 
@@ -547,6 +578,10 @@ export function extractCitationsFromOpenRouter(rawOutput: any): Citation[] {
 			const cite = annotation.url_citation ?? annotation;
 			add(cite?.url, cite?.title);
 		}
+		if (rawOutput?.incomplete_details?.reason === "content_filter") return;
+		// OpenRouter can mark every annotation uncited, even URLs linked in the answer.
+		const parts = byType(pluck(openRouterAnswerMessages(rawOutput?.output), "content"), "output_text");
+		for (const source of byType(pluck(parts, "annotations"), "url_citation")) add(source.url, source.title);
 	});
 }
 
