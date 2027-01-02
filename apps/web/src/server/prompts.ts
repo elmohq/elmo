@@ -22,7 +22,7 @@ import {
 	type ResponseSearchScope,
 } from "@/lib/postgres-read";
 import { byVisibilityThenName, visibilityMetrics } from "@/lib/prompt-groups";
-import { groupBy, orderByGroup, variantGroupOf } from "@/lib/prompt-variants";
+import { orderByGroup, variantGroupOf } from "@/lib/prompt-variants";
 import {
 	type CitationUrlStats,
 	getCitationUrlStats,
@@ -37,6 +37,7 @@ import { promptsGainingPremium } from "@/lib/run-config-changes";
 import { responseSortSchema, sentimentFilterSchema } from "@/lib/sentiment";
 import { isRedditDomain, summarizeSubreddits } from "@/lib/subreddits";
 import { getTimezoneLookbackRange, resolveTimezone } from "@/lib/timezone-utils";
+import { groupBy } from "@/lib/utils";
 import { resolveBrandLookbackDays } from "@/server/brand-window";
 import { promptLanguageDetector } from "@/server/prompt-language";
 import { settleVariantParents } from "@/server/prompt-parents";

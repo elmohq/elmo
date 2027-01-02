@@ -31,6 +31,7 @@ import {
 } from "@/lib/admin/brand-status";
 import { adminDayWindow, condenseDays, type DayWindow, trendStepDays } from "@/lib/admin/trends";
 import type { LookbackPeriod } from "@/lib/lookback";
+import { groupBy } from "@/lib/utils";
 import { m } from "@/paraglide/messages";
 
 async function rowsOf<T>(query: SQL): Promise<T[]> {
@@ -100,16 +101,6 @@ function resolvePlans(
 		brand,
 		prompts: brand.enabled ? ownPrompts : [],
 	});
-}
-
-function groupBy<T>(rows: T[], keyOf: (row: T) => string): Map<string, T[]> {
-	const groups = new Map<string, T[]>();
-	for (const row of rows) {
-		const group = groups.get(keyOf(row));
-		if (group) group.push(row);
-		else groups.set(keyOf(row), [row]);
-	}
-	return groups;
 }
 
 interface BrandHealth {
