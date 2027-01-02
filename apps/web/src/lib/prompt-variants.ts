@@ -1,3 +1,5 @@
+import { groupBy } from "@/lib/utils";
+
 interface StoredRow {
 	id: string;
 	parentId: string | null;
@@ -27,17 +29,6 @@ export function orderByGroup<T extends StoredRow & { value: string }>(rows: read
 			([a], [b]) => a.value.localeCompare(b.value) || Number(b.enabled) - Number(a.enabled) || a.id.localeCompare(b.id),
 		)
 		.flat();
-}
-
-export function groupBy<T>(rows: readonly T[], keyOf: (row: T) => string): Map<string, T[]> {
-	const groups = new Map<string, T[]>();
-	for (const row of rows) {
-		const key = keyOf(row);
-		const group = groups.get(key);
-		if (group) group.push(row);
-		else groups.set(key, [row]);
-	}
-	return groups;
 }
 
 function topOf(row: StoredRow, byId: ReadonlyMap<string, StoredRow>): StoredRow {
